@@ -709,6 +709,10 @@ def check_reader_voice(page, src):
     for pat in ASK_READER:
         for m in re.finditer(pat, plain_body, re.I):
             bad.append(f"{page}:{line_of(plain_body, m.start())}  叫读者自己去查证／去做：「{m.group(0)[:40]}」（用户 2026-11-22：要直接给结论或写现况事实）")
+    # ②b 大白话（2026-12-02 用户看不懂「13 岁也不嫌幼」，要全本简单易懂）：这些压缩／行话写法不准回来
+    for w in ["不嫌幼", "偏幼", "备案", "午市", "关柜", "平年值", "系留", "无对白", "口味偏牛"]:
+        for m in re.finditer(w, plain_body):
+            bad.append(f"{page}:{line_of(plain_body, m.start())}  不是大白话：「{w}」（用户要简单易懂的口语）")
     # ③ 分享按钮
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = list(re.finditer(r'<div class="evt" id="(food-[a-z]+)">(.*?)\n</div>\n</div>', src[fa:fb], re.S)) if fa >= 0 else []
@@ -761,7 +765,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标")
     return 0
 
 
