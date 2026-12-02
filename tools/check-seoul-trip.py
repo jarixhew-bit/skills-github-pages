@@ -710,7 +710,7 @@ def check_reader_voice(page, src):
         for m in re.finditer(pat, plain_body, re.I):
             bad.append(f"{page}:{line_of(plain_body, m.start())}  叫读者自己去查证／去做：「{m.group(0)[:40]}」（用户 2026-11-22：要直接给结论或写现况事实）")
     # ②b 大白话（2026-12-02 用户看不懂「13 岁也不嫌幼」，要全本简单易懂）：这些压缩／行话写法不准回来
-    for w in ["不嫌幼", "偏幼", "备案", "午市", "关柜", "平年值", "系留", "无对白", "口味偏牛"]:
+    for w in ["不嫌幼", "偏幼", "备案", "午市", "关柜", "平年值", "系留", "无对白", "口味偏牛", r"最后点餐 [0-9:]+，最后点餐"]:
         for m in re.finditer(w, plain_body):
             bad.append(f"{page}:{line_of(plain_body, m.start())}  不是大白话：「{w}」（用户要简单易懂的口语）")
     # ③ 分享按钮
