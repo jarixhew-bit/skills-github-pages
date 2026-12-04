@@ -363,6 +363,17 @@ def check_lunch_only(page, src):
             bad.append(f"{page}:{ln}  {cid} 营业时间解析不出 1/{miss[0]} 等日子：{h.group(1)[:60]}")
             continue
         ok = [d for d in LUNCH_DAYS if days[d]]
+        marker = re.search(r'<div class="eb" data-lunch="([^"]+)" data-sunday="([^"]+)"', blk)
+        if marker:
+            schedule = lunch_days_from_hours(h.group(1))
+            sunday = "closed" if re.search(r"1/3（[^）]+）\s*公休", h.group(1)) else "late"
+            marked = set(range(3, 9)) if marker[1] == "all" else set(range(4, 9))
+            if marked != {d for d in range(3, 9) if schedule.get(d)}:
+                bad.append(f"{page}:{ln}  {cid} 午餐筛选日期与卡片营业时间不符")
+            if marker[2] != ("open" if 3 in marked else sunday):
+                bad.append(f"{page}:{ln}  {cid} 周日状态与卡片营业时间不符")
+        elif 'id="dining-controls"' in food:
+            bad.append(f"{page}:{ln}  {cid} 缺少午餐筛选资料")
         if len(ok) < 3:
             bad.append(f"{page}:{ln}  {cid} 1/3–1/7 只有 {len(ok)} 天有午餐时段（要 ≥3 天；只开晚上的店不放）：{h.group(1)[:70]}")
         elif len(ok) < len(LUNCH_DAYS) and not ("午餐不营业" in blk and "No lunch" in blk):
@@ -392,7 +403,7 @@ def check_day00(page, src):
             bad.append(f"{page}:{ln}  #day00 没有引用航班卡 #{fid}（不要重复整张卡，用页内链接）")
     if "class=\"bpass\"" in body:
         bad.append(f"{page}:{ln}  #day00 里不要重复整张登机牌卡，改用页内链接")
-    if not re.search(r'<a data-date="2027-01-02" href="#day00">\s*<span class="d">D0</span>', src):
+    if not re.search(r'<a data-date="2027-01-02" href="#day00">', src):
         bad.append(f"{page}: 顶部 daystrip 缺 D0 chip（data-date=2027-01-02 href=#day00）")
     elif src.find('href="#day00"') > src.find('href="#day01"'):
         bad.append(f"{page}: D0 chip 要排在 D1 之前")
@@ -529,7 +540,7 @@ def check_meals(page, src):
 
 def check_lunch_slot(page, src):
     """午餐 12:30（用户 2026-11-21：「吃饭是12点半到1点之间 10点出发酒店 意思是10-12点这段时间要先去景点」）：
-    D1–D5 各有且只有一个 12:30「午餐」时间轴站点；D2–D5 在它之前至少一个景点站点（.stop，非出发非用餐）；
+    D1–D5 各有且只有一个 12:30「午餐」时间轴站点；D2–D5 在它之前至少一个景点站点（可从时间轴链接到折叠的地点卡）；
     D1 凌晨 02:30 才到，例外但必须有「上午休息」字样；站点引用的餐厅锚点都是现有餐厅卡；D0、D6 不放午餐站点。"""
     bad = []
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
@@ -560,8 +571,11 @@ def check_lunch_slot(page, src):
         if d == 1:
             if "上午休息" not in before:
                 bad.append(f"{page}:{ln}  D1 午餐前要有「上午休息」站点，写明凌晨才到酒店所以上午没有景点")
-        elif '<div class="stop"' not in before:
-            bad.append(f"{page}:{ln}  D{d} 12:30 午餐之前没有景点站点（10:00 出发后 10–12 点要先去景点）")
+        else:
+            stops = set(re.findall(r'<div class="stop" id="([^"]+)"', body))
+            morning_links = re.findall(r'data-stop="([^"]+)">[^\n]+?href="#\1"', before)
+            if '<div class="stop"' not in before and not stops.intersection(morning_links):
+                bad.append(f"{page}:{ln}  D{d} 12:30 午餐之前没有景点站点（10:00 出发后 10–12 点要先去景点）")
         cn, en = re.search(r'<span class="cn">(.*?)</span><span class="en">(.*?)</span>', e.group(3), re.S).groups()
         a_cn, a_en = set(re.findall(r'href="#([a-z0-9-]+)"', cn)), set(re.findall(r'href="#([a-z0-9-]+)"', en))
         if a_cn != a_en:

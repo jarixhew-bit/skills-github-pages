@@ -482,51 +482,147 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 #food .chip.book { background: var(--navy); color: var(--gold2); padding: 1px 10px; margin-right: 8px; letter-spacing: .12em; font-weight: 500; }
 #food .chip + .chip.book { border-left: 0; }
 #food .chip.book + .chip { border-left: 0; padding-left: 2px; }
+/* 首尔手册 · 手机总览、逐日行程与午餐 */
+:root {
+  --navy: #24483d; --navy2: #31564a; --ink: #192c28; --ink2: #384e46;
+  --ivory: #f3efe7; --paper: #ebe7de; --hair: #dbd7cc; --muted: #55635d;
+  --surface: #fdfbf6; --soft: #e4ebe2; --notice: #f4e6d5;
+}
+html { scroll-padding-top: 76px; }
+body { font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+body [hidden] { display: none !important; }
+.topbar { height: 62px; background: var(--surface); border-color: var(--hair); color: var(--ink); }
+.topbar .brand .t { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.topbar .brand strong { font: 600 24px Georgia, serif; letter-spacing: .11em; }
+.topbar .brand .t .cn, .topbar .brand .t .en { color: var(--muted); font: 12px system-ui, sans-serif; }
+.topbar button.lang { height: auto; margin: 0 18px; border: 1px solid var(--hair); border-radius: 24px; color: var(--navy); padding: 6px 11px; font: 700 12px system-ui, sans-serif; }
+.wrap { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+section { padding: 30px 18px 6px; }
+.sec-head h2, .sec-head h2 .en { font-family: var(--serif); letter-spacing: 0; }
+.sec-head .no, .sec-head .rule { display: none; }
+.cover { margin: 18px 0 0; border-radius: 15px; overflow: hidden; min-height: 226px; justify-content: end; align-items: start; text-align: left; isolation: isolate; background: var(--navy); }
+.cover::before { position: absolute; inset: 0; height: auto; margin: 0; z-index: -1; background: linear-gradient(180deg,#14292208 5%,#14292248 35%,#112721ec 100%); opacity: 1; }
+.cover::after { display: none; }
+.cover img.bg { position: absolute; inset: 0; z-index: -2; margin: 0; width: 100%; height: 100%; border: 0; padding: 0; object-position: center 50%; }
+.cover .inner { padding: 20px; }
+.cover h1, .cover h1 .en { font: 700 clamp(25px, 7vw, 43px)/1.25 var(--serif); letter-spacing: 0; }
+.cover .dates { color: #f2e8d8; font-size: 13px; margin-top: 7px; }
+.cover time { display: block; color: #f4e7c9; font: 700 11px system-ui,sans-serif; letter-spacing: .14em; margin-bottom: 6px; }
+.overview { padding-top: 0; }
+.overview h2 { font: 700 20px/1.3 var(--serif); margin: 18px 0 8px; }
+.overview-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.overview-title a { font-size: 12px; }
+.notice-link, .overview-route, .quick-link { display: flex; gap: 9px; align-items: center; text-decoration: none; min-height: 44px; padding: 8px 11px; }
+.notice-link { background: var(--notice); color: #613d25; margin-top: 6px; border-radius: 9px; font-weight: 650; font-size: 13px; }
+.notice-link b { display: grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50%; border: 1px solid #c4a588; font-size: 11px; }
+.notice-link::after, .overview-route::after { content: '›'; margin-left: auto; }
+.overview-routes { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; overflow: hidden; }
+.overview-route + .overview-route { border-top: 1px solid var(--hair); }
+.overview-route time { flex: none; color: var(--navy); background: var(--soft); border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+.trip-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; margin-top: 9px; }
+.quick-link { justify-content: center; background: var(--surface); border: 1px solid var(--hair); border-radius: 7px; text-align: center; font-weight: 650; }
+.trip-tabs { position: fixed; z-index: 310; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; background: var(--surface); border-top: 1px solid var(--hair); padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
+.trip-tabs a { flex: 1; max-width: 184px; min-height: 44px; padding: 4px; border-radius: 8px; text-align: center; text-decoration: none; color: var(--muted); font-size: 12px; }
+.trip-tabs a[aria-current] { background: var(--soft); color: var(--navy); font-weight: 700; }
+.trip-tabs i { display: block; font: normal 17px/1.12 system-ui, sans-serif; }
+.date-picker { position: sticky; top: 62px; z-index: 10; background: var(--ivory); display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; padding: 5px 0 10px; }
+html { scroll-padding-top: 120px; }
+.date-picker a { min-height: 48px; border: 1px solid var(--hair); border-radius: 8px; text-align: center; text-decoration: none; background: var(--surface); font-weight: 700; font-size: 16px; line-height: 1.2; padding-top: 5px; }
+.date-picker small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; }
+.date-picker a[aria-current] { color: white; background: var(--navy); border-color: var(--navy); }
+.date-picker a[aria-current] small { color: white; }
+.date-picker a.today-chip:not([aria-current]) { border-color: var(--navy); }
+.day { margin-bottom: 20px; scroll-margin-top: 12px; }
+.day .dh { padding: 10px 0; border: 0; background: transparent; }
+.day .dh::before, .day .dn { display: none; }
+.day .dt h3, body.lang-en .day .dt h3 { font: 700 clamp(20px, 5vw, 29px)/1.32 var(--serif); }
+.day .db { background: transparent; border: 0; padding: 0; }
+.day .trip-timeline { background: var(--surface); border: 1px solid var(--hair); border-radius: 11px; padding: 8px 13px; margin: 10px 0; }
+.day .trip-timeline .tl { margin: 0; }
+.day .trip-timeline .ev h4, body.lang-en .day .trip-timeline .ev h4 { font: 700 14px/1.4 system-ui,sans-serif; }
+.day .trip-timeline .ev .s { font-size: 13px; }
+.day .wxbox { padding: 8px 0; border-bottom: 0; }
+.trip-details { border: 1px solid var(--hair); border-radius: 9px; padding: 8px 11px; margin: 8px 0; background: var(--surface); }
+.trip-details summary { min-height: 32px; cursor: pointer; font-weight: 650; padding: 5px 0; }
+.trip-details .stop { margin-top: 10px; }
+.meal-jump { margin-top: 10px; color: white; background: var(--navy); border-color: var(--navy); }
+.dining-controls { padding: 12px; border: 1px solid var(--hair); border-radius: 11px; background: var(--surface); }
+.dining-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+.dining-date select { font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--hair); border-radius: 6px; padding: 6px; min-height: 40px; }
+.dining-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
+.dining-filters button { font: inherit; font-size: 12px; font-weight: 650; border: 1px solid var(--hair); border-radius: 21px; padding: 5px 9px; background: var(--surface); color: var(--ink); cursor: pointer; min-height: 38px; }
+.dining-filters button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: white; }
+.dining-status { color: var(--muted); font-size: 12px; }
+.dining-result { font-size: 13px; margin: 7px 0; }
+#food .evt { border-radius: 12px; overflow: hidden; background: var(--surface); margin-top: 10px; }
+#food .eb { display: flex; flex-direction: column; padding: 0 12px 12px; }
+#food .eb h3 { margin-top: 7px; margin-bottom: 0; font: 700 20px/1.3 var(--serif); }
+#food .gal { order: -1; margin: 0 -12px 4px; padding: 0; }
+#food .gal img { width: 87%; max-width: none; aspect-ratio: 2.32; }
+#food .gal-hint { font-size: 11px; }
+#food .links:has(> .btn-map-naver) { grid-template-columns: 1fr 1fr; gap: 6px; }
+#food .links:has(> .btn-map-naver) > a:first-child { grid-column: auto; }
+#food .links:has(> .btn-map-naver) > .btn-map-naver { order: -1; grid-column: 1 / -1; background: var(--navy); border-color: var(--navy); color: white; }
+#food .btn-map-naver :is(.ico,.tag) { color: white; stroke: white; }
+#food button, #food .btn-map { letter-spacing: 0; border-radius: 7px; }
+#food .tag { display: none; }
+#food .lunch-status { align-self: flex-start; font-size: 12px; font-weight: 650; padding: 2px 6px; margin: 6px 0 0; background: var(--soft); border-radius: 4px; color: var(--navy); }
+#food .lunch-status.unavailable { color: #613d25; background: var(--notice); }
+#food .trip-details .evt { margin-bottom: 0; }
+.trip-more .trip-shortcuts { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.trip-tabs a { display: grid; align-content: center; }
+.day .dh { text-align: left; }
+.day .dh::after, .day .db::before, .day .db .wxbox::before, .day .db .stop::before,
+.day .trip-timeline .ev::before, .day .trip-timeline .ev::after, .day .db > .note::before { display: none; }
+.day .dh .badge { display: none; }
+.day .trip-timeline .ev { display: grid; grid-template-columns: minmax(58px, 18%) 1fr; column-gap: 11px; padding: 9px 0; }
+.day .trip-timeline .ev + .ev, .day .trip-timeline .tl + .tl { border-top: 1px solid var(--hair); }
+.day .trip-timeline .ev .t { color: var(--navy); font: 650 13px/1.45 system-ui, sans-serif; }
+.day .trip-timeline .ev .t .cn { font: inherit; letter-spacing: 0; }
+.day .trip-timeline .ev .s { grid-column: 2; }
+.day .trip-timeline .ev h4 .en { font: inherit; }
+.trip-stop-link { color: var(--navy); text-decoration: none; }
+#food .links:has(> .btn-map-naver) > .btn-map-naver { order: initial; grid-column: auto; background: transparent; border-color: var(--gold); color: var(--navy); }
+#food .links:has(> .btn-map-naver) > .btn-map-naver[href*="/launchApp/route"] { order: -1; grid-column: 1 / -1; background: var(--navy); border-color: var(--navy); color: white; }
+#food .btn-map-naver .ico { stroke: var(--jade); }
+#food .btn-map-naver[href*="/launchApp/route"] .ico { stroke: white; }
 </style>
 </head>
 <body>
 <div class="topbar">
-<div class="brand"><span class="dot"></span><span class="t"><span class="cn">首尔 · 7天6夜 · Jan 2027</span><span class="en">Seoul · 7D6N · Jan 2027</span></span></div>
+<div class="brand"><span class="dot"></span><span class="t"><strong>SEOUL</strong><span class="cn">首尔旅行手册</span><span class="en">Travel handbook</span></span></div>
 <button class="lang" id="langBtn" onclick="toggleLang()" aria-label="切换语言 / Switch language">EN</button>
 </div>
-<nav class="daystrip" id="daystrip">
-<a href="#flights"><span class="d"><span class="cn">航班</span><span class="en">Flights</span></span><span class="m">I</span></a>
-<a href="#hotel"><span class="d"><span class="cn">住宿</span><span class="en">Hotel</span></span><span class="m">II</span></a>
-<a data-date="2027-01-02" href="#day00"><span class="d">D0</span><span class="m">2 Jan</span></a>
-<a data-date="2027-01-03" href="#day01"><span class="d">D1</span><span class="m">3 Jan</span></a>
-<a data-date="2027-01-04" href="#day02"><span class="d">D2</span><span class="m">4 Jan</span></a>
-<a data-date="2027-01-05" href="#day03"><span class="d">D3</span><span class="m">5 Jan</span></a>
-<a data-date="2027-01-06" href="#day04"><span class="d">D4</span><span class="m">6 Jan</span></a>
-<a data-date="2027-01-07" href="#day05"><span class="d">D5</span><span class="m">7 Jan</span></a>
-<a data-date="2027-01-08" href="#day06"><span class="d">D6</span><span class="m">8 Jan</span></a>
-<a href="#food"><span class="d"><span class="cn">餐厅</span><span class="en">Dining</span></span><span class="m">IV</span></a>
-<a href="#fun"><span class="d"><span class="cn">玩乐</span><span class="en">Fun</span></span><span class="m">V</span></a>
-<a href="#events"><span class="d"><span class="cn">活动</span><span class="en">Events</span></span><span class="m">VI</span></a>
-<a href="#info"><span class="d"><span class="cn">资讯</span><span class="en">Info</span></span><span class="m">VII</span></a>
+<nav class="trip-tabs" aria-label="手册目录 / Handbook navigation">
+<a href="#overview"><span class="cn">总览</span><span class="en">Overview</span></a>
+<a href="#itinerary"><span class="cn">行程</span><span class="en">Itinerary</span></a>
+<a href="#food"><span class="cn">餐厅</span><span class="en">Dining</span></a>
+<a href="#more"><span class="cn">更多</span><span class="en">More</span></a>
 </nav>
 <div class="wrap">
+<section class="overview" id="overview">
 <!-- COVER -->
-<div class="cover">
-<img alt="The Westin Josun Seoul 酒店 · The Westin Josun Seoul hotel" class="bg" src="https://lh3.googleusercontent.com/grass-cs/AABkmLdc9cy8OcogU8J55l1WYCVcjRe-DaVXZB09EjJ-oaqE-0pg8JnM51YHWKbgeDRhD823-ksaJh78z37L96A9Qqov1TttfAYFKee-FK7bCKBLaK1PaEf7yNzGxsFGixZN13X0Plb2_jg4m5_y=s4800-w800-h600"/>
-<div class="inner">
-<div class="kicker"><span class="cn">行程手册</span><span class="en">Travel Handbook</span></div>
-<h1><span class="cn">首尔 · 冬日亲子之旅</span><span class="en">Seoul · A Winter Family Journey</span></h1>
-<div class="dates"><span class="cn">7天6夜 · 2027年1月2日（六）– 1月8日（五）· 含 1/2 出发与香港转机，首尔住 5 夜</span><span class="en">7 Days 6 Nights · Sat 2 – Fri 8 Jan 2027 · includes the 2 Jan departure and Hong Kong connection; 5 nights in Seoul</span></div>
-<div class="names"><span class="cn">同行 6 位：Tan Chin Hooi、Hew Chern Yang、Thun Savry、Chet Pov、Tan Kuan Ze（13 岁）、Tan Yong Liang（10 岁）</span><span class="en">Travelling together (6): Tan Chin Hooi, Hew Chern Yang, Thun Savry, Chet Pov, Tan Kuan Ze (13) and Tan Yong Liang (10)</span></div>
-<div class="agency"><span class="cn">行程由旅行社（Alan Travel 私人团 “Seoul White Winter Dream”）接送安排</span><span class="en">Transfers and touring arranged by the travel agency (Alan Travel private group “Seoul White Winter Dream”)</span></div>
-<div class="meta-row">
-<span class="meta-chip">CX608 · CX426 · CX417 · CX605</span>
-<span class="meta-chip"><span class="cn">酒店待确认（暂列 The Westin Josun）</span><span class="en">Hotel to be confirmed (Westin Josun listed for now)</span></span>
-<span class="meta-chip"><span class="cn">6人</span><span class="en">6 pax</span></span>
+<div class="cover"><img alt="The Westin Josun Seoul 酒店 · The Westin Josun Seoul hotel" class="bg" src="https://lh3.googleusercontent.com/grass-cs/AABkmLdc9cy8OcogU8J55l1WYCVcjRe-DaVXZB09EjJ-oaqE-0pg8JnM51YHWKbgeDRhD823-ksaJh78z37L96A9Qqov1TttfAYFKee-FK7bCKBLaK1PaEf7yNzGxsFGixZN13X0Plb2_jg4m5_y=s4800-w800-h600"/><div class="inner"><time datetime="2027-01-02">02–08 JANUARY 2027</time><h1><span class="cn">冬日亲子之旅</span><span class="en">A Winter Family Journey</span></h1><p class="dates"><span class="cn">首尔 · 7 天 6 夜 · 6 人同行</span><span class="en">Seoul · 7 days, 6 nights · 6 travellers</span></p></div></div>
+<div class="overview-title"><h2><span class="cn">出发前确认</span><span class="en">Before departure</span></h2><a class="overview-all" href="#precheck"><span class="cn">全部事项 ›</span><span class="en">All notes ›</span></a></div>
+<a class="notice-link" href="#check-hotel"><b>1</b><span class="cn">1/3 约 02:30 到店，入住待定</span><span class="en">3 Jan, about 02:30 · early check-in pending</span></a>
+<a class="notice-link" href="#check-robot"><b>2</b><span class="cn">机器人公园改期 · 待确认</span><span class="en">Robot park date change · pending</span></a>
+<div class="overview-title"><h2><span class="cn">行程一览</span><span class="en">Trip at a glance</span></h2><a class="overview-all" href="#itinerary"><span class="cn">查看 7 天 ›</span><span class="en">View all 7 days ›</span></a></div>
+<div class="overview-routes">
+<a class="overview-route" href="#day00"><time datetime="2027-01-02">01/02</time><span class="cn">出发 · 金边 → 香港 → 首尔</span><span class="en">Depart · Phnom Penh → Hong Kong → Seoul</span></a>
+<a class="overview-route" href="#day01"><time datetime="2027-01-03">01/03</time><span class="cn">抵达首尔 · 上午休息</span><span class="en">Arrive in Seoul · rest in the morning</span></a>
+<a class="overview-route" href="#day02"><time datetime="2027-01-04">01/04</time><span class="cn">龙仁爱宝乐园 → 水原</span><span class="en">Yongin Everland → Suwon</span></a>
 </div>
+<div class="trip-shortcuts">
+<a class="quick-link" href="#flights"><span class="cn">航班与状态</span><span class="en">Flights &amp; status</span></a>
+<a class="quick-link" href="#hotel"><span class="cn">住宿与地址</span><span class="en">Hotel &amp; address</span></a>
 </div>
-</div>
+</section>
 <!-- PRECHECK -->
 <div class="precheck" id="precheck">
 <div class="pc-h"><span class="pc-tag"><span class="cn">留意</span><span class="en">ALERT</span></span><span><span class="cn">出发前要确认</span><span class="en">To confirm before you go</span></span></div>
 <ol>
-<li><span class="cn"><strong>酒店待确认；1/2 晚不在 Westin Josun 的订单内</strong>酒店还没最终确定，下面先按 The Westin Josun 写。CX426 在 1/3（日）凌晨 00:40 抵达仁川，约 02:30 到酒店；而酒店订单是 1/3 15:00 起入住（5 晚，1/3–1/8），凌晨到店的那一晚（1/2 晚）不在订单内。订单注明：如果 18:00 以后才入住，要先通知酒店。</span><span class="en"><strong>Hotel to be confirmed; the night of 2 Jan is not in the Westin Josun booking</strong>The hotel is not final yet; the details below assume The Westin Josun. CX426 lands at Incheon at 00:40 on Sun 3 Jan and you reach the hotel at about 02:30, but the booking starts at 15:00 on 3 Jan (5 nights, 3–8 Jan), so the night of 2 Jan, when you arrive in the small hours, is not covered. The booking states that arrivals after 18:00 must notify the hotel in advance.</span></li>
-<li><span class="cn"><strong>Galaxy Robot Park 1/5（二）没有机器人表演</strong>Naver 地图写的是周一休馆、周二至周五 11:00–21:00、周六和周日 10:00–21:00，并注明机器人竞技场（Robot Arena）的表演只在周五、周六、周日举行。旅行社把它排在 1/5（二），园区开着门，却看不到表演。周日有表演（10:00–21:00 营业，酒店到江东区车程约 40 分钟），手册把它改排在 1/3（日）下午，1/5 改去乐天世界（见 <a href="#day03">D3 备用方案</a>）。</span><span class="en"><strong>No robot shows at Galaxy Robot Park on Tue 5 Jan</strong>Naver Map lists it as closed on Mondays, open 11:00–21:00 from Tuesday to Friday and 10:00–21:00 on Saturday and Sunday, and notes that the Robot Arena shows run only on Friday, Saturday and Sunday. The agency has it on Tue 5 Jan, when the park is open but there are no shows. Shows run on Sundays (open 10:00–21:00; about 40 minutes by car from the hotel to Gangdong), so this handbook moves it to the afternoon of Sun 3 Jan and spend 5 Jan at Lotte World instead (see the <a href="#day03">Day 3 backup plan</a>).</span></li>
+<li id="check-hotel"><span class="cn"><strong>酒店待确认；1/2 晚不在 Westin Josun 的订单内</strong>酒店还没最终确定，下面先按 The Westin Josun 写。CX426 在 1/3（日）凌晨 00:40 抵达仁川，约 02:30 到酒店；而酒店订单是 1/3 15:00 起入住（5 晚，1/3–1/8），凌晨到店的那一晚（1/2 晚）不在订单内。订单注明：如果 18:00 以后才入住，要先通知酒店。</span><span class="en"><strong>Hotel to be confirmed; the night of 2 Jan is not in the Westin Josun booking</strong>The hotel is not final yet; the details below assume The Westin Josun. CX426 lands at Incheon at 00:40 on Sun 3 Jan and you reach the hotel at about 02:30, but the booking starts at 15:00 on 3 Jan (5 nights, 3–8 Jan), so the night of 2 Jan, when you arrive in the small hours, is not covered. The booking states that arrivals after 18:00 must notify the hotel in advance.</span></li>
+<li id="check-robot"><span class="cn"><strong>Galaxy Robot Park 1/5（二）没有机器人表演</strong>Naver 地图写的是周一休馆、周二至周五 11:00–21:00、周六和周日 10:00–21:00，并注明机器人竞技场（Robot Arena）的表演只在周五、周六、周日举行。旅行社把它排在 1/5（二），园区开着门，却看不到表演。周日有表演（10:00–21:00 营业，酒店到江东区车程约 40 分钟），手册把它改排在 1/3（日）下午，1/5 改去乐天世界（见 <a href="#day03">D3 备用方案</a>）。</span><span class="en"><strong>No robot shows at Galaxy Robot Park on Tue 5 Jan</strong>Naver Map lists it as closed on Mondays, open 11:00–21:00 from Tuesday to Friday and 10:00–21:00 on Saturday and Sunday, and notes that the Robot Arena shows run only on Friday, Saturday and Sunday. The agency has it on Tue 5 Jan, when the park is open but there are no shows. Shows run on Sundays (open 10:00–21:00; about 40 minutes by car from the hotel to Gangdong), so this handbook moves it to the afternoon of Sun 3 Jan and spend 5 Jan at Lotte World instead (see the <a href="#day03">Day 3 backup plan</a>).</span></li>
 <li><span class="cn"><strong>入境：K-ETA、电子入境卡与签证</strong>成人的 K-ETA 已办好。10 岁和 13 岁的两位小朋友免办：韩国自 2023-07-03 起，17 岁以下、65 岁以上免 K-ETA，年龄按入境当天算（来源：韩国外交部驻外馆公告，<a href="https://overseas.mofa.go.kr/us-chicago-en/brd/m_4830/view.do?seq=761403">overseas.mofa.go.kr</a>）。入境要填 e-Arrival 电子入境卡，小孩由家长代填。柬埔寨护照要另外办签证，不适用 K-ETA（依据：韩国驻柬埔寨大使馆公告）。</span><span class="en"><strong>Entry: K-ETA, the e-Arrival card and visas</strong>The adults’ K-ETAs are done. The two children, aged 10 and 13, do not need one: since 3 July 2023 Korea has exempted anyone aged 17 or under, and 65 or over, from K-ETA, with age counted on the day of entry (source: Korean Ministry of Foreign Affairs notice, <a href="https://overseas.mofa.go.kr/us-chicago-en/brd/m_4830/view.do?seq=761403">overseas.mofa.go.kr</a>). The e-Arrival card is required for entry, and parents fill it in for the children. Cambodian passports need a separate visa, and K-ETA does not apply (per the notice of the Embassy of Korea in Cambodia).</span></li>
 <li><span class="cn"><strong>Sports Monster 的身高规定</strong>高阳 Sports Monster（SMOB）身高 120 cm 以下不能入场（售票网站 timeticket.co.kr 的规定）。两位小朋友 10 岁和 13 岁，一般没问题。</span><span class="en"><strong>Height rule at Sports Monster</strong>Sports Monster (SMOB) in Goyang does not admit anyone under 120 cm (rule on the ticketing site timeticket.co.kr). The two children, aged 10 and 13, should be fine.</span></li>
 </ol>
@@ -659,6 +755,15 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <!-- ===== ITINERARY ===== -->
 <section id="itinerary">
 <div class="sec-head"><span class="no">03</span><h2><span class="cn">逐日行程</span><span class="en">Day by Day</span></h2><span class="rule"></span></div>
+<nav class="date-picker" id="daystrip" aria-label="行程日期 / Trip dates">
+<a data-date="2027-01-02" href="#day00"><small><span class="cn">六</span><span class="en">Sat</span></small>02</a>
+<a data-date="2027-01-03" href="#day01"><small><span class="cn">日</span><span class="en">Sun</span></small>03</a>
+<a data-date="2027-01-04" href="#day02"><small><span class="cn">一</span><span class="en">Mon</span></small>04</a>
+<a data-date="2027-01-05" href="#day03"><small><span class="cn">二</span><span class="en">Tue</span></small>05</a>
+<a data-date="2027-01-06" href="#day04"><small><span class="cn">三</span><span class="en">Wed</span></small>06</a>
+<a data-date="2027-01-07" href="#day05"><small><span class="cn">四</span><span class="en">Thu</span></small>07</a>
+<a data-date="2027-01-08" href="#day06"><small><span class="cn">五</span><span class="en">Fri</span></small>08</a>
+</nav>
 <div class="note green"><span class="cn"><strong>私人团，时间可自行调整</strong>：逛景点的日子一般 10:00 从酒店出发，下面写的到达时间和游玩时长只是参考，想早走晚走都可以（1/2 出发日、1/3 抵达日、1/8 回程日除外）。</span><span class="en"><strong>Private group: times are flexible.</strong> On sightseeing days you normally leave the hotel at 10:00; the arrival times and visit lengths below are only a guide, so go earlier or later as you like (except the 2 Jan departure day, the 3 Jan arrival day and the 8 Jan flight home).</span></div>
 <div class="day" data-date="2027-01-02" id="day00">
 <div class="dh">
@@ -667,6 +772,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="badge"><span class="cn">出发日</span><span class="en">Departure day</span></div>
 </div>
 <div class="db">
+
+<div class="trip-timeline">
 <div class="tl">
 <div class="ev hot"><div class="t">09:00</div><h4><span class="cn">金边家里出发</span><span class="en">Leave home in Phnom Penh</span></h4><div class="s"><span class="cn">前往金边 Techo 国际机场（KTI），赶 11:45 的航班。</span><span class="en">Head to Phnom Penh Techo International Airport (KTI) for the 11:45 flight.</span></div></div>
 
@@ -678,6 +785,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 </div>
 </div>
+
+</div>
 </div>
 
 <div class="day" data-date="2027-01-03" id="day01">
@@ -687,11 +796,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="badge"><span class="cn">抵达日</span><span class="en">Arrival day</span></div>
 </div>
 <div class="db">
-<div class="wxbox">
-<div class="wx" data-wx="2027-01-03"></div>
-<div class="rainplan"><span class="cn">寒冷备用方案：今天以休息和室内为主；外出要穿羽绒、戴手套和毛帽，冷了就回酒店。</span><span class="en">Cold-weather plan: today is mostly rest and indoor spots. Wear a down jacket, gloves and a woolly hat when you go out, and head back to the hotel if you get cold.</span></div>
-</div>
 
+<div class="trip-timeline">
 <div class="tl">
 <div class="ev hot"><div class="t">00:40</div><h4><span class="cn">抵达仁川 T1</span><span class="en">Arrive at Incheon T1</span></h4><div class="s"><span class="cn">CX426 落地后旅行社接机，车程约 1 小时 15 分钟。</span><span class="en">The agency meets you after CX426 lands; the drive takes about 1 h 15 min.</span></div></div>
 
@@ -701,8 +807,13 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · 酒店附近</span><span class="en">Lunch · near the hotel</span></h4><div class="s"><span class="cn">在<a href="#food-wangbi">王妃家明洞中央店</a>或<a href="#food-yuktong">肉统领</a>吃，约 12:30–13:00 入座；吃完下午再去行程。营业时间与距离见下方「吃饭」。</span><span class="en">Eat at <a href="#food-wangbi">Wangbijib Myeongdong Central</a> or <a href="#food-yuktong">Yuktongryeong</a> and sit down at about 12:30–13:00; the afternoon outing comes after. Hours and distance are under “Meals” below.</span></div></div>
 
+</div><div class="tl"><div class="ev"><div class="t"><span class="cn">下午</span><span class="en">Afternoon</span></div><h4><span class="cn">机器人公园 · 改期待确认</span><span class="en">Robot park · date change to confirm</span></h4><div class="s"><a href="#d1-galaxy"><span class="cn">查看地点资料</span><span class="en">View park details</span></a></div></div></div>
 </div>
-<div class="stop" id="d1-galaxy">
+<div class="wxbox">
+<div class="wx" data-wx="2027-01-03"></div>
+<div class="rainplan"><span class="cn">寒冷备用方案：今天以休息和室内为主；外出要穿羽绒、戴手套和毛帽，冷了就回酒店。</span><span class="en">Cold-weather plan: today is mostly rest and indoor spots. Wear a down jacket, gloves and a woolly hat when you go out, and head back to the hotel if you get cold.</span></div>
+</div><a class="quick-link meal-jump" href="#food" data-meal-date="2027-01-03"><span class="cn">筛选当天午餐餐厅</span><span class="en">Filter lunch restaurants for this date</span></a>
+<details class="trip-details"><summary><span class="cn">当天吃饭安排</span><span class="en">Meal plan for the day</span></summary><div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：先在酒店附近吃，<a href="#food-wangbi">王妃家明洞中央店</a>（韩式烤肉，猪牛都有，周日 11:30–23:00，最后点餐 22:00）或<a href="#food-yuktong">肉统领</a>（熟成黑猪，周日 11:30–23:00，最后点餐 22:15），两家离酒店直线约 0.4 公里，吃完下午再出发。</span><span class="en">Lunch at 12:30: eat near the hotel first, at <a href="#food-wangbi">Wangbijib Myeongdong Central</a> (Korean barbecue, pork and beef, Sunday 11:30–23:00, last order 22:00) or the aged black pork at <a href="#food-yuktong">Yuktongryeong</a> (Sunday 11:30–23:00, last order 22:15). Both are about 0.4 km from the hotel in a straight line. Then set off for the afternoon.</span></span></div></details><details class="trip-details"><summary><span class="cn">地点照片、导航与备选</span><span class="en">Photos, directions and alternatives</span></summary><div class="stop" id="d1-galaxy">
 <div class="pin maybe"></div>
 <h4><span class="cn">Galaxy Robot Park 机器人公园（改排今天下午）</span><span class="en">Galaxy Robot Park (moved to this afternoon)</span></h4>
 <div class="orig">갤럭시 로봇파크</div>
@@ -718,12 +829,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Galaxy+Robot+Park/data=!3m1!4b1!4m4!3m3!1s0x357cb10ee1baaf69:0xc6f73e1cbd5ab7b4!16s%2Fg%2F11njcxm1yd!20s8Q99H48X%2B53M" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.5654458&amp;dlng=127.147743&amp;did=1378952275&amp;dname=%EA%B0%A4%EB%9F%AD%EC%8B%9C%20%EB%A1%9C%EB%B4%87%ED%8C%8C%ED%81%AC&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/place/1378952275/home?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.7v.1"/></svg><span class="lbl"><span class="cn">中文介绍<span class="tag">INFO</span></span><span class="en">English info</span></span></a></div>
 </div>
-
 <div class="note amber" style="margin:10px 0 4px"><span class="cn"><strong>不去 Galaxy 的话</strong>：去离酒店最近的电玩城 <a href="#fun-zzangjongno">Zzang Games 钟路</a>（周日 11:00–23:00），夹娃娃和街机都有。</span><span class="en"><strong>If you skip Galaxy:</strong> head to the nearest arcade, <a href="#fun-zzangjongno">Zzang Games Jongno</a> (Sunday 11:00–23:00), for claw machines and arcade cabinets.</span>
-</div>
-
-<div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：先在酒店附近吃，<a href="#food-wangbi">王妃家明洞中央店</a>（韩式烤肉，猪牛都有，周日 11:30–23:00，最后点餐 22:00）或<a href="#food-yuktong">肉统领</a>（熟成黑猪，周日 11:30–23:00，最后点餐 22:15），两家离酒店直线约 0.4 公里，吃完下午再出发。</span><span class="en">Lunch at 12:30: eat near the hotel first, at <a href="#food-wangbi">Wangbijib Myeongdong Central</a> (Korean barbecue, pork and beef, Sunday 11:30–23:00, last order 22:00) or the aged black pork at <a href="#food-yuktong">Yuktongryeong</a> (Sunday 11:30–23:00, last order 22:15). Both are about 0.4 km from the hotel in a straight line. Then set off for the afternoon.</span></span></div>
-
+</div></details>
 </div>
 </div>
 
@@ -734,18 +841,22 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="badge"><span class="cn">全天出游</span><span class="en">Day out</span></div>
 </div>
 <div class="db">
-<div class="wxbox">
-<div class="wx" data-wx="2027-01-04"></div>
-<div class="rainplan"><span class="cn">雪天备用方案：Everland 的部分户外设施冬天会停开，下雪路滑时往返车程多留时间；Starfield 星空图书馆全在室内。</span><span class="en">Snow plan: some outdoor rides at Everland close in winter, and snowy roads slow the drive both ways, so allow extra time. The Starfield library is entirely indoors.</span></div>
-</div>
 
+<div class="trip-timeline">
 <div class="tl">
 <div class="ev"><div class="t"><span class="cn">上午</span><span class="en">Morning</span></div><h4><span class="cn">早餐</span><span class="en">Breakfast</span></h4><div class="s"><span class="cn">吃完早餐，准备 10:00 出发。</span><span class="en">Finish breakfast and get ready to leave at 10:00.</span></div></div>
 
 <div class="ev"><div class="t">10:00</div><h4><span class="cn">出发 → 龙仁 Everland</span><span class="en">Leave for Everland in Yongin</span></h4><div class="s"><span class="cn">车程约 1 小时，约 11:00 入园（10:00 开园，晚一点进也行）。旅行社安排的是私人 Dream Tour。</span><span class="en">The drive takes about 1 hour, so you walk in at about 11:00 (the park opens at 10:00; arriving a little later is fine). The agency has arranged a private Dream Tour.</span></div></div>
 
 </div>
-<div class="stop" id="d2-everland">
+<div class="tl"><div class="ev trip-morning-stop" data-stop="d2-everland"><div class="t"><span class="cn">上午</span><span class="en">Morning</span></div><h4><a class="trip-stop-link" href="#d2-everland"><span class="cn">爱宝乐园</span><span class="en">Everland</span> ›</a></h4></div><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · 爱宝乐园园内</span><span class="en">Lunch · inside Everland</span></h4><div class="s"><span class="cn">上午约 11:00 入园先玩，12:30 在园内的餐厅吃午餐，吃完下午接着玩。</span><span class="en">Walk in at about 11:00 and play first, have lunch at a restaurant inside the park at 12:30, then carry on playing in the afternoon.</span></div></div>
+<div class="ev"><div class="t"><span class="cn">约 17:30</span><span class="en">About 17:30</span></div><h4><span class="cn">离开 Everland → Starfield 水原</span><span class="en">Leave Everland for Starfield Suwon</span></h4><div class="s"><span class="cn">车程约 40 分钟，约 18:10 到（Starfield 开到 22:00）。在园时间沿用原安排的约 6 个半小时。</span><span class="en">The drive takes about 40 minutes, so you arrive at about 18:10 (Starfield is open until 22:00). The time in the park keeps the original plan of about 6.5 hours.</span></div></div>
+</div>
+</div>
+<div class="wxbox">
+<div class="wx" data-wx="2027-01-04"></div>
+<div class="rainplan"><span class="cn">雪天备用方案：Everland 的部分户外设施冬天会停开，下雪路滑时往返车程多留时间；Starfield 星空图书馆全在室内。</span><span class="en">Snow plan: some outdoor rides at Everland close in winter, and snowy roads slow the drive both ways, so allow extra time. The Starfield library is entirely indoors.</span></div>
+</div><details class="trip-details"><summary><span class="cn">当天吃饭安排</span><span class="en">Meal plan for the day</span></summary><div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐（12:30）：这天在爱宝乐园园内的餐厅吃。园区离首尔市区较远（离下方推荐餐厅最近的一家也有直线约 29 公里）。</span><span class="en">Lunch (12:30): eat at one of the restaurants inside Everland today. The park is far from central Seoul (the nearest restaurant listed below is about 29 km away in a straight line).</span></span></div></details><details class="trip-details"><summary><span class="cn">地点照片、导航与备选</span><span class="en">Photos, directions and alternatives</span></summary><div class="stop" id="d2-everland">
 <div class="pin maybe"></div>
 <h4><span class="cn">爱宝乐园 Everland</span><span class="en">Everland</span></h4>
 <div class="orig">에버랜드</div>
@@ -761,11 +872,6 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Everland/data=!3m1!4b1!4m4!3m3!1s0x357b5403ce34d773:0x1fa18ab619238098!16s%2Fm%2F012dzv65!20s8Q9976V3%2BH28" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.2933272&amp;dlng=127.2013221&amp;did=11574457&amp;dname=%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/place/11574457/home?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.7v.1"/></svg><span class="lbl"><span class="cn">中文介绍<span class="tag">INFO</span></span><span class="en">English info</span></span></a></div>
 </div>
-
-<div class="tl"><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · 爱宝乐园园内</span><span class="en">Lunch · inside Everland</span></h4><div class="s"><span class="cn">上午约 11:00 入园先玩，12:30 在园内的餐厅吃午餐，吃完下午接着玩。</span><span class="en">Walk in at about 11:00 and play first, have lunch at a restaurant inside the park at 12:30, then carry on playing in the afternoon.</span></div></div>
-<div class="ev"><div class="t"><span class="cn">约 17:30</span><span class="en">About 17:30</span></div><h4><span class="cn">离开 Everland → Starfield 水原</span><span class="en">Leave Everland for Starfield Suwon</span></h4><div class="s"><span class="cn">车程约 40 分钟，约 18:10 到（Starfield 开到 22:00）。在园时间沿用原安排的约 6 个半小时。</span><span class="en">The drive takes about 40 minutes, so you arrive at about 18:10 (Starfield is open until 22:00). The time in the park keeps the original plan of about 6.5 hours.</span></div></div>
-</div>
-
 <div class="stop" id="d2-suwon">
 <div class="pin maybe"></div>
 <h4><span class="cn">Starfield 水原 · 星空图书馆</span><span class="en">Starfield Suwon · Starfield Library</span></h4>
@@ -781,10 +887,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://maps.google.com/?cid=6158970381120181760" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.2873823&amp;dlng=126.991621&amp;did=1363762877&amp;dname=%EB%B3%84%EB%A7%88%EB%8B%B9%EB%8F%84%EC%84%9C%EA%B4%80%20%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C%EC%88%98%EC%9B%90%EC%A0%90&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/place/1363762877/home?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.7v.1"/></svg><span class="lbl"><span class="cn">中文介绍<span class="tag">INFO</span></span><span class="en">English info</span></span></a></div>
-</div>
-
-<div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐（12:30）：这天在爱宝乐园园内的餐厅吃。园区离首尔市区较远（离下方推荐餐厅最近的一家也有直线约 29 公里）。</span><span class="en">Lunch (12:30): eat at one of the restaurants inside Everland today. The park is far from central Seoul (the nearest restaurant listed below is about 29 km away in a straight line).</span></span></div>
-
+</div></details>
 </div>
 </div>
 
@@ -795,18 +898,19 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="badge"><span class="cn">郊外一天</span><span class="en">Countryside day</span></div>
 </div>
 <div class="db">
+<div class="note red" style="margin:10px 0 4px"><span class="cn"><strong>Galaxy Robot Park 今天没有机器人表演。</strong>旅行社原排今天先去 Galaxy Robot Park，再采草莓、回首尔；但 Naver 注明机器人表演只在周五、周六、周日，1/5（二）园区开着却看不到表演，调法见页首<a href="#precheck">出发前要确认</a>第 2 条。</span><span class="en"><strong>Galaxy Robot Park has no robot shows today.</strong> The agency’s original plan is Galaxy Robot Park, then strawberry picking, then back to Seoul, but Naver notes the robot shows run only on Friday, Saturday and Sunday, so on Tue 5 Jan the park is open but there is nothing to watch; see item 2 of <a href="#precheck">To confirm before you go</a> for the swap.</span>
+</div>
+<div class="trip-timeline">
+<div class="tl"><div class="ev"><div class="t">10:00</div><h4><span class="cn">出发 → 南杨州草莓农场</span><span class="en">Leave for the strawberry farm in Namyangju</span></h4><div class="s"><span class="cn">农场 10:00 开门，到了就可以采。</span><span class="en">The farm opens at 10:00, so you can start picking as soon as you arrive.</span></div></div>
+</div>
+<div class="tl"><div class="ev trip-morning-stop" data-stop="d3-berry"><div class="t"><span class="cn">上午</span><span class="en">Morning</span></div><h4><a class="trip-stop-link" href="#d3-berry"><span class="cn">草莓农场（未定）</span><span class="en">Strawberry farm (pending)</span> ›</a></h4></div><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · 清潭或狎鸥亭</span><span class="en">Lunch · Cheongdam or Apgujeong</span></h4><div class="s"><span class="cn">上午在草莓农场采草莓，12:30–13:00 入座：<a href="#food-saikabo">Tokyo Saikabo</a>（日本料理）或 <a href="#food-jeju">Jeju Rooftop Black BBQ</a>（济州黑猪烤肉）。吃完下午去乐天世界（见下方备用方案）。营业时间与距离见页尾「吃饭」。</span><span class="en">Pick strawberries at the farm in the morning, then sit down at 12:30–13:00 at <a href="#food-saikabo">Tokyo Saikabo</a> (Japanese food) or <a href="#food-jeju">Jeju Rooftop Black BBQ</a> (Jeju black-pork barbecue). The afternoon goes to Lotte World (see the backup below). Hours and distances are under “Meals” at the end of the day.</span></div></div>
+</div><div class="tl"><div class="ev"><div class="t"><span class="cn">下午</span><span class="en">Afternoon</span></div><h4><span class="cn">蚕室乐天世界 · 备选</span><span class="en">Lotte World in Jamsil · backup</span></h4><div class="s"><span class="cn">机器人公园改到 1/3 后的替代安排</span><span class="en">Alternative if the robot park moves to 3 Jan</span></div></div></div>
+</div>
 <div class="wxbox">
 <div class="wx" data-wx="2027-01-05"></div>
 <div class="rainplan"><span class="cn">雪天备用方案：雪天路滑，往返郊外的车程多留时间；备用方案里的乐天世界以室内为主。</span><span class="en">Snow plan: roads are slippery in snow, so allow extra time for the drive to and from the countryside; the Lotte World backup is mostly indoors.</span></div>
-</div>
-
-<div class="note red" style="margin:10px 0 4px"><span class="cn"><strong>Galaxy Robot Park 今天没有机器人表演。</strong>旅行社原排今天先去 Galaxy Robot Park，再采草莓、回首尔；但 Naver 注明机器人表演只在周五、周六、周日，1/5（二）园区开着却看不到表演，调法见页首<a href="#precheck">出发前要确认</a>第 2 条。</span><span class="en"><strong>Galaxy Robot Park has no robot shows today.</strong> The agency’s original plan is Galaxy Robot Park, then strawberry picking, then back to Seoul, but Naver notes the robot shows run only on Friday, Saturday and Sunday, so on Tue 5 Jan the park is open but there is nothing to watch; see item 2 of <a href="#precheck">To confirm before you go</a> for the swap.</span>
-</div>
-
-<div class="tl"><div class="ev"><div class="t">10:00</div><h4><span class="cn">出发 → 南杨州草莓农场</span><span class="en">Leave for the strawberry farm in Namyangju</span></h4><div class="s"><span class="cn">农场 10:00 开门，到了就可以采。</span><span class="en">The farm opens at 10:00, so you can start picking as soon as you arrive.</span></div></div>
-</div>
-
-<div class="stop" id="d3-berry">
+</div><a class="quick-link meal-jump" href="#food" data-meal-date="2027-01-05"><span class="cn">筛选当天午餐餐厅</span><span class="en">Filter lunch restaurants for this date</span></a>
+<details class="trip-details"><summary><span class="cn">当天吃饭安排</span><span class="en">Meal plan for the day</span></summary><div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：采完草莓、去乐天世界之前，先在清潭或狎鸥亭吃：<a href="#food-saikabo">Tokyo Saikabo</a>（日本料理，清潭，离乐天世界商场直线约 4.8 公里；周二 11:30–22:00，15:00–17:30 午休）或 <a href="#food-jeju">Jeju Rooftop Black BBQ</a>（济州黑猪烤肉，狎鸥亭，直线约 6.2 公里；周二 11:00–次日 02:00，15:00–16:00 午休）。也可以到乐天世界商场里随意吃。</span><span class="en">Lunch at 12:30: after the strawberries and before Lotte World, eat in Cheongdam or Apgujeong: <a href="#food-saikabo">Tokyo Saikabo</a> (Japanese food, Cheongdam, about 4.8 km in a straight line from the Lotte World Mall; Tue 11:30–22:00, break 15:00–17:30) or <a href="#food-jeju">Jeju Rooftop Black BBQ</a> (Jeju black-pork barbecue, Apgujeong, about 6.2 km in a straight line; Tue 11:00–02:00 next day, break 15:00–16:00). Or just eat casually inside the Lotte World Mall.</span></span></div></details><details class="trip-details"><summary><span class="cn">地点照片、导航与备选</span><span class="en">Photos, directions and alternatives</span></summary><div class="stop" id="d3-berry">
 <div class="pin maybe"></div>
 <h4><span class="cn">南杨州 Maeum 有机草莓农场</span><span class="en">Maeum Organic Strawberry Farm, Namyangju</span></h4>
 <div class="orig">마음 농장(유기농 딸기체험)</div>
@@ -821,15 +925,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://maps.google.com/?cid=13875197639586923066" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
 </div>
-
-<div class="tl"><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · 清潭或狎鸥亭</span><span class="en">Lunch · Cheongdam or Apgujeong</span></h4><div class="s"><span class="cn">上午在草莓农场采草莓，12:30–13:00 入座：<a href="#food-saikabo">Tokyo Saikabo</a>（日本料理）或 <a href="#food-jeju">Jeju Rooftop Black BBQ</a>（济州黑猪烤肉）。吃完下午去乐天世界（见下方备用方案）。营业时间与距离见页尾「吃饭」。</span><span class="en">Pick strawberries at the farm in the morning, then sit down at 12:30–13:00 at <a href="#food-saikabo">Tokyo Saikabo</a> (Japanese food) or <a href="#food-jeju">Jeju Rooftop Black BBQ</a> (Jeju black-pork barbecue). The afternoon goes to Lotte World (see the backup below). Hours and distances are under “Meals” at the end of the day.</span></div></div>
-</div>
-
 <div class="note amber" style="margin:10px 0 4px"><span class="cn"><strong>备用方案（如果 Galaxy 改到 1/3）</strong>：采完草莓（南杨州在东边）后，回程顺路到蚕室乐天世界，下午到晚上都在乐天玩，回酒店约 40 分钟。可以去：<a href="#fun-lotte">乐天世界探险</a>（室内乐园，周二 10:00–21:00）、<a href="#fun-laqua">乐天世界水族馆</a>（周二 10:00–20:00）、<a href="#fun-legend">Legend Sports Heroes 蚕室</a>（屏幕运动，10:30–22:00，在乐天世界商场里）。</span><span class="en"><strong>Backup (if Galaxy is moved to 3 Jan):</strong> after strawberries today (Namyangju, to the east), stop at Lotte World in Jamsil on the way back and spend the afternoon and evening there, then about 40 minutes back to the hotel. Options: <a href="#fun-lotte">Lotte World Adventure</a> (indoor theme park, Tue 10:00–21:00), <a href="#fun-laqua">Lotte World Aquarium</a> (Tue 10:00–20:00) and <a href="#fun-legend">Legend Sports Heroes Jamsil</a> (screen sports, 10:30–22:00, inside the Lotte World Mall).</span>
-</div>
-
-<div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：采完草莓、去乐天世界之前，先在清潭或狎鸥亭吃：<a href="#food-saikabo">Tokyo Saikabo</a>（日本料理，清潭，离乐天世界商场直线约 4.8 公里；周二 11:30–22:00，15:00–17:30 午休）或 <a href="#food-jeju">Jeju Rooftop Black BBQ</a>（济州黑猪烤肉，狎鸥亭，直线约 6.2 公里；周二 11:00–次日 02:00，15:00–16:00 午休）。也可以到乐天世界商场里随意吃。</span><span class="en">Lunch at 12:30: after the strawberries and before Lotte World, eat in Cheongdam or Apgujeong: <a href="#food-saikabo">Tokyo Saikabo</a> (Japanese food, Cheongdam, about 4.8 km in a straight line from the Lotte World Mall; Tue 11:30–22:00, break 15:00–17:30) or <a href="#food-jeju">Jeju Rooftop Black BBQ</a> (Jeju black-pork barbecue, Apgujeong, about 6.2 km in a straight line; Tue 11:00–02:00 next day, break 15:00–16:00). Or just eat casually inside the Lotte World Mall.</span></span></div>
-
+</div></details>
 </div>
 </div>
 
@@ -840,16 +937,20 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="badge"><span class="cn">室内为主</span><span class="en">Mostly indoors</span></div>
 </div>
 <div class="db">
-<div class="wxbox">
-<div class="wx" data-wx="2027-01-06"></div>
-<div class="rainplan"><span class="cn">寒冷备用方案：今天三站（Sports Monster、弘大、明洞）以室内为主，晚上在明洞街边走动时穿暖一点。</span><span class="en">Cold-weather plan: today’s three stops (Sports Monster, Hongdae, Myeongdong) are mostly indoors; dress warmly for the evening stroll along the Myeongdong streets.</span></div>
-</div>
 
+<div class="trip-timeline">
 <div class="tl">
 <div class="ev"><div class="t">10:00</div><h4><span class="cn">出发 → 高阳 Starfield</span><span class="en">Leave for Starfield Goyang</span></h4><div class="s"><span class="cn">车程约 50 分钟，约 10:50 到，SMOB 10:00 已开门。</span><span class="en">The drive takes about 50 minutes, so you arrive at about 10:50; SMOB has been open since 10:00.</span></div></div>
 
 </div>
-<div class="stop" id="d4-smob">
+<div class="tl"><div class="ev trip-morning-stop" data-stop="d4-smob"><div class="t"><span class="cn">上午</span><span class="en">Morning</span></div><h4><a class="trip-stop-link" href="#d4-smob"><span class="cn">高阳 Starfield</span><span class="en">Starfield Goyang</span> ›</a></h4></div><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · Starfield 商场里</span><span class="en">Lunch · inside Starfield</span></h4><div class="s"><span class="cn">上午在 SMOB 玩，12:30 就在 Starfield 高阳商场里吃，不用另外赶路；吃完下午逛弘大。想吃光化门日本料理的选项见下方「吃饭」。</span><span class="en">Play at SMOB in the morning and have lunch at 12:30 right inside Starfield Goyang, with no extra travel; Hongdae follows in the afternoon. The Gwanghwamun Japanese option is under “Meals” below.</span></div></div>
+</div>
+</div>
+<div class="wxbox">
+<div class="wx" data-wx="2027-01-06"></div>
+<div class="rainplan"><span class="cn">寒冷备用方案：今天三站（Sports Monster、弘大、明洞）以室内为主，晚上在明洞街边走动时穿暖一点。</span><span class="en">Cold-weather plan: today’s three stops (Sports Monster, Hongdae, Myeongdong) are mostly indoors; dress warmly for the evening stroll along the Myeongdong streets.</span></div>
+</div><a class="quick-link meal-jump" href="#food" data-meal-date="2027-01-06"><span class="cn">筛选当天午餐餐厅</span><span class="en">Filter lunch restaurants for this date</span></a>
+<details class="trip-details"><summary><span class="cn">当天吃饭安排</span><span class="en">Meal plan for the day</span></summary><div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：在 Starfield 高阳商场里吃。如果想吃光化门的日本料理（<a href="#food-teien">Teien</a>、<a href="#food-tamai">Nihonbashi Tamai</a>、<a href="#food-hikarimono">Hikarimono</a>），约 12:00 离开 Starfield，直线约 11 公里，约 12:30–13:00 入座，吃完再去弘大。三家周三都开。午休从 14:00–14:30 开始（Tamai 午餐最后点餐 14:00），13:30 前入座来得及：Teien 11:30–14:00，Tamai 11:00–14:30，Hikarimono 11:30–14:00。</span><span class="en">Lunch at 12:30: eat inside Starfield Goyang. If you would rather have Japanese food around Gwanghwamun (<a href="#food-teien">Teien</a>, <a href="#food-tamai">Nihonbashi Tamai</a> or <a href="#food-hikarimono">Hikarimono</a>), leave Starfield at about 12:00; it is about 11 km in a straight line, so you sit down at about 12:30–13:00, and then go on to Hongdae. All three are open on Wednesday, but their lunch breaks start at 14:00–14:30 (Tamai last order for lunch 14:00), so sitting down before 13:30 works best: Teien 11:30–14:00, Tamai 11:00–14:30, Hikarimono 11:30–14:00.</span></span></div></details><details class="trip-details"><summary><span class="cn">地点照片、导航与备选</span><span class="en">Photos, directions and alternatives</span></summary><div class="stop" id="d4-smob">
 <div class="pin maybe"></div>
 <h4><span class="cn">Sports Monster（SMOB）· Starfield 高阳</span><span class="en">Sports Monster (SMOB) · Starfield Goyang</span></h4>
 <div class="orig">스몹 스타필드 고양</div>
@@ -865,15 +966,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Sports+Monster+Goyang/data=!3m1!4b1!4m4!3m3!1s0x357c9714feb85147:0xa25a9bc5a09d7fa8!16s%2Fg%2F11f11p9dk_!20s8Q98JVWV%2BC55" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.6460425&amp;dlng=126.8927294&amp;did=1859523278&amp;dname=%EC%8A%A4%EB%AA%B9%20%EA%B3%A0%EC%96%91&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/place/1859523278/home?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.7v.1"/></svg><span class="lbl"><span class="cn">中文介绍<span class="tag">INFO</span></span><span class="en">English info</span></span></a></div>
 </div>
-
-<div class="tl"><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · Starfield 商场里</span><span class="en">Lunch · inside Starfield</span></h4><div class="s"><span class="cn">上午在 SMOB 玩，12:30 就在 Starfield 高阳商场里吃，不用另外赶路；吃完下午逛弘大。想吃光化门日本料理的选项见下方「吃饭」。</span><span class="en">Play at SMOB in the morning and have lunch at 12:30 right inside Starfield Goyang, with no extra travel; Hongdae follows in the afternoon. The Gwanghwamun Japanese option is under “Meals” below.</span></div></div>
-</div>
-
-<div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：在 Starfield 高阳商场里吃。如果想吃光化门的日本料理（<a href="#food-teien">Teien</a>、<a href="#food-tamai">Nihonbashi Tamai</a>、<a href="#food-hikarimono">Hikarimono</a>），约 12:00 离开 Starfield，直线约 11 公里，约 12:30–13:00 入座，吃完再去弘大。三家周三都开。午休从 14:00–14:30 开始（Tamai 午餐最后点餐 14:00），13:30 前入座来得及：Teien 11:30–14:00，Tamai 11:00–14:30，Hikarimono 11:30–14:00。</span><span class="en">Lunch at 12:30: eat inside Starfield Goyang. If you would rather have Japanese food around Gwanghwamun (<a href="#food-teien">Teien</a>, <a href="#food-tamai">Nihonbashi Tamai</a> or <a href="#food-hikarimono">Hikarimono</a>), leave Starfield at about 12:00; it is about 11 km in a straight line, so you sit down at about 12:30–13:00, and then go on to Hongdae. All three are open on Wednesday, but their lunch breaks start at 14:00–14:30 (Tamai last order for lunch 14:00), so sitting down before 13:30 works best: Teien 11:30–14:00, Tamai 11:00–14:30, Hikarimono 11:30–14:00.</span></span></div>
-
 <div class="note amber" style="margin:10px 0 4px"><span class="cn"><strong>回城顺路逛弘大</strong>：高阳在西北，弘大在回城的路上。可以去 4 层的电玩城<a href="#fun-zzang">Zzang Games</a>，或同一带的<a href="#fun-gametopia">Gametopia</a>、灯墙游戏馆<a href="#fun-pump">Pumparcade</a>，还有拍照好玩的<a href="#fun-trickeye">Trickeye 视错觉美术馆</a>（10:00–21:00）。</span><span class="en"><strong>Stop in Hongdae on the way back:</strong> Goyang is to the north-west and Hongdae lies on the road back to the city. Try the 4-floor arcade <a href="#fun-zzang">Zzang Games</a>, the nearby <a href="#fun-gametopia">Gametopia</a> or the light-wall game room <a href="#fun-pump">Pumparcade</a>, or the photo-friendly <a href="#fun-trickeye">Trickeye optical-illusion museum</a> (10:00–21:00).</span>
 </div>
-
 <div class="stop" id="d4-myeongdong">
 <div class="pin maybe"></div>
 <h4><span class="cn">明洞街 · 傍晚逛街（旅行社行程）</span><span class="en">Myeongdong Shopping Street · evening stroll (agency itinerary)</span></h4>
@@ -889,10 +983,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://maps.google.com/?cid=10082373807167163503" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.562948&amp;dlng=126.9846769&amp;did=18694135&amp;dname=%EB%AA%85%EB%8F%99%EA%B1%B0%EB%A6%AC&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/place/18694135/home?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.7v.1"/></svg><span class="lbl"><span class="cn">中文介绍<span class="tag">INFO</span></span><span class="en">English info</span></span></a></div>
 </div>
-
 <div class="note amber" style="margin:10px 0 4px"><span class="cn"><strong>晚上可选</strong>：<a href="#fun-nanta">NANTA 乱打秀</a>明洞剧场（周三 17:00 和 20:00 两场，来源 Google）。</span><span class="en"><strong>Optional tonight:</strong> the <a href="#fun-nanta">NANTA show</a> at its Myeongdong theatre (Wednesday shows at 17:00 and 20:00, per Google).</span>
-</div>
-
+</div></details>
 </div>
 </div>
 
@@ -903,16 +995,20 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="badge"><span class="cn">轻松一天</span><span class="en">Easy day</span></div>
 </div>
 <div class="db">
-<div class="wxbox">
-<div class="wx" data-wx="2027-01-07"></div>
-<div class="rainplan"><span class="cn">寒冷备用方案：The Hyundai Seoul 全在室内；SEOULDAL 气球在户外，强风或下雨雪会停飞，上去前备好暖暖包和手套。</span><span class="en">Cold-weather plan: The Hyundai Seoul is entirely indoors. The SEOULDAL balloon is outdoors and does not fly in strong wind, rain or snow; bring heat packs and gloves.</span></div>
-</div>
 
+<div class="trip-timeline">
 <div class="tl">
 <div class="ev"><div class="t">10:00</div><h4><span class="cn">出发 → 汝矣岛 The Hyundai Seoul</span><span class="en">Leave for The Hyundai Seoul in Yeouido</span></h4><div class="s"><span class="cn">车程约 25 分钟，约 10:25 到，百货 10:30 开门，先在门口附近等几分钟。</span><span class="en">The drive takes about 25 minutes, so you arrive at about 10:25; the store opens at 10:30, so wait nearby for a few minutes.</span></div></div>
 
 </div>
-<div class="stop" id="d5-hyundai">
+<div class="tl"><div class="ev trip-morning-stop" data-stop="d5-hyundai"><div class="t"><span class="cn">上午</span><span class="en">Morning</span></div><h4><a class="trip-stop-link" href="#d5-hyundai"><span class="cn">汝矣岛现代百货</span><span class="en">The Hyundai Seoul</span> ›</a></h4></div><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · 汝矣岛</span><span class="en">Lunch · Yeouido</span></h4><div class="s"><span class="cn">上午逛 The Hyundai Seoul，12:30–13:00 就近吃：<a href="#food-dandan">Sakaba Dandan</a> 或百货地下 1 楼美食区，备选<a href="#food-namyeongdon">南营豚</a>。吃完下午接着去 SEOULDAL。营业时间与距离见下方「吃饭」。</span><span class="en">Browse The Hyundai Seoul in the morning, then eat nearby at 12:30–13:00: <a href="#food-dandan">Sakaba Dandan</a> or the B1 food hall in the store, with <a href="#food-namyeongdon">Namyeongdon</a> as the backup. SEOULDAL comes in the afternoon. Hours and distances are under “Meals” below.</span></div></div>
+</div>
+</div>
+<div class="wxbox">
+<div class="wx" data-wx="2027-01-07"></div>
+<div class="rainplan"><span class="cn">寒冷备用方案：The Hyundai Seoul 全在室内；SEOULDAL 气球在户外，强风或下雨雪会停飞，上去前备好暖暖包和手套。</span><span class="en">Cold-weather plan: The Hyundai Seoul is entirely indoors. The SEOULDAL balloon is outdoors and does not fly in strong wind, rain or snow; bring heat packs and gloves.</span></div>
+</div><a class="quick-link meal-jump" href="#food" data-meal-date="2027-01-07"><span class="cn">筛选当天午餐餐厅</span><span class="en">Filter lunch restaurants for this date</span></a>
+<details class="trip-details"><summary><span class="cn">当天吃饭安排</span><span class="en">Meal plan for the day</span></summary><div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：就近在汝矣岛吃，日式居酒屋 <a href="#food-dandan">Sakaba Dandan</a>（离 The Hyundai Seoul 直线约 0.5 公里；周四 11:00–次日 01:00，14:00–16:00 午休），或 The Hyundai Seoul 地下 1 楼美食区。备选：<a href="#food-namyeongdon">南营豚</a>（龙山，炭火烤猪肉，直线约 4.4 公里；周四 11:30–23:00，最后点餐 22:00，午餐常排队，12:30 去可能要等位）。</span><span class="en">Lunch at 12:30: eat nearby in Yeouido, at the izakaya <a href="#food-dandan">Sakaba Dandan</a> (about 0.5 km in a straight line from The Hyundai Seoul; Thu 11:00–01:00 next day, break 14:00–16:00) or in the food hall on B1 of The Hyundai Seoul. Backup: <a href="#food-namyeongdon">Namyeongdon</a> in Yongsan (charcoal pork, about 4.4 km in a straight line; Thu 11:30–23:00, last order 22:00, often a queue at lunch, so expect a wait at 12:30).</span></span></div></details><details class="trip-details"><summary><span class="cn">地点照片、导航与备选</span><span class="en">Photos, directions and alternatives</span></summary><div class="stop" id="d5-hyundai">
 <div class="pin maybe"></div>
 <h4><span class="cn">The Hyundai Seoul 汝矣岛现代百货</span><span class="en">The Hyundai Seoul</span></h4>
 <div class="orig">더현대 서울</div>
@@ -927,12 +1023,6 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://maps.google.com/?cid=16935389788396067446" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.5259903&amp;dlng=126.9283823&amp;did=1386302181&amp;dname=%ED%98%84%EB%8C%80%EB%B0%B1%ED%99%94%EC%A0%90%20%EB%8D%94%ED%98%84%EB%8C%80%20%EC%84%9C%EC%9A%B8&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/place/1386302181/home?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.7v.1"/></svg><span class="lbl"><span class="cn">中文介绍<span class="tag">INFO</span></span><span class="en">English info</span></span></a></div>
 </div>
-
-<div class="tl"><div class="ev"><div class="t">12:30</div><h4><span class="cn">午餐 · 汝矣岛</span><span class="en">Lunch · Yeouido</span></h4><div class="s"><span class="cn">上午逛 The Hyundai Seoul，12:30–13:00 就近吃：<a href="#food-dandan">Sakaba Dandan</a> 或百货地下 1 楼美食区，备选<a href="#food-namyeongdon">南营豚</a>。吃完下午接着去 SEOULDAL。营业时间与距离见下方「吃饭」。</span><span class="en">Browse The Hyundai Seoul in the morning, then eat nearby at 12:30–13:00: <a href="#food-dandan">Sakaba Dandan</a> or the B1 food hall in the store, with <a href="#food-namyeongdon">Namyeongdon</a> as the backup. SEOULDAL comes in the afternoon. Hours and distances are under “Meals” below.</span></div></div>
-</div>
-
-<div class="dayfoot"><span class="ftlb"><span class="cn">吃饭</span><span class="en">Meals</span></span><span class="tx"><span class="cn">午餐 12:30：就近在汝矣岛吃，日式居酒屋 <a href="#food-dandan">Sakaba Dandan</a>（离 The Hyundai Seoul 直线约 0.5 公里；周四 11:00–次日 01:00，14:00–16:00 午休），或 The Hyundai Seoul 地下 1 楼美食区。备选：<a href="#food-namyeongdon">南营豚</a>（龙山，炭火烤猪肉，直线约 4.4 公里；周四 11:30–23:00，最后点餐 22:00，午餐常排队，12:30 去可能要等位）。</span><span class="en">Lunch at 12:30: eat nearby in Yeouido, at the izakaya <a href="#food-dandan">Sakaba Dandan</a> (about 0.5 km in a straight line from The Hyundai Seoul; Thu 11:00–01:00 next day, break 14:00–16:00) or in the food hall on B1 of The Hyundai Seoul. Backup: <a href="#food-namyeongdon">Namyeongdon</a> in Yongsan (charcoal pork, about 4.4 km in a straight line; Thu 11:30–23:00, last order 22:00, often a queue at lunch, so expect a wait at 12:30).</span></span></div>
-
 <div class="stop" id="d5-seouldal">
 <div class="pin maybe"></div>
 <h4><span class="cn">SEOULDAL 汝矣岛气球</span><span class="en">SEOULDAL balloon, Yeouido</span></h4>
@@ -949,10 +1039,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
 <div class="links"><a class="btn-map" href="https://www.google.com/maps/place/SEOULDAL/data=!3m1!4b1!4m4!3m3!1s0x357c9f002a0d0a8b:0x143ba12ca45c22d4!16s%2Fg%2F11lmb_sq05!20s8Q98GWGC%2BCXQ" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.5262172&amp;dlng=126.9225114&amp;did=1021313692&amp;dname=%EC%84%9C%EC%9A%B8%EB%8B%AC&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/place/1021313692/home?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.7v.1"/></svg><span class="lbl"><span class="cn">中文介绍<span class="tag">INFO</span></span><span class="en">English info</span></span></a></div>
 </div>
-
 <div class="note amber" style="margin:10px 0 4px"><span class="cn">晚上收好行李，明早 06:30 退房。</span><span class="en">Pack your bags tonight; check-out is at 06:30 tomorrow.</span>
-</div>
-
+</div></details>
 </div>
 </div>
 
@@ -963,11 +1051,8 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="badge"><span class="cn">回程</span><span class="en">Going home</span></div>
 </div>
 <div class="db">
-<div class="wxbox">
-<div class="wx" data-wx="2027-01-08"></div>
-<div class="rainplan"><span class="cn">雪天备用方案：今天只有退房 → 坐车去机场，全程坐车；路面结冰时车程会更慢，所以 06:30 就出发。</span><span class="en">Snow plan: today is just check-out and a car to the airport; icy roads make the drive slower, which is why you leave at 06:30.</span></div>
-</div>
 
+<div class="trip-timeline">
 <div class="tl">
 <div class="ev"><div class="t">06:30</div><h4><span class="cn">退房 · 出发去仁川</span><span class="en">Check out · leave for Incheon</span></h4><div class="s"><span class="cn">06:30 就出发，来不及在酒店吃早餐，可以在机场吃。每间 200,000 韩元的押金在退房时退还。</span><span class="en">You leave at 06:30, too early for hotel breakfast, so eat at the airport. The KRW 200,000 per-room deposit is refunded at check-out.</span></div></div>
 
@@ -983,19 +1068,37 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 </div>
 </div>
+<div class="wxbox">
+<div class="wx" data-wx="2027-01-08"></div>
+<div class="rainplan"><span class="cn">雪天备用方案：今天只有退房 → 坐车去机场，全程坐车；路面结冰时车程会更慢，所以 06:30 就出发。</span><span class="en">Snow plan: today is just check-out and a car to the airport; icy roads make the drive slower, which is why you leave at 06:30.</span></div>
+</div>
+</div>
 </div>
 
 </section>
 <!-- ===== RESTAURANTS ===== -->
 <section id="food">
 <div class="sec-head"><span class="no">04</span><h2><span class="cn">餐厅</span><span class="en">Restaurants</span></h2><span class="rule"></span></div>
+<div class="dining-controls" id="dining-controls" hidden>
+<label class="dining-date" for="lunch-date"><span class="cn">午餐日期 · 12:30（韩国时间）</span><span class="en">Lunch date · 12:30 Korea time</span>
+<select id="lunch-date"></select></label>
+<div class="dining-filters">
+<button type="button" data-filter="daily" aria-pressed="false" hidden><span class="cn">当天推荐</span><span class="en">On the itinerary</span></button>
+<button type="button" data-filter="open" aria-pressed="true"><span class="cn">该时段营业</span><span class="en">Open at lunch</span></button>
+<button type="button" data-filter="near" aria-pressed="false"><span class="cn">近酒店（直线 ≤ 1 公里）</span><span class="en">Within 1 km of hotel</span></button>
+<button type="button" data-filter="noBeef" aria-pressed="false"><span class="cn">可避开牛肉</span><span class="en">Non-beef options</span></button>
+<button type="button" data-filter="group" aria-pressed="false"><span class="cn">6 人同桌</span><span class="en">Seats 6 together</span></button>
+</div>
+<p class="dining-status"><span class="cn">距离从暂列酒店算起。六人同桌为店铺资料，座位尚未预留。</span><span class="en">Distances use the tentative hotel. Seating information does not indicate a reservation.</span></p>
+<p class="dining-result" id="dining-result" aria-live="polite"></p>
+</div>
 <div class="note amber"><span class="cn">本团习惯只吃午餐，以下都是午餐可去的店（1/3–1/7 每家都有午餐时段，个别日子不开的已在卡上标出）。按 Naver 的店家类别分两组：先是韩式烤肉，再是日本料理（含居酒屋、烤鸡串）。人在哪一区，就从附近的店挑。团里有两位不吃牛，所以每张卡都写了这家主要吃哪种肉（猪、鸡、海鲜或混合）；有牛肉的店，也写明了可以改点猪肉、鸡肉或海鲜。营业时间和营业状态取自 Naver 地图，写的是 1/3–1/8 这几天的时段（含午休、最后点餐，周日、周六公休的店已标出）；评分是 Google 的数字。每张卡有 Google 地图、Naver 导航（点一下开 Naver 地图路线）和中文菜单三个按钮。</span><span class="en">The group only eats lunch, so every place below is open for lunch (each one serves lunch on 3–7 Jan; the few days when one does not are marked on its card). They are grouped by the category Naver lists for each place: Korean barbecue, then Japanese (izakaya and yakitori included). Pick whichever is near where you are. Two in the group do not eat beef, so each card names the main meat (pork, chicken, seafood or mixed), and places that serve beef say what pork, chicken or seafood you can order instead. Opening hours and open status follow Naver Map and cover 3–8 Jan, including mid-afternoon breaks, last orders and the weekend closing days; ratings are Google’s. Each card has three buttons: Google Maps, Naver navigation (one tap opens the route in Naver Map) and an English menu.</span>
 </div>
 <div class="grp" id="grp-bbq"><span class="cn">韩式烤肉（猪肉为主）（13 家）</span><span class="en">Korean barbecue, mostly pork (13)</span></div>
 
 <div class="evt" id="food-wangbi">
 <div class="eh"><span class="et"><span class="cn">明洞 · 韩式烤肉</span><span class="en">Myeongdong · Korean barbecue</span></span><span class="ed">4.7</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true" data-group="true">
 <h3><span class="cn">王妃家 明洞中央店</span><span class="en">Wangbijib Myeongdong Central</span></h3>
 <div class="orig">왕비집 명동중앙점</div>
 <div class="rate"><span class="cn">Google 4.7（3,170 则）· Naver 4.58（614 则评论）</span><span class="en">Google 4.7 (3,170) · Naver 4.58 (614 reviews)</span></div>
@@ -1015,7 +1118,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-mido">
 <div class="eh"><span class="et"><span class="cn">钟路 · 酱腌排骨</span><span class="en">Jongno · marinated ribs</span></span><span class="ed">4.7</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">MidoGalbi</span><span class="en">MidoGalbi</span></h3>
 <div class="orig">미도갈비</div>
 <div class="rate"><span class="cn">Google 4.7（2,019 则）· Naver 4.82（10,045 则评论）</span><span class="en">Google 4.7 (2,019) · Naver 4.82 (10,045 reviews)</span></div>
@@ -1035,7 +1138,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-daol">
 <div class="eh"><span class="et"><span class="cn">明洞 · 炭火烤肉</span><span class="en">Myeongdong · charcoal barbecue</span></span><span class="ed">4.8</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">Daol 炭火烤肉</span><span class="en">Daol Charcoal Grill</span></h3>
 <div class="orig">다올 숯불구이</div>
 <div class="rate"><span class="cn">Google 4.8（1,188 则）· Naver 4.95（1,349 则评论）</span><span class="en">Google 4.8 (1,188) · Naver 4.95 (1,349 reviews)</span></div>
@@ -1055,7 +1158,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-yoonseul">
 <div class="eh"><span class="et"><span class="cn">明洞 · 炭火烤肉</span><span class="en">Myeongdong · charcoal barbecue</span></span><span class="ed">4.8</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">Yoonseul 炭火烤肉</span><span class="en">Yoonseul Charcoal Grill</span></h3>
 <div class="orig">윤슬 숯불구이</div>
 <div class="rate"><span class="cn">Google 4.8（421 则）· Naver 4.94（1,019 则评论）</span><span class="en">Google 4.8 (421) · Naver 4.94 (1,019 reviews)</span></div>
@@ -1075,7 +1178,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-sukseongdo">
 <div class="eh"><span class="et"><span class="cn">乙支路 · 熟成猪肉</span><span class="en">Euljiro · aged pork</span></span><span class="ed">4.9</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">Sukseongdo 乙支路</span><span class="en">Sukseongdo Euljiro</span></h3>
 <div class="orig">숙성도 을지로</div>
 <div class="rate"><span class="cn">Google 4.9（840 则）· Naver 未显示星级（1,696 则评论）</span><span class="en">Google 4.9 (840) · Naver rating not shown (1,696 reviews)</span></div>
@@ -1095,7 +1198,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-geumdwaeji">
 <div class="eh"><span class="et"><span class="cn">多山路 · 猪肉烤肉</span><span class="en">Dasan-ro · pork barbecue</span></span><span class="ed">4.3</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-no-beef="true">
 <h3><span class="cn">金猪食堂</span><span class="en">Geumdwaeji Sikdang</span></h3>
 <div class="orig">금돼지식당</div>
 <div class="rate"><span class="cn">Google 4.3（3,080 则）· Naver 4.4（4,834 则评论）</span><span class="en">Google 4.3 (3,080) · Naver 4.4 (4,834 reviews)</span></div>
@@ -1115,7 +1218,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-jeju">
 <div class="eh"><span class="et"><span class="cn">江南 · 济州黑猪</span><span class="en">Gangnam · Jeju black pork</span></span><span class="ed">4.8</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-no-beef="true">
 <h3><span class="cn">Jeju Rooftop Black BBQ</span><span class="en">Jeju Rooftop Black BBQ</span></h3>
 <div class="orig">제주옥탑</div>
 <div class="rate"><span class="cn">Google 4.8（753 则）· Naver 4.88（803 则评论）</span><span class="en">Google 4.8 (753) · Naver 4.88 (803 reviews)</span></div>
@@ -1135,7 +1238,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-sancheong">
 <div class="eh"><span class="et"><span class="cn">乙支路 · 炭火猪肉</span><span class="en">Euljiro · charcoal pork</span></span><span class="ed">4.6</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">山清炭火花园 乙支路本店</span><span class="en">Sancheong Charcoal Garden Euljiro Main</span></h3>
 <div class="orig">산청숯불가든 을지로</div>
 <div class="rate"><span class="cn">Google 4.6（804 则）· Naver 未显示星级（5,105 则评论）</span><span class="en">Google 4.6 (804) · Naver rating not shown (5,105 reviews)</span></div>
@@ -1155,7 +1258,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-namyeongdon">
 <div class="eh"><span class="et"><span class="cn">龙山 · 炭火猪肉</span><span class="en">Yongsan · charcoal pork</span></span><span class="ed">4.5</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-no-beef="true">
 <h3><span class="cn">南营豚 龙山</span><span class="en">Namyeongdon Yongsan</span></h3>
 <div class="orig">남영돈</div>
 <div class="rate"><span class="cn">Google 4.5（817 则）· Naver 未显示星级（2,797 则评论）</span><span class="en">Google 4.5 (817) · Naver rating not shown (2,797 reviews)</span></div>
@@ -1175,7 +1278,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-yuktong">
 <div class="eh"><span class="et"><span class="cn">明洞 · 熟成黑猪</span><span class="en">Myeongdong · aged black pork</span></span><span class="ed">4.3</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">肉统领 明洞本店</span><span class="en">Yuktongryeong Myeongdong Main</span></h3>
 <div class="orig">육통령 명동본점</div>
 <div class="rate"><span class="cn">Google 4.3（1,095 则）· Naver 未显示星级（2,721 则评论）</span><span class="en">Google 4.3 (1,095) · Naver rating not shown (2,721 reviews)</span></div>
@@ -1195,7 +1298,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-dutum">
 <div class="eh"><span class="et"><span class="cn">中林路 · 熟成五花</span><span class="en">Jungnim-ro · aged pork belly</span></span><span class="ed">4.4</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-no-beef="true">
 <h3><span class="cn">Dutum 中林路</span><span class="en">Dutum Jungnim-ro</span></h3>
 <div class="orig">두툼</div>
 <div class="rate"><span class="cn">Google 4.4（843 则）· Naver 4.57（1,570 则评论）</span><span class="en">Google 4.4 (843) · Naver 4.57 (1,570 reviews)</span></div>
@@ -1215,7 +1318,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-matchandeul">
 <div class="eh"><span class="et"><span class="cn">钟路 · 盐烤猪肉</span><span class="en">Jongno · salt-grilled pork</span></span><span class="ed">4.4</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">美餐田粗盐烤肉 钟路店</span><span class="en">Matchandeul Salt Barbecue Jongno</span></h3>
 <div class="orig">맛찬들왕소금구이 종로점</div>
 <div class="rate"><span class="cn">Google 4.4（21 则）· Naver 4.54（1,502 则评论）</span><span class="en">Google 4.4 (21) · Naver 4.54 (1,502 reviews)</span></div>
@@ -1235,7 +1338,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-dookupsam">
 <div class="eh"><span class="et"><span class="cn">明洞 · 熟成厚五花</span><span class="en">Myeongdong · thick aged pork belly</span></span><span class="ed">4.8</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">Dookupsam 明洞直营店</span><span class="en">Dookupsam Myeongdong</span></h3>
 <div class="orig">두껍삼 명동직영점</div>
 <div class="rate"><span class="cn">Google 4.8（569 则）· Naver 未显示星级（611 则评论）</span><span class="en">Google 4.8 (569) · Naver rating not shown (611 reviews)</span></div>
@@ -1257,7 +1360,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-tawa">
 <div class="eh"><span class="et"><span class="cn">市厅 · 鳗鱼饭</span><span class="en">City Hall · eel rice</span></span><span class="ed">4.9</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="closed" data-near="true" data-no-beef="true">
 <h3><span class="cn">TAWA 鳗鱼饭 · 市厅</span><span class="en">TAWA Eel Rice · City Hall</span></h3>
 <div class="orig">타와 시청점</div>
 <div class="rate"><span class="cn">Google 4.9（160 则）· Naver 未显示星级（530 则评论）</span><span class="en">Google 4.9 (160) · Naver rating not shown (530 reviews)</span></div>
@@ -1277,7 +1380,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-saikabo">
 <div class="eh"><span class="et"><span class="cn">清潭 · 日式料理</span><span class="en">Cheongdam · Japanese cuisine</span></span><span class="ed">4.3</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="closed">
 <h3><span class="cn">Tokyo Saikabo</span><span class="en">Tokyo Saikabo</span></h3>
 <div class="orig">도쿄사이카보 청담</div>
 <div class="rate"><span class="cn">Google 4.3（225 则）· Naver 4.46（610 则评论）</span><span class="en">Google 4.3 (225) · Naver 4.46 (610 reviews)</span></div>
@@ -1297,7 +1400,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-tamai">
 <div class="eh"><span class="et"><span class="cn">光化门 · 星鳗饭</span><span class="en">Gwanghwamun · conger eel</span></span><span class="ed">4.4</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="closed" data-near="true" data-no-beef="true">
 <h3><span class="cn">Nihonbashi Tamai 光化门</span><span class="en">Nihonbashi Tamai Gwanghwamun</span></h3>
 <div class="orig">니혼바시 타마이 광화문</div>
 <div class="rate"><span class="cn">Google 4.4（7 则）· Naver 4.89（154 则评论）</span><span class="en">Google 4.4 (7) · Naver 4.89 (154 reviews)</span></div>
@@ -1317,7 +1420,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-hamru">
 <div class="eh"><span class="et"><span class="cn">钟阁 · 鳗鱼饭</span><span class="en">Jonggak · eel rice</span></span><span class="ed">4.3</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="closed" data-near="true" data-no-beef="true">
 <h3><span class="cn">Hamru 钟阁店</span><span class="en">Hamru Jonggak</span></h3>
 <div class="orig">함루 종각점</div>
 <div class="rate"><span class="cn">Google 4.3（7 则）· Naver 未显示星级（152 则评论）</span><span class="en">Google 4.3 (7) · Naver rating not shown (152 reviews)</span></div>
@@ -1337,7 +1440,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-teien">
 <div class="eh"><span class="et"><span class="cn">光化门 · 日式料理</span><span class="en">Gwanghwamun · Japanese</span></span><span class="ed">4.4</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="closed" data-no-beef="true">
 <h3><span class="cn">Teien 光化门</span><span class="en">Teien Gwanghwamun</span></h3>
 <div class="orig">테이엔</div>
 <div class="rate"><span class="cn">Google 4.4（109 则）· Naver 4.41（352 则评论）</span><span class="en">Google 4.4 (109) · Naver 4.41 (352 reviews)</span></div>
@@ -1357,7 +1460,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-namu">
 <div class="eh"><span class="et"><span class="cn">市厅 · 居酒屋</span><span class="en">City Hall · izakaya</span></span><span class="ed">4.5</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="late" data-near="true" data-no-beef="true">
 <h3><span class="cn">Namu 居酒屋 市厅店</span><span class="en">Namu Izakaya City Hall</span></h3>
 <div class="orig">이자카야나무 시청점</div>
 <div class="rate"><span class="cn">Google 4.5（238 则）· Naver 4.85（1,793 则评论）</span><span class="en">Google 4.5 (238) · Naver 4.85 (1,793 reviews)</span></div>
@@ -1377,7 +1480,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-dandan">
 <div class="eh"><span class="et"><span class="cn">汝矣岛 · 居酒屋</span><span class="en">Yeouido · izakaya</span></span><span class="ed">4.8</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="late" data-no-beef="true">
 <h3><span class="cn">Sakaba Dandan 汝矣岛</span><span class="en">Sakaba Dandan Yeouido</span></h3>
 <div class="orig">사카바 단단 여의도점</div>
 <div class="rate"><span class="cn">Google 4.8（62 则）· Naver 4.91（1,691 则评论）</span><span class="en">Google 4.8 (62) · Naver 4.91 (1,691 reviews)</span></div>
@@ -1397,7 +1500,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-hikarimono">
 <div class="eh"><span class="et"><span class="cn">钟路 · 居酒屋</span><span class="en">Jongno · izakaya</span></span><span class="ed">4.8</span></div>
-<div class="eb">
+<div class="eb" data-lunch="all" data-sunday="open" data-near="true" data-no-beef="true">
 <h3><span class="cn">Hikarimono 钟路 Gran Seoul</span><span class="en">Hikarimono Jongno Gran Seoul</span></h3>
 <div class="orig">히카리모노 스타필드 애비뉴 그랑서울점</div>
 <div class="rate"><span class="cn">Google 4.8（68 则）· Naver 未显示星级（168 则评论）</span><span class="en">Google 4.8 (68) · Naver rating not shown (168 reviews)</span></div>
@@ -1417,7 +1520,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="evt" id="food-hibari">
 <div class="eh"><span class="et"><span class="cn">市厅 · 烤鸡串</span><span class="en">City Hall · yakitori</span></span><span class="ed">4.3</span></div>
-<div class="eb">
+<div class="eb" data-lunch="weekdays" data-sunday="closed" data-near="true" data-no-beef="true">
 <h3><span class="cn">Hibari 烤鸡串 市厅</span><span class="en">Hibari Yakitori City Hall</span></h3>
 <div class="orig">히바리</div>
 <div class="rate"><span class="cn">Google 4.3（237 则）· Naver 未显示星级（761 则评论）</span><span class="en">Google 4.3 (237) · Naver rating not shown (761 reviews)</span></div>
@@ -1435,8 +1538,10 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
+<details class="trip-details" id="dining-closed" hidden><summary><span class="cn">当天不适用的餐厅</span><span class="en">Restaurants unavailable at this time</span></summary></details>
 </section>
 <!-- ===== FUN ===== -->
+<section id="more" class="trip-more"><div class="sec-head"><h2><span class="cn">更多</span><span class="en">More</span></h2></div><div class="trip-shortcuts"><a class="quick-link" href="#fun"><span class="cn">小孩玩乐</span><span class="en">Kids</span></a><a class="quick-link" href="#events"><span class="cn">行程期间活动</span><span class="en">Events</span></a><a class="quick-link" href="#info"><span class="cn">实用资讯</span><span class="en">Practical info</span></a><a class="quick-link" href="#precheck"><span class="cn">出发前确认</span><span class="en">Before departure</span></a><a class="quick-link" href="#flights"><span class="cn">航班</span><span class="en">Flights</span></a><a class="quick-link" href="#hotel"><span class="cn">住宿</span><span class="en">Hotel</span></a></div><div class="sub"><div class="agency"><span class="cn">行程由旅行社（Alan Travel 私人团 “Seoul White Winter Dream”）接送安排</span><span class="en">Transfers and touring arranged by the travel agency (Alan Travel private group “Seoul White Winter Dream”)</span></div></div></section>
 <section id="fun">
 <div class="sec-head"><span class="no">05</span><h2><span class="cn">小孩玩乐</span><span class="en">Fun for the Kids</span></h2><span class="rule"></span></div>
 <div class="note amber"><span class="cn">这是给 10 岁和 13 岁两位小朋友备选的玩乐，冬天全部选室内的。电玩城和夹娃娃排在最前面，后面是体感运动、VR、冒险乐园、水族馆、科学馆和展览。仅供参考，去不去由你们决定。每张卡写了离酒店多远、哪天顺路。营业时间取自 Naver 地图（Naver 没有收录的地方注明了来源是 Google），每张卡有 Google 地图和 Naver 地图两个按钮；票价为公开的参考价。</span><span class="en">Options for the two children, aged 10 and 13. Everything is indoors for the winter: arcades and claw machines come first, followed by motion sports, VR, an adventure park, aquariums, a science museum and shows. They are suggestions only, and it is up to you whether to go. Each card says how far it is from the hotel and which day it fits. Opening hours follow Naver Map (places Naver does not list say that the source is Google), and each card has a Google Maps and a Naver Map button; prices are published reference rates.</span>
@@ -2141,46 +2246,6 @@ window.addEventListener('storage', e => {
   if (e.key === 'siteLangUser' && e.newValue) applyLang(e.newValue === 'en' ? 'en' : 'cn');
 });
 
-(function markToday() {
-  const now = new Date();
-  const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
-  const todayStr = y + '-' + m + '-' + d;
-  document.querySelectorAll('.day[data-date]').forEach(el => {
-    if (el.dataset.date === todayStr) el.classList.add('today');
-  });
-  document.querySelectorAll('.daystrip a[data-date]').forEach(el => {
-    if (el.dataset.date === todayStr) el.classList.add('today-chip');
-  });
-})();
-
-(function navSetup() {
-  const strip = document.getElementById('daystrip');
-  const links = Array.from(strip.querySelectorAll('a[href^="#"]'));
-  const offset = () => document.querySelector('.topbar').offsetHeight + strip.offsetHeight + 8;
-  links.forEach(a => {
-    a.addEventListener('click', function (e) {
-      const target = document.querySelector(this.getAttribute('href'));
-      if (!target) return;
-      e.preventDefault();
-      const top = target.getBoundingClientRect().top + window.pageYOffset - offset();
-      window.scrollTo({ top: top, behavior: 'smooth' });
-    });
-  });
-  const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-  function setActive() {
-    const pos = window.pageYOffset + offset() + 4;
-    let current = null;
-    targets.forEach(t => { if (t.offsetTop <= pos) current = t; });
-    links.forEach(a => {
-      const on = current && a.getAttribute('href') === '#' + current.id;
-      a.classList.toggle('active', !!on);
-      if (on) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    });
-  }
-  window.addEventListener('scroll', setActive, { passive: true });
-  setActive();
-})();
-
 let lbImgs = [], lbIdx = 0;
 function lbOpen(imgs, idx) {
   lbImgs = imgs; lbIdx = idx;
@@ -2286,36 +2351,184 @@ function lbNav(dir) {
   });
 })();
 
-/* 正文里的页内链接（「见餐厅列表」之类）：跟顶部目录一样扣掉吸顶栏高度再平滑滚动，目标标题不会被挡住。 */
-(function inPageLinks() {
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a || a.closest('#daystrip')) return;
-    var id = a.getAttribute('href');
-    if (id.length < 2) return;
-    var target = document.getElementById(id.slice(1));
-    if (!target) return;
-    e.preventDefault();
-    var bars = document.querySelector('.topbar').offsetHeight + document.getElementById('daystrip').offsetHeight + 8;
-    window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - bars, behavior: 'smooth' });
-    if (history.replaceState) history.replaceState(null, '', id);
-  });
-})();
+/* 首尔手册：日期、待确认资料与 12:30 午餐筛选 */
+(function tripViews() {
+  const days = [...document.querySelectorAll('.day[data-date]')];
+  const dateLinks = [...document.querySelectorAll('#daystrip a')];
+  const tabLinks = [...document.querySelectorAll('.trip-tabs a')];
+  const lunchDates = days.filter(day => day.dataset.date >= '2027-01-03');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+  const todayDay = days.find(day => day.dataset.date === today);
+  const lunchDate = document.getElementById('lunch-date');
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  const result = document.getElementById('dining-result');
+  const food = document.getElementById('food');
+  const groups = [...food.querySelectorAll('.grp')];
+  const dailyChoices = document.querySelector('[data-filter="daily"]');
+  const closed = document.getElementById('dining-closed');
+  const activeCards = [...food.querySelectorAll('.eb[data-lunch]')].map(body => body.closest('.evt'));
+  const slots = new Map(activeCards.map(card => {
+    const slot = document.createComment(card.id);
+    card.after(slot);
+    return [card, slot];
+  }));
+  const statuses = new Map(activeCards.map(card => {
+    const status = document.createElement('p');
+    status.className = 'lunch-status';
+    card.querySelector('.rate').after(status);
+    return [card, status];
+  }));
 
-/* 行程当天打开手册，直接跳到今天那一张卡片（不在行程日期内就不动）。 */
-(function jumpToToday() {
-  var el = document.querySelector('.day.today');
-  if (!el) return;
-  // 等网页字体载入完再滚：字体替换会让版面重排，先滚的话会停在半路。
-  // 不用 scrollIntoView／scroll-margin：改成跟顶部目录同一个算法，扣掉吸顶栏高度，标题才不会被挡住。
-  var go = function () {
-    requestAnimationFrame(function () {
-      var bars = document.querySelector('.topbar').offsetHeight + document.getElementById('daystrip').offsetHeight + 8;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - bars, behavior: 'smooth' });
+  function bilingual(el, cn, en) {
+    const localized = [cn, en].map((value, index) => {
+      const span = document.createElement('span');
+      span.className = index === 0 ? 'cn' : 'en';
+      span.textContent = value;
+      return span;
+    });
+    el.replaceChildren(...localized);
+  }
+
+  function selectDay(day) {
+    days.forEach(candidate => { candidate.hidden = candidate !== day; });
+    dateLinks.forEach(link => {
+      if (link.hash === '#' + day.id) link.setAttribute('aria-current', 'date');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function updateDining() {
+    const selected = new Set(filters.filter(filter => filter.getAttribute('aria-pressed') === 'true').map(filter => filter.dataset.filter));
+    const day = days.find(candidate => candidate.dataset.date === lunchDate.value);
+    const choices = new Set([...day.querySelectorAll('.dayfoot .cn a[href^="#food-"]')]
+      .map(link => link.hash.slice(1)));
+    dailyChoices.hidden = !choices.size;
+    if (!choices.size) dailyChoices.setAttribute('aria-pressed', 'false');
+    let availableCount = 0;
+    let unavailableCount = 0;
+    activeCards.forEach(card => {
+      const { lunch, near, noBeef, group, sunday } = card.querySelector('.eb').dataset;
+      const unavailable = lunch === 'weekdays' && lunchDate.value === '2027-01-03';
+      const status = statuses.get(card);
+      status.classList.toggle('unavailable', unavailable);
+      if (unavailable && sunday === 'closed') bilingual(status, '周日公休', 'Closed on Sunday');
+      else if (unavailable) bilingual(status, '12:30 尚未营业', 'Not yet open at 12:30');
+      else bilingual(status, '12:30 营业', 'Open at 12:30');
+      card.hidden = (choices.size && selected.has('daily') && !choices.has(card.id)) ||
+        (selected.has('near') && near !== 'true') ||
+        (selected.has('noBeef') && noBeef !== 'true') ||
+        (selected.has('group') && group !== 'true');
+      if (unavailable && selected.has('open')) {
+        if (card.parentElement !== closed) closed.append(card);
+      } else if (card.previousSibling !== slots.get(card)) {
+        slots.get(card).after(card);
+      }
+      if (!card.hidden) {
+        if (unavailable) unavailableCount += 1;
+        else availableCount += 1;
+      }
+    });
+    groups.forEach(group => {
+      let next = group.nextElementSibling;
+      while (next && next.matches('.evt[hidden]')) next = next.nextElementSibling;
+      group.hidden = !next || !next.matches('.evt');
+    });
+    closed.hidden = !selected.has('open') || !unavailableCount;
+    bilingual(result, availableCount + ' 家符合所选条件并在午餐时段营业',
+      availableCount + (availableCount === 1 ? ' matching restaurant is' : ' matching restaurants are') + ' open at lunch');
+  }
+
+  function activate(target) {
+    const day = target.closest('.day');
+    if (day) selectDay(day);
+    const card = target.closest('#food .evt');
+    if (card && card.hidden) {
+      filters.filter(filter => filter.dataset.filter !== 'open').forEach(filter => filter.setAttribute('aria-pressed', 'false'));
+      updateDining();
+    }
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
+    const category = target.closest('#itinerary') ? '#itinerary' :
+      target.closest('#food') ? '#food' : target.closest('#overview') ? '#overview' : '#more';
+    tabLinks.forEach(link => {
+      if (link.hash === category) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  lunchDates.forEach(day => {
+    const option = document.createElement('option');
+    option.value = day.dataset.date;
+    option.textContent = '01/' + day.dataset.date.slice(-2);
+    lunchDate.append(option);
+  });
+  if (lunchDates.includes(todayDay)) lunchDate.value = today;
+  lunchDate.addEventListener('change', updateDining);
+  filters.forEach(filter => filter.addEventListener('click', function () {
+    this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') !== 'true');
+    updateDining();
+  }));
+  document.getElementById('dining-controls').hidden = false;
+  updateDining();
+
+  if (todayDay) {
+    todayDay.classList.add('today');
+    dateLinks.find(link => link.hash === '#' + todayDay.id).classList.add('today-chip');
+  }
+  selectDay(todayDay || days[0]);
+
+  function followHash() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) {
+      if (!location.hash) {
+        activate(document.getElementById('overview'));
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+    activate(target);
+    target.scrollIntoView({ block: 'start' });
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    if (link.dataset.mealDate) {
+      lunchDate.value = link.dataset.mealDate;
+      dailyChoices.setAttribute('aria-pressed', 'true');
+      updateDining();
+    }
+    activate(target);
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    target.scrollIntoView({ block: 'start' });
+  });
+  window.addEventListener('hashchange', followHash);
+  if (location.hash) followHash();
+  else if (todayDay) {
+    activate(todayDay);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      if (!location.hash) todayDay.scrollIntoView({ block: 'start' });
+    });
+  } else activate(document.getElementById('overview'));
+
+  /* 普通滑动时，底栏跟随看到的章节。 */
+  const sections = [...document.querySelectorAll('.wrap > section')];
+  const syncTab = () => {
+    const current = sections.findLast(section => section.getBoundingClientRect().top <= 130);
+    if (!current) return;
+    const tab = ['overview', 'itinerary', 'food'].includes(current.id) ? '#' + current.id : '#more';
+    tabLinks.forEach(link => {
+      if (link.hash === tab) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
   };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go, go);
+  window.addEventListener('scroll', syncTab, { passive: true });
 })();
+
 // 按下发亮：pointerdown 挂 data-tapped、放开后再留 0.45 秒（光靠 :active，手指一点就放几乎看不到；iOS 也要有 touch 监听 :active 才生效）
 (function tapGlow() {
   const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
