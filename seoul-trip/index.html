@@ -482,6 +482,71 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 #food .chip.book { background: var(--navy); color: var(--gold2); padding: 1px 10px; margin-right: 8px; letter-spacing: .12em; font-weight: 500; }
 #food .chip + .chip.book { border-left: 0; }
 #food .chip.book + .chip { border-left: 0; padding-left: 2px; }
+
+/* ===== 总览块＋手机底部导航＋餐厅午餐筛选（2026-12-04 用户选方案 A：保留现有韩式风格，只加这三个功能）===== */
+/* 总览：方角、金线、与「出发前要确认」同宽；不用红色（红只给真正的提醒） */
+#overview { padding-bottom: 0; }
+.ov-box { margin-bottom: 18px; padding: 14px 16px 6px; background: #fff; border: 1px solid var(--hair); border-top: 1px solid var(--gold); }
+.ov-k { display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: .24em; color: var(--navy); }
+.ov-k .en { font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+.ov-k .ov-n { margin-left: auto; min-width: 22px; padding: 0 6px; border: 1px solid var(--gold); text-align: center; font-family: var(--latin); font-size: 13px; letter-spacing: 0; line-height: 20px; color: var(--gold-ink); }
+.ov-pend { list-style: none; counter-reset: ov; }
+.ov-pend li { counter-increment: ov; border-top: 1px solid var(--hair); }
+.ov-pend a { position: relative; display: block; padding: 10px 24px 10px 26px; font-size: 12.5px; line-height: 1.6; color: var(--ink2); text-decoration: none; }
+.ov-pend a::before { content: counter(ov); position: absolute; left: 0; top: 10px; width: 18px; height: 18px; line-height: 16px; text-align: center; border: 1px solid var(--gold); color: var(--gold-ink); font-family: var(--latin); font-size: 12px; font-weight: 600; }
+.ov-pend a::after, .ov-day::after { content: "›"; position: absolute; right: 4px; top: 50%; transform: translateY(-52%); font-family: var(--latin); font-size: 20px; color: var(--gold); }
+.ov-days { display: block; }
+.ov-day { position: relative; display: grid; grid-template-columns: 2.2em 5.4em 1fr; gap: 0 8px; align-items: baseline; padding: 9px 22px 9px 10px; border-top: 1px solid var(--hair); border-left: 3px solid var(--line, var(--gold)); text-decoration: none; color: var(--ink2); font-size: 12.5px; line-height: 1.55; }
+.ov-day:first-child { margin-top: 0; }
+.ov-day:nth-child(1), .ov-day:nth-child(2) { --line: var(--l1); } .ov-day:nth-child(3) { --line: var(--l2); } .ov-day:nth-child(4) { --line: var(--l3); }
+.ov-day:nth-child(5) { --line: var(--l4); } .ov-day:nth-child(6) { --line: var(--l5); } .ov-day:nth-child(7) { --line: var(--l6); }
+.ov-day .ov-dn { font-family: var(--latin); font-size: 14px; font-weight: 600; letter-spacing: .06em; color: var(--line); }
+.ov-day .ov-dd { color: var(--muted); font-size: 12px; white-space: nowrap; }
+body.lang-en .ov-day .ov-dd { font-family: var(--latin); font-size: 13px; }
+.ov-day .ov-dt { color: var(--navy); font-weight: 500; }
+.ov-day.today { background: var(--paper); }
+.ov-day.today .ov-dn::after { content: " ·今天"; font-family: var(--serif); font-size: 10.5px; letter-spacing: 0; color: var(--gold-ink); }
+body.lang-en .ov-day.today .ov-dn::after { content: " · TODAY"; font-family: var(--latin); }
+.ov-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 2px; }
+.ov-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; background: var(--navy); color: var(--gold2); border: 1px solid var(--gold); border-radius: 0; text-decoration: none; font-family: var(--serif); font-size: 13px; letter-spacing: .24em; }
+.ov-btn .en { font-family: var(--latin); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+.ov-btn:active, .ov-btn[data-tapped], .ov-day:active, .ov-day[data-tapped], .ov-pend a:active, .ov-pend a[data-tapped] { background: rgba(var(--gold-rgb), .35); outline: none; }
+.ov-btn:focus-visible, .ov-day:focus-visible, .ov-pend a:focus-visible, .botnav a:focus-visible, .lf-pill:focus-visible, .lf-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+#precheck { scroll-margin-top: 0; }
+
+/* 手机底部固定导航：靛蓝底、金字、顶上一道金线；留出 iPhone 底部横条的安全区 */
+.botnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 280; display: flex; background: var(--navy); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
+.botnav a { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: 6px 2px 5px; color: rgba(216,196,154,.72); text-decoration: none; -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); }
+.botnav a svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.botnav a .bn-l { font-family: var(--serif); font-size: 11px; letter-spacing: .14em; line-height: 1.2; margin-right: -.14em; }
+body.lang-en .botnav a .bn-l { font-family: var(--latin); font-size: 11.5px; letter-spacing: .03em; margin-right: 0; text-transform: uppercase; }
+.botnav a::before { content: ""; position: absolute; left: 22%; right: 22%; top: -1px; height: 2px; background: var(--gold2); transform: scaleX(0); transition: transform .2s; }
+.botnav a.active { color: #f6efdf; }
+.botnav a.active::before { transform: scaleX(1); }
+.botnav a:active, .botnav a[data-tapped] { background: rgba(var(--gold-rgb), .45); color: #fff; }
+@media (max-width: 899px) {
+  body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) { .botnav { display: none; } }
+@media print { .botnav, .lf { display: none !important; } body { padding-bottom: 0 !important; } }
+
+/* 餐厅午餐筛选：方角卡片，选中＝靛蓝底金字 */
+.lf { margin: 4px 0 8px; padding: 14px 14px 12px; background: #fff; border: 1px solid var(--hair); border-top: 1px solid var(--gold); }
+.lf-h { font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: .24em; color: var(--navy); margin-bottom: 8px; }
+.lf-h .en { font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+.lf-row { display: grid; grid-template-columns: 3em 1fr; gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--hair); }
+.lf-k { padding-top: 9px; font-size: 11px; letter-spacing: .2em; color: var(--gold-ink); }
+body.lang-en .lf-k { font-family: var(--latin); font-size: 12px; letter-spacing: .08em; }
+.lf-days, .lf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lf-pill, .lf-chip { min-height: 40px; padding: 4px 11px; font: inherit; font-size: 12.5px; color: var(--navy); background: #fff; border: 1px solid var(--hair); border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); }
+body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-size: 14px; letter-spacing: .02em; }
+.lf-pill[aria-pressed="true"], .lf-chip[aria-pressed="true"] { background: var(--navy); color: var(--gold2); border-color: var(--navy); box-shadow: inset 0 -2px 0 var(--gold); }
+.lf-chip[aria-pressed="true"]::before { content: "✓ "; }
+.lf-count { margin-top: 4px; padding: 10px 0 2px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--ink2); }
+.lf-count .lf-n { font-family: var(--latin); font-size: 22px; font-weight: 600; color: var(--navy); margin-right: 2px; }
+.lf-note { margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.7; }
+.lf-off { display: none !important; }
 </style>
 </head>
 <body>
@@ -521,14 +586,43 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 </div>
+<!-- OVERVIEW -->
+<section id="overview">
+<div class="sec-head"><span class="no">00</span><h2><span class="cn">总览</span><span class="en">Overview</span></h2><span class="rule"></span></div>
+<div class="ov-box" id="ovPending">
+<div class="ov-k"><span class="cn">待确认</span><span class="en">To confirm</span><span class="ov-n">4</span></div>
+<ol class="ov-pend">
+<li><a class="ov-p" href="#pc-1"><span class="cn">酒店待确认；1/2 晚不在 Westin Josun 的订单内</span><span class="en">Hotel to be confirmed; the night of 2 Jan is not in the Westin Josun booking</span></a></li>
+<li><a class="ov-p" href="#pc-2"><span class="cn">Galaxy Robot Park 1/5（二）没有机器人表演</span><span class="en">No robot shows at Galaxy Robot Park on Tue 5 Jan</span></a></li>
+<li><a class="ov-p" href="#pc-3"><span class="cn">入境：K-ETA、电子入境卡与签证</span><span class="en">Entry: K-ETA, the e-Arrival card and visas</span></a></li>
+<li><a class="ov-p" href="#pc-4"><span class="cn">Sports Monster 的身高规定</span><span class="en">Height rule at Sports Monster</span></a></li>
+</ol>
+</div>
+<div class="ov-box" id="ovDays">
+<div class="ov-k"><span class="cn">7 天一览</span><span class="en">7 days at a glance</span></div>
+<div class="ov-days">
+<a class="ov-day" data-date="2027-01-02" href="#day00"><span class="ov-dn">D0</span><span class="ov-dd"><span class="cn">1/2（六）</span><span class="en">Sat 2 Jan</span></span><span class="ov-dt"><span class="cn">出发 · 金边 → 香港 → 首尔</span><span class="en">Depart · Phnom Penh → Hong Kong → Seoul</span></span></a>
+<a class="ov-day" data-date="2027-01-03" href="#day01"><span class="ov-dn">D1</span><span class="ov-dd"><span class="cn">1/3（日）</span><span class="en">Sun 3 Jan</span></span><span class="ov-dt"><span class="cn">抵达首尔 · 休息</span><span class="en">Arrive in Seoul · rest</span></span></a>
+<a class="ov-day" data-date="2027-01-04" href="#day02"><span class="ov-dn">D2</span><span class="ov-dd"><span class="cn">1/4（一）</span><span class="en">Mon 4 Jan</span></span><span class="ov-dt"><span class="cn">龙仁 · 爱宝乐园 → 水原</span><span class="en">Yongin Everland → Suwon</span></span></a>
+<a class="ov-day" data-date="2027-01-05" href="#day03"><span class="ov-dn">D3</span><span class="ov-dd"><span class="cn">1/5（二）</span><span class="en">Tue 5 Jan</span></span><span class="ov-dt"><span class="cn">草莓采摘 · 回首尔</span><span class="en">Strawberry picking · back to Seoul</span></span></a>
+<a class="ov-day" data-date="2027-01-06" href="#day04"><span class="ov-dn">D4</span><span class="ov-dd"><span class="cn">1/6（三）</span><span class="en">Wed 6 Jan</span></span><span class="ov-dt"><span class="cn">高阳 → 弘大 → 明洞</span><span class="en">Goyang → Hongdae → Myeongdong</span></span></a>
+<a class="ov-day" data-date="2027-01-07" href="#day05"><span class="ov-dn">D5</span><span class="ov-dd"><span class="cn">1/7（四）</span><span class="en">Thu 7 Jan</span></span><span class="ov-dt"><span class="cn">汝矣岛</span><span class="en">Yeouido</span></span></a>
+<a class="ov-day" data-date="2027-01-08" href="#day06"><span class="ov-dn">D6</span><span class="ov-dd"><span class="cn">1/8（五）</span><span class="en">Fri 8 Jan</span></span><span class="ov-dt"><span class="cn">退房 · 回家</span><span class="en">Check-out · fly home</span></span></a>
+</div>
+</div>
+<div class="ov-go">
+<a class="ov-btn" href="#flights"><span class="cn">航班</span><span class="en">Flights</span></a>
+<a class="ov-btn" href="#hotel"><span class="cn">住宿</span><span class="en">Hotel</span></a>
+</div>
+</section>
 <!-- PRECHECK -->
 <div class="precheck" id="precheck">
 <div class="pc-h"><span class="pc-tag"><span class="cn">留意</span><span class="en">ALERT</span></span><span><span class="cn">出发前要确认</span><span class="en">To confirm before you go</span></span></div>
 <ol>
-<li><span class="cn"><strong>酒店待确认；1/2 晚不在 Westin Josun 的订单内</strong>酒店还没最终确定，下面先按 The Westin Josun 写。CX426 在 1/3（日）凌晨 00:40 抵达仁川，约 02:30 到酒店；而酒店订单是 1/3 15:00 起入住（5 晚，1/3–1/8），凌晨到店的那一晚（1/2 晚）不在订单内。订单注明：如果 18:00 以后才入住，要先通知酒店。</span><span class="en"><strong>Hotel to be confirmed; the night of 2 Jan is not in the Westin Josun booking</strong>The hotel is not final yet; the details below assume The Westin Josun. CX426 lands at Incheon at 00:40 on Sun 3 Jan and you reach the hotel at about 02:30, but the booking starts at 15:00 on 3 Jan (5 nights, 3–8 Jan), so the night of 2 Jan, when you arrive in the small hours, is not covered. The booking states that arrivals after 18:00 must notify the hotel in advance.</span></li>
-<li><span class="cn"><strong>Galaxy Robot Park 1/5（二）没有机器人表演</strong>Naver 地图写的是周一休馆、周二至周五 11:00–21:00、周六和周日 10:00–21:00，并注明机器人竞技场（Robot Arena）的表演只在周五、周六、周日举行。旅行社把它排在 1/5（二），园区开着门，却看不到表演。周日有表演（10:00–21:00 营业，酒店到江东区车程约 40 分钟），手册把它改排在 1/3（日）下午，1/5 改去乐天世界（见 <a href="#day03">D3 备用方案</a>）。</span><span class="en"><strong>No robot shows at Galaxy Robot Park on Tue 5 Jan</strong>Naver Map lists it as closed on Mondays, open 11:00–21:00 from Tuesday to Friday and 10:00–21:00 on Saturday and Sunday, and notes that the Robot Arena shows run only on Friday, Saturday and Sunday. The agency has it on Tue 5 Jan, when the park is open but there are no shows. Shows run on Sundays (open 10:00–21:00; about 40 minutes by car from the hotel to Gangdong), so this handbook moves it to the afternoon of Sun 3 Jan and spend 5 Jan at Lotte World instead (see the <a href="#day03">Day 3 backup plan</a>).</span></li>
-<li><span class="cn"><strong>入境：K-ETA、电子入境卡与签证</strong>成人的 K-ETA 已办好。10 岁和 13 岁的两位小朋友免办：韩国自 2023-07-03 起，17 岁以下、65 岁以上免 K-ETA，年龄按入境当天算（来源：韩国外交部驻外馆公告，<a href="https://overseas.mofa.go.kr/us-chicago-en/brd/m_4830/view.do?seq=761403">overseas.mofa.go.kr</a>）。入境要填 e-Arrival 电子入境卡，小孩由家长代填。柬埔寨护照要另外办签证，不适用 K-ETA（依据：韩国驻柬埔寨大使馆公告）。</span><span class="en"><strong>Entry: K-ETA, the e-Arrival card and visas</strong>The adults’ K-ETAs are done. The two children, aged 10 and 13, do not need one: since 3 July 2023 Korea has exempted anyone aged 17 or under, and 65 or over, from K-ETA, with age counted on the day of entry (source: Korean Ministry of Foreign Affairs notice, <a href="https://overseas.mofa.go.kr/us-chicago-en/brd/m_4830/view.do?seq=761403">overseas.mofa.go.kr</a>). The e-Arrival card is required for entry, and parents fill it in for the children. Cambodian passports need a separate visa, and K-ETA does not apply (per the notice of the Embassy of Korea in Cambodia).</span></li>
-<li><span class="cn"><strong>Sports Monster 的身高规定</strong>高阳 Sports Monster（SMOB）身高 120 cm 以下不能入场（售票网站 timeticket.co.kr 的规定）。两位小朋友 10 岁和 13 岁，一般没问题。</span><span class="en"><strong>Height rule at Sports Monster</strong>Sports Monster (SMOB) in Goyang does not admit anyone under 120 cm (rule on the ticketing site timeticket.co.kr). The two children, aged 10 and 13, should be fine.</span></li>
+<li id="pc-1"><span class="cn"><strong>酒店待确认；1/2 晚不在 Westin Josun 的订单内</strong>酒店还没最终确定，下面先按 The Westin Josun 写。CX426 在 1/3（日）凌晨 00:40 抵达仁川，约 02:30 到酒店；而酒店订单是 1/3 15:00 起入住（5 晚，1/3–1/8），凌晨到店的那一晚（1/2 晚）不在订单内。订单注明：如果 18:00 以后才入住，要先通知酒店。</span><span class="en"><strong>Hotel to be confirmed; the night of 2 Jan is not in the Westin Josun booking</strong>The hotel is not final yet; the details below assume The Westin Josun. CX426 lands at Incheon at 00:40 on Sun 3 Jan and you reach the hotel at about 02:30, but the booking starts at 15:00 on 3 Jan (5 nights, 3–8 Jan), so the night of 2 Jan, when you arrive in the small hours, is not covered. The booking states that arrivals after 18:00 must notify the hotel in advance.</span></li>
+<li id="pc-2"><span class="cn"><strong>Galaxy Robot Park 1/5（二）没有机器人表演</strong>Naver 地图写的是周一休馆、周二至周五 11:00–21:00、周六和周日 10:00–21:00，并注明机器人竞技场（Robot Arena）的表演只在周五、周六、周日举行。旅行社把它排在 1/5（二），园区开着门，却看不到表演。周日有表演（10:00–21:00 营业，酒店到江东区车程约 40 分钟），手册把它改排在 1/3（日）下午，1/5 改去乐天世界（见 <a href="#day03">D3 备用方案</a>）。</span><span class="en"><strong>No robot shows at Galaxy Robot Park on Tue 5 Jan</strong>Naver Map lists it as closed on Mondays, open 11:00–21:00 from Tuesday to Friday and 10:00–21:00 on Saturday and Sunday, and notes that the Robot Arena shows run only on Friday, Saturday and Sunday. The agency has it on Tue 5 Jan, when the park is open but there are no shows. Shows run on Sundays (open 10:00–21:00; about 40 minutes by car from the hotel to Gangdong), so this handbook moves it to the afternoon of Sun 3 Jan and spend 5 Jan at Lotte World instead (see the <a href="#day03">Day 3 backup plan</a>).</span></li>
+<li id="pc-3"><span class="cn"><strong>入境：K-ETA、电子入境卡与签证</strong>成人的 K-ETA 已办好。10 岁和 13 岁的两位小朋友免办：韩国自 2023-07-03 起，17 岁以下、65 岁以上免 K-ETA，年龄按入境当天算（来源：韩国外交部驻外馆公告，<a href="https://overseas.mofa.go.kr/us-chicago-en/brd/m_4830/view.do?seq=761403">overseas.mofa.go.kr</a>）。入境要填 e-Arrival 电子入境卡，小孩由家长代填。柬埔寨护照要另外办签证，不适用 K-ETA（依据：韩国驻柬埔寨大使馆公告）。</span><span class="en"><strong>Entry: K-ETA, the e-Arrival card and visas</strong>The adults’ K-ETAs are done. The two children, aged 10 and 13, do not need one: since 3 July 2023 Korea has exempted anyone aged 17 or under, and 65 or over, from K-ETA, with age counted on the day of entry (source: Korean Ministry of Foreign Affairs notice, <a href="https://overseas.mofa.go.kr/us-chicago-en/brd/m_4830/view.do?seq=761403">overseas.mofa.go.kr</a>). The e-Arrival card is required for entry, and parents fill it in for the children. Cambodian passports need a separate visa, and K-ETA does not apply (per the notice of the Embassy of Korea in Cambodia).</span></li>
+<li id="pc-4"><span class="cn"><strong>Sports Monster 的身高规定</strong>高阳 Sports Monster（SMOB）身高 120 cm 以下不能入场（售票网站 timeticket.co.kr 的规定）。两位小朋友 10 岁和 13 岁，一般没问题。</span><span class="en"><strong>Height rule at Sports Monster</strong>Sports Monster (SMOB) in Goyang does not admit anyone under 120 cm (rule on the ticketing site timeticket.co.kr). The two children, aged 10 and 13, should be fine.</span></li>
 </ol>
 </div>
 <!-- TIP -->
@@ -991,9 +1085,27 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 <div class="sec-head"><span class="no">04</span><h2><span class="cn">餐厅</span><span class="en">Restaurants</span></h2><span class="rule"></span></div>
 <div class="note amber"><span class="cn">本团习惯只吃午餐，以下都是午餐可去的店（1/3–1/7 每家都有午餐时段，个别日子不开的已在卡上标出）。按 Naver 的店家类别分两组：先是韩式烤肉，再是日本料理（含居酒屋、烤鸡串）。人在哪一区，就从附近的店挑。团里有两位不吃牛，所以每张卡都写了这家主要吃哪种肉（猪、鸡、海鲜或混合）；有牛肉的店，也写明了可以改点猪肉、鸡肉或海鲜。营业时间和营业状态取自 Naver 地图，写的是 1/3–1/8 这几天的时段（含午休、最后点餐，周日、周六公休的店已标出）；评分是 Google 的数字。每张卡有 Google 地图、Naver 导航（点一下开 Naver 地图路线）和中文菜单三个按钮。</span><span class="en">The group only eats lunch, so every place below is open for lunch (each one serves lunch on 3–7 Jan; the few days when one does not are marked on its card). They are grouped by the category Naver lists for each place: Korean barbecue, then Japanese (izakaya and yakitori included). Pick whichever is near where you are. Two in the group do not eat beef, so each card names the main meat (pork, chicken, seafood or mixed), and places that serve beef say what pork, chicken or seafood you can order instead. Opening hours and open status follow Naver Map and cover 3–8 Jan, including mid-afternoon breaks, last orders and the weekend closing days; ratings are Google’s. Each card has three buttons: Google Maps, Naver navigation (one tap opens the route in Naver Map) and an English menu.</span>
 </div>
+<div class="lf" id="lunchFilter">
+<div class="lf-h"><span class="cn">午餐筛选</span><span class="en">Lunch finder</span></div>
+<div class="lf-row"><span class="lf-k"><span class="cn">日期</span><span class="en">Date</span></span>
+<div class="lf-days">
+<button type="button" class="lf-pill" data-lf-day="3" aria-pressed="true"><span class="cn">1/3（日）</span><span class="en">Sun 3 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="4" aria-pressed="false"><span class="cn">1/4（一）</span><span class="en">Mon 4 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="5" aria-pressed="false"><span class="cn">1/5（二）</span><span class="en">Tue 5 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="6" aria-pressed="false"><span class="cn">1/6（三）</span><span class="en">Wed 6 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="7" aria-pressed="false"><span class="cn">1/7（四）</span><span class="en">Thu 7 Jan</span></button>
+</div></div>
+<div class="lf-row"><span class="lf-k"><span class="cn">筛选</span><span class="en">Filter</span></span>
+<div class="lf-chips">
+<button type="button" class="lf-chip" data-lf-chip="open" aria-pressed="true"><span class="cn">当天中午有开</span><span class="en">Open at midday that day</span></button>
+<button type="button" class="lf-chip" data-lf-chip="near" aria-pressed="false"><span class="cn">离酒店 1 公里内</span><span class="en">Within 1 km of the hotel</span></button>
+</div></div>
+<div class="lf-count" role="status" aria-live="polite"><span class="cn"><b class="lf-n">22</b> 家符合</span><span class="en"><b class="lf-n">22</b> matching</span></div>
+<div class="lf-note"><span class="cn">距离按暂定酒店 The Westin Josun 计算（直线距离）</span><span class="en">Distances are measured in a straight line from the provisional hotel, The Westin Josun</span></div>
+</div>
 <div class="grp" id="grp-bbq"><span class="cn">韩式烤肉（猪肉为主）（13 家）</span><span class="en">Korean barbecue, mostly pork (13)</span></div>
 
-<div class="evt" id="food-wangbi">
+<div class="evt" id="food-wangbi" data-lunch-days="3,4,5,6,7" data-km="0.4">
 <div class="eh"><span class="et"><span class="cn">明洞 · 韩式烤肉</span><span class="en">Myeongdong · Korean barbecue</span></span><span class="ed">4.7</span></div>
 <div class="eb">
 <h3><span class="cn">王妃家 明洞中央店</span><span class="en">Wangbijib Myeongdong Central</span></h3>
@@ -1013,7 +1125,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-mido">
+<div class="evt" id="food-mido" data-lunch-days="3,4,5,6,7" data-km="0.7">
 <div class="eh"><span class="et"><span class="cn">钟路 · 酱腌排骨</span><span class="en">Jongno · marinated ribs</span></span><span class="ed">4.7</span></div>
 <div class="eb">
 <h3><span class="cn">MidoGalbi</span><span class="en">MidoGalbi</span></h3>
@@ -1033,7 +1145,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-daol">
+<div class="evt" id="food-daol" data-lunch-days="3,4,5,6,7" data-km="0.4">
 <div class="eh"><span class="et"><span class="cn">明洞 · 炭火烤肉</span><span class="en">Myeongdong · charcoal barbecue</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Daol 炭火烤肉</span><span class="en">Daol Charcoal Grill</span></h3>
@@ -1053,7 +1165,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-yoonseul">
+<div class="evt" id="food-yoonseul" data-lunch-days="3,4,5,6,7" data-km="0.5">
 <div class="eh"><span class="et"><span class="cn">明洞 · 炭火烤肉</span><span class="en">Myeongdong · charcoal barbecue</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Yoonseul 炭火烤肉</span><span class="en">Yoonseul Charcoal Grill</span></h3>
@@ -1073,7 +1185,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-sukseongdo">
+<div class="evt" id="food-sukseongdo" data-lunch-days="3,4,5,6,7" data-km="0.8">
 <div class="eh"><span class="et"><span class="cn">乙支路 · 熟成猪肉</span><span class="en">Euljiro · aged pork</span></span><span class="ed">4.9</span></div>
 <div class="eb">
 <h3><span class="cn">Sukseongdo 乙支路</span><span class="en">Sukseongdo Euljiro</span></h3>
@@ -1093,7 +1205,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-geumdwaeji">
+<div class="evt" id="food-geumdwaeji" data-lunch-days="3,4,5,6,7" data-km="2.9">
 <div class="eh"><span class="et"><span class="cn">多山路 · 猪肉烤肉</span><span class="en">Dasan-ro · pork barbecue</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">金猪食堂</span><span class="en">Geumdwaeji Sikdang</span></h3>
@@ -1113,7 +1225,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-jeju">
+<div class="evt" id="food-jeju" data-lunch-days="3,4,5,6,7" data-km="6.5">
 <div class="eh"><span class="et"><span class="cn">江南 · 济州黑猪</span><span class="en">Gangnam · Jeju black pork</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Jeju Rooftop Black BBQ</span><span class="en">Jeju Rooftop Black BBQ</span></h3>
@@ -1133,7 +1245,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-sancheong">
+<div class="evt" id="food-sancheong" data-lunch-days="3,4,5,6,7" data-km="0.9">
 <div class="eh"><span class="et"><span class="cn">乙支路 · 炭火猪肉</span><span class="en">Euljiro · charcoal pork</span></span><span class="ed">4.6</span></div>
 <div class="eb">
 <h3><span class="cn">山清炭火花园 乙支路本店</span><span class="en">Sancheong Charcoal Garden Euljiro Main</span></h3>
@@ -1153,7 +1265,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-namyeongdon">
+<div class="evt" id="food-namyeongdon" data-lunch-days="3,4,5,6,7" data-km="2.5">
 <div class="eh"><span class="et"><span class="cn">龙山 · 炭火猪肉</span><span class="en">Yongsan · charcoal pork</span></span><span class="ed">4.5</span></div>
 <div class="eb">
 <h3><span class="cn">南营豚 龙山</span><span class="en">Namyeongdon Yongsan</span></h3>
@@ -1173,7 +1285,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-yuktong">
+<div class="evt" id="food-yuktong" data-lunch-days="3,4,5,6,7" data-km="0.4">
 <div class="eh"><span class="et"><span class="cn">明洞 · 熟成黑猪</span><span class="en">Myeongdong · aged black pork</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">肉统领 明洞本店</span><span class="en">Yuktongryeong Myeongdong Main</span></h3>
@@ -1193,7 +1305,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-dutum">
+<div class="evt" id="food-dutum" data-lunch-days="3,4,5,6,7" data-km="1.4">
 <div class="eh"><span class="et"><span class="cn">中林路 · 熟成五花</span><span class="en">Jungnim-ro · aged pork belly</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">Dutum 中林路</span><span class="en">Dutum Jungnim-ro</span></h3>
@@ -1213,7 +1325,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-matchandeul">
+<div class="evt" id="food-matchandeul" data-lunch-days="3,4,5,6,7" data-km="0.7">
 <div class="eh"><span class="et"><span class="cn">钟路 · 盐烤猪肉</span><span class="en">Jongno · salt-grilled pork</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">美餐田粗盐烤肉 钟路店</span><span class="en">Matchandeul Salt Barbecue Jongno</span></h3>
@@ -1233,7 +1345,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-dookupsam">
+<div class="evt" id="food-dookupsam" data-lunch-days="3,4,5,6,7" data-km="0.6">
 <div class="eh"><span class="et"><span class="cn">明洞 · 熟成厚五花</span><span class="en">Myeongdong · thick aged pork belly</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Dookupsam 明洞直营店</span><span class="en">Dookupsam Myeongdong</span></h3>
@@ -1255,7 +1367,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 
 <div class="grp" id="grp-jp"><span class="cn">日本料理（9 家）</span><span class="en">Japanese (9)</span></div>
 
-<div class="evt" id="food-tawa">
+<div class="evt" id="food-tawa" data-lunch-days="4,5,6,7" data-km="0.6">
 <div class="eh"><span class="et"><span class="cn">市厅 · 鳗鱼饭</span><span class="en">City Hall · eel rice</span></span><span class="ed">4.9</span></div>
 <div class="eb">
 <h3><span class="cn">TAWA 鳗鱼饭 · 市厅</span><span class="en">TAWA Eel Rice · City Hall</span></h3>
@@ -1275,7 +1387,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-saikabo">
+<div class="evt" id="food-saikabo" data-lunch-days="4,5,6,7" data-km="7.7">
 <div class="eh"><span class="et"><span class="cn">清潭 · 日式料理</span><span class="en">Cheongdam · Japanese cuisine</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">Tokyo Saikabo</span><span class="en">Tokyo Saikabo</span></h3>
@@ -1295,7 +1407,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-tamai">
+<div class="evt" id="food-tamai" data-lunch-days="4,5,6,7" data-km="0.8">
 <div class="eh"><span class="et"><span class="cn">光化门 · 星鳗饭</span><span class="en">Gwanghwamun · conger eel</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">Nihonbashi Tamai 光化门</span><span class="en">Nihonbashi Tamai Gwanghwamun</span></h3>
@@ -1315,7 +1427,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-hamru">
+<div class="evt" id="food-hamru" data-lunch-days="4,5,6,7" data-km="0.5">
 <div class="eh"><span class="et"><span class="cn">钟阁 · 鳗鱼饭</span><span class="en">Jonggak · eel rice</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">Hamru 钟阁店</span><span class="en">Hamru Jonggak</span></h3>
@@ -1335,7 +1447,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-teien">
+<div class="evt" id="food-teien" data-lunch-days="4,5,6,7" data-km="1.2">
 <div class="eh"><span class="et"><span class="cn">光化门 · 日式料理</span><span class="en">Gwanghwamun · Japanese</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">Teien 光化门</span><span class="en">Teien Gwanghwamun</span></h3>
@@ -1355,7 +1467,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-namu">
+<div class="evt" id="food-namu" data-lunch-days="4,5,6,7" data-km="0.3">
 <div class="eh"><span class="et"><span class="cn">市厅 · 居酒屋</span><span class="en">City Hall · izakaya</span></span><span class="ed">4.5</span></div>
 <div class="eb">
 <h3><span class="cn">Namu 居酒屋 市厅店</span><span class="en">Namu Izakaya City Hall</span></h3>
@@ -1375,7 +1487,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-dandan">
+<div class="evt" id="food-dandan" data-lunch-days="4,5,6,7" data-km="6.5">
 <div class="eh"><span class="et"><span class="cn">汝矣岛 · 居酒屋</span><span class="en">Yeouido · izakaya</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Sakaba Dandan 汝矣岛</span><span class="en">Sakaba Dandan Yeouido</span></h3>
@@ -1395,7 +1507,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-hikarimono">
+<div class="evt" id="food-hikarimono" data-lunch-days="3,4,5,6,7" data-km="0.7">
 <div class="eh"><span class="et"><span class="cn">钟路 · 居酒屋</span><span class="en">Jongno · izakaya</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Hikarimono 钟路 Gran Seoul</span><span class="en">Hikarimono Jongno Gran Seoul</span></h3>
@@ -1415,7 +1527,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </div>
 </div>
 
-<div class="evt" id="food-hibari">
+<div class="evt" id="food-hibari" data-lunch-days="4,5,6,7" data-km="0.6">
 <div class="eh"><span class="et"><span class="cn">市厅 · 烤鸡串</span><span class="en">City Hall · yakitori</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">Hibari 烤鸡串 市厅</span><span class="en">Hibari Yakitori City Hall</span></h3>
@@ -2047,6 +2159,13 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 </footer>
 </div>
 
+<nav class="botnav" id="botnav" aria-label="章节导航 / Sections">
+<a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span class="bn-l"><span class="cn">总览</span><span class="en">Overview</span></span></a>
+<a href="#itinerary" data-sec="itinerary"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span class="bn-l"><span class="cn">行程</span><span class="en">Itinerary</span></span></a>
+<a href="#food" data-sec="food"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3v7M9 3v7M12 3v7M6 10h6M9 10v11M18 3c-2.2 1.6-3 4-3 7h3v11"/></svg><span class="bn-l"><span class="cn">餐厅</span><span class="en">Dining</span></span></a>
+<a href="#fun" data-sec="fun"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/></svg><span class="bn-l"><span class="cn">玩乐</span><span class="en">Fun</span></span></a>
+<a href="#info" data-sec="info"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></svg><span class="bn-l"><span class="cn">资讯</span><span class="en">Info</span></span></a>
+</nav>
 <div id="kcFull" class="kcfull" role="dialog" aria-modal="true" aria-label="韩文出示卡 / Korean card" hidden onclick="kcClose()" tabindex="-1">
 <div class="kcf-ko" lang="ko"></div><div class="kcf-mean"></div>
 <div class="kcf-close"><span class="cn">点任意处关闭</span><span class="en">Tap anywhere to close</span></div>
@@ -2302,6 +2421,69 @@ function lbNav(dir) {
   });
 })();
 
+/* 总览里「今天」那一行（行程期间）；跟逐日卡、顶部目录同一个判断。 */
+(function markOverviewToday() {
+  var n = new Date();
+  var t = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  document.querySelectorAll('.ov-day[data-date]').forEach(function (a) { if (a.dataset.date === t) a.classList.add('today'); });
+})();
+
+/* 手机底部导航：滚到哪一章就高亮哪一个（活动区归「玩乐」，航班／住宿归「总览」）；点击由 inPageLinks 平滑滚动并扣掉吸顶栏。 */
+(function botNav() {
+  var nav = document.getElementById('botnav'); if (!nav) return;
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+  var ORDER = [['itinerary', 'itinerary'], ['food', 'food'], ['fun', 'fun'], ['events', 'fun'], ['info', 'info']];
+  function bars() { return document.querySelector('.topbar').offsetHeight + document.getElementById('daystrip').offsetHeight + 8; }
+  function setActive() {
+    var pos = window.pageYOffset + bars() + 4, cur = 'overview';
+    ORDER.forEach(function (p) { var el = document.getElementById(p[0]); if (el && el.offsetTop <= pos) cur = p[1]; });
+    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) cur = 'info';
+    links.forEach(function (a) {
+      var on = a.getAttribute('data-sec') === cur;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', setActive, { passive: true });
+  window.addEventListener('resize', setActive);
+  setActive();
+})();
+
+/* 餐厅午餐筛选：只读每张餐厅卡上的 data-lunch-days（1 月几号中午有开）与 data-km（到酒店直线公里），
+   两项都由 tools/check-seoul-trip.py 对着卡上营业时间与快照坐标核对。不符合的卡加 .lf-off 藏起来（不删 DOM），整组都藏了组标题也藏。 */
+(function lunchFilter() {
+  var box = document.getElementById('lunchFilter'); if (!box) return;
+  var food = document.getElementById('food');
+  var cards = Array.prototype.slice.call(food.querySelectorAll('.evt[data-lunch-days]'));
+  var grps = Array.prototype.slice.call(food.querySelectorAll('.grp'));
+  var pills = Array.prototype.slice.call(box.querySelectorAll('[data-lf-day]'));
+  var chips = Array.prototype.slice.call(box.querySelectorAll('[data-lf-chip]'));
+  var nums = box.querySelectorAll('.lf-n');
+  var day = 3, st = { open: true, near: false };
+  var now = new Date();   // 行程期间按当天日期（手机在金边就是金边时间、到首尔就是首尔时间），否则 1/3
+  if (now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() >= 3 && now.getDate() <= 7) day = now.getDate();
+  function apply() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var ok = (!st.open || c.getAttribute('data-lunch-days').split(',').indexOf(String(day)) >= 0) &&
+               (!st.near || parseFloat(c.getAttribute('data-km')) <= 1);
+      c.classList.toggle('lf-off', !ok);
+      if (ok) n++;
+    });
+    grps.forEach(function (g) {
+      var el = g.nextElementSibling, any = false;
+      while (el && !el.classList.contains('grp')) { if (el.classList.contains('evt') && !el.classList.contains('lf-off')) any = true; el = el.nextElementSibling; }
+      g.classList.toggle('lf-off', !any);
+    });
+    pills.forEach(function (p) { p.setAttribute('aria-pressed', String(+p.getAttribute('data-lf-day') === day)); });
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', String(!!st[c.getAttribute('data-lf-chip')])); });
+    Array.prototype.forEach.call(nums, function (x) { x.textContent = n; });
+  }
+  pills.forEach(function (p) { p.addEventListener('click', function () { day = +p.getAttribute('data-lf-day'); apply(); }); });
+  chips.forEach(function (c) { c.addEventListener('click', function () { var k = c.getAttribute('data-lf-chip'); st[k] = !st[k]; apply(); }); });
+  apply();
+})();
+
 /* 行程当天打开手册，直接跳到今天那一张卡片（不在行程日期内就不动）。 */
 (function jumpToToday() {
   var el = document.querySelector('.day.today');
@@ -2318,7 +2500,7 @@ function lbNav(dir) {
 })();
 // 按下发亮：pointerdown 挂 data-tapped、放开后再留 0.45 秒（光靠 :active，手指一点就放几乎看不到；iOS 也要有 touch 监听 :active 才生效）
 (function tapGlow() {
-  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
+  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-day, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
   document.addEventListener('touchstart', function () {}, { passive: true });
   document.addEventListener('pointerdown', function (e) {
     const el = e.target.closest && e.target.closest(SEL);
