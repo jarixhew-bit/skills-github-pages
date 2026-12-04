@@ -775,7 +775,12 @@ def check_overview_nav_filter(page, src):
     ③ 底部导航 #botnav 恰 5 个链接（总览／行程／餐厅／玩乐／资讯），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
        宽屏（≥900px）隐藏、打印隐藏、body 底部留位；
     ④ 午餐筛选 #lunchFilter：1/3–1/7 五个日期钮、「当天中午有开」「离酒店 1 公里内」两个开关、「N 家符合」、
-       「距离按暂定酒店 The Westin Josun 计算」中英说明，脚本用 .lf-off 隐藏（不删 DOM）并连组标题一起藏。"""
+       「距离按暂定酒店 The Westin Josun 计算」中英说明，脚本用 .lf-off 隐藏（不删 DOM）并连组标题一起藏；
+    ⑤ 筛选再加四项（2026-12-04，用户要求「全部用已查实的资料，不准手填猜测」）：种类钮（全部／韩式烤肉／日本料理）、
+       「离当天行程近」「高评分」「评论多的排前面」三个开关。每张餐厅卡的 data-cat ＝ 所在分组（bbq／jp）；
+       data-trip-km ＝ 1/3、1/5、1/6、1/7 四天各对 MEAL_REF 基准点（快照 Naver 坐标 haversine）的直线公里，差 ≤0.1、一位小数；
+       data-g ＝ 卡上 Google 评分；data-nrev ＝ 卡上 Naver 评论数（无则 0）；日期钮的 data-ref-* ＝ MEAL_REF 的基准点与上限，
+       1/4 爱宝园内吃饭没有基准、要有中英说明。"""
     bad = []
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
     hotel = next((v for v in snap.values() if v.get("title") == "The Westin Josun Seoul"), None)
@@ -784,6 +789,11 @@ def check_overview_nav_filter(page, src):
     hp = (float(hotel["naver_lat"]), float(hotel["naver_lng"]))
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     n = 0
+    # 筛选新增四项（2026-12-04）：种类／离当天行程近／高评分／评论数，全部对着卡面与快照重算，不准手填
+    gj = src.find('<div class="grp" id="grp-jp">')
+    gb = src.find('<div class="grp" id="grp-bbq">')
+    by_title = {v.get("title"): v for v in snap.values()}
+    trip_ref = {day_n: (ref_title, lim) for (day_n, ref_title, lim) in MEAL_REF.values()}   # 1/3、1/5、1/6、1/7；1/4 在爱宝园内吃，无基准
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"([^>]*)>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
         n += 1
         cid, attrs, blk = m.group(1), m.group(2), m.group(3)
@@ -816,6 +826,48 @@ def check_overview_nav_filter(page, src):
             x = re.search(r"<strong>离酒店：</strong>直线约 ?([\d.]+) ?公里", blk)
             if x and got is not None and abs(float(x.group(1)) - got) > 0.1:
                 bad.append(f"{page}:{ln}  {cid} 卡上写直线约 {x.group(1)} 公里，data-km 却是 {dk.group(1)}，两处要一致")
+        # 种类：data-cat 要与所在分组一致（分组本身由第 6 项对 Naver 类别守着）
+        dc = re.search(r'data-cat="([^"]*)"', attrs)
+        want_cat = "jp" if fa + m.start() > gj else "bbq"
+        if not (0 <= gb < fa + m.start()):
+            bad.append(f"{page}:{ln}  {cid} 不在任何已知分组里（grp-bbq／grp-jp），算不出 data-cat")
+        elif not dc or dc.group(1) != want_cat:
+            bad.append(f"{page}:{ln}  {cid} data-cat={dc.group(1) if dc else None!r}，所在分组应为 {want_cat!r}")
+        # 离当天行程近：四天（1/3、1/5、1/6、1/7）都要有，对快照坐标重算差 ≤0.1，一位小数
+        tkm = re.search(r'data-trip-km="([^"]*)"', attrs)
+        if not tkm:
+            bad.append(f"{page}:{ln}  {cid} 缺 data-trip-km（离当天行程近靠它）")
+        else:
+            got_tk = {}
+            for part in tkm.group(1).split(","):
+                mm = re.fullmatch(r"(\d):(\d+\.\d)", part)
+                if mm:
+                    got_tk[int(mm.group(1))] = float(mm.group(2))
+                else:
+                    bad.append(f"{page}:{ln}  {cid} data-trip-km 里「{part}」格式不对（要「日:公里」且一位小数）")
+            if sorted(got_tk) != sorted(trip_ref):
+                bad.append(f"{page}:{ln}  {cid} data-trip-km 要恰有 {sorted(trip_ref)} 四天，实际 {sorted(got_tk)}")
+            for dn, (rt, lim) in trip_ref.items():
+                rinfo = by_title.get(rt)
+                if not rinfo or not rinfo.get("naver_lat") or not info or not info.get("naver_lat"):
+                    bad.append(f"{page}:{ln}  {cid} 1/{dn} 基准点 {rt} 或本店快照没有 Naver 坐标，算不了 data-trip-km")
+                    continue
+                want_km = haversine((float(rinfo["naver_lat"]), float(rinfo["naver_lng"])), (float(info["naver_lat"]), float(info["naver_lng"])))
+                if dn in got_tk and abs(got_tk[dn] - want_km) > 0.1:
+                    bad.append(f"{page}:{ln}  {cid} data-trip-km 的 1/{dn} 写 {got_tk[dn]}，对 {rt} 实算直线 {want_km:.2f} 公里（差要 ≤0.1）")
+        # 高评分、评论数：取自卡上评分行（评分行本身由第 12 项对快照）
+        rm = re.search(r'<div class="rate"><span class="cn">Google ([\d.]+)（[\d,]+ 则）· (.*?)</span>', blk)
+        dg = re.search(r'data-g="([^"]*)"', attrs)
+        dn_ = re.search(r'data-nrev="([^"]*)"', attrs)
+        if not rm:
+            bad.append(f"{page}:{ln}  {cid} 找不到评分行，data-g／data-nrev 无从核对")
+        else:
+            if not dg or dg.group(1) != rm.group(1):
+                bad.append(f"{page}:{ln}  {cid} data-g={dg.group(1) if dg else None!r}，卡上 Google 评分是 {rm.group(1)}")
+            nm = re.search(r"（([\d,]+) 则评论）", rm.group(2))
+            want_n = nm.group(1).replace(",", "") if nm else "0"   # Naver 无收录／未显示评论数的当 0
+            if not dn_ or dn_.group(1) != want_n:
+                bad.append(f"{page}:{ln}  {cid} data-nrev={dn_.group(1) if dn_ else None!r}，卡上 Naver 评论数是 {want_n}")
     if n == 0:
         bad.append(f"{page}: 找不到餐厅卡，午餐筛选数据检查失效")
 
@@ -878,6 +930,9 @@ def check_overview_nav_filter(page, src):
         bad.append(f"{page}: 缺底部导航的当前章节高亮脚本（botNav）")
 
     # ④ 午餐筛选
+    # 组标题「（N 家）」要跟着筛选结果变（2026-12-04：筛完剩 3 家标题还写 13 家）
+    if "data-cn0" not in src or "（' + k + ' 家）" not in src:
+        bad.append(f"{page}: 午餐筛选没有同步组标题家数（筛完标题仍写全部家数，看起来对不上）")
     fm = re.search(r'<div class="lf" id="lunchFilter">(.*?)\n</div>\n(?=<div class="grp")', src, re.S)
     if not fm or fa < 0 or not (fa < fm.start() < fb):
         bad.append(f"{page}: 午餐筛选 #lunchFilter 要放在 #food 开头说明之后、第一个分组之前")
@@ -889,10 +944,32 @@ def check_overview_nav_filter(page, src):
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「当天中午有开」开关（默认开）")
         if not re.search(r'data-lf-chip="near" aria-pressed="false"><span class="cn">离酒店 1 公里内</span>', f):
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「离酒店 1 公里内」开关")
+        # 新增四个控件（2026-12-04）：种类三选一、离当天行程近、高评分、评论多的排前面；日期钮带基准点与上限，要等于 MEAL_REF
+        if re.findall(r'data-lf-cat="(\w+)"', f) != ["all", "bbq", "jp"]:
+            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「种类」三个钮（全部／韩式烤肉／日本料理，data-lf-cat=all|bbq|jp）")
+        for key, lbl in (("trip", "离当天行程近"), ("high", "高评分"), ("rev", "评论多的排前面")):
+            if not re.search(rf'data-lf-chip="{key}" aria-pressed="false"><span class="cn">{lbl}', f):
+                bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「{lbl}」开关（data-lf-chip=\"{key}\"，默认关）")
+        for dn in (3, 4, 5, 6, 7):
+            pm = re.search(rf'data-lf-day="{dn}"([^>]*)>', f)
+            ref = trip_ref.get(dn)
+            if not pm:
+                continue
+            gotref = re.search(r'data-ref-en="([^"]*)" data-ref-km="([^"]*)"', pm.group(1))
+            if ref is None:
+                if gotref:
+                    bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/{dn} 在爱宝园内吃午餐，日期钮不该有当天行程基准 data-ref-*")
+            elif not gotref or float(gotref.group(2)) != ref[1] or gotref.group(1).split(" Seoul")[0] not in ref[0]:
+                bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/{dn} 日期钮的基准点／上限要与 MEAL_REF 一致（{ref[0]}、{ref[1]:g} 公里），实际 {gotref.groups() if gotref else None}")
+        if "1/4 在爱宝乐园园内吃午餐，附近没有手册里的餐厅" not in f or "lunch is inside Everland" not in f:
+            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺 1/4 说明「1/4 在爱宝乐园园内吃午餐，附近没有手册里的餐厅」（中英）")
         if "家符合</span>" not in f or "matching</span>" not in f:
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「N 家符合」中英计数")
         if "距离按暂定酒店 The Westin Josun 计算" not in f or "provisional hotel, The Westin Josun" not in f:
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「距离按暂定酒店 The Westin Josun 计算」中英小字")
+    for need in ("data-trip-km", "data-nrev", "data-cat", "data-g", "离今天行程直线约"):
+        if need not in src.split("(function lunchFilter", 1)[-1]:
+            bad.append(f"{page}: 午餐筛选脚本没用到 {need}（新增筛选项没接线）")
     if "function lunchFilter" not in src or "lf-off" not in src or "data-lunch-days" not in src.split("</style>", 1)[1].split("(function lunchFilter", 1)[-1]:
         bad.append(f"{page}: 缺午餐筛选脚本（lunchFilter／.lf-off／data-lunch-days）")
     if not re.search(r"\.lf-off \{ display: none !important; \}", css):
@@ -945,7 +1022,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km 对着营业时间与快照坐标重算）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）")
     return 0
 
 

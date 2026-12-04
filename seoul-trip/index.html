@@ -535,6 +535,10 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 .lf-count .lf-n { font-family: var(--latin); font-size: 22px; font-weight: 600; color: var(--navy); margin-right: 2px; }
 .lf-note { margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.7; }
 .lf-off { display: none !important; }
+.lf-tn[hidden], .lf-empty[hidden], .lf-trip[hidden] { display: none !important; }
+.lf-empty { margin-top: 6px; padding: 8px 10px; font-size: 12.5px; color: var(--navy); background: rgba(var(--gold-rgb), .12); border-left: 2px solid var(--gold); }
+.lf-trip { margin-top: 4px; font-size: 12px; color: var(--gold-ink); text-align: center; letter-spacing: .02em; line-height: 1.5; }
+@media (max-width: 420px) { .lf { padding: 12px 10px 10px; } .lf-row { grid-template-columns: 2.6em 1fr; gap: 6px; } .lf-pill, .lf-chip { padding: 4px 9px; } }
 </style>
 </head>
 <body>
@@ -1058,23 +1062,34 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 <div class="lf-h"><span class="cn">午餐筛选</span><span class="en">Lunch finder</span></div>
 <div class="lf-row"><span class="lf-k"><span class="cn">日期</span><span class="en">Date</span></span>
 <div class="lf-days">
-<button type="button" class="lf-pill" data-lf-day="3" aria-pressed="true"><span class="cn">1/3（日）</span><span class="en">Sun 3 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="3" data-ref-cn="The Westin Josun" data-ref-en="The Westin Josun" data-ref-km="1" aria-pressed="true"><span class="cn">1/3（日）</span><span class="en">Sun 3 Jan</span></button>
 <button type="button" class="lf-pill" data-lf-day="4" aria-pressed="false"><span class="cn">1/4（一）</span><span class="en">Mon 4 Jan</span></button>
-<button type="button" class="lf-pill" data-lf-day="5" aria-pressed="false"><span class="cn">1/5（二）</span><span class="en">Tue 5 Jan</span></button>
-<button type="button" class="lf-pill" data-lf-day="6" aria-pressed="false"><span class="cn">1/6（三）</span><span class="en">Wed 6 Jan</span></button>
-<button type="button" class="lf-pill" data-lf-day="7" aria-pressed="false"><span class="cn">1/7（四）</span><span class="en">Thu 7 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="5" data-ref-cn="乐天世界塔" data-ref-en="Lotte World Tower" data-ref-km="8" aria-pressed="false"><span class="cn">1/5（二）</span><span class="en">Tue 5 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="6" data-ref-cn="高阳 Sports Monster" data-ref-en="Sports Monster Goyang" data-ref-km="12" aria-pressed="false"><span class="cn">1/6（三）</span><span class="en">Wed 6 Jan</span></button>
+<button type="button" class="lf-pill" data-lf-day="7" data-ref-cn="The Hyundai Seoul" data-ref-en="The Hyundai Seoul" data-ref-km="5" aria-pressed="false"><span class="cn">1/7（四）</span><span class="en">Thu 7 Jan</span></button>
+</div></div>
+<div class="lf-row"><span class="lf-k"><span class="cn">种类</span><span class="en">Type</span></span>
+<div class="lf-days">
+<button type="button" class="lf-pill" data-lf-cat="all" aria-pressed="true"><span class="cn">全部</span><span class="en">All</span></button>
+<button type="button" class="lf-pill" data-lf-cat="bbq" aria-pressed="false"><span class="cn">韩式烤肉</span><span class="en">Korean barbecue</span></button>
+<button type="button" class="lf-pill" data-lf-cat="jp" aria-pressed="false"><span class="cn">日本料理</span><span class="en">Japanese</span></button>
 </div></div>
 <div class="lf-row"><span class="lf-k"><span class="cn">筛选</span><span class="en">Filter</span></span>
 <div class="lf-chips">
 <button type="button" class="lf-chip" data-lf-chip="open" aria-pressed="true"><span class="cn">当天中午有开</span><span class="en">Open at midday that day</span></button>
 <button type="button" class="lf-chip" data-lf-chip="near" aria-pressed="false"><span class="cn">离酒店 1 公里内</span><span class="en">Within 1 km of the hotel</span></button>
+<button type="button" class="lf-chip" data-lf-chip="trip" aria-pressed="false"><span class="cn">离当天行程近</span><span class="en">Near that day’s plan</span></button>
+<button type="button" class="lf-chip" data-lf-chip="high" aria-pressed="false"><span class="cn">高评分（Google 4.5 以上）</span><span class="en">Top rated (Google 4.5+)</span></button>
+<button type="button" class="lf-chip" data-lf-chip="rev" aria-pressed="false"><span class="cn">评论多的排前面</span><span class="en">Most reviewed first</span></button>
 </div></div>
 <div class="lf-count" role="status" aria-live="polite"><span class="cn"><b class="lf-n">22</b> 家符合</span><span class="en"><b class="lf-n">22</b> matching</span></div>
+<div class="lf-note lf-tn" hidden></div>
+<div class="lf-note lf-empty" hidden><span class="cn">1/4 在爱宝乐园园内吃午餐，附近没有手册里的餐厅</span><span class="en">On 4 Jan lunch is inside Everland, so none of the restaurants in this guide are nearby</span></div>
 <div class="lf-note"><span class="cn">距离按暂定酒店 The Westin Josun 计算（直线距离）</span><span class="en">Distances are measured in a straight line from the provisional hotel, The Westin Josun</span></div>
 </div>
 <div class="grp" id="grp-bbq"><span class="cn">韩式烤肉（猪肉为主）（13 家）</span><span class="en">Korean barbecue, mostly pork (13)</span></div>
 
-<div class="evt" id="food-wangbi" data-lunch-days="3,4,5,6,7" data-km="0.4">
+<div class="evt" id="food-wangbi" data-lunch-days="3,4,5,6,7" data-km="0.4" data-cat="bbq" data-trip-km="3:0.4,5:12.0,6:12.3,7:6.2" data-g="4.7" data-nrev="614">
 <div class="eh"><span class="et"><span class="cn">明洞 · 韩式烤肉</span><span class="en">Myeongdong · Korean barbecue</span></span><span class="ed">4.7</span></div>
 <div class="eb">
 <h3><span class="cn">王妃家 明洞中央店</span><span class="en">Wangbijib Myeongdong Central</span></h3>
@@ -1094,7 +1109,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-mido" data-lunch-days="3,4,5,6,7" data-km="0.7">
+<div class="evt" id="food-mido" data-lunch-days="3,4,5,6,7" data-km="0.7" data-cat="bbq" data-trip-km="3:0.7,5:12.1,6:11.9,7:7.0" data-g="4.7" data-nrev="10045">
 <div class="eh"><span class="et"><span class="cn">钟路 · 酱腌排骨</span><span class="en">Jongno · marinated ribs</span></span><span class="ed">4.7</span></div>
 <div class="eb">
 <h3><span class="cn">MidoGalbi</span><span class="en">MidoGalbi</span></h3>
@@ -1114,7 +1129,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-daol" data-lunch-days="3,4,5,6,7" data-km="0.4">
+<div class="evt" id="food-daol" data-lunch-days="3,4,5,6,7" data-km="0.4" data-cat="bbq" data-trip-km="3:0.4,5:12.0,6:12.2,7:6.4" data-g="4.8" data-nrev="1349">
 <div class="eh"><span class="et"><span class="cn">明洞 · 炭火烤肉</span><span class="en">Myeongdong · charcoal barbecue</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Daol 炭火烤肉</span><span class="en">Daol Charcoal Grill</span></h3>
@@ -1134,7 +1149,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-yoonseul" data-lunch-days="3,4,5,6,7" data-km="0.5">
+<div class="evt" id="food-yoonseul" data-lunch-days="3,4,5,6,7" data-km="0.5" data-cat="bbq" data-trip-km="3:0.5,5:11.8,6:12.3,7:6.5" data-g="4.8" data-nrev="1019">
 <div class="eh"><span class="et"><span class="cn">明洞 · 炭火烤肉</span><span class="en">Myeongdong · charcoal barbecue</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Yoonseul 炭火烤肉</span><span class="en">Yoonseul Charcoal Grill</span></h3>
@@ -1154,7 +1169,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-sukseongdo" data-lunch-days="3,4,5,6,7" data-km="0.8">
+<div class="evt" id="food-sukseongdo" data-lunch-days="3,4,5,6,7" data-km="0.8" data-cat="bbq" data-trip-km="3:0.8,5:11.7,6:12.4,7:7.0" data-g="4.9" data-nrev="1696">
 <div class="eh"><span class="et"><span class="cn">乙支路 · 熟成猪肉</span><span class="en">Euljiro · aged pork</span></span><span class="ed">4.9</span></div>
 <div class="eb">
 <h3><span class="cn">Sukseongdo 乙支路</span><span class="en">Sukseongdo Euljiro</span></h3>
@@ -1174,7 +1189,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-geumdwaeji" data-lunch-days="3,4,5,6,7" data-km="2.9">
+<div class="evt" id="food-geumdwaeji" data-lunch-days="3,4,5,6,7" data-km="2.9" data-cat="bbq" data-trip-km="3:2.9,5:9.5,6:14.4,7:8.1" data-g="4.3" data-nrev="4834">
 <div class="eh"><span class="et"><span class="cn">多山路 · 猪肉烤肉</span><span class="en">Dasan-ro · pork barbecue</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">金猪食堂</span><span class="en">Geumdwaeji Sikdang</span></h3>
@@ -1194,7 +1209,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-jeju" data-lunch-days="3,4,5,6,7" data-km="6.5">
+<div class="evt" id="food-jeju" data-lunch-days="3,4,5,6,7" data-km="6.5" data-cat="bbq" data-trip-km="3:6.5,5:6.2,6:18.4,7:9.5" data-g="4.8" data-nrev="803">
 <div class="eh"><span class="et"><span class="cn">江南 · 济州黑猪</span><span class="en">Gangnam · Jeju black pork</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Jeju Rooftop Black BBQ</span><span class="en">Jeju Rooftop Black BBQ</span></h3>
@@ -1214,7 +1229,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-sancheong" data-lunch-days="3,4,5,6,7" data-km="0.9">
+<div class="evt" id="food-sancheong" data-lunch-days="3,4,5,6,7" data-km="0.9" data-cat="bbq" data-trip-km="3:0.9,5:11.6,6:12.4,7:7.1" data-g="4.6" data-nrev="5105">
 <div class="eh"><span class="et"><span class="cn">乙支路 · 炭火猪肉</span><span class="en">Euljiro · charcoal pork</span></span><span class="ed">4.6</span></div>
 <div class="eb">
 <h3><span class="cn">山清炭火花园 乙支路本店</span><span class="en">Sancheong Charcoal Garden Euljiro Main</span></h3>
@@ -1234,7 +1249,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-namyeongdon" data-lunch-days="3,4,5,6,7" data-km="2.5">
+<div class="evt" id="food-namyeongdon" data-lunch-days="3,4,5,6,7" data-km="2.5" data-cat="bbq" data-trip-km="3:2.5,5:12.0,6:13.5,7:4.4" data-g="4.5" data-nrev="2797">
 <div class="eh"><span class="et"><span class="cn">龙山 · 炭火猪肉</span><span class="en">Yongsan · charcoal pork</span></span><span class="ed">4.5</span></div>
 <div class="eb">
 <h3><span class="cn">南营豚 龙山</span><span class="en">Namyeongdon Yongsan</span></h3>
@@ -1254,7 +1269,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-yuktong" data-lunch-days="3,4,5,6,7" data-km="0.4">
+<div class="evt" id="food-yuktong" data-lunch-days="3,4,5,6,7" data-km="0.4" data-cat="bbq" data-trip-km="3:0.4,5:12.0,6:12.3,7:6.2" data-g="4.3" data-nrev="2721">
 <div class="eh"><span class="et"><span class="cn">明洞 · 熟成黑猪</span><span class="en">Myeongdong · aged black pork</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">肉统领 明洞本店</span><span class="en">Yuktongryeong Myeongdong Main</span></h3>
@@ -1274,7 +1289,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-dutum" data-lunch-days="3,4,5,6,7" data-km="1.4">
+<div class="evt" id="food-dutum" data-lunch-days="3,4,5,6,7" data-km="1.4" data-cat="bbq" data-trip-km="3:1.4,5:13.2,6:11.7,7:4.9" data-g="4.4" data-nrev="1570">
 <div class="eh"><span class="et"><span class="cn">中林路 · 熟成五花</span><span class="en">Jungnim-ro · aged pork belly</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">Dutum 中林路</span><span class="en">Dutum Jungnim-ro</span></h3>
@@ -1294,7 +1309,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-matchandeul" data-lunch-days="3,4,5,6,7" data-km="0.7">
+<div class="evt" id="food-matchandeul" data-lunch-days="3,4,5,6,7" data-km="0.7" data-cat="bbq" data-trip-km="3:0.7,5:12.2,6:11.8,7:7.0" data-g="4.4" data-nrev="1502">
 <div class="eh"><span class="et"><span class="cn">钟路 · 盐烤猪肉</span><span class="en">Jongno · salt-grilled pork</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">美餐田粗盐烤肉 钟路店</span><span class="en">Matchandeul Salt Barbecue Jongno</span></h3>
@@ -1314,7 +1329,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-dookupsam" data-lunch-days="3,4,5,6,7" data-km="0.6">
+<div class="evt" id="food-dookupsam" data-lunch-days="3,4,5,6,7" data-km="0.6" data-cat="bbq" data-trip-km="3:0.6,5:11.7,6:12.5,7:6.5" data-g="4.8" data-nrev="611">
 <div class="eh"><span class="et"><span class="cn">明洞 · 熟成厚五花</span><span class="en">Myeongdong · thick aged pork belly</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Dookupsam 明洞直营店</span><span class="en">Dookupsam Myeongdong</span></h3>
@@ -1336,7 +1351,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 
 <div class="grp" id="grp-jp"><span class="cn">日本料理（9 家）</span><span class="en">Japanese (9)</span></div>
 
-<div class="evt" id="food-tawa" data-lunch-days="4,5,6,7" data-km="0.6">
+<div class="evt" id="food-tawa" data-lunch-days="4,5,6,7" data-km="0.6" data-cat="jp" data-trip-km="3:0.6,5:12.8,6:11.6,7:5.8" data-g="4.9" data-nrev="530">
 <div class="eh"><span class="et"><span class="cn">市厅 · 鳗鱼饭</span><span class="en">City Hall · eel rice</span></span><span class="ed">4.9</span></div>
 <div class="eb">
 <h3><span class="cn">TAWA 鳗鱼饭 · 市厅</span><span class="en">TAWA Eel Rice · City Hall</span></h3>
@@ -1356,7 +1371,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-saikabo" data-lunch-days="4,5,6,7" data-km="7.7">
+<div class="evt" id="food-saikabo" data-lunch-days="4,5,6,7" data-km="7.7" data-cat="jp" data-trip-km="3:7.7,5:4.8,6:19.4,7:10.9" data-g="4.3" data-nrev="610">
 <div class="eh"><span class="et"><span class="cn">清潭 · 日式料理</span><span class="en">Cheongdam · Japanese cuisine</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">Tokyo Saikabo</span><span class="en">Tokyo Saikabo</span></h3>
@@ -1376,7 +1391,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-tamai" data-lunch-days="4,5,6,7" data-km="0.8">
+<div class="evt" id="food-tamai" data-lunch-days="4,5,6,7" data-km="0.8" data-cat="jp" data-trip-km="3:0.8,5:13.1,6:11.1,7:6.4" data-g="4.4" data-nrev="154">
 <div class="eh"><span class="et"><span class="cn">光化门 · 星鳗饭</span><span class="en">Gwanghwamun · conger eel</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">Nihonbashi Tamai 光化门</span><span class="en">Nihonbashi Tamai Gwanghwamun</span></h3>
@@ -1396,7 +1411,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-hamru" data-lunch-days="4,5,6,7" data-km="0.5">
+<div class="evt" id="food-hamru" data-lunch-days="4,5,6,7" data-km="0.5" data-cat="jp" data-trip-km="3:0.5,5:12.4,6:11.7,7:6.7" data-g="4.3" data-nrev="152">
 <div class="eh"><span class="et"><span class="cn">钟阁 · 鳗鱼饭</span><span class="en">Jonggak · eel rice</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">Hamru 钟阁店</span><span class="en">Hamru Jonggak</span></h3>
@@ -1416,7 +1431,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-teien" data-lunch-days="4,5,6,7" data-km="1.2">
+<div class="evt" id="food-teien" data-lunch-days="4,5,6,7" data-km="1.2" data-cat="jp" data-trip-km="3:1.2,5:13.4,6:10.7,7:6.4" data-g="4.4" data-nrev="352">
 <div class="eh"><span class="et"><span class="cn">光化门 · 日式料理</span><span class="en">Gwanghwamun · Japanese</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">Teien 光化门</span><span class="en">Teien Gwanghwamun</span></h3>
@@ -1436,7 +1451,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-namu" data-lunch-days="4,5,6,7" data-km="0.3">
+<div class="evt" id="food-namu" data-lunch-days="4,5,6,7" data-km="0.3" data-cat="jp" data-trip-km="3:0.3,5:12.5,6:11.9,7:5.9" data-g="4.5" data-nrev="1793">
 <div class="eh"><span class="et"><span class="cn">市厅 · 居酒屋</span><span class="en">City Hall · izakaya</span></span><span class="ed">4.5</span></div>
 <div class="eb">
 <h3><span class="cn">Namu 居酒屋 市厅店</span><span class="en">Namu Izakaya City Hall</span></h3>
@@ -1456,7 +1471,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-dandan" data-lunch-days="4,5,6,7" data-km="6.5">
+<div class="evt" id="food-dandan" data-lunch-days="4,5,6,7" data-km="6.5" data-cat="jp" data-trip-km="3:6.5,5:15.4,6:14.2,7:0.5" data-g="4.8" data-nrev="1691">
 <div class="eh"><span class="et"><span class="cn">汝矣岛 · 居酒屋</span><span class="en">Yeouido · izakaya</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Sakaba Dandan 汝矣岛</span><span class="en">Sakaba Dandan Yeouido</span></h3>
@@ -1476,7 +1491,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-hikarimono" data-lunch-days="3,4,5,6,7" data-km="0.7">
+<div class="evt" id="food-hikarimono" data-lunch-days="3,4,5,6,7" data-km="0.7" data-cat="jp" data-trip-km="3:0.7,5:12.6,6:11.4,7:6.8" data-g="4.8" data-nrev="168">
 <div class="eh"><span class="et"><span class="cn">钟路 · 居酒屋</span><span class="en">Jongno · izakaya</span></span><span class="ed">4.8</span></div>
 <div class="eb">
 <h3><span class="cn">Hikarimono 钟路 Gran Seoul</span><span class="en">Hikarimono Jongno Gran Seoul</span></h3>
@@ -1496,7 +1511,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </div>
 </div>
 
-<div class="evt" id="food-hibari" data-lunch-days="4,5,6,7" data-km="0.6">
+<div class="evt" id="food-hibari" data-lunch-days="4,5,6,7" data-km="0.6" data-cat="jp" data-trip-km="3:0.6,5:12.7,6:11.8,7:5.7" data-g="4.3" data-nrev="761">
 <div class="eh"><span class="et"><span class="cn">市厅 · 烤鸡串</span><span class="en">City Hall · yakitori</span></span><span class="ed">4.3</span></div>
 <div class="eb">
 <h3><span class="cn">Hibari 烤鸡串 市厅</span><span class="en">Hibari Yakitori City Hall</span></h3>
@@ -2419,37 +2434,90 @@ function lbNav(dir) {
   setActive();
 })();
 
-/* 餐厅午餐筛选：只读每张餐厅卡上的 data-lunch-days（1 月几号中午有开）与 data-km（到酒店直线公里），
-   两项都由 tools/check-seoul-trip.py 对着卡上营业时间与快照坐标核对。不符合的卡加 .lf-off 藏起来（不删 DOM），整组都藏了组标题也藏。 */
+/* 餐厅午餐筛选：只读每张餐厅卡上的数据属性，全部由 tools/check-seoul-trip.py 第 14 项对着卡面与快照重算：
+   data-lunch-days（1 月几号中午有开）、data-km（到酒店直线公里）、data-cat（bbq／jp，＝所在分组）、
+   data-trip-km（"日:公里" 到当天主要地点的直线距离，基准与上限写在日期钮的 data-ref-*）、data-g（Google 评分）、data-nrev（Naver 评论数）。
+   不符合的卡加 .lf-off 藏起来（不删 DOM），整组都藏了组标题也藏；「评论多的排前面」只在各组内重排、关掉恢复原顺序。 */
 (function lunchFilter() {
   var box = document.getElementById('lunchFilter'); if (!box) return;
   var food = document.getElementById('food');
   var cards = Array.prototype.slice.call(food.querySelectorAll('.evt[data-lunch-days]'));
   var grps = Array.prototype.slice.call(food.querySelectorAll('.grp'));
   var pills = Array.prototype.slice.call(box.querySelectorAll('[data-lf-day]'));
+  var cats = Array.prototype.slice.call(box.querySelectorAll('[data-lf-cat]'));
   var chips = Array.prototype.slice.call(box.querySelectorAll('[data-lf-chip]'));
   var nums = box.querySelectorAll('.lf-n');
-  var day = 3, st = { open: true, near: false };
+  var tn = box.querySelector('.lf-tn'), emptyNote = box.querySelector('.lf-empty');
+  var day = 3, cat = 'all', st = { open: true, near: false, trip: false, high: false, rev: false };
   var now = new Date();   // 行程期间按当天日期（手机在金边就是金边时间、到首尔就是首尔时间），否则 1/3
   if (now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() >= 3 && now.getDate() <= 7) day = now.getDate();
+  var order = {}; cards.forEach(function (c, i) { order[c.id] = i; });
+  // 每张卡标题下的「离今天行程直线约 X 公里」：开「离当天行程近」才显示
+  cards.forEach(function (c) {
+    var d = document.createElement('div'); d.className = 'lf-trip'; d.hidden = true;
+    d.innerHTML = '<span class="cn">离今天行程直线约 <b></b> 公里</span><span class="en">About <b></b> km from today’s stops, in a straight line</span>';
+    var rate = c.querySelector('.rate'); if (rate) rate.parentNode.insertBefore(d, rate.nextSibling); else c.querySelector('.eb').appendChild(d);
+    c._trip = d;
+  });
+  function tripKm(c, dd) {
+    var m = (c.getAttribute('data-trip-km') || '').split(',');
+    for (var i = 0; i < m.length; i++) { var kv = m[i].split(':'); if (+kv[0] === dd) return parseFloat(kv[1]); }
+    return NaN;
+  }
+  function pillOf(dd) { return pills.filter(function (p) { return +p.getAttribute('data-lf-day') === dd; })[0]; }
+  function sortGroups() {
+    grps.forEach(function (g) {
+      var list = [], el = g.nextElementSibling;
+      while (el && !el.classList.contains('grp')) { if (el.classList.contains('evt')) list.push(el); el = el.nextElementSibling; }
+      if (!list.length) return;
+      var end = list[list.length - 1].nextSibling, parent = list[0].parentNode;
+      list.sort(function (a, b) {
+        if (st.rev) { var d = (+b.getAttribute('data-nrev') || 0) - (+a.getAttribute('data-nrev') || 0); if (d) return d; }
+        return order[a.id] - order[b.id];
+      });
+      list.forEach(function (c) { parent.insertBefore(c, end); });
+    });
+  }
   function apply() {
-    var n = 0;
+    var n = 0, p = pillOf(day), lim = parseFloat(p.getAttribute('data-ref-km')), noTrip = isNaN(lim);
     cards.forEach(function (c) {
+      var tk = tripKm(c, day);
       var ok = (!st.open || c.getAttribute('data-lunch-days').split(',').indexOf(String(day)) >= 0) &&
-               (!st.near || parseFloat(c.getAttribute('data-km')) <= 1);
+               (!st.near || parseFloat(c.getAttribute('data-km')) <= 1) &&
+               (!st.trip || (!noTrip && tk <= lim)) &&
+               (!st.high || parseFloat(c.getAttribute('data-g')) >= 4.5) &&
+               (cat === 'all' || c.getAttribute('data-cat') === cat);
       c.classList.toggle('lf-off', !ok);
+      var t = c._trip, show = st.trip && !noTrip && !isNaN(tk);
+      t.hidden = !show;
+      if (show) Array.prototype.forEach.call(t.querySelectorAll('b'), function (b) { b.textContent = tk.toFixed(1); });
       if (ok) n++;
     });
+    sortGroups();
     grps.forEach(function (g) {
-      var el = g.nextElementSibling, any = false;
-      while (el && !el.classList.contains('grp')) { if (el.classList.contains('evt') && !el.classList.contains('lf-off')) any = true; el = el.nextElementSibling; }
-      g.classList.toggle('lf-off', !any);
+      var el = g.nextElementSibling, k = 0;
+      while (el && !el.classList.contains('grp')) { if (el.classList.contains('evt') && !el.classList.contains('lf-off')) k++; el = el.nextElementSibling; }
+      g.classList.toggle('lf-off', !k);
+      // 组标题的家数跟着筛选结果变（静态 HTML 写的是全部家数）
+      var gc = g.querySelector('.cn'), ge = g.querySelector('.en');
+      if (gc && !g.hasAttribute('data-cn0')) { g.setAttribute('data-cn0', gc.textContent); g.setAttribute('data-en0', ge ? ge.textContent : ''); }
+      if (gc) gc.textContent = g.getAttribute('data-cn0').replace(/（\d+ 家）$/, '（' + k + ' 家）');
+      if (ge) ge.textContent = g.getAttribute('data-en0').replace(/\(\d+\)$/, '(' + k + ')');
     });
-    pills.forEach(function (p) { p.setAttribute('aria-pressed', String(+p.getAttribute('data-lf-day') === day)); });
+    pills.forEach(function (q) { q.setAttribute('aria-pressed', String(+q.getAttribute('data-lf-day') === day)); });
+    cats.forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-lf-cat') === cat)); });
     chips.forEach(function (c) { c.setAttribute('aria-pressed', String(!!st[c.getAttribute('data-lf-chip')])); });
     Array.prototype.forEach.call(nums, function (x) { x.textContent = n; });
+    // 说明行：开了「离当天行程近」时讲清楚按哪里算；1/4 在爱宝园内吃，没有手册里的餐厅
+    emptyNote.hidden = !(st.trip && noTrip);
+    if (st.trip && !noTrip) {
+      var l = p.getAttribute('data-ref-km');
+      tn.innerHTML = '<span class="cn">按 1/' + day + ' 的主要地点 ' + p.getAttribute('data-ref-cn') + '，直线 ' + l + ' 公里内</span><span class="en">Within ' + l + ' km in a straight line of ' + p.getAttribute('data-ref-en') + ', the main stop on ' + day + ' Jan</span>';
+      tn.hidden = false;
+    } else tn.hidden = true;
   }
   pills.forEach(function (p) { p.addEventListener('click', function () { day = +p.getAttribute('data-lf-day'); apply(); }); });
+  cats.forEach(function (p) { p.addEventListener('click', function () { cat = p.getAttribute('data-lf-cat'); apply(); }); });
   chips.forEach(function (c) { c.addEventListener('click', function () { var k = c.getAttribute('data-lf-chip'); st[k] = !st[k]; apply(); }); });
   apply();
 })();
