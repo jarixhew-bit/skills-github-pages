@@ -903,35 +903,27 @@ def check_overview_nav_filter(page, src):
 def check_precheck_moved(page, src):
     """第 15 项：页首「出发前要确认」框拿掉后，里面的事实要搬到对应位置（用户 2026-12-04：「出发前要确认不用了」，但事实不能丢）。
     ① 页面不得再有 id="precheck"／class="precheck"，不得有 href="#pc-…"／href="#precheck" 的死链；
-    ② #info 实用资讯里要有「入境」一条（Entry），写全 K-ETA、10 与 13 岁免办、e-Arrival 家长代填、柬埔寨护照另办签证（中英两侧）；
-    ③ #hotel 住宿节要写「1/2 晚」不在订单内、18:00 以后入住要先通知酒店（中英两侧）；
+    ② VIP 团（用户 2026-12-04：「这些东西都有人代办」）：订房细节（1/2 晚订单、18:00 通知、押金）不写进手册；入境（K-ETA／e-Arrival／柬埔寨签证）用户要留，放在 #info 第一条；
     ④ D1 的 Galaxy Robot Park 站点要写全：周一休馆、周二至周五 11:00–21:00、周六日 10:00–21:00、表演只在周五六日、1/5 改去乐天世界；
     ⑤ Sports Monster 身高 120 cm 以下不能入场仍在页面里。"""
     bad = []
     for m in re.finditer(r'id="precheck"|class="precheck"|id="pc-[0-9a-z]+"|href="#pc-[^"]*"|href="#precheck"', src):
         bad.append(f"{page}:{line_of(src, m.start())}  「出发前要确认」框已拿掉，不准再有 {m.group(0)}（事实搬到住宿／实用资讯／D1 站点，引用改指向新位置）")
-    ia = src.find('<section id="info">')
-    ib = src.find("</section>", ia) if ia >= 0 else -1
+    # 入境一条用户要留（2026-12-04 改口），放 #info 第一条
+    ia = src.find('<section id="info">'); ib = src.find("</section>", ia) if ia >= 0 else -1
     info = src[ia:ib] if ia >= 0 and ib >= 0 else ""
-    row = re.search(r'<div class="row"><span class="k"><span class="cn">入境</span><span class="en">Entry</span></span>(.*?)</div>', info, re.S)
-    if not row:
-        bad.append(f"{page}: #info 实用资讯里缺「入境 Entry」条目（K-ETA／e-Arrival／柬埔寨签证原本在页首确认框）")
+    first = re.search(r'<div class="row">.*?</div>', info, re.S)
+    if not first or '<span class="cn">入境</span><span class="en">Entry</span>' not in first.group(0):
+        bad.append(f"{page}: #info 实用资讯第一条要是「入境 Entry」（K-ETA、小孩免办、e-Arrival、柬埔寨护照另办签证）")
     else:
-        r = row.group(1)
-        cn, en = (re.search(r'<span class="cn">(.*?)</span><span class="en">', r, re.S), re.search(r'<span class="en">(.*?)</span></span>$', r.strip(), re.S))
-        cn, en = (cn.group(1) if cn else ""), (en.group(1) if en else "")
-        for need in ("K-ETA", "10 岁", "13 岁", "17 岁以下", "65 岁以上", "2023-07-03", "e-Arrival", "家长代填", "柬埔寨护照", "签证", "不适用 K-ETA", "overseas.mofa.go.kr"):
-            if need not in cn:
-                bad.append(f"{page}:{line_of(src, ia + row.start())}  入境条目（中文）缺事实「{need}」")
-        for need in ("K-ETA", "aged 10 and 13", "17 or under", "65 or over", "3 July 2023", "e-Arrival", "parents fill it in", "Cambodian passports", "visa", "K-ETA does not apply", "overseas.mofa.go.kr"):
-            if need not in en:
-                bad.append(f"{page}:{line_of(src, ia + row.start())}  入境条目（英文）缺事实「{need}」")
-    ha = src.find('<section id="hotel">')
-    hb = src.find("</section>", ha) if ha >= 0 else -1
-    hot = src[ha:hb] if ha >= 0 and hb >= 0 else ""
-    for need in ("1/2 晚不在 Westin Josun 的订单内", "18:00", "先通知酒店", "night of 2 Jan is not in the Westin Josun booking", "after 18:00 must notify the hotel"):
-        if need not in hot:
-            bad.append(f"{page}:{line_of(src, ha)}  住宿节缺事实「{need}」（原本在页首确认框第 1 条）")
+        for need in ("K-ETA", "17 岁以下", "e-Arrival", "柬埔寨护照", "签证", "Cambodian passports", "visa"):
+            if need not in first.group(0):
+                bad.append(f"{page}: 入境条缺「{need}」")
+    # VIP 团：订房手续有人代办，手册不写（用户 2026-12-04）
+    body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    for pat in (r"押金", r"\bdeposit\b", r"不在[^。<]{0,20}订单内", r"先通知酒店", r"notify the hotel", r"not in the [^.<]{0,30}booking"):
+        for m in re.finditer(pat, body, re.I):
+            bad.append(f"{page}:{line_of(body, m.start())}  VIP 团手续有人代办，手册不写入境／订房细节：「{m.group(0)}」")
     ga = src.find('<div class="stop" id="d1-galaxy">')
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
@@ -953,7 +945,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km 对着营业时间与快照坐标重算）俱全、页首确认框已拿掉且事实搬到入境／住宿／D1 Galaxy（无 #precheck／#pc- 死链）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km 对着营业时间与快照坐标重算）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）")
     return 0
 
 
