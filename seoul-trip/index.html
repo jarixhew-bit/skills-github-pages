@@ -2495,9 +2495,14 @@ function lbNav(dir) {
     });
     sortGroups();
     grps.forEach(function (g) {
-      var el = g.nextElementSibling, any = false;
-      while (el && !el.classList.contains('grp')) { if (el.classList.contains('evt') && !el.classList.contains('lf-off')) any = true; el = el.nextElementSibling; }
-      g.classList.toggle('lf-off', !any);
+      var el = g.nextElementSibling, k = 0;
+      while (el && !el.classList.contains('grp')) { if (el.classList.contains('evt') && !el.classList.contains('lf-off')) k++; el = el.nextElementSibling; }
+      g.classList.toggle('lf-off', !k);
+      // 组标题的家数跟着筛选结果变（静态 HTML 写的是全部家数）
+      var gc = g.querySelector('.cn'), ge = g.querySelector('.en');
+      if (gc && !g.hasAttribute('data-cn0')) { g.setAttribute('data-cn0', gc.textContent); g.setAttribute('data-en0', ge ? ge.textContent : ''); }
+      if (gc) gc.textContent = g.getAttribute('data-cn0').replace(/（\d+ 家）$/, '（' + k + ' 家）');
+      if (ge) ge.textContent = g.getAttribute('data-en0').replace(/\(\d+\)$/, '(' + k + ')');
     });
     pills.forEach(function (q) { q.setAttribute('aria-pressed', String(+q.getAttribute('data-lf-day') === day)); });
     cats.forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-lf-cat') === cat)); });

@@ -930,6 +930,9 @@ def check_overview_nav_filter(page, src):
         bad.append(f"{page}: 缺底部导航的当前章节高亮脚本（botNav）")
 
     # ④ 午餐筛选
+    # 组标题「（N 家）」要跟着筛选结果变（2026-12-04：筛完剩 3 家标题还写 13 家）
+    if "data-cn0" not in src or "（' + k + ' 家）" not in src:
+        bad.append(f"{page}: 午餐筛选没有同步组标题家数（筛完标题仍写全部家数，看起来对不上）")
     fm = re.search(r'<div class="lf" id="lunchFilter">(.*?)\n</div>\n(?=<div class="grp")', src, re.S)
     if not fm or fa < 0 or not (fa < fm.start() < fb):
         bad.append(f"{page}: 午餐筛选 #lunchFilter 要放在 #food 开头说明之后、第一个分组之前")
