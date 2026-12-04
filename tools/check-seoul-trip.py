@@ -68,7 +68,7 @@
  14. 总览块＋手机底部导航＋餐厅午餐筛选（2026-12-04 用户看了别家 AI 做的版本，选方案 A：保留现有韩式风格，只把这三个功能用本手册自己的风格加进来）：
      ① 每张餐厅卡的 data-lunch-days（1/3–1/7 里中午有开的日子）用 lunch_days_from_hours() 从卡上营业时间重算、data-km 用快照 Naver 坐标对酒店
         （The Westin Josun Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
-     ② 总览块夹在封面与「出发前要确认」之间：「待确认」条数与标题同确认框、点了跳 #pc-N，「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡，快捷按钮指向 #flights／#hotel；
+     ② 总览块夹在封面与「出发前要确认」之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡，快捷按钮指向 #flights／#hotel；
      ③ 底部导航恰 5 个（总览／行程／餐厅／玩乐／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
      ④ 午餐筛选（五个日期钮、两个开关、N 家符合、「距离按暂定酒店 The Westin Josun 计算」小字）与 .lf-off 隐藏逻辑俱在。
 
@@ -767,7 +767,7 @@ def check_overview_nav_filter(page, src):
     ① 每张餐厅卡的 data-lunch-days ＝ 用 lunch_days_from_hours() 从卡上营业时间重算的结果（「1 月几号中午有开」，1/3–1/7），
        data-km ＝ 快照 Naver 坐标对酒店（快照里的 The Westin Josun Seoul）的 haversine 直线公里，差不超过 0.1，
        卡上若写「直线约 X 公里」也要与它一致（差不超过 0.1）；数据不准手填，这里就是对着源头重算；
-    ② 总览块 #overview 夹在封面与「出发前要确认」之间：「待确认」条数＝确认框条数、每条点了跳到确认框对应那一条（#pc-N 存在、标题文字相同），
+    ② 总览块 #overview 夹在封面与「出发前要确认」之间：不放「待确认」清单（用户 2026-12-04 移除；原本是：条数＝确认框条数、每条点了跳到确认框对应那一条（#pc-N 存在、标题文字相同），
        「7 天一览」恰 7 行、链接依次指向 #day00…#day06、标题与逐日卡的标题相同，快捷按钮指向 #flights、#hotel；
     ③ 底部导航 #botnav 恰 5 个链接（总览／行程／餐厅／玩乐／资讯），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
        宽屏（≥900px）隐藏、打印隐藏、body 底部留位；
@@ -827,16 +827,9 @@ def check_overview_nav_filter(page, src):
         bad.append(f"{page}:{line_of(src, oa)}  总览块要放在封面之后、「出发前要确认」框之前")
     if not re.search(r'<h2><span class="cn">总览</span><span class="en">Overview</span></h2>', ov):
         bad.append(f"{page}:{line_of(src, oa)}  总览块标题要写「总览 Overview」（中英成对）")
-    pend = re.findall(r'<a class="ov-p" href="#(pc-\d+)"><span class="cn">(.*?)</span><span class="en">(.*?)</span></a>', ov, re.S)
-    pb = src.find("</ol>", pre)
-    lis = re.findall(r'<li id="(pc-\d+)"><span class="cn"><strong>(.*?)</strong>.*?<span class="en"><strong>(.*?)</strong>', src[pre:pb], re.S)
-    if not lis:
-        bad.append(f"{page}: 找不到「出发前要确认」框里的条目（<li id=\"pc-N\">），待确认检查失效")
-    elif pend != lis:
-        bad.append(f"{page}:{line_of(src, oa)}  总览「待确认」{len(pend)} 条与确认框 {len(lis)} 条不一致（条数、链接 #pc-N 与标题文字都要相同）")
-    cnt = re.search(r'<span class="ov-n">(\d+)</span>', ov)
-    if not cnt or int(cnt.group(1)) != len(lis):
-        bad.append(f"{page}:{line_of(src, oa)}  「待确认」角标数字要等于确认框条数 {len(lis)}")
+    # 用户 2026-12-04：总览里的「待确认」清单不要（跟下方「出发前要确认」框重复）
+    if 'id="ovPending"' in ov or 'class="ov-p"' in ov:
+        bad.append(f"{page}:{line_of(src, oa)}  总览里不放「待确认」清单（用户说移除，跟下方确认框重复）")
     rows = re.findall(r'<a class="ov-day" data-date="([^"]+)" href="#(day0\d)">(.*?)</a>', ov, re.S)
     if len(rows) != 7 or [r[1] for r in rows] != [f"day0{i}" for i in range(7)]:
         bad.append(f"{page}:{line_of(src, oa)}  「7 天一览」要恰好 7 行、依次指向 #day00…#day06，实际 {[r[1] for r in rows]}")
