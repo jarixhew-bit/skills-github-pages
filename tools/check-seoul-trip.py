@@ -96,6 +96,11 @@
      minutes（中英一致）；直线不到 1 公里的地点（乐天世界一带，步行可达）才准写「直线约 X 公里」，其余都要写车程；
      机场↔酒店、D2 去 Everland、D2 去 Starfield 水原、D4 去高阳 Starfield、D5 去 The Hyundai Seoul 这几段逐日车程也要等于 JSON 的 legs；
      旧酒店（Westin）估的老数字（1 小时 15 分钟等）不准再出现；「车程按一般路况估算，不含塞车」只写一处（实用资讯「交通」行）。
+ 21. 玩乐区不重复行程站点（2026-12-05，用户：「1/3 行程已经整天在乐天世界」→ 拿掉玩乐区的乐天世界卡）：#fun 每张卡的 Google 地图链接
+     不准跟逐日 .stop 的任何 Google 链接相同（同一个地点），且不再有 id=fun-lotte。快照与车程表里乐天世界那条留着——逐日的
+     d1-lotte 站点还在用它（车程表里它的 id 已改成 d1-lotte）。
+ 午餐范围（2026-12-05，用户：「请你放大距离，有包车不怕」）：MEAL_REF 五天上限统一 12 公里；第 14 项对日期钮 data-ref-km、第 16 项对点名数量
+     （5／1／6／9／9 ＝ 24 家）、逐日吃饭栏的距离上限检查都跟着读 MEAL_REF。
 
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
@@ -475,9 +480,11 @@ import math
 
 # 逐日吃饭栏：日 → (当天日期 1/N, 距离基准点在快照里的 title, 直线距离上限公里)
 # 2026-12-05 旅行社 rv.1：酒店换成 Sofitel（蚕室），1/3 蚕室、1/4 爱宝周边、1/5 Galaxy 周边、1/6 高阳、1/7 The Hyundai Seoul，五天都有午餐店
+# 2026-12-05 用户：「是的请你放大距离，有包车不怕」——五天上限统一放大到直线 12 公里（原 3／5／5／5／3）；
+# 车程分钟数没有逐个基准点的 OSRM 数据（drive-times 只算了酒店出发），所以范围只写直线距离、不写车程
 HOTEL_TITLE = "Sofitel Ambassador Seoul"
-MEAL_REF = {1: (3, HOTEL_TITLE, 3.0), 2: (4, "Everland", 5.0), 3: (5, "Galaxy Robot Park", 5.0),
-            4: (6, "Sports Monster Goyang", 5.0), 5: (7, "The Hyundai Seoul", 3.0)}
+MEAL_REF = {1: (3, HOTEL_TITLE, 12.0), 2: (4, "Everland", 12.0), 3: (5, "Galaxy Robot Park", 12.0),
+            4: (6, "Sports Monster Goyang", 12.0), 5: (7, "The Hyundai Seoul", 12.0)}
 
 
 def haversine(a, b):
@@ -758,7 +765,7 @@ def check_reader_voice(page, src):
         for m in re.finditer(w, plain_body):
             bad.append(f"{page}:{line_of(plain_body, m.start())}  不是大白话：「{w}」（用户要简单易懂的口语）")
     # ②d 2026-12-05 第二轮验收的大白话改写：这些行话／内部称呼不准回来（rv.1 是内部版本号，读者看到只会问「那是什么」）
-    for w in [r"rv\.1", "定食", "第三方报价", "室内放养馆", "室内体感运动乐园", "明洞二街", r"Gaole 机", "三家里离", "保龄球场", "周日休，1/6", "「准备中」", "评分在 4\\.2 以上的一个选择",
+    for w in [r"rv\.1", "定食", "第三方报价", "室内放养馆", "室内体感运动乐园", "体感运动", "[Mm]otion sports", "明洞二街", r"Gaole 机", "三家里离", "保龄球场", "周日休，1/6", "「准备中」", "评分在 4\\.2 以上的一个选择",
               "写到 12/31", "两个孩子一起玩得到", "third-party quote", "the agency itinerary rv", "with children arrive when it opens", "Gaole machines", "closest of the three"]:
         for m in re.finditer(w, body):
             bad.append(f"{page}:{line_of(body, m.start())}  不是大白话／读者看不懂：「{m.group(0)}」（2026-12-05 验收：已改成口语，不准回来；rv.1 注释里可以有、页面上不行）")
@@ -1067,7 +1074,7 @@ def check_rv1(page, src):
     ⑤ D3：Galaxy（#d3-galaxy）在午餐前、草莓站点在午餐后（2026-12-05 用户：先去 Galaxy）；写明 Galaxy 周二 11:00 开门；
        备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
     ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
-    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／1／3／3／3 家，时间轴与吃饭栏点名的是同一批，合计 15 家（2026-12-05 验收后又删 Jyo Jyo［招牌是大阪烧］，1/7 由 4 家变 3 家；以下是更早的演变：rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，1/3 为 5 家、合计 18；同日用户再说「自助烤肉不要」，爱宝周边的 Biwichi、Lagrils 两家拿掉，1/4 剩 Yukpanjang 一家，合计 16）；
+    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／1／6／9／9 家，时间轴与吃饭栏点名的是同一批，合计 24 家（2026-12-05 范围放大到直线 12 公里后：1/5 加 Saikabo、1/6 加 6 家日料、1/7 加 Dandan 与 Namu，原是 5／1／3／3／3＝15；以下是更早的演变：2026-12-05 验收后又删 Jyo Jyo［招牌是大阪烧］，1/7 由 4 家变 3 家；以下是更早的演变：rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，1/3 为 5 家、合计 18；同日用户再说「自助烤肉不要」，爱宝周边的 Biwichi、Lagrils 两家拿掉，1/4 剩 Yukpanjang 一家，合计 16）；
     ⑧ D5 SEOULDAL 写明空中约 15 分钟、连安全说明和登机共约 30 分钟；D6 早餐写「简便早餐（三明治和饮料）」；
     ⑨ 快照里有 Sofitel、没有 Westin。"""
     bad = []
@@ -1183,7 +1190,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 5, 2: 1, 3: 3, 4: 3, 5: 3}   # 2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 5, 2: 1, 3: 6, 4: 9, 5: 9}   # 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1200,8 +1207,8 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 15:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 15 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 24:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 24 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
     if "爱宝乐园园内" not in d2 or "just outside the park" not in d2:
         bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 1 家（just outside the park）")
@@ -1645,7 +1652,7 @@ def check_fun_ratings(page, src):
     sec = src[fa:fb]
     grp = [(m.start(), m.group(1), m.group(0)) for m in re.finditer(r'<div class="grp"><span class="cn">([^<]*)</span><span class="en">([^<]*)</span></div>', sec)]
     cards = list(re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)\n</div>\n</div>', sec, re.S))
-    if len(grp) != 2 or len(cards) < 26:
+    if len(grp) != 2 or len(cards) < 25:
         return [f"{page}: 玩乐区只读到 {len(grp)} 个分组、{len(cards)} 张卡，第 20 项检查本身可能失效"]
     arcade_n = 0
     for m in cards:
@@ -1713,11 +1720,43 @@ def check_fun_ratings(page, src):
     return bad
 
 
+def check_fun_not_itinerary(page, src):
+    """第 21 项（2026-12-05，用户：「1/3 行程已经整天在乐天世界」→ 拿掉玩乐区的乐天世界卡）：
+    #fun 玩乐区里不准有跟逐日行程站点同一个 Google 地点的卡——行程里已经排了的地方，不该再当「备选玩乐」出现一次。
+    做法：逐日 #itinerary 里每个 .stop 的 Google btn-map 链接，对照 #fun 每张卡的 Google btn-map 链接，同一个就红。
+    乐天世界水族馆、Legend Sports、活动区的乐天塔圣诞市集是别的地点，不在此列；#fun 里也不准再有 id=fun-lotte。"""
+    import html as _html
+    a = src.find('<section id="itinerary">')
+    b = src.find("</section>", a) if a >= 0 else -1
+    fa, fb = src.find('<section id="fun">'), src.find('<section id="info">')
+    if a < 0 or b < 0 or fa < 0 or fb < 0:
+        return [f"{page}: 找不到 #itinerary／#fun，第 21 项检查失效"]
+    stops = {}
+    for m in re.finditer(r'<div class="stop" id="([^"]+)">(.*?)(?=<div class="(?:stop|note|dayfoot|day)[ "]|</section>)', src[a:b], re.S):
+        for g in re.finditer(r'<a class="btn-map" href="([^"]+)"', m.group(2)):
+            stops.setdefault(_html.unescape(g.group(1)), []).append(m.group(1))
+    if len(stops) < 8:
+        return [f"{page}: 逐日站点只读到 {len(stops)} 个 Google 地点，第 21 项检查失效"]
+    bad = []
+    n = 0
+    for m in re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)\n</div>\n</div>', src[fa:fb], re.S):
+        n += 1
+        for g in re.finditer(r'<a class="btn-map" href="([^"]+)"', m.group(2)):
+            u = _html.unescape(g.group(1))
+            if u in stops:
+                bad.append(f"{page}:{line_of(src, fa + m.start())}  玩乐卡 {m.group(1)} 与逐日站点 {stops[u]} 是同一个 Google 地点（行程已经排了，玩乐区不再放一张）")
+    if n < 20:
+        bad.append(f"{page}: 玩乐区只读到 {n} 张卡，第 21 项检查失效")
+    if 'id="fun-lotte"' in src:
+        bad.append(f"{page}:{line_of(src, src.find('id=\"fun-lotte\"'))}  玩乐区不再有 fun-lotte（乐天世界，1/3 行程已整天在乐天世界）")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
