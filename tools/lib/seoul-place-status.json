@@ -1038,38 +1038,6 @@
   "naver_rating": "4.58",
   "naver_reviews": 166
  },
- "https://www.google.com/maps/place/Biwichi/data=!3m1!4b1!4m4!3m3!1s0x357b51de4df2cc9b:0x13e56dfdbe2bc0ce!16s%2Fg%2F11kq4y2zt4!20s8Q9976M3%2BQ42": {
-  "checked": "2026-12-05",
-  "status": "open",
-  "title": "Biwichi",
-  "naver_id": "1056062350",
-  "naver_title": "비위치 셀프바베큐",
-  "naver_status": "open",
-  "naver_category": "육류,고기요리",
-  "naver_lat": "37.2837275",
-  "naver_lng": "127.2025736",
-  "food_group": "bbq",
-  "google_rating": "4.7",
-  "google_reviews": 34,
-  "naver_rating": 4.75,
-  "naver_reviews": 1438
- },
- "https://www.google.com/maps/place/%EB%9D%BC%EA%B7%B8%EB%A6%B4%EC%8A%A4+%EC%85%80%ED%94%84+%EB%B0%94%EB%B2%A0%ED%81%90/data=!3m1!4b1!4m4!3m3!1s0x357b51b8a917c2d9:0xb3d1e4f7469f1fd4!16s%2Fg%2F11srphjt_3!20s8Q9975FV%2B94M": {
-  "checked": "2026-12-05",
-  "status": "open",
-  "title": "라그릴스 셀프 바베큐",
-  "naver_id": "1144985469",
-  "naver_title": "라그릴스 셀프바베큐",
-  "naver_status": "open",
-  "naver_category": "육류,고기요리",
-  "naver_lat": "37.2736182",
-  "naver_lng": "127.1927008",
-  "food_group": "bbq",
-  "google_rating": "4.5",
-  "google_reviews": 22,
-  "naver_rating": null,
-  "naver_reviews": 1440
- },
  "https://www.google.com/maps/place/%EC%87%A0%EB%82%98%EB%AC%B4%EA%B7%B8%EB%A6%B4/data=!3m1!4b1!4m4!3m3!1s0x357cb1002184d733:0xbec5cafe82e85fb8!16s%2Fg%2F11wvty8h9f!20s8Q99H52C%2B5M8": {
   "checked": "2026-12-05",
   "status": "open",
