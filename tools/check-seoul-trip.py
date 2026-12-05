@@ -76,10 +76,16 @@
      #info 有「入境」条（K-ETA、10 与 13 岁免办、e-Arrival、柬埔寨签证）、订房手续不写（VIP 团有人代办，禁用词仍守着）、D3 Galaxy 站点（rv.1 从 D1 搬来）写全营业日与「1/5（二）没有机器人表演」、Sports Monster 120 cm 仍在。
 
  16. 旅行社确认版 rv.1（2026-12-05，旅行社改名 VE Elite Travel；酒店确定 Sofitel Ambassador Seoul）：封面旅行社、酒店与三间分房（名字不串房）、
-     D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy（含顺序事实句与备用方案框）、D4 无弘大、五天共 16 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
+     D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy（含顺序事实句与备用方案框）、D4 无弘大、五天共 15 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
 
  17. 不要平价面食／炸猪排店（2026-12-05 用户原话：「拉面 拌面 荞麦面 炸猪排这些 不要」，同日追加「大阪烧也不要」）：每张 #food 卡类型标签（.et）中文不准有 拉面／拌面／荞麦面／炸猪排／大阪烧、
      英文不准有 ramen／noodles／buckwheat／pork cutlet／okonomiyaki／Osaka-style pancake；快照餐厅条目的 naver_category 不准是 라멘／라면／돈가스／소바／오코노미야키 一类。对删除前的页面（HEAD）跑红，删完绿；详见 check_no_cheap_noodles。
+
+ 17c. 第二轮验收补洞（2026-12-05）：①17 项不只看 .et，餐厅卡的标题行／韩文原名／chips 小标签也扫（Jyo Jyo 的 .et 写「日式铁板料理」没中，
+     chips 写「炒面 · 大阪烧」漏网）；②车程写法统一：不准「车程只要／仅 N 分钟」，公里一律「直线约 N 公里」（英文要有 straight line）；
+     ③爱宝雪橇场 Snow Buster 要写「去年（2025 季）12 月 12 日开放，今年的开放日期还没公布」，与页尾说法一致；
+     ④大白话清单（rv.1／定食／第三方报价／室内放养馆／体感运动乐园／明洞二街／Gaole 机 等不准回来，星鳗＝海鳗等白话注解必须在）；
+     ⑤爱宝总览只写设施种类（游乐设施／动物／表演）与身高两句，不写餐厅／商店数量。
 
  17b. 自助烤肉不要（2026-12-05 用户原话：「自助烤肉不要」）：全页（去掉 script／style／注释）中文不准有「自助烤肉」，英文不准有
      self-service barbecue／self-serve／self-grill／self BBQ，餐厅卡的韩文原名（.orig）不准含「셀프」；快照餐厅条目的 naver_category 不准是
@@ -692,7 +698,7 @@ def check_ratings(page, src):
 
 # ---- 13. 读者视角／包车／分享／逐日站点地图（2026-11-22）----
 ASK_READER = [
-    r"出发前(看|查|再看|先看|确认一下)", r"去(之前|前)(先)?(打电话|查|确认|看|问)", r"以[^。；<，]{1,12}为准", r"请(向|自行|自己|先)[^。；<]{0,14}(确认|查|核实|咨询|询问)",
+    r"出发前(看|查|再看|先看|确认一下)", r"去(之前|前)(先)?(打电话|查|确认|看|问)", r"以(?!\s*\d)[^。；<，]{1,12}为准", r"请(向|自行|自己|先)[^。；<]{0,14}(确认|查|核实|咨询|询问)",
     r"建议(订位|预订|预约)", r"需(要)?订(位|票)", r"海外多半拨不通", r"请点[^。；<]{0,12}(拨打|订位|电话)", r"自行(查|确认|核实|联系)",
     r"(园内|现场|入园后)[^。；<]{0,6}(先)?看(公告|官网)", r"(看|查)(一下)?官网", r"需要跟[^。；<]{0,8}确认", r"订位电话|拨打或订位",
     r"(check|confirm|verify|look up)[^.<;]{0,40}(website|official site|before you|with the (agency|embassy))", r"check with the (agency|embassy)",
@@ -726,6 +732,22 @@ def check_reader_voice(page, src):
     for m in re.finditer(r"<strong>离酒店：</strong>([^<]*)", body):
         if not re.match(r"(车程约 (?:\d+ 小时(?: \d+ 分钟)?|[\d–]+ 分钟)|直线约 [\d.]+ 公里)", m.group(1)):
             bad.append(f"{page}:{line_of(body, m.start())}  「离酒店」只准写「车程约 X 分钟」或「直线约 X 公里」：{m.group(1)[:30]}")
+    # ②a 2026-12-05 第二轮验收补洞（Ppyong 卡）：上面只管 <strong>离酒店：</strong> 那一行，漏了「顺路」句里写的「离酒店车程只要 5 分钟」
+    #    和「离乐天世界约 1 公里」（没写直线）。统一写法：车程一律「车程约 N 分钟」（不写「只要」「仅」），公里一律「直线约 N 公里」。
+    for m in re.finditer(r"车程(?:只要|仅|才)|(?:只要|仅需|仅)\s*\d+\s*分钟|[Oo]nly an? \d+-minute drive", body):
+        bad.append(f"{page}:{line_of(body, m.start())}  车程写法不统一：「{m.group(0)}」（只准「车程约 N 分钟」／about N min by car，用户 2026-12-05 验收）")
+    for m in re.finditer(r"约 ?\d[\d.]* ?公里", body):
+        if not body[max(0, m.start() - 2):m.start()] == "直线":
+            bad.append(f"{page}:{line_of(body, m.start())}  公里数没写「直线」：「{body[max(0, m.start() - 12):m.end()]}」（公里一律写直线约 N 公里，车程才写分钟；用户 2026-12-05 验收）")
+    for m in re.finditer(r"(?:about|around|roughly) \d[\d.]* ?km(?![^<.;]{0,45}straight)", body):
+        bad.append(f"{page}:{line_of(body, m.start())}  英文公里数没写 straight line：「{body[m.start():m.end() + 25]}」（用户 2026-12-05 验收）")
+    # ②c 雪橇场说法要一致（2026-12-05 验收：爱宝卡写「2025 季 12 月 12 日开放」像是今年已定，页尾却写本季日期没公布）：
+    #    Snow Buster 凡是提到去年的 12 月 12 日，都要同时写「今年的开放日期还没公布」／英文 this year’s opening date has not been announced
+    for m in re.finditer(r"Snow Buster（2025 季|Snow Buster \(opened", body):
+        bad.append(f"{page}:{line_of(body, m.start())}  Snow Buster 把去年的开放日写成像今年已定：「{m.group(0)[:50]}」（要写成「去年（2025 季）…，今年的开放日期还没公布」）")
+    for need in ("去年（2025 季）12 月 12 日开放，今年的开放日期还没公布", "Last year (2025 season) it opened on 12 Dec; this year’s opening date has not been announced yet"):
+        if need not in body:
+            bad.append(f"{page}: 爱宝卡缺雪橇场说法「{need}」（要与页尾「本季日期还没公布」一致）")
     # ① 叫读者自己查／去做
     plain_body = body  # 页首「出发前要确认」框已拿掉（2026-12-04），不再有放行的东西
     for pat in ASK_READER:
@@ -735,6 +757,15 @@ def check_reader_voice(page, src):
     for w in ["不嫌幼", "偏幼", "备案", "午市", "关柜", "平年值", "系留", "无对白", "口味偏牛", r"最后点餐 [0-9:]+，最后点餐"]:
         for m in re.finditer(w, plain_body):
             bad.append(f"{page}:{line_of(plain_body, m.start())}  不是大白话：「{w}」（用户要简单易懂的口语）")
+    # ②d 2026-12-05 第二轮验收的大白话改写：这些行话／内部称呼不准回来（rv.1 是内部版本号，读者看到只会问「那是什么」）
+    for w in [r"rv\.1", "定食", "第三方报价", "室内放养馆", "室内体感运动乐园", "明洞二街", r"Gaole 机", "三家里离", "保龄球场", "周日休，1/6", "「准备中」", "评分在 4\\.2 以上的一个选择",
+              "写到 12/31", "两个孩子一起玩得到", "third-party quote", "the agency itinerary rv", "with children arrive when it opens", "Gaole machines", "closest of the three"]:
+        for m in re.finditer(w, body):
+            bad.append(f"{page}:{line_of(body, m.start())}  不是大白话／读者看不懂：「{m.group(0)}」（2026-12-05 验收：已改成口语，不准回来；rv.1 注释里可以有、页面上不行）")
+    # 第一次出现要带白话（用户 2026-12-05）：星鳗＝海鳗；蒲烧＝刷酱烤；白烧＝只撒盐烤；散寿司＝寿司饭上铺海鲜
+    for need in ("星鳗（海鳗）", "蒲烧鳗鱼（刷酱烤）", "白烧鳗鱼（只撒盐烤）", "散寿司（寿司饭上铺海鲜"):
+        if need not in body:
+            bad.append(f"{page}: 缺白话注解「{need}」（星鳗＝海鳗；蒲烧＝刷酱烤；白烧＝只撒盐烤；散寿司＝寿司饭上铺海鲜，第一次出现时括号补上）")
     # ③ 分享按钮
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = list(re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>(.*?)\n</div>\n</div>', src[fa:fb], re.S)) if fa >= 0 else []
@@ -1036,7 +1067,7 @@ def check_rv1(page, src):
     ⑤ D3：Galaxy（#d3-galaxy）在午餐前、草莓站点在午餐后（2026-12-05 用户：先去 Galaxy）；写明 Galaxy 周二 11:00 开门；
        备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
     ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
-    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／1／3／3／4 家，时间轴与吃饭栏点名的是同一批，合计 16 家（rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，1/3 为 5 家、合计 18；同日用户再说「自助烤肉不要」，爱宝周边的 Biwichi、Lagrils 两家拿掉，1/4 剩 Yukpanjang 一家，合计 16）；
+    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／1／3／3／3 家，时间轴与吃饭栏点名的是同一批，合计 15 家（2026-12-05 验收后又删 Jyo Jyo［招牌是大阪烧］，1/7 由 4 家变 3 家；以下是更早的演变：rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，1/3 为 5 家、合计 18；同日用户再说「自助烤肉不要」，爱宝周边的 Biwichi、Lagrils 两家拿掉，1/4 剩 Yukpanjang 一家，合计 16）；
     ⑧ D5 SEOULDAL 写明空中约 15 分钟、连安全说明和登机共约 30 分钟；D6 早餐写「简便早餐（三明治和饮料）」；
     ⑨ 快照里有 Sofitel、没有 Westin。"""
     bad = []
@@ -1152,7 +1183,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 5, 2: 1, 3: 3, 4: 3, 5: 4}   # 2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 5, 2: 1, 3: 3, 4: 3, 5: 3}   # 2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1169,8 +1200,8 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 16:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 16 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 15:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 15 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
     if "爱宝乐园园内" not in d2 or "just outside the park" not in d2:
         bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 1 家（just outside the park）")
@@ -1191,6 +1222,7 @@ def check_no_cheap_noodles(page, src):
     ① 每张 #food 卡的类型标签（.et 里的「地区 · 类型」）中文侧不准有 拉面／拌面／荞麦面／炸猪排／大阪烧，
        英文侧不准有 ramen／noodles／buckwheat／pork cutlet／okonomiyaki／Osaka-style pancake（顺带挡 tonkatsu）；
     ② 快照里所有餐厅条目（有 food_group 的）的 naver_category 不准是 라멘／라면／돈가스／소바／오코노미야키 这类（含 일본식라면、우동,소바）。
+    ①b 同样的字也不准出现在餐厅卡的标题行（h3）、韩文原名（.orig）、chips 小标签（2026-12-05 验收补洞，描述里的单道菜不扫）。
     要放行某一家，先问用户，别改这份名单。"""
     bad = []
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
@@ -1221,6 +1253,32 @@ def check_no_cheap_noodles(page, src):
             bad.append(f"{page}:{ln}  {cid} 类型标签「{en}」含「{e.group(0)}」（用户 2026-12-05：拉面／拌面／荞麦面／炸猪排／大阪烧不要）")
     if n == 0:
         bad.append(f"{page}: 第 17 项没读到任何 #food 卡的类型标签（.et），检查本身失效")
+    # ①b 2026-12-05 第二轮验收补洞：Jyo Jyo 的 .et 写「日式铁板料理」没中，但 chips 写「炒面 · 大阪烧」、描述写招牌大阪烧，
+    #     只看 .et 拦不住。现在连标题行（h3）、韩文原名（.orig）、chips 小标签也扫（中英两侧）；
+    #     描述（.desc）里的菜单只是「某一道菜」、不是店型，不扫（Migang／Teien／Dandan 等另行问用户）。
+    cn_ban = re.compile("|".join(ZH))
+    n2 = 0
+    for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>(.*?)\n</div>\n</div>', fs, re.S):
+        cid, blk = m.group(1), m.group(2)
+        ln = line_of(src, fa + m.start())
+        zones = []
+        h3 = re.search(r"<h3>(.*?)</h3>", blk, re.S)
+        if h3:
+            zones.append(("标题行", h3.group(1)))
+        og = re.search(r'<div class="orig">(.*?)</div>', blk, re.S)
+        if og:
+            zones.append(("韩文原名", og.group(1)))
+        for cm in re.finditer(r'<span class="chip">(.*?)</span></span>', blk, re.S):
+            zones.append(("chips 标签", cm.group(1)))
+        n2 += 1
+        for zname, ztxt in zones:
+            plain_z = re.sub(r"<[^>]+>", " ", ztxt)
+            hit = cn_ban.search(plain_z) or EN.search(plain_z) or next((k for k in KO if k in plain_z), None)
+            if hit:
+                w = hit.group(0) if hasattr(hit, "group") else hit
+                bad.append(f"{page}:{ln}  {cid} {zname}「{plain_z.strip()[:40]}」含「{w}」（用户 2026-12-05：拉面／拌面／荞麦面／炸猪排／大阪烧不要，店型标签不只看 .et）")
+    if n2 == 0:
+        bad.append(f"{page}: 第 17 项没读到任何 #food 卡块，标题／chips 检查失效")
     for url, info in snap.items():
         if info.get("food_group") and any(k in (info.get("naver_category") or "") for k in KO):
             bad.append(f"{os.path.relpath(SNAP, REPO)}  「{info.get('title')}」Naver 类别 {info.get('naver_category')} 是拉面／炸猪排／荞麦面一类，不准留在餐厅快照里")
@@ -1465,18 +1523,22 @@ def check_everland_guide(page, src):
     ov = sec("一句话总览")
     ov_cn, ov_en = " ".join(lis(ov, "cn")), " ".join(lis(ov, "en"))
     c = ej["counts"]
-    for key, cp, ep in [("attractions", r"游乐设施 (\d+) 项", r"(\d+) rides and play facilities"), ("animals", r"动物园 (\d+) 项", r"(\d+) animal facilities"), ("shows", r"表演 (\d+) 项", r"and (\d+) shows"),
-                        ("restaurants", r"餐厅 (\d+) 家", r"(\d+) restaurants"), ("services", r"便利设施 (\d+) 处", r"(\d+) service points"), ("gift_shops", r"礼品店 (\d+) 家", r"(\d+) gift shops"), ("photo_zone", r"拍照点 (\d+) 处", r"(\d+) photo spot")]:
+    for key, cp, ep in [("attractions", r"游乐设施 (\d+) 项", r"(\d+) rides and play facilities"), ("animals", r"动物 (\d+) 项", r"(\d+) animal facilities"), ("shows", r"表演 (\d+) 项", r"and (\d+) shows")]:   # 2026-12-05 验收：餐厅／商店／便利设施的数量不写（读者用不上），只留设施种类三项
         for lang, pat, t in (("中", cp, ov_cn), ("英", ep, ov_en)):
             m = re.search(pat, t)
             if not m or int(m.group(1)) != c[key]:
                 bad.append(f"{page}:{ln}  总览（{lang}）{key} 应是 {c[key]}，页面写 {m.group(1) if m else '没写'}")
     easy = hb["le105"] + hb["none"]
-    for lang, pat, t in (("中", r"46 项中有 (\d+) 项身高下限在 105 厘米以下或没有限制；要 130 厘米以上的刺激型只有 (\d+) 项，要 110–120 厘米的有 (\d+) 项", ov_cn),
-                         ("英", r"(\d+) of the 46 have a minimum height of 105 cm or less, or none at all; only (\d+) thrill rides need 130 cm or more, and (\d+) need 110–120 cm", ov_en)):
+    # 2026-12-05 验收：身高一句只讲两个数（≤105 厘米或不限的项数、130 厘米以上的刺激型项数），不再写 110–120 厘米那一档
+    for lang, pat, t in (("中", r"46 项中有 (\d+) 项身高要求在 105 厘米以下或没有限制，要 130 厘米以上才能玩的刺激型只有 (\d+) 项", ov_cn),
+                         ("英", r"(\d+) of the 46 have a minimum height of 105 cm or less, or none at all, and only (\d+) thrill rides need 130 cm or more", ov_en)):
         m = re.search(pat, t)
-        if not m or [int(x) for x in m.groups()] != [easy, hb["ge130"], hb["110_120"]]:
-            bad.append(f"{page}:{ln}  总览（{lang}）身高分档应是 {easy}／{hb['ge130']}／{hb['110_120']}，页面写 {m.groups() if m else '没写'}")
+        if not m or [int(x) for x in m.groups()] != [easy, hb["ge130"]]:
+            bad.append(f"{page}:{ln}  总览（{lang}）身高分档应是 {easy}／{hb['ge130']}，页面写 {m.groups() if m else '没写'}")
+    for lang, pat, t in (("中", r"餐厅 \d+ 家|便利设施 \d+ 处|礼品店 \d+ 家|拍照点 \d+ 处", ov_cn), ("英", r"\d+ restaurants|\d+ service points|\d+ gift shops|\d+ photo spot", ov_en)):
+        m = re.search(pat, t)
+        if m:
+            bad.append(f"{page}:{ln}  总览（{lang}）不写餐厅／商店／便利设施的数量（读者用不上，用户 2026-12-05）：「{m.group(0)}」")
     zn = sec("五个园区")
     for z_cn, z_en in [("环球市集", "Global Fair"), ("美洲探险", "American Adventure"), ("魔法乐园", "Magic Land"), ("欧洲探险", "European Adventure"), ("动物乐园", "Zootopia")]:
         if not has_li(zn, "cn", z_cn) or not has_li(zn, "en", z_en):
@@ -1661,7 +1723,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 16 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）")
     return 0
 
 
