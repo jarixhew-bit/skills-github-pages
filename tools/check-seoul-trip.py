@@ -76,10 +76,20 @@
      #info 有「入境」条（K-ETA、10 与 13 岁免办、e-Arrival、柬埔寨签证）、订房手续不写（VIP 团有人代办，禁用词仍守着）、D3 Galaxy 站点（rv.1 从 D1 搬来）写全营业日与「1/5（二）没有机器人表演」、Sports Monster 120 cm 仍在。
 
  16. 旅行社确认版 rv.1（2026-12-05，旅行社改名 VE Elite Travel；酒店确定 Sofitel Ambassador Seoul）：封面旅行社、酒店与三间分房（名字不串房）、
-     D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy（含顺序事实句与备用方案框）、D4 无弘大、五天共 18 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
+     D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy（含顺序事实句与备用方案框）、D4 无弘大、五天共 16 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
 
  17. 不要平价面食／炸猪排店（2026-12-05 用户原话：「拉面 拌面 荞麦面 炸猪排这些 不要」，同日追加「大阪烧也不要」）：每张 #food 卡类型标签（.et）中文不准有 拉面／拌面／荞麦面／炸猪排／大阪烧、
      英文不准有 ramen／noodles／buckwheat／pork cutlet／okonomiyaki／Osaka-style pancake；快照餐厅条目的 naver_category 不准是 라멘／라면／돈가스／소바／오코노미야키 一类。对删除前的页面（HEAD）跑红，删完绿；详见 check_no_cheap_noodles。
+
+ 17b. 自助烤肉不要（2026-12-05 用户原话：「自助烤肉不要」）：全页（去掉 script／style／注释）中文不准有「自助烤肉」，英文不准有
+     self-service barbecue／self-serve／self-grill／self BBQ，餐厅卡的韩文原名（.orig）不准含「셀프」；快照餐厅条目的 naver_category 不准是
+     「셀프바베큐」、店名（title／naver_title）也不准含「셀프」。（Yukpanjang 说明里的「自助小菜吧」是配菜，不算。）
+
+ 18. 车程按新酒店 Sofitel Ambassador Seoul 重算（2026-12-05 用户：「车程也要重新算」）：数据在 tools/lib/seoul-drive-times.json
+     （OSRM 公共路线服务的驾车时间，place_url → 秒数／分钟数，另有机场与逐日各段）。页面上每个「离酒店：车程约 X 分钟」要等于那份 JSON 的
+     minutes（中英一致）；直线不到 1 公里的地点（乐天世界一带，步行可达）才准写「直线约 X 公里」，其余都要写车程；
+     机场↔酒店、D2 去 Everland、D2 去 Starfield 水原、D4 去高阳 Starfield、D5 去 The Hyundai Seoul 这几段逐日车程也要等于 JSON 的 legs；
+     旧酒店（Westin）估的老数字（1 小时 15 分钟等）不准再出现；「车程按一般路况估算，不含塞车」只写一处（实用资讯「交通」行）。
 
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
@@ -712,7 +722,7 @@ def check_reader_voice(page, src):
     for m in re.finditer(BANNED_TRANSPORT, body, re.I):
         bad.append(f"{page}:{line_of(body, m.start())}  全程包车，不准写「{m.group(0)}」（用户 2026-11-22：别再写打车、地铁）")
     for m in re.finditer(r"<strong>离酒店：</strong>([^<]*)", body):
-        if not re.match(r"(车程约 [\d–]+ 分钟|直线约 [\d.]+ 公里)", m.group(1)):
+        if not re.match(r"(车程约 (?:\d+ 小时(?: \d+ 分钟)?|[\d–]+ 分钟)|直线约 [\d.]+ 公里)", m.group(1)):
             bad.append(f"{page}:{line_of(body, m.start())}  「离酒店」只准写「车程约 X 分钟」或「直线约 X 公里」：{m.group(1)[:30]}")
     # ① 叫读者自己查／去做
     plain_body = body  # 页首「出发前要确认」框已拿掉（2026-12-04），不再有放行的东西
@@ -1024,7 +1034,7 @@ def check_rv1(page, src):
     ⑤ D3：Galaxy（#d3-galaxy）在午餐前、草莓站点在午餐后（2026-12-05 用户：先去 Galaxy）；写明 Galaxy 周二 11:00 开门；
        备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
     ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
-    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／3／3／3／4 家，时间轴与吃饭栏点名的是同一批，合计 18 家（rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，故 1/3 为 5 家、合计 18）；
+    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／1／3／3／4 家，时间轴与吃饭栏点名的是同一批，合计 16 家（rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，1/3 为 5 家、合计 18；同日用户再说「自助烤肉不要」，爱宝周边的 Biwichi、Lagrils 两家拿掉，1/4 剩 Yukpanjang 一家，合计 16）；
     ⑧ D5 SEOULDAL 写明空中约 15 分钟、连安全说明和登机共约 30 分钟；D6 早餐写「简便早餐（三明治和饮料）」；
     ⑨ 快照里有 Sofitel、没有 Westin。"""
     bad = []
@@ -1140,7 +1150,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 5, 2: 3, 3: 3, 4: 3, 5: 4}   # 2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18
+    want_n = {1: 5, 2: 1, 3: 3, 4: 3, 5: 4}   # 2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1157,11 +1167,11 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 18:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 18 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 16:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 16 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
     if "爱宝乐园园内" not in d2 or "just outside the park" not in d2:
-        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 3 家（just outside the park）")
+        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 1 家（just outside the park）")
     if "在餐厅区的日期筛选里选 1/4" not in d2:
         bad.append(f"{page}:{l2}  D2 要指路「在餐厅区的日期筛选里选 1/4」")
     # ⑨ 快照
@@ -1189,6 +1199,13 @@ def check_no_cheap_noodles(page, src):
     EN = re.compile(r"ramen|noodles|buckwheat|pork cutlet|tonkatsu|okonomiyaki|osaka-style pancake", re.I)
     KO = ("라멘", "라면", "돈가스", "돈까스", "소바", "오코노미야키")
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
+    # 自助烤肉不要（2026-12-05 用户：「自助烤肉不要」）：全页中英两侧与韩文原名、快照类别都不准留
+    body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    for m in re.finditer(r"自助烤肉|self-service barbecue|self-serve|self-grill|self bbq|셀프", body, re.I):
+        bad.append(f"{page}:{line_of(body, m.start())}  不准有「{m.group(0)}」（用户 2026-12-05：自助烤肉不要）")
+    for url, info in snap.items():
+        if info.get("food_group") and ("셀프" in " ".join(str(info.get(k) or "") for k in ("naver_category", "title", "naver_title"))):
+            bad.append(f"{os.path.relpath(SNAP, REPO)}  「{info.get('title')}」是自助烤肉（Naver 类别 {info.get('naver_category')}），不准留在餐厅快照里（用户 2026-12-05：自助烤肉不要）")
     n = 0
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>\s*<div class="eh"><span class="et"><span class="cn">(.*?)</span><span class="en">(.*?)</span></span>', fs, re.S):
         n += 1
@@ -1208,17 +1225,148 @@ def check_no_cheap_noodles(page, src):
     return bad
 
 
+DRIVE_JSON = os.path.join(REPO, "tools", "lib", "seoul-drive-times.json")
+
+
+def _cn_minutes(txt):
+    """「1 小时 5 分钟」「35 分钟」「1 小时」→ 分钟数；认不出回 None。"""
+    m = re.fullmatch(r"\s*(?:(\d+) 小时)?\s*(?:(\d+) 分钟)?\s*", txt or "")
+    if not m or not (m.group(1) or m.group(2)):
+        return None
+    return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
+
+
+def _en_minutes(txt):
+    """「1 h 5 min」「35 min」「35 minutes」「1 hour」→ 分钟数；认不出回 None。"""
+    m = re.fullmatch(r"\s*(?:(\d+) (?:h|hours?))?\s*(?:(\d+) (?:min|minutes))?\s*", txt or "")
+    if not m or not (m.group(1) or m.group(2)):
+        return None
+    return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
+
+
+def check_drive_times(page, src):
+    """第 18 项：车程按新酒店 Sofitel Ambassador Seoul 重算（2026-12-05 用户：「车程也要重新算」）。
+    数据正本 tools/lib/seoul-drive-times.json（OSRM 驾车时间，CI 取回）：places 是 place_url → 秒数／分钟数／直线公里，legs 是机场与逐日各段。
+    ① 每个「离酒店：」：直线 ≥1 公里的必须写「车程约 X 分钟」且等于 JSON 的 minutes（英文「about X min by car」同值）；
+       直线 <1 公里（步行可达）的写「直线约 X 公里」，中英同值；
+    ② JSON 自洽：minutes 要等于 seconds 四舍五入到 5 分钟（最少 5）；
+    ③ 逐日各段：仁川 T1↔酒店（3 处）、D2 去 Everland、D2 去 Starfield 水原（含水原卡「离 Everland」）、D4 去高阳 Starfield、D5 去 The Hyundai Seoul
+       的车程等于 JSON 的 legs（中英同值）；
+    ④ 旧酒店（Westin）估的老说法不准再出现；
+    ⑤ 「车程按一般路况估算，不含塞车」恰好一处（#info 的「交通」行）。"""
+    bad = []
+    if not os.path.exists(DRIVE_JSON):
+        return [f"{os.path.relpath(DRIVE_JSON, REPO)} 不存在：车程要有数据来源（OSRM），不准凭印象写"]
+    dj = json.load(open(DRIVE_JSON, encoding="utf-8"))
+    places, legs = dj.get("places", {}), dj.get("legs", {})
+    for need in ("source", "date"):
+        if not dj.get("_meta", {}).get(need):
+            bad.append(f"seoul-drive-times.json 的 _meta 缺 {need}（来源与日期）")
+    r5 = lambda sec: max(5, int(sec / 60 / 5 + 0.5) * 5)
+    for url, v in list(places.items()) + [(k, v) for k, v in legs.items()]:
+        if v.get("minutes") != r5(v.get("seconds", 0)):
+            bad.append(f"seoul-drive-times.json {v.get('id') or url[:40]} minutes={v.get('minutes')} 与 seconds={v.get('seconds')} 取整到 5 分钟（{r5(v.get('seconds', 0))}）不符")
+    body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    # ① 卡片
+    n_car = n_walk = 0
+    for m in re.finditer(r'<div class="(?:evt|stop)" id="([^"]+)"', body):
+        nxt = re.search(r'<div class="(?:evt|stop)" id="', body[m.end():])
+        blk = body[m.start(): m.end() + (nxt.start() if nxt else len(body))]
+        cn = re.search(r"<strong>离酒店：</strong>([^<]*)</span>", blk)
+        if not cn:
+            continue
+        cid, ln = m.group(1), line_of(body, m.start())
+        en = re.search(r"<strong>From the hotel:</strong>\s*([^<]*)</span>", blk)
+        g = re.search(r'class="btn-map" href="([^"]+)"', blk)
+        v = places.get(g.group(1)) if g else None
+        if not v:
+            bad.append(f"{page}:{ln}  {cid} 有「离酒店」却在 seoul-drive-times.json 里查不到这张卡的 place_url")
+            continue
+        walk = v["straight_km"] < 1.0
+        if walk:
+            n_walk += 1
+            x = re.fullmatch(r"直线约 ([\d.]+) 公里", cn.group(1))
+            y = re.fullmatch(r"about ([\d.]+) km in a straight line", en.group(1).strip()) if en else None
+            if not x or not y or x.group(1) != y.group(1) or abs(float(x.group(1)) - v["straight_km"]) > 0.1:
+                bad.append(f"{page}:{ln}  {cid} 离酒店只 {v['straight_km']} 公里（步行可达），要写「直线约 X 公里」且中英同值：{cn.group(1)}／{en.group(1) if en else None}")
+            continue
+        n_car += 1
+        want = v["minutes"]
+        got_cn = re.fullmatch(r"车程约 (.+)", cn.group(1).strip())
+        got_cn = _cn_minutes(got_cn.group(1)) if got_cn else None
+        e = re.fullmatch(r"about (.+?) by car", en.group(1).strip()) if en else None
+        got_en = _en_minutes(e.group(1)) if e else None
+        if got_cn != want:
+            bad.append(f"{page}:{ln}  {cid} 离酒店写「{cn.group(1)}」，JSON 里是车程 {want} 分钟（直线 {v['straight_km']} 公里，该写车程不是直线）")
+        if got_en != want:
+            bad.append(f"{page}:{ln}  {cid} 英文 From the hotel 写「{en.group(1) if en else None}」，应是 about {want} min by car")
+    if n_car < 40 or n_walk < 5:
+        bad.append(f"{page}: 第 18 项只读到 {n_car} 张车程卡、{n_walk} 张步行卡，检查本身可能失效")
+    # ③ 逐日各段
+    def legfmt(key):
+        return legs[key]["minutes"] if key in legs else None
+    LEGS = [
+        ("icn_t1_hotel", 3, r"(?:接机，|<h4><span class=\"cn\">抵达仁川 T1</span><span class=\"en\">Arrive at Incheon T1</span></h4><div class=\"s\"><span class=\"cn\">)车程约 ([^，。<]+)",
+         r"(?:the drive takes about |<div class=\"s\"><span class=\"cn\">[^<]*</span><span class=\"en\">The drive takes about )([^.,<]+?)(?:\.|,| so )"),
+        ("hotel_everland", 1, r"出发 → 龙仁 Everland</span><span class=\"en\">[^<]*</span></h4><div class=\"s\"><span class=\"cn\">车程约 ([^，。<]+)", r"The drive takes about ([^;,<.]+?)[;,.]"),
+        ("hotel_starfield_goyang", 1, r"出发 → 高阳 Starfield</span><span class=\"en\">[^<]*</span></h4><div class=\"s\"><span class=\"cn\">车程约 ([^，。<]+)", r"The drive takes about ([^;,<.]+?)[;,.]"),
+        ("hotel_the_hyundai_seoul", 1, r"出发 → 汝矣岛 The Hyundai Seoul</span><span class=\"en\">[^<]*</span></h4><div class=\"s\"><span class=\"cn\">车程约 ([^，。<]+)", r"The drive takes about ([^;,<.]+?)[;,.]"),
+        ("everland_starfield_suwon", 1, r"离开 Everland → Starfield 水原</span><span class=\"en\">[^<]*</span></h4><div class=\"s\"><span class=\"cn\">车程约 ([^，。<]+)", r"The drive takes about ([^;,<.]+?)[;,.]"),
+    ]
+    for key, times, cn_pat, _en_pat in LEGS:
+        want = legfmt(key)
+        if want is None:
+            bad.append(f"seoul-drive-times.json 的 legs 缺 {key}")
+            continue
+        found = list(re.finditer(cn_pat, body))
+        if len(found) != times:
+            bad.append(f"{page}: 逐日车程「{key}」应有 {times} 处，实际找到 {len(found)} 处")
+        for f in found:
+            got = _cn_minutes(f.group(1))
+            if got != want:
+                bad.append(f"{page}:{line_of(body, f.start())}  {key} 车程写「{f.group(1)}」，JSON 是 {want} 分钟")
+            # 同一个 .s 里的英文句：往后找最近的 "drive takes about X"
+            tail = body[f.end(): f.end() + 700]
+            em = re.search(r'<span class="en">[^<]*?drive takes about ([^.;,<]+?)(?: min\b|\.|;|,| so )', tail)
+            em = em and _en_minutes(em.group(1) + (" min" if re.fullmatch(r"\d+", em.group(1).strip()) else ""))
+            if em is None:
+                # 英文写法：about 1 h 5 min / about 35 minutes
+                mm = re.search(r'<span class="en">[^<]*?drive takes about (\d+ h(?: \d+ min)?|\d+ minutes?|\d+ min|\d+ hours?)', tail)
+                em = _en_minutes(mm.group(1)) if mm else None
+            if em != want:
+                bad.append(f"{page}:{line_of(body, f.start())}  {key} 英文车程应是 {want} 分钟，实际读到 {em}")
+    # 水原卡「离 Everland」
+    sw = re.search(r"<strong>离 Everland：</strong>车程约 ([^<]+)</span>", body)
+    if not sw or _cn_minutes(sw.group(1)) != legfmt("everland_starfield_suwon"):
+        bad.append(f"{page}:{line_of(body, sw.start()) if sw else 0}  水原卡「离 Everland」要等于 JSON 的 everland_starfield_suwon（{legfmt('everland_starfield_suwon')} 分钟）")
+    # ④ 旧值
+    for ph in dj.get("stale_westin_phrases", []):
+        for m in re.finditer(re.escape(ph), body):
+            bad.append(f"{page}:{line_of(body, m.start())}  还留着按旧酒店（Westin）估的「{ph}」")
+    # ⑤ 声明恰好一处
+    n_note = len(re.findall(r"不含塞车", body))
+    n_note_en = len(re.findall(r"traffic jams are not included|not including traffic|excluding traffic", body))
+    if n_note != 1 or n_note_en != 1:
+        bad.append(f"{page}: 「车程按一般路况估算，不含塞车」中英各要恰好一处（实用资讯「交通」行），实际中文 {n_note}／英文 {n_note_en} 处")
+    else:
+        i = body.find("不含塞车")
+        row = body.rfind('<div class="row">', 0, i)
+        if body.find("<span class=\"cn\">交通</span>", row, i) < 0 or body.rfind('<section id="info">', 0, i) < 0:
+            bad.append(f"{page}:{line_of(body, i)}  「不含塞车」要写在实用资讯的「交通」行里")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 18 家午餐店、气球与简便早餐）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 16 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算（每张卡「离酒店」＝OSRM 车程表，机场与逐日各段同值，不含塞车只写一处）")
     return 0
 
 

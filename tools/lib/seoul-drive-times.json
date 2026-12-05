@@ -1,0 +1,554 @@
+{
+ "_meta": {
+  "source": "OSRM 公共服务 router.project-osrm.org 的 /table/v1/driving（驾车路线，免费路况，不含塞车），2026-12-05 由 GitHub Actions 的 fetch-url.yml 取回",
+  "date": "2026-12-05",
+  "hotel": {
+   "title": "Sofitel Ambassador Seoul",
+   "lat": 37.513717,
+   "lng": 127.1064138,
+   "from": "tools/lib/seoul-place-status.json 的 naver_lat／naver_lng"
+  },
+  "icn_t1": {
+   "lat": 37.4492,
+   "lng": 126.451,
+   "note": "仁川 T1 出发层附近的坐标（OSRM 吸附到 126.450947,37.449256）；另试两个相邻点 63–73 分钟，取最贴近航站楼的一点；沙盒与 CI 都连不上 OSM 的 Nominatim／Overpass，没有第二来源核对"
+  },
+  "rounding": "四舍五入到 5 分钟、最少 5 分钟；超过 60 分钟写「1 小时 X 分钟」",
+  "walk_rule": "直线距离不到 1 公里的地点（乐天世界一带）步行可达，页面保留「直线约 X 公里」，不写车程",
+  "places_note": "places 的键是卡片 Google 按钮的 place_url；seconds 是 OSRM 原始秒数，minutes 是页面应写的分钟数；straight_km 是酒店到该点的直线公里"
+ },
+ "places": {
+  "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
+   "id": "d1-seoulsky",
+   "seconds": 128,
+   "minutes": 5,
+   "straight_km": 0.36,
+   "title": "Seoul Sky"
+  },
+  "https://www.google.com/maps/place/Everland/data=!3m1!4b1!4m4!3m3!1s0x357b5403ce34d773:0x1fa18ab619238098!16s%2Fm%2F012dzv65!20s8Q9976V3%2BH28": {
+   "id": "d2-everland",
+   "seconds": 2060,
+   "minutes": 35,
+   "straight_km": 25.9,
+   "title": "Everland"
+  },
+  "https://maps.google.com/?cid=6158970381120181760": {
+   "id": "d2-suwon",
+   "seconds": 2039,
+   "minutes": 35,
+   "straight_km": 27.13,
+   "title": "별마당 도서관 수원 스타필드"
+  },
+  "https://www.google.com/maps/place/Galaxy+Robot+Park/data=!3m1!4b1!4m4!3m3!1s0x357cb10ee1baaf69:0xc6f73e1cbd5ab7b4!16s%2Fg%2F11njcxm1yd!20s8Q99H48X%2B53M": {
+   "id": "d3-galaxy",
+   "seconds": 566,
+   "minutes": 10,
+   "straight_km": 6.81,
+   "title": "Galaxy Robot Park"
+  },
+  "https://maps.google.com/?cid=10082373807167163503": {
+   "id": "d4-myeongdong",
+   "seconds": 926,
+   "minutes": 15,
+   "straight_km": 12.05,
+   "title": "Myeondong Shopping Street"
+  },
+  "https://www.google.com/maps/place/Sports+Monster+Goyang/data=!3m1!4b1!4m4!3m3!1s0x357c9714feb85147:0xa25a9bc5a09d7fa8!16s%2Fg%2F11f11p9dk_!20s8Q98JVWV%2BC55": {
+   "id": "d4-smob",
+   "seconds": 1964,
+   "minutes": 35,
+   "straight_km": 23.9,
+   "title": "Sports Monster Goyang"
+  },
+  "https://maps.google.com/?cid=16935389788396067446": {
+   "id": "d5-hyundai",
+   "seconds": 1046,
+   "minutes": 15,
+   "straight_km": 15.76,
+   "title": "The Hyundai Seoul"
+  },
+  "https://www.google.com/maps/place/SEOULDAL/data=!3m1!4b1!4m4!3m3!1s0x357c9f002a0d0a8b:0x143ba12ca45c22d4!16s%2Fg%2F11lmb_sq05!20s8Q98GWGC%2BCXQ": {
+   "id": "d5-seouldal",
+   "seconds": 1090,
+   "minutes": 20,
+   "straight_km": 16.28,
+   "title": "SEOULDAL"
+  },
+  "https://maps.google.com/?cid=6639054745590107100": {
+   "id": "ev-ddp",
+   "seconds": 775,
+   "minutes": 15,
+   "straight_km": 10.4,
+   "title": "Dongdaemun Design Plaza (DDP)"
+  },
+  "https://maps.google.com/?cid=16813526255109441016": {
+   "id": "ev-gwangmarket",
+   "seconds": 1046,
+   "minutes": 15,
+   "straight_km": 13.24,
+   "title": "Gwanghwamun Square"
+  },
+  "https://maps.google.com/?cid=11078085661269842013": {
+   "id": "ev-lantern",
+   "seconds": 987,
+   "minutes": 15,
+   "straight_km": 12.91,
+   "title": "Cheonggye Plaza"
+  },
+  "https://maps.google.com/?cid=12388013674260724962": {
+   "id": "ev-lotte",
+   "seconds": 40,
+   "minutes": 5,
+   "straight_km": 0.21,
+   "title": "Lotte World Tower"
+  },
+  "https://maps.google.com/?cid=18118236120373634053": {
+   "id": "ev-mmca",
+   "seconds": 1046,
+   "minutes": 15,
+   "straight_km": 13.28,
+   "title": "National Museum of Modern & Contemporary Art | Seoul"
+  },
+  "https://maps.google.com/?cid=12195782186001824878": {
+   "id": "ev-seokchon",
+   "seconds": 75,
+   "minutes": 5,
+   "straight_km": 0.6,
+   "title": "Seokchon Lake"
+  },
+  "https://maps.google.com/?cid=15514116798790100068": {
+   "id": "ev-shinsegae",
+   "seconds": 907,
+   "minutes": 15,
+   "straight_km": 12.23,
+   "title": "Shinsegae Department Store Main Store"
+  },
+  "https://maps.google.com/?cid=9968758647177928202": {
+   "id": "ev-skate",
+   "seconds": 937,
+   "minutes": 15,
+   "straight_km": 12.7,
+   "title": "Seoul Plaza Skating Park"
+  },
+  "https://maps.google.com/?cid=810020976584264516": {
+   "id": "ev-skydeck",
+   "seconds": 959,
+   "minutes": 15,
+   "straight_km": 12.73,
+   "title": "하늘전망대"
+  },
+  "https://www.google.com/maps/place/%EC%95%84%EB%82%B4%EC%9D%98%ED%9C%B4%EC%9D%BC/data=!3m1!4b1!4m4!3m3!1s0x357c97004da2ebe1:0x4794212c5362c371!16s%2Fg%2F11yr2dc57b!20s8Q98JWW2%2B4HP": {
+   "id": "food-anae",
+   "seconds": 1945,
+   "minutes": 30,
+   "straight_km": 23.25,
+   "title": "아내의휴일"
+  },
+  "https://www.google.com/maps/place/%EB%B0%A9%EB%8F%88%EC%8B%9D%EB%8B%B9/data=!3m1!4b1!4m4!3m3!1s0x357c9f2fbe3d0145:0x83352b248a4bd5e0!16s%2Fg%2F11l6_zbzh9!20s8Q98GWCJ%2BQ2X": {
+   "id": "food-bangdon",
+   "seconds": 1064,
+   "minutes": 20,
+   "straight_km": 15.58,
+   "title": "방돈식당"
+  },
+  "https://www.google.com/maps/place/Bogil/data=!3m1!4b1!4m4!3m3!1s0x357ca557e90eef8b:0xa4a02a2cbb63f9a4!16s%2Fg%2F11q8wggvtk!20s8Q99G465%2B98Q": {
+   "id": "food-bogil",
+   "seconds": 143,
+   "minutes": 5,
+   "straight_km": 0.35,
+   "title": "Bogil"
+  },
+  "https://www.google.com/maps/place/Choeseondo/data=!3m1!4b1!4m4!3m3!1s0x357c9f006472f78f:0x774d93af85d441f7!16s%2Fg%2F11wqqk1wdy!20s8Q98GWFJ%2BM3V": {
+   "id": "food-choeseondo",
+   "seconds": 1044,
+   "minutes": 15,
+   "straight_km": 15.58,
+   "title": "Choeseondo"
+  },
+  "https://www.google.com/maps/place/%EC%82%AC%EC%B9%B4%EB%B0%94+%EB%8B%A8%EB%8B%A8+%EC%97%AC%EC%9D%98%EB%8F%84%EC%A0%90+%2F+Sakaba+Dandan+Yeouido+%2F+%E9%85%92%E5%9C%BA%E5%9B%A2%E5%9B%A2+%E6%B1%9D%E7%9F%A3%E5%B2%9B%E5%BA%97+%2F+%E3%82%B5%E3%82%AB%E3%83%90%E3%83%80%E3%83%B3%E3%83%80%E3%83%B3+%E6%B1%9D%E7%9F%A3%E5%B3%B6%E5%BA%97/data=!3m1!4b1!4m4!3m3!1s0x357c9f933cb7b3cd:0x3040b2612ad07a3a!16s%2Fg%2F11stp947sp!20s8Q98GWCH%2BQXX": {
+   "id": "food-dandan",
+   "seconds": 1064,
+   "minutes": 20,
+   "straight_km": 15.58,
+   "title": "사카바 단단 여의도점 / Sakaba Dandan Yeouido / 酒场团团 汝矣岛店 / サカバダンダン 汝矣島店"
+  },
+  "https://www.google.com/maps/place/Daol+Charcoal+Grill/data=!3m1!4b1!4m4!3m3!1s0x357ca354a75ca4bf:0x45520b9741db9925!16s%2Fg%2F11l5bm8290!20s8Q98HX7M%2B7HG": {
+   "id": "food-daol",
+   "seconds": 936,
+   "minutes": 15,
+   "straight_km": 12.12,
+   "title": "Daol Charcoal Grill"
+  },
+  "https://www.google.com/maps/place/DOOKUPSAM(DKS)+Myeongdong/data=!3m1!4b1!4m4!3m3!1s0x357ca38ab489fae3:0x30aff11729487e75!16s%2Fg%2F11tsxkfz8m!20s8Q98HX6P%2BRH5": {
+   "id": "food-dookupsam",
+   "seconds": 880,
+   "minutes": 15,
+   "straight_km": 11.85,
+   "title": "DOOKUPSAM(DKS) Myeongdong"
+  },
+  "https://www.google.com/maps/place/Dutum/data=!3m1!4b1!4m4!3m3!1s0x357ca26349443319:0xa827eef231eab5ea!16s%2Fg%2F11bytt0s58!20s8Q98HX58%2B8GJ": {
+   "id": "food-dutum",
+   "seconds": 1060,
+   "minutes": 20,
+   "straight_km": 13.32,
+   "title": "Dutum"
+  },
+  "https://www.google.com/maps/place/Geumdwaeji+Sikdang/data=!3m1!4b1!4m4!3m3!1s0x357ca3110d881915:0x66c78cca87fb7bda!16s%2Fg%2F11c0r5qrxn!20s8Q99H246%2BRMM": {
+   "id": "food-geumdwaeji",
+   "seconds": 676,
+   "minutes": 10,
+   "straight_km": 9.64,
+   "title": "Geumdwaeji Sikdang"
+  },
+  "https://www.google.com/maps/place/Haemok/data=!3m1!4b1!4m4!3m3!1s0x357ca595f087d331:0xc0387517019b1231!16s%2Fg%2F11s55gkc2m!20s8Q99G473%2B9FX": {
+   "id": "food-haemok",
+   "seconds": 94,
+   "minutes": 5,
+   "straight_km": 0.25,
+   "title": "Haemok"
+  },
+  "https://www.google.com/maps/place/%ED%95%A8%EB%A3%A8+%EC%A2%85%EA%B0%81%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357ca35bb511d24f:0xe7cff5da7265ea15!16s%2Fg%2F11svpvdlb6!20s8Q98HX9J%2B9W4": {
+   "id": "food-hamru",
+   "seconds": 980,
+   "minutes": 15,
+   "straight_km": 12.52,
+   "title": "함루 종각점"
+  },
+  "https://www.google.com/maps/place/Yakitori+Hibari/data=!3m1!4b1!4m4!3m3!1s0x357ca3a74ed87069:0xab0921bba18b4609!16s%2Fg%2F11h2hmpg0h!20s8Q98HX6F%2BWMG": {
+   "id": "food-hibari",
+   "seconds": 1009,
+   "minutes": 15,
+   "straight_km": 12.85,
+   "title": "Yakitori Hibari"
+  },
+  "https://www.google.com/maps/place/Hikarimono+Starfield+Avenue+GranSeoul/data=!3m1!4b1!4m4!3m3!1s0x357ca347df273da9:0x9a241c1ca4076581!16s%2Fg%2F11mknnhcxl!20s8Q98HXCJ%2B7F3": {
+   "id": "food-hikarimono",
+   "seconds": 984,
+   "minutes": 15,
+   "straight_km": 12.72,
+   "title": "Hikarimono Starfield Avenue GranSeoul"
+  },
+  "https://www.google.com/maps/place/Hong-Gyojib/data=!3m1!4b1!4m4!3m3!1s0x357ca5ea31617a5d:0x348afa7d5bb11f57!16s%2Fg%2F11xp4gjpvb!20s8Q99G475%2BJGJ": {
+   "id": "food-hongkyo",
+   "seconds": 119,
+   "minutes": 5,
+   "straight_km": 0.21,
+   "title": "Hong-Gyojib"
+  },
+  "https://www.google.com/maps/place/Jeju+Rooftop+Black+BBQ/data=!3m1!4b1!4m4!3m3!1s0x357ca3005181320b:0x4f6534021b40b4ff!16s%2Fg%2F11wq34fshp!20s8Q99G2GP%2BHHF": {
+   "id": "food-jeju",
+   "seconds": 569,
+   "minutes": 10,
+   "straight_km": 6.33,
+   "title": "Jeju Rooftop Black BBQ"
+  },
+  "https://www.google.com/maps/place/%EC%95%84%EB%A6%84%EB%8B%A4%EC%9A%B4%EC%A0%9C%EC%A3%BC%EB%8F%88/data=!3m1!4b1!4m4!3m3!1s0x357cb06b4e89ccab:0x885233c02fd6ec6a!16s%2Fg%2F11grv9_57s!20s8Q99H43V%2B443": {
+   "id": "food-jejudon",
+   "seconds": 512,
+   "minutes": 10,
+   "straight_km": 5.4,
+   "title": "아름다운제주돈"
+  },
+  "https://www.google.com/maps/place/%EC%A7%80%EB%A6%AC%EC%82%B0%EC%99%95%EC%9E%AC%EB%B4%89%ED%9D%91%EB%8F%BC%EC%A7%80/data=!3m1!4b1!4m4!3m3!1s0x357cb0082278d375:0xbe966eef6a050897!16s%2Fg%2F1tdg14q4!20s8Q99H42G%2B5HC": {
+   "id": "food-jirisan",
+   "seconds": 413,
+   "minutes": 5,
+   "straight_km": 4.46,
+   "title": "지리산왕재봉흑돼지"
+  },
+  "https://www.google.com/maps/place/%EC%A3%A0%EC%A3%A0+%EB%8D%94%ED%98%84%EB%8C%80%EC%84%9C%EC%9A%B8%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357c9f000a4ebb27:0x3a481bd5cdbf3396!16s%2Fg%2F11yf103ttv!20s8Q98GWGH%2BC87": {
+   "id": "food-jyojyo",
+   "seconds": 1039,
+   "minutes": 15,
+   "straight_km": 15.72,
+   "title": "죠죠 더현대서울점"
+  },
+  "https://www.google.com/maps/place/%EB%A7%9B%EC%B0%AC%EB%93%A4%EC%99%95%EC%86%8C%EA%B8%88%EA%B5%AC%EC%9D%B4+%EC%A2%85%EB%A1%9C%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357ca396dceee539:0xcad648c0e5e66695!16s%2Fg%2F11yk1r0lbw!20s8Q98HX9P%2BJ5W": {
+   "id": "food-matchandeul",
+   "seconds": 946,
+   "minutes": 15,
+   "straight_km": 12.31,
+   "title": "맛찬들왕소금구이 종로점"
+  },
+  "https://www.google.com/maps/place/MidoGalbi/data=!3m1!4b1!4m4!3m3!1s0x357ca2e8a61d041b:0xdb5a1c598a401f6!16s%2Fg%2F11ggf05ktl!20s8Q98HX9P%2BGCQ": {
+   "id": "food-mido",
+   "seconds": 939,
+   "minutes": 15,
+   "straight_km": 12.25,
+   "title": "MidoGalbi"
+  },
+  "https://www.google.com/maps/place/Migang+Sikdang/data=!3m1!4b1!4m4!3m3!1s0x357ca44c806963c9:0x9db555418b693836!16s%2Fg%2F11c30smgzg!20s8Q99G34J%2BF4G": {
+   "id": "food-migang",
+   "seconds": 234,
+   "minutes": 5,
+   "straight_km": 2.45,
+   "title": "Migang Sikdang"
+  },
+  "https://www.google.com/maps/place/Namu+Izakaya+City+Hall/data=!3m1!4b1!4m4!3m3!1s0x357ca3a13371b66d:0x4950d696b561993c!16s%2Fg%2F11scx0919d!20s8Q98HX7G%2B3V9": {
+   "id": "food-namu",
+   "seconds": 971,
+   "minutes": 15,
+   "straight_km": 12.63,
+   "title": "Namu Izakaya City Hall"
+  },
+  "https://www.google.com/maps/place/Namyeongdon/data=!3m1!4b1!4m4!3m3!1s0x357ca26a58f9ab3f:0x2069343ca60731ab!16s%2Fg%2F11f4lcqfk9!20s8Q98GXVF%2B4G2": {
+   "id": "food-namyeongdon",
+   "seconds": 957,
+   "minutes": 15,
+   "straight_km": 12.13,
+   "title": "Namyeongdon"
+  },
+  "https://www.google.com/maps/place/%EB%84%99%EB%94%B1%EC%A7%91+%EC%82%BC%EC%86%A1%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357c971a05cb8ab9:0x52974ab060ba988a!16s%2Fg%2F11tmy2frjc!20s8Q98MV2W%2BV59": {
+   "id": "food-neopttak",
+   "seconds": 2005,
+   "minutes": 35,
+   "straight_km": 24.15,
+   "title": "넙딱집 삼송점"
+  },
+  "https://www.google.com/maps/place/%EC%98%A4%EA%B0%80+%EB%AC%B4%EC%87%A0%EC%B2%A0%ED%8C%90%EC%82%BC%EA%B2%B9+%EC%A7%80%EC%B6%95%EC%A7%81%EC%98%81%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357c97002edb1d1d:0x907bdeb311b41f5f!16s%2Fg%2F11zjhyz24m!20s8Q98JWX8%2BH5V": {
+   "id": "food-oga",
+   "seconds": 2014,
+   "minutes": 35,
+   "straight_km": 22.57,
+   "title": "오가 무쇠철판삼겹 지축직영점"
+  },
+  "https://www.google.com/maps/place/%ED%91%9C%ED%98%84%EC%8B%9D%EB%8B%B9+%EB%B0%A9%EC%9D%B4%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357ca57473f086c9:0x83728b350287a316!16s%2Fg%2F11tmy35f4m!20s8Q99G475%2BJ7C": {
+   "id": "food-pyohyeon",
+   "seconds": 113,
+   "minutes": 5,
+   "straight_km": 0.16,
+   "title": "표현식당 방이점"
+  },
+  "https://www.google.com/maps/place/Tokyo+Saikabo/data=!3m1!4b1!4m4!3m3!1s0x357ca463615e90af:0x5525578979b8ed1c!16s%2Fg%2F1tcypskg!20s8Q99G3G2%2B7XQ": {
+   "id": "food-saikabo",
+   "seconds": 490,
+   "minutes": 10,
+   "straight_km": 4.95,
+   "title": "Tokyo Saikabo"
+  },
+  "https://www.google.com/maps/place/Sancheong+Charcoal+Garden+Euljiro/data=!3m1!4b1!4m4!3m3!1s0x357ca340096e2737:0x1a062c5472ce7123!16s%2Fg%2F11kt1xzk97!20s8Q98HX8R%2B86H": {
+   "id": "food-sancheong",
+   "seconds": 894,
+   "minutes": 15,
+   "straight_km": 11.74,
+   "title": "Sancheong Charcoal Garden Euljiro"
+  },
+  "https://www.google.com/maps/place/%EC%97%AC%EC%9D%98%EB%8F%84%EC%8A%A4%EB%A7%88%EC%9D%BC%EC%82%BC%EA%B2%B9/data=!3m1!4b1!4m4!3m3!1s0x357c9fcbe0659431:0x464f8e97be61ce29!16s%2Fg%2F11kskznkmm!20s8Q98GWCG%2B3WR": {
+   "id": "food-smile",
+   "seconds": 1054,
+   "minutes": 20,
+   "straight_km": 15.82,
+   "title": "여의도스마일삼겹"
+  },
+  "https://www.google.com/maps/place/%EC%87%A0%EB%82%98%EB%AC%B4%EA%B7%B8%EB%A6%B4/data=!3m1!4b1!4m4!3m3!1s0x357cb1002184d733:0xbec5cafe82e85fb8!16s%2Fg%2F11wvty8h9f!20s8Q99H52C%2B5M8": {
+   "id": "food-soenamu",
+   "seconds": 637,
+   "minutes": 10,
+   "straight_km": 7.06,
+   "title": "쇠나무그릴"
+  },
+  "https://www.google.com/maps/place/Sukseongdo+Euljiro/data=!3m1!4b1!4m4!3m3!1s0x357ca30027a5a263:0x181c38cc1b432295!16s%2Fg%2F11w2311m43!20s8Q98HX8Q%2B6PX": {
+   "id": "food-sukseongdo",
+   "seconds": 897,
+   "minutes": 15,
+   "straight_km": 11.82,
+   "title": "Sukseongdo Euljiro"
+  },
+  "https://www.google.com/maps/place/%EB%8B%88%ED%98%BC%EB%B0%94%EC%8B%9C+%ED%83%80%EB%A7%88%EC%9D%B4+%EA%B4%91%ED%99%94%EB%AC%B8/data=!3m1!4b1!4m4!3m3!1s0x357ca33dfc4d0be5:0xe4703b566d1708cd!16s%2Fg%2F11zbrmmzbk!20s8Q98HXCF%2B5J9": {
+   "id": "food-tamai",
+   "seconds": 1013,
+   "minutes": 15,
+   "straight_km": 13.26,
+   "title": "니혼바시 타마이 광화문"
+  },
+  "https://www.google.com/maps/place/%ED%83%80%EC%99%80+TAWA+%7C+%EC%84%9C%EC%9A%B8%EC%8B%9C%EC%B2%AD%EC%97%AD+%ED%9E%88%EC%B8%A0%EB%A7%88%EB%B6%80%EC%8B%9C+%EC%A0%84%EB%AC%B8%EC%A0%90+Hitsumabushi+Restaurant+near+Seoul+City+Hall+%7C+%E9%A6%96%E5%B0%94%E5%B8%82%E5%8E%85%E7%AB%99%E6%97%A5%E5%BC%8F%E9%B3%97%E9%B1%BC%E9%A5%AD%E9%A4%90%E5%8E%85+%7C+%E3%82%BD%E3%82%A6%E3%83%AB%E5%B8%82%E5%BA%81%E9%A7%85+%E3%81%B2%E3%81%A4%E3%81%BE%E3%81%B6%E3%81%97%E5%B0%82%E9%96%80%E5%BA%97/data=!3m1!4b1!4m4!3m3!1s0x357ca342ea9f4d81:0xa1aaeac47771c801!16s%2Fg%2F11x_z0mwyp!20s8Q98HX7F%2B9CR": {
+   "id": "food-tawa",
+   "seconds": 1021,
+   "minutes": 15,
+   "straight_km": 12.94,
+   "title": "타와 TAWA | 서울시청역 히츠마부시 전문점 Hitsumabushi Restaurant near Seoul"
+  },
+  "https://www.google.com/maps/place/Teien/data=!3m1!4b1!4m4!3m3!1s0x357ca293ecddea1d:0xca99c822efb1bd16!16s%2Fg%2F1thf6hnn!20s8Q98HXFC%2B3HH": {
+   "id": "food-teien",
+   "seconds": 1106,
+   "minutes": 20,
+   "straight_km": 13.58,
+   "title": "Teien"
+  },
+  "https://maps.google.com/?cid=2110521513796730074": {
+   "id": "food-wangbi",
+   "seconds": 928,
+   "minutes": 15,
+   "straight_km": 12.14,
+   "title": "Wangbijib Myeongdong Central"
+  },
+  "https://www.google.com/maps/place/Yoonseul+Charcoal+Grill/data=!3m1!4b1!4m4!3m3!1s0x357ca35b59c185eb:0xa16bc543324ed0d5!16s%2Fg%2F11sty408q9!20s8Q98HX7P%2B669": {
+   "id": "food-yoonseul",
+   "seconds": 906,
+   "minutes": 15,
+   "straight_km": 11.98,
+   "title": "Yoonseul Charcoal Grill"
+  },
+  "https://www.google.com/maps/place/%EC%9C%A1%ED%8C%90%EC%9E%A5+%EC%A0%95%EC%9C%A1%EC%8B%9D%EB%8B%B9/data=!3m1!4b1!4m4!3m3!1s0x357b5109450166c1:0x10cbfda1c8ad0e80!16s%2Fg%2F11ms82k368!20s8Q99755X%2BJ64": {
+   "id": "food-yukpanjang",
+   "seconds": 2288,
+   "minutes": 40,
+   "straight_km": 29.47,
+   "title": "육판장 정육식당"
+  },
+  "https://www.google.com/maps/place/Yuktongryeong+Myeongdong+Main/data=!3m1!4b1!4m4!3m3!1s0x357ca2f13d626cc5:0x7b842b6071e6ad06!16s%2Fg%2F11c6ts4sr0!20s8Q98HX6M%2BF48": {
+   "id": "food-yuktong",
+   "seconds": 922,
+   "minutes": 15,
+   "straight_km": 12.11,
+   "title": "Yuktongryeong Myeongdong Main"
+  },
+  "https://www.google.com/maps/place/SEA+LIFE+COEX/data=!3m1!4b1!4m4!3m3!1s0x357ca46a4cb562ef:0x7b791e85aa0df16b!16s%2Fm%2F0hn9p6m!20s8Q99G375%2B783": {
+   "id": "fun-coexaq",
+   "seconds": 384,
+   "minutes": 5,
+   "straight_km": 4.24,
+   "title": "SEA LIFE COEX"
+  },
+  "https://www.google.com/maps/place/Fun+City/data=!3m1!4b1!4m4!3m3!1s0x357ca46a77505c15:0xf85304e54a91f2a0!16s%2Fg%2F11h6mkcd6w!20s8Q99G365%2BGRG": {
+   "id": "fun-funcity",
+   "seconds": 360,
+   "minutes": 5,
+   "straight_km": 4.02,
+   "title": "Fun City"
+  },
+  "https://www.google.com/maps/place/Gametopia/data=!3m1!4b1!4m4!3m3!1s0x357c98d0163e90b1:0x528512b4ea184925!16s%2Fg%2F11f1jwmhfq!20s8Q98GWXC%2BM95": {
+   "id": "fun-gametopia",
+   "seconds": 1293,
+   "minutes": 20,
+   "straight_km": 16.83,
+   "title": "Gametopia"
+  },
+  "https://maps.google.com/?cid=6872314192284091866": {
+   "id": "fun-gwacheon",
+   "seconds": 1021,
+   "minutes": 15,
+   "straight_km": 12.22,
+   "title": "Gwacheon National Science Museum"
+  },
+  "https://maps.google.com/?cid=18420836603823136651": {
+   "id": "fun-jump",
+   "seconds": 1139,
+   "minutes": 20,
+   "straight_km": 14.07,
+   "title": "노원구립 점프"
+  },
+  "https://www.google.com/maps/place/LOTTE+WORLD+AQUARIUM/data=!3m1!4b1!4m4!3m3!1s0x357ca50ad92d8a63:0xa58b77605ab63817!16s%2Fm%2F012g42cn!20s8Q99G473%2B9WX": {
+   "id": "fun-laqua",
+   "seconds": 34,
+   "minutes": 5,
+   "straight_km": 0.15,
+   "title": "LOTTE WORLD AQUARIUM"
+  },
+  "https://www.google.com/maps/place/LEGEND+SPORTS+HEROES/data=!3m1!4b1!4m4!3m3!1s0x357ca50ad6217331:0xd22befe8698ecff0!16s%2Fg%2F11hdq5nnvn!20s8Q99G473%2B69V": {
+   "id": "fun-legend",
+   "seconds": 95,
+   "minutes": 5,
+   "straight_km": 0.23,
+   "title": "LEGEND SPORTS HEROES"
+  },
+  "https://maps.google.com/?cid=4845295689137142680": {
+   "id": "fun-lotte",
+   "seconds": 89,
+   "minutes": 5,
+   "straight_km": 0.77,
+   "title": "Lotte World"
+  },
+  "https://www.google.com/maps/place/Lucky+Pop/data=!3m1!4b1!4m4!3m3!1s0x357ca5002f025131:0x17445e7382d045ea!16s%2Fg%2F11y0fgkwjn!20s8Q99G3R4%2BX28": {
+   "id": "fun-lucky",
+   "seconds": 505,
+   "minutes": 10,
+   "straight_km": 5.54,
+   "title": "Lucky Pop"
+  },
+  "https://www.google.com/maps/place/Th%C3%A9%C3%A2tre+des+Lumi%C3%A8res/data=!3m1!4b1!4m4!3m3!1s0x357cbb076bf6c9b9:0xfa6e12f2b3b33507!16s%2Fg%2F11sy8tbz1j!20s8Q99H446%2B45R": {
+   "id": "fun-lumieres",
+   "seconds": 609,
+   "minutes": 10,
+   "straight_km": 4.65,
+   "title": "Théâtre des Lumières"
+  },
+  "https://www.google.com/maps/place/Myeongdong+NANTA+Theatre/data=!3m1!4b1!4m4!3m3!1s0x357ca2f03366ba11:0x1abb7d88fa6a9628!16s%2Fg%2F1tffgq5k!20s8Q98HX7M%2BCCH": {
+   "id": "fun-nanta",
+   "seconds": 936,
+   "minutes": 15,
+   "straight_km": 12.14,
+   "title": "Myeongdong NANTA Theatre"
+  },
+  "https://www.google.com/maps/place/Pumparcade+hongdae/data=!3m1!4b1!4m4!3m3!1s0x357c99239f644181:0x375af41bd98a7a11!16s%2Fg%2F11lng4vpxl!20s8Q98HW2F%2BX5Q": {
+   "id": "fun-pump",
+   "seconds": 1315,
+   "minutes": 20,
+   "straight_km": 16.74,
+   "title": "Pumparcade hongdae"
+  },
+  "https://maps.google.com/?cid=8741979795697988942": {
+   "id": "fun-strike",
+   "seconds": 1211,
+   "minutes": 20,
+   "straight_km": 15.76,
+   "title": "Strike Pang"
+  },
+  "https://www.google.com/maps/place/%ED%8A%B8%EB%A6%AD%EC%95%84%EC%9D%B4%EB%AE%A4%EC%A7%80%EC%97%84/data=!3m1!4b1!4m4!3m3!1s0x357c98db4a7b2f65:0x248680be149ca7ad!16s%2Fg%2F1jkwn8zd7!20s8Q98HW3C%2BGQ7": {
+   "id": "fun-trickeye",
+   "seconds": 1349,
+   "minutes": 20,
+   "straight_km": 16.88,
+   "title": "트릭아이뮤지엄"
+  },
+  "https://maps.google.com/?cid=6121371498028259605": {
+   "id": "fun-vrzone",
+   "seconds": 354,
+   "minutes": 5,
+   "straight_km": 4.11,
+   "title": "브이알존 코엑스 직영점"
+  },
+  "https://www.google.com/maps/place/Zzang+Games+Mapo/data=!3m1!4b1!4m4!3m3!1s0x357c98dab8398d91:0xda4a92b425616356!16s%2Fg%2F11c30t6ch2!20s8Q98HW2C%2BFCX": {
+   "id": "fun-zzang",
+   "seconds": 1353,
+   "minutes": 25,
+   "straight_km": 16.86,
+   "title": "Zzang Games Mapo"
+  },
+  "https://www.google.com/maps/place/ZZANG+GAMES+Jongno/data=!3m1!4b1!4m4!3m3!1s0x357ca2e631786227:0xde98c63c45e6febe!16s%2Fg%2F11ffm037l7!20s8Q98HX9P%2BWRC": {
+   "id": "fun-zzangjongno",
+   "seconds": 945,
+   "minutes": 15,
+   "straight_km": 12.23,
+   "title": "ZZANG GAMES Jongno"
+  }
+ },
+ "legs": {
+  "icn_t1_hotel": {
+   "seconds": 3877,
+   "minutes": 65
+  },
+  "hotel_everland": {
+   "seconds": 2060,
+   "minutes": 35
+  },
+  "hotel_starfield_goyang": {
+   "seconds": 1964,
+   "minutes": 35
+  },
+  "hotel_the_hyundai_seoul": {
+   "seconds": 1046,
+   "minutes": 15
+  },
+  "everland_starfield_suwon": {
+   "seconds": 1698,
+   "minutes": 30
+  }
+ },
+ "stale_westin_phrases": [
+  "1 小时 15 分钟",
+  "1 h 15 min",
+  "车程约 1 小时，",
+  "drive takes about 1 hour"
+ ]
+}
