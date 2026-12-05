@@ -1021,7 +1021,7 @@ def check_rv1(page, src):
        写明凌晨提早入住、1/8 退房、含每日早餐；
     ③ 分房三间都在同一层：Opera Suite＝Tan Kuan Ze＋Tan Yong Liang＋Chet Pov，Prestige Suite＝Tan Chin Hooi＋Thun Savry，Deluxe Room＝Hew Chern Yang（中英各一份，名字不串房）；
     ④ D1：10:00 出发 → 乐天世界（#d1-lotte，一日自由券）→ 12:30 蚕室午餐 → Seoul Sky（#d1-seoulsky），顺序不能倒（2026-12-05 用户：早上直接去乐天世界）；
-    ⑤ D3：草莓站点在午餐前、Galaxy（#d3-galaxy）在午餐后；写明旅行社文件顺序与 Galaxy 周二 11:00 开门的事实；
+    ⑤ D3：Galaxy（#d3-galaxy）在午餐前、草莓站点在午餐后（2026-12-05 用户：先去 Galaxy）；写明 Galaxy 周二 11:00 开门；
        备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
     ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
     ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：3／3／3／3／4 家，时间轴与吃饭栏点名的是同一批，合计 16 家（rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16）；
@@ -1089,11 +1089,14 @@ def check_rv1(page, src):
             bad.append(f"{page}:{l1}  D1 缺「{need}」（rv.1：凌晨提早入住，10:00 去乐天世界（一日自由券），下午 Seoul Sky）")
     d3, l3 = day(3)
     i_b, i_l, i_g = d3.find('id="d3-berry"'), d3.find('<div class="t">12:30</div>'), d3.find('id="d3-galaxy"')
-    if not (0 <= i_b < i_l < i_g):
-        bad.append(f"{page}:{l3}  D3 顺序要是 草莓农场（#d3-berry）→ 12:30 午餐 → Galaxy（#d3-galaxy）（Galaxy 周二 11:00 才开门）")
-    for need in ("旅行社文件的顺序是先 Galaxy 再采草莓", "Galaxy 周二 11:00 才开门", "the agency document puts Galaxy first"):
+    # 2026-12-05 用户：「galaxy先去 我们没那么早出门的」——照旅行社顺序，先 Galaxy、午餐、下午草莓
+    if not (0 <= i_g < i_l < i_b):
+        bad.append(f"{page}:{l3}  D3 顺序要是 Galaxy（#d3-galaxy）→ 12:30 午餐 → 草莓农场（#d3-berry）")
+    for need in ("Galaxy 周二 11:00 开门", "opens at 11:00 on Tuesday"):
         if need not in d3:
             bad.append(f"{page}:{l3}  D3 缺事实句「{need}」")
+    if "手册把草莓排在上午" in d3 or "旅行社文件的顺序是先 Galaxy" in d3:
+        bad.append(f"{page}:{l3}  D3 已改回旅行社顺序（先 Galaxy），不该再写「手册把草莓排在上午」")
     bk = re.search(r'<div class="note amber"[^>]*><span class="cn"><strong>备用方案：不想去 Galaxy 的话</strong>(.*?)</span><span class="en">(.*?)</span>', d3, re.S)
     if not bk:
         bad.append(f"{page}:{l3}  D3 缺备用方案框（「备用方案：不想去 Galaxy 的话，跟导游说改去…」）")
