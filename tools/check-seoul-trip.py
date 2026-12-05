@@ -1015,7 +1015,7 @@ def check_rv1(page, src):
     ② 酒店是 Sofitel Ambassador Seoul，全页没有「待确认」「Westin／威斯汀」；`.stay` 仍写「首尔 · 1月3–8日」（老板 App 靠这串字解析）、标签「6 晚」；
        写明凌晨提早入住、1/8 退房、含每日早餐；
     ③ 分房三间都在同一层：Opera Suite＝Tan Kuan Ze＋Tan Yong Liang＋Chet Pov，Prestige Suite＝Tan Chin Hooi＋Thun Savry，Deluxe Room＝Hew Chern Yang（中英各一份，名字不串房）；
-    ④ D1：10:00 出发 → Seoul Sky（#d1-seoulsky）→ 12:30 蚕室午餐 → 乐天世界（#d1-lotte，一日自由券），顺序不能倒；
+    ④ D1：10:00 出发 → 乐天世界（#d1-lotte，一日自由券）→ 12:30 蚕室午餐 → Seoul Sky（#d1-seoulsky），顺序不能倒（2026-12-05 用户：早上直接去乐天世界）；
     ⑤ D3：草莓站点在午餐前、Galaxy（#d3-galaxy）在午餐后；写明旅行社文件顺序与 Galaxy 周二 11:00 开门的事实；
        备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
     ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
@@ -1076,11 +1076,12 @@ def check_rv1(page, src):
         return (m.group(1), line_of(src, m.start())) if m else ("", 0)
     d1, l1 = day(1)
     i_sky, i_lunch, i_lotte = d1.find('id="d1-seoulsky"'), d1.find('<div class="t">12:30</div>'), d1.find('id="d1-lotte"')
-    if not (0 <= i_sky < i_lunch < i_lotte):
-        bad.append(f"{page}:{l1}  D1 顺序要是 Seoul Sky（#d1-seoulsky）→ 12:30 午餐 → 乐天世界（#d1-lotte）")
+    # 2026-12-05 用户：「一般来说 他们早上会直接去lotte world的」——上午乐天世界、下午 Seoul Sky
+    if not (0 <= i_lotte < i_lunch < i_sky):
+        bad.append(f"{page}:{l1}  D1 顺序要是 乐天世界（#d1-lotte）→ 12:30 午餐 → Seoul Sky（#d1-seoulsky）")
     for need in ("提早入住", "10:00", "Seoul Sky", "一日自由券", "passport ticket", "含在旅行社的行程里", "early check-in"):
         if need not in d1:
-            bad.append(f"{page}:{l1}  D1 缺「{need}」（rv.1：凌晨提早入住，10:00 去 Seoul Sky，下午乐天世界一日自由券）")
+            bad.append(f"{page}:{l1}  D1 缺「{need}」（rv.1：凌晨提早入住，10:00 去乐天世界（一日自由券），下午 Seoul Sky）")
     d3, l3 = day(3)
     i_b, i_l, i_g = d3.find('id="d3-berry"'), d3.find('<div class="t">12:30</div>'), d3.find('id="d3-galaxy"')
     if not (0 <= i_b < i_l < i_g):
