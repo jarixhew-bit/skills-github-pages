@@ -1226,6 +1226,7 @@ def check_no_cheap_noodles(page, src):
 
 
 DRIVE_JSON = os.path.join(REPO, "tools", "lib", "seoul-drive-times.json")
+EVERLAND_JSON = os.path.join(REPO, "tools", "lib", "seoul-everland.json")
 
 
 def _cn_minutes(txt):
@@ -1249,11 +1250,13 @@ def check_drive_times(page, src):
     数据正本 tools/lib/seoul-drive-times.json（OSRM 驾车时间，CI 取回）：places 是 place_url → 秒数／分钟数／直线公里，legs 是机场与逐日各段。
     ① 每个「离酒店：」：直线 ≥1 公里的必须写「车程约 X 分钟」且等于 JSON 的 minutes（英文「about X min by car」同值）；
        直线 <1 公里（步行可达）的写「直线约 X 公里」，中英同值；
-    ② JSON 自洽：minutes 要等于 seconds 四舍五入到 5 分钟（最少 5）；
+    ② JSON 自洽：minutes 要等于 seconds × _meta.factor（2026-12-05 用户：「车程统一加 30%」，系数只写在 JSON 里，这里读它）四舍五入到 5 分钟（最少 5）；
     ③ 逐日各段：仁川 T1↔酒店（3 处）、D2 去 Everland、D2 去 Starfield 水原（含水原卡「离 Everland」）、D4 去高阳 Starfield、D5 去 The Hyundai Seoul
-       的车程等于 JSON 的 legs（中英同值）；
-    ④ 旧酒店（Westin）估的老说法不准再出现；
-    ⑤ 「车程按一般路况估算，不含塞车」恰好一处（#info 的「交通」行）。"""
+       的车程等于 JSON 的 legs（中英同值）；由车程推出来的到达时刻（D1 到酒店、D2 到水原、D4 到高阳、D5 到 The Hyundai、D6 到仁川）
+       = 出发钟点 + 车程（D1 另加入境约 45 分钟），钟点算法写在 JSON 的 _meta.arrivals；
+    ④ 旧酒店（Westin）估的老说法、乘系数之前的老车程说法不准再出现；
+    ⑤ 声明「车程按一般路况再多留三成时间估算；上下班尖峰仍可能更久」中英各恰好一处（#info 的「交通」行），
+       「三成／30%」由 factor 算出，旧说法「不含塞车」不准再出现。"""
     bad = []
     if not os.path.exists(DRIVE_JSON):
         return [f"{os.path.relpath(DRIVE_JSON, REPO)} 不存在：车程要有数据来源（OSRM），不准凭印象写"]
@@ -1262,10 +1265,14 @@ def check_drive_times(page, src):
     for need in ("source", "date"):
         if not dj.get("_meta", {}).get(need):
             bad.append(f"seoul-drive-times.json 的 _meta 缺 {need}（来源与日期）")
-    r5 = lambda sec: max(5, int(sec / 60 / 5 + 0.5) * 5)
+    factor = dj.get("_meta", {}).get("factor")
+    if not isinstance(factor, (int, float)) or isinstance(factor, bool) or factor <= 1:
+        bad.append(f"seoul-drive-times.json 的 _meta.factor 缺失或不是大于 1 的数字（{factor!r}）：车程要在 OSRM 免路况时间上乘系数")
+        factor = 1.0
+    r5 = lambda sec: max(5, int(sec * factor / 60 / 5 + 0.5) * 5)
     for url, v in list(places.items()) + [(k, v) for k, v in legs.items()]:
         if v.get("minutes") != r5(v.get("seconds", 0)):
-            bad.append(f"seoul-drive-times.json {v.get('id') or url[:40]} minutes={v.get('minutes')} 与 seconds={v.get('seconds')} 取整到 5 分钟（{r5(v.get('seconds', 0))}）不符")
+            bad.append(f"seoul-drive-times.json {v.get('id') or url[:40]} minutes={v.get('minutes')} 与 seconds={v.get('seconds')} × {factor} 取整到 5 分钟（{r5(v.get('seconds', 0))}）不符")
     body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
     # ① 卡片
     n_car = n_walk = 0
@@ -1339,20 +1346,210 @@ def check_drive_times(page, src):
     sw = re.search(r"<strong>离 Everland：</strong>车程约 ([^<]+)</span>", body)
     if not sw or _cn_minutes(sw.group(1)) != legfmt("everland_starfield_suwon"):
         bad.append(f"{page}:{line_of(body, sw.start()) if sw else 0}  水原卡「离 Everland」要等于 JSON 的 everland_starfield_suwon（{legfmt('everland_starfield_suwon')} 分钟）")
+    swe = re.search(r"<strong>From Everland:</strong>\s*about (.+?)(?: minutes?| min) by car", body)
+    if not swe or _en_minutes(swe.group(1) + " min") != legfmt("everland_starfield_suwon"):
+        bad.append(f"{page}:{line_of(body, swe.start()) if swe else 0}  水原卡英文「From Everland」要等于 JSON 的 everland_starfield_suwon（{legfmt('everland_starfield_suwon')} 分钟）；中英要同值")
+    # 到达时刻：出发钟点 + 车程（+ D1 的入境时间）
+    def hm_add(hm, minutes):
+        h, mi = map(int, hm.split(":"))
+        t = (h * 60 + mi + minutes) % 1440
+        return f"{t // 60:02d}:{t % 60:02d}"
+    arr = dj.get("_meta", {}).get("arrivals", {})
+    def arrive(key):
+        a = arr.get(key)
+        if not a or a.get("leg") not in legs:
+            bad.append(f"seoul-drive-times.json 的 _meta.arrivals 缺 {key}（到达时刻要由车程推出来）")
+            return None
+        return hm_add(a["from"], legs[a["leg"]]["minutes"] + a.get("extra_min", 0))
+    ARR = [
+        ("d1_hotel", r"<strong>约 (\d\d:\d\d) 到酒店</strong>", r"you reach the hotel <strong>at about (\d\d:\d\d)</strong>", 1),
+        ("d1_hotel", r"<div class=\"t\"><span class=\"cn\">约 (\d\d:\d\d)</span><span class=\"en\">About \d\d:\d\d</span></div><h4><span class=\"cn\">到酒店", r"<span class=\"en\">About (\d\d:\d\d)</span></div><h4><span class=\"cn\">到酒店", 1),
+        ("d2_everland_leave", r"车程约 [^，。<]+，约 (\d\d:\d\d) 到（Starfield", r"so you arrive at about (\d\d:\d\d) \(Starfield", 1),
+        ("d4_goyang", r"车程约 [^，。<]+，约 (\d\d:\d\d) 到，SMOB", r"so you arrive at about (\d\d:\d\d); SMOB", 1),
+        ("d5_hyundai", r"车程约 [^，。<]+，约 (\d\d:\d\d) 到，百货", r"so you arrive at about (\d\d:\d\d); the store", 1),
+        ("d6_icn", r"<span class=\"cn\">约 (\d\d:\d\d)</span><span class=\"en\">About \d\d:\d\d</span></div><h4><span class=\"cn\">抵达仁川 T1", r"<span class=\"en\">About (\d\d:\d\d)</span></div><h4><span class=\"cn\">抵达仁川 T1", 1),
+    ]
+    for key, cn_pat, en_pat, times in ARR:
+        want = arrive(key)
+        for lang, pat in (("中文", cn_pat), ("英文", en_pat)):
+            found = list(re.finditer(pat, body))
+            if len(found) != times:
+                bad.append(f"{page}: 到达时刻「{key}」{lang}应有 {times} 处，实际找到 {len(found)} 处")
+            for f in found:
+                if want and f.group(1) != want:
+                    bad.append(f"{page}:{line_of(body, f.start())}  到达时刻「{key}」{lang}写 {f.group(1)}，由出发钟点＋车程算出应是 {want}")
     # ④ 旧值
-    for ph in dj.get("stale_westin_phrases", []):
+    for ph in dj.get("stale_westin_phrases", []) + dj.get("stale_unscaled_phrases", []):
         for m in re.finditer(re.escape(ph), body):
-            bad.append(f"{page}:{line_of(body, m.start())}  还留着按旧酒店（Westin）估的「{ph}」")
-    # ⑤ 声明恰好一处
-    n_note = len(re.findall(r"不含塞车", body))
-    n_note_en = len(re.findall(r"traffic jams are not included|not including traffic|excluding traffic", body))
+            bad.append(f"{page}:{line_of(body, m.start())}  还留着旧车程说法「{ph}」（按旧酒店或没乘系数算的）")
+    # ⑤ 声明恰好一处：「再多留三成时间」，成数由 factor 算出
+    pct = round((factor - 1) * 100)
+    cn_digit = "零一二三四五六七八九"
+    cheng = round((factor - 1) * 10)
+    cn_say = f"再多留{cn_digit[cheng]}成时间" if 0 < cheng < 10 else None
+    en_say = f"{pct}% extra time"
+    n_note = len(re.findall(re.escape(cn_say or "再多留"), body))
+    n_note_en = len(re.findall(re.escape(en_say), body))
+    n_old = len(re.findall(r"不含塞车|traffic jams are not included|not including traffic|excluding traffic", body))
+    if n_old:
+        bad.append(f"{page}: 还留着旧声明「不含塞车」（现在要写「车程按一般路况再多留{cn_digit[cheng] if 0 < cheng < 10 else '？'}成时间估算；上下班尖峰仍可能更久」）")
     if n_note != 1 or n_note_en != 1:
-        bad.append(f"{page}: 「车程按一般路况估算，不含塞车」中英各要恰好一处（实用资讯「交通」行），实际中文 {n_note}／英文 {n_note_en} 处")
+        bad.append(f"{page}: 声明「{cn_say}」中英各要恰好一处（实用资讯「交通」行），实际中文 {n_note}／英文 {n_note_en} 处（系数 {factor}）")
     else:
-        i = body.find("不含塞车")
+        i = body.find(cn_say)
         row = body.rfind('<div class="row">', 0, i)
+        tail = body[i:i + 80]
         if body.find("<span class=\"cn\">交通</span>", row, i) < 0 or body.rfind('<section id="info">', 0, i) < 0:
-            bad.append(f"{page}:{line_of(body, i)}  「不含塞车」要写在实用资讯的「交通」行里")
+            bad.append(f"{page}:{line_of(body, i)}  车程声明要写在实用资讯的「交通」行里")
+        if "上下班尖峰仍可能更久" not in tail or "rush hour can still take longer" not in body:
+            bad.append(f"{page}:{line_of(body, i)}  车程声明后要接「上下班尖峰仍可能更久」（英文 rush hour can still take longer）")
+    return bad
+
+
+def check_everland_guide(page, src):
+    """第 19 项：D2 爱宝乐园详细介绍（2026-12-05 用户：「爱宝乐园详细也写下去，室内玩乐有什么，什么种类的比较多」）。
+    事实正本 tools/lib/seoul-everland.json（爱宝官网设施清单与 1/4 时间表，CI 读回，每条记来源）。
+    ① #d2-everland 卡里有且只有一块 #d2-everland-guide，每个标题／段落／条目中英成对；
+    ② 总览：各类设施数量、哪档身高最多，页面数字等于 JSON；
+    ③ 五个园区、室内清单、旅行社优先入场五项（Amazon Express 要写明官网列了冬季停运）、停运名单、1/4 时间表、
+       两个孩子的身高线与上限、双胞胎熊猫离开、Space Tour 周一放哪部片，全部对得上 JSON；
+    ④ 来源网址齐全；整块不准有叫读者自己查／问的字样。"""
+    bad = []
+    if not os.path.exists(EVERLAND_JSON):
+        return [f"{os.path.relpath(EVERLAND_JSON, REPO)} 不存在：爱宝的事实要有数据来源，不准凭印象写"]
+    ej = json.load(open(EVERLAND_JSON, encoding="utf-8"))
+    for need in ("fetched", "source", "pages"):
+        if not ej.get("_meta", {}).get(need):
+            bad.append(f"seoul-everland.json 的 _meta 缺 {need}（取得日期、来源）")
+    hb = ej["height_bands"]
+    if hb["ge130"] + hb["110_120"] + hb["le105"] + hb["none"] != ej["counts"]["attractions"]:
+        bad.append("seoul-everland.json 身高分档加起来不等于游乐设施总数")
+    if src.count('id="d2-everland-guide"') != 1:
+        return bad + [f"{page}: #d2-everland-guide 应恰好一块，实际 {src.count('id=\"d2-everland-guide\"')}"]
+    st = src.index('<div class="stop" id="d2-everland">')
+    gi = src.index('<div class="evg" id="d2-everland-guide">')
+    end = src.index('\n</div>\n\n<div class="tl">', gi)
+    if not (st < gi < end) or src.find('<div class="stop" id=', st + 10) < end:
+        bad.append(f"{page}:{line_of(src, gi)}  爱宝详细介绍要放在 #d2-everland 这张卡里面")
+    blk = src[gi:end + 1]
+    ln = line_of(src, gi)
+    # ① 中英成对
+    for tag in ("h5", "p", "li"):
+        for m in re.finditer(rf"<{tag}>(.*?)</{tag}>", blk, re.S):
+            if m.group(1).count('<span class="cn">') != 1 or m.group(1).count('<span class="en">') != 1:
+                bad.append(f"{page}:{ln + blk[:m.start()].count(chr(10))}  <{tag}> 要恰好一对 cn／en：{re.sub('<[^>]+>', '', m.group(1))[:30]}")
+    cn_all = " ".join(re.findall(r'<span class="cn">(.*?)</span>', blk, re.S))
+    en_all = " ".join(re.findall(r'<span class="en">(.*?)</span>', blk, re.S))
+    cn_txt, en_txt = re.sub(r"<[^>]+>", "", cn_all), re.sub(r"<[^>]+>", "", en_all)
+    for pat in [r"请(自行|自己|先)?(查|问|确认|看)", r"自行", r"自己(去)?(查|问)", r"(?i)please (check|confirm|ask)", r"(?i)check (the|with|on)", r"(?i)look it up"]:
+        for lang, t in (("中文", cn_txt), ("英文", en_txt)):
+            for m in re.finditer(pat, t):
+                bad.append(f"{page}:{ln}  爱宝介绍{lang}里有叫读者自己查／问的字样：「{m.group(0)}」（用户 2026-11-22：不要让他们自己去查证）")
+    # 分段
+    secs = {}
+    for m in re.finditer(r'<h5><span class="cn">([^<]*)</span>.*?</h5>(.*?)(?=<h5>|<div class="src">)', blk, re.S):
+        secs[m.group(1)] = m.group(2)
+    def sec(prefix):
+        for k, v in secs.items():
+            if k.startswith(prefix):
+                return v
+        bad.append(f"{page}:{ln}  爱宝介绍缺「{prefix}」那一段")
+        return ""
+    def lis(txt, lang):
+        return [re.sub(r"<[^>]+>", "", x) for x in re.findall(rf'<span class="{lang}">(.*?)</span>', txt, re.S)]
+    def has_li(txt, lang, *needles):
+        return any(all(n in l for n in needles) for l in lis(txt, lang))
+    # ② 总览
+    ov = sec("一句话总览")
+    ov_cn, ov_en = " ".join(lis(ov, "cn")), " ".join(lis(ov, "en"))
+    c = ej["counts"]
+    for key, cp, ep in [("attractions", r"游乐设施 (\d+) 项", r"(\d+) rides and play facilities"), ("animals", r"动物园 (\d+) 项", r"(\d+) animal facilities"), ("shows", r"表演 (\d+) 项", r"and (\d+) shows"),
+                        ("restaurants", r"餐厅 (\d+) 家", r"(\d+) restaurants"), ("services", r"便利设施 (\d+) 处", r"(\d+) service points"), ("gift_shops", r"礼品店 (\d+) 家", r"(\d+) gift shops"), ("photo_zone", r"拍照点 (\d+) 处", r"(\d+) photo spot")]:
+        for lang, pat, t in (("中", cp, ov_cn), ("英", ep, ov_en)):
+            m = re.search(pat, t)
+            if not m or int(m.group(1)) != c[key]:
+                bad.append(f"{page}:{ln}  总览（{lang}）{key} 应是 {c[key]}，页面写 {m.group(1) if m else '没写'}")
+    easy = hb["le105"] + hb["none"]
+    for lang, pat, t in (("中", r"46 项中有 (\d+) 项身高下限在 105 厘米以下或没有限制；要 130 厘米以上的刺激型只有 (\d+) 项，要 110–120 厘米的有 (\d+) 项", ov_cn),
+                         ("英", r"(\d+) of the 46 have a minimum height of 105 cm or less, or none at all; only (\d+) thrill rides need 130 cm or more, and (\d+) need 110–120 cm", ov_en)):
+        m = re.search(pat, t)
+        if not m or [int(x) for x in m.groups()] != [easy, hb["ge130"], hb["110_120"]]:
+            bad.append(f"{page}:{ln}  总览（{lang}）身高分档应是 {easy}／{hb['ge130']}／{hb['110_120']}，页面写 {m.groups() if m else '没写'}")
+    zn = sec("五个园区")
+    for z_cn, z_en in [("环球市集", "Global Fair"), ("美洲探险", "American Adventure"), ("魔法乐园", "Magic Land"), ("欧洲探险", "European Adventure"), ("动物乐园", "Zootopia")]:
+        if not has_li(zn, "cn", z_cn) or not has_li(zn, "en", z_en):
+            bad.append(f"{page}:{ln}  五个园区缺「{z_cn}／{z_en}」")
+    m = re.search(r"官网列了 (\d+) 项", " ".join(lis(zn, "cn")))
+    if not m or int(m.group(1)) != c["magic_land_rides"]:
+        bad.append(f"{page}:{ln}  魔法乐园项数应是 {c['magic_land_rides']}，页面写 {m.group(1) if m else '没写'}")
+    # ③ 室内
+    ind = sec("室内的有这些")
+    for name in ej["indoor"]:
+        if not has_li(ind, "cn", name) or not has_li(ind, "en", name):
+            bad.append(f"{page}:{ln}  室内清单缺「{name}」（中英都要写）")
+    for lang, t in (("中", " ".join(lis(ind, "cn"))), ("英", " ".join(lis(ind, "en")))):
+        tp = ej["twin_pandas"]
+        miss = [n for n in tp["names"] if n not in t] + ([] if (tp["leave"] if lang == "中" else tp["en"]) in t else ["离开时间"])
+        if miss:
+            bad.append(f"{page}:{ln}  室内清单（{lang}）要写双胞胎熊猫 {'／'.join(tp['names'])} 已定 {tp['leave']} 去中国：缺 {miss}")
+    for lang, unit, t in (("中", " 厘米", " ".join(lis(ind, "cn"))), ("英", " cm", " ".join(lis(ind, "en")))):
+        gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
+        m = re.search(rf"Space Tour{gap}(\d+){re.escape(unit)}", t)
+        if not m or int(m.group(1)) != ej["min_height_cm"]["Space Tour"]:
+            bad.append(f"{page}:{ln}  室内清单（{lang}）Space Tour 身高线应是 {ej['min_height_cm']['Space Tour']}{unit}，页面写 {m.group(1) if m else '没写'}")
+    films = ej["space_tour_films"]
+    for lang, t in (("中", " ".join(lis(ind, "cn"))), ("英", " ".join(lis(ind, "en")))):
+        for f in films.values():
+            if f not in t:
+                bad.append(f"{page}:{ln}  Space Tour（{lang}）要写片名《{f}》")
+    # 旅行社优先入场
+    dt = sec("旅行社已含的优先入场")
+    for name in ej["dream_tour"]:
+        if not has_li(dt, "cn", name) or not has_li(dt, "en", name):
+            bad.append(f"{page}:{ln}  旅行社优先入场缺「{name}」")
+    for name in ej["dream_tour"]:
+        if name in ("Amazon Express",) and name in ej["closed_0104"]:
+            if not has_li(dt, "cn", name, "冬季停运") or not has_li(dt, "en", name, "winter-suspension"):
+                bad.append(f"{page}:{ln}  {name} 官网 1/4 冬季停运，优先入场这一行要写明（中：冬季停运／英：winter-suspension）")
+    # 停运＋时间
+    wt = sec("冬季停运和时间")
+    for name in ej["closed_0104"]:
+        if not has_li(wt, "cn", name) or not has_li(wt, "en", name):
+            bad.append(f"{page}:{ln}  1/4 停运名单缺「{name}」")
+    if ej["park_close"] not in " ".join(lis(wt, "cn")) or ej["park_close"] not in " ".join(lis(wt, "en")):
+        bad.append(f"{page}:{ln}  要写乐园开到 {ej['park_close']}")
+    for name, hrs in ej["hours_0104"].items():
+        for lg, lgname in (("cn", "中"), ("en", "英")):
+            rows = [l for t in (ind, dt) for l in lis(t, lg) if name in l]
+            if not rows:
+                bad.append(f"{page}:{ln}  {name} 的时间表（{lgname}）没写，应含 {hrs}")
+            for l in rows:
+                if hrs not in l:
+                    bad.append(f"{page}:{ln}  {name} 的时间表（{lgname}）应写 {hrs}：{l[:40]}")
+    # 孩子
+    kd = sec("适合两个孩子")
+    for lang, unit, t in (("中", " 厘米", " ".join(lis(kd, "cn"))), ("英", " cm", " ".join(lis(kd, "en")))):
+        for name, h in ej["min_height_cm"].items():
+            if name == "Space Tour":
+                continue
+            gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
+            m = re.search(rf"{re.escape(name)}{gap}(\d+){re.escape(unit)}", t)
+            if not m or int(m.group(1)) != h:
+                bad.append(f"{page}:{ln}  孩子段（{lang}）{name} 身高线应是 {h}{unit}，页面写 {m.group(1) if m else '没写'}")
+        for name, h in ej["max_height_cm"].items():
+            gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
+            m = re.search(rf"{re.escape(name)}{gap}[–-](\d+){re.escape(unit)}", t)
+            if not m or int(m.group(1)) != h:
+                bad.append(f"{page}:{ln}  孩子段（{lang}）{name} 身高上限应是 {h}{unit}，页面写 {m.group(1) if m else '没写'}")
+    if "10 岁" not in " ".join(lis(kd, "cn")) or "13 岁" not in " ".join(lis(kd, "cn")) or "10-year-old" not in " ".join(lis(kd, "en")) or "13-year-old" not in " ".join(lis(kd, "en")):
+        bad.append(f"{page}:{ln}  孩子段要分别写 10 岁、13 岁（10-year-old／13-year-old）")
+    # ④ 来源
+    srcdiv = re.search(r'<div class="src">(.*?)\n</div>', blk, re.S)
+    for key, url in ej["_meta"]["pages"].items():
+        if url.startswith("http"):
+            u = url.replace("https://", "")
+            if not srcdiv or u not in srcdiv.group(1):
+                bad.append(f"{page}:{ln}  来源缺 {key}：{url}")
     return bad
 
 
@@ -1360,13 +1557,13 @@ def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 16 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算（每张卡「离酒店」＝OSRM 车程表，机场与逐日各段同值，不含塞车只写一处）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 16 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）")
     return 0
 
 
