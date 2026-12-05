@@ -765,7 +765,7 @@ def check_reader_voice(page, src):
         for m in re.finditer(w, plain_body):
             bad.append(f"{page}:{line_of(plain_body, m.start())}  不是大白话：「{w}」（用户要简单易懂的口语）")
     # ②d 2026-12-05 第二轮验收的大白话改写：这些行话／内部称呼不准回来（rv.1 是内部版本号，读者看到只会问「那是什么」）
-    for w in [r"rv\.1", "定食", "第三方报价", "室内放养馆", "室内体感运动乐园", "体感运动", "[Mm]otion sports", "明洞二街", r"Gaole 机", "三家里离", "保龄球场", "周日休，1/6", "「准备中」", "评分在 4\\.2 以上的一个选择",
+    for w in [r"rv\.1", "定食", "第三方报价", "室内放养馆", "室内体感运动乐园", "体感运动", "体感", "[Mm]otion games", "[Mm]otion sports", "明洞二街", r"Gaole 机", "三家里离", "保龄球场", "周日休，1/6", "「准备中」", "评分在 4\\.2 以上的一个选择",
               "写到 12/31", "两个孩子一起玩得到", "third-party quote", "the agency itinerary rv", "with children arrive when it opens", "Gaole machines", "closest of the three"]:
         for m in re.finditer(w, body):
             bad.append(f"{page}:{line_of(body, m.start())}  不是大白话／读者看不懂：「{m.group(0)}」（2026-12-05 验收：已改成口语，不准回来；rv.1 注释里可以有、页面上不行）")
