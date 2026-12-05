@@ -76,7 +76,10 @@
      #info 有「入境」条（K-ETA、10 与 13 岁免办、e-Arrival、柬埔寨签证）、订房手续不写（VIP 团有人代办，禁用词仍守着）、D3 Galaxy 站点（rv.1 从 D1 搬来）写全营业日与「1/5（二）没有机器人表演」、Sports Monster 120 cm 仍在。
 
  16. 旅行社确认版 rv.1（2026-12-05，旅行社改名 VE Elite Travel；酒店确定 Sofitel Ambassador Seoul）：封面旅行社、酒店与三间分房（名字不串房）、
-     D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy（含顺序事实句与备用方案框）、D4 无弘大、五天共 28 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
+     D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy（含顺序事实句与备用方案框）、D4 无弘大、五天共 16 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
+
+ 17. 不要平价面食／炸猪排店（2026-12-05 用户原话：「拉面 拌面 荞麦面 炸猪排这些 不要」，同日追加「大阪烧也不要」）：每张 #food 卡类型标签（.et）中文不准有 拉面／拌面／荞麦面／炸猪排／大阪烧、
+     英文不准有 ramen／noodles／buckwheat／pork cutlet／okonomiyaki／Osaka-style pancake；快照餐厅条目的 naver_category 不准是 라멘／라면／돈가스／소바／오코노미야키 一类。对删除前的页面（HEAD）跑红，删完绿；详见 check_no_cheap_noodles。
 
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
@@ -148,12 +151,14 @@ APP_URL = "https://jarixhew-bit.github.io/skills-github-pages/seoul-trip/"
 # Naver 业态类别 → 餐厅分组 id（2026-11-21：用户指出分组混乱，分组一律以 Naver 店家页的类别为准）
 CAT_GROUP = {
     "육류,고기요리": "bbq", "돼지고기구이": "bbq", "고기요리": "bbq", "소고기구이": "bbq",
-    "일식당": "jp", "장어요리": "jp", "초밥,롤": "jp", "돈가스": "jp", "일본식라면": "jp",
+    "일식당": "jp", "장어요리": "jp", "초밥,롤": "jp",
+    # 2026-12-05 用户：「拉面 拌面 荞麦面 炸猪排这些 不要」——돈가스／일본식라면／우동,소바 从对照表拿掉，
+    # 这类店再进快照会先在这里红（另见第 17 项 check_no_cheap_noodles）
     # 2026-11-21 用户：日本料理统一成一组——居酒屋、烤鸡串都归「日本料理」
     "이자카야": "jp",
     "꼬치": "jp", "닭꼬치": "jp", "야키토리": "jp",
     # 2026-12-05 rv.1 新增 28 家里出现的类别
-    "정육식당": "bbq", "우동,소바": "jp",
+    "정육식당": "bbq",
 }
 
 
@@ -1019,7 +1024,7 @@ def check_rv1(page, src):
     ⑤ D3：草莓站点在午餐前、Galaxy（#d3-galaxy）在午餐后；写明旅行社文件顺序与 Galaxy 周二 11:00 开门的事实；
        备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
     ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
-    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：6／4／6／6／6 家，时间轴与吃饭栏点名的是同一批，合计正好是新增的 28 家；
+    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：3／3／3／3／4 家，时间轴与吃饭栏点名的是同一批，合计 16 家（rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16）；
     ⑧ D5 SEOULDAL 写明空中约 15 分钟、连安全说明和登机共约 30 分钟；D6 早餐写「简便早餐（三明治和饮料）」；
     ⑨ 快照里有 Sofitel、没有 Westin。"""
     bad = []
@@ -1132,7 +1137,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 6, 2: 4, 3: 6, 4: 6, 5: 6}
+    want_n = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4}   # 2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1149,11 +1154,11 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 28:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 28 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 16:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 16 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
     if "爱宝乐园园内" not in d2 or "just outside the park" not in d2:
-        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 4 家（just outside the park）")
+        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 3 家（just outside the park）")
     if "在餐厅区的日期筛选里选 1/4" not in d2:
         bad.append(f"{page}:{l2}  D2 要指路「在餐厅区的日期筛选里选 1/4」")
     # ⑨ 快照
@@ -1165,17 +1170,52 @@ def check_rv1(page, src):
     return bad
 
 
+def check_no_cheap_noodles(page, src):
+    """第 17 项：餐厅区不准有拉面／拌面／荞麦面／炸猪排这类平价店（2026-12-05 用户原话：
+    「拉面 拌面 荞麦面 炸猪排这些 不要」，同日追加「大阪烧也不要」——这个团档次偏高，rv.1 新增的 28 家里这 12 家被整张拿掉）。
+    ① 每张 #food 卡的类型标签（.et 里的「地区 · 类型」）中文侧不准有 拉面／拌面／荞麦面／炸猪排／大阪烧，
+       英文侧不准有 ramen／noodles／buckwheat／pork cutlet／okonomiyaki／Osaka-style pancake（顺带挡 tonkatsu）；
+    ② 快照里所有餐厅条目（有 food_group 的）的 naver_category 不准是 라멘／라면／돈가스／소바／오코노미야키 这类（含 일본식라면、우동,소바）。
+    要放行某一家，先问用户，别改这份名单。"""
+    bad = []
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    if fa < 0 or fb < 0:
+        return [f"{page}: 找不到 #food／#fun 区块，第 17 项失效"]
+    fs = src[fa:fb]
+    ZH = ("拉面", "拌面", "荞麦面", "炸猪排", "大阪烧")   # 大阪烧：用户同日追加「大阪烧也不要」
+    EN = re.compile(r"ramen|noodles|buckwheat|pork cutlet|tonkatsu|okonomiyaki|osaka-style pancake", re.I)
+    KO = ("라멘", "라면", "돈가스", "돈까스", "소바", "오코노미야키")
+    snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
+    n = 0
+    for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>\s*<div class="eh"><span class="et"><span class="cn">(.*?)</span><span class="en">(.*?)</span></span>', fs, re.S):
+        n += 1
+        cid, cn, en = m.groups()
+        ln = line_of(src, fa + m.start())
+        for w in ZH:
+            if w in cn:
+                bad.append(f"{page}:{ln}  {cid} 类型标签「{cn}」含「{w}」（用户 2026-12-05：拉面／拌面／荞麦面／炸猪排／大阪烧不要）")
+        e = EN.search(en)
+        if e:
+            bad.append(f"{page}:{ln}  {cid} 类型标签「{en}」含「{e.group(0)}」（用户 2026-12-05：拉面／拌面／荞麦面／炸猪排／大阪烧不要）")
+    if n == 0:
+        bad.append(f"{page}: 第 17 项没读到任何 #food 卡的类型标签（.et），检查本身失效")
+    for url, info in snap.items():
+        if info.get("food_group") and any(k in (info.get("naver_category") or "") for k in KO):
+            bad.append(f"{os.path.relpath(SNAP, REPO)}  「{info.get('title')}」Naver 类别 {info.get('naver_category')} 是拉面／炸猪排／荞麦面一类，不准留在餐厅快照里")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 28 家午餐店、气球与简便早餐）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 16 家午餐店、气球与简便早餐）")
     return 0
 
 
