@@ -1230,5 +1230,37 @@
   "google_reviews": 229,
   "naver_rating": null,
   "naver_reviews": 4559
+ },
+ "https://www.google.com/maps/place/Haemok/data=!3m1!4b1!4m4!3m3!1s0x357ca595f087d331:0xc0387517019b1231!16s%2Fg%2F11s55gkc2m!20s8Q99G473%2B9FX": {
+  "checked": "2026-12-05",
+  "status": "open",
+  "title": "Haemok",
+  "naver_id": "1986455004",
+  "naver_title": "해목 롯데월드몰점",
+  "naver_status": "open",
+  "naver_category": "일식당",
+  "naver_lat": "37.513508",
+  "naver_lng": "127.1036436",
+  "food_group": "jp",
+  "google_rating": "4.5",
+  "google_reviews": 246,
+  "naver_rating": null,
+  "naver_reviews": 11147
+ },
+ "https://www.google.com/maps/place/Bogil/data=!3m1!4b1!4m4!3m3!1s0x357ca557e90eef8b:0xa4a02a2cbb63f9a4!16s%2Fg%2F11q8wggvtk!20s8Q99G465%2B98Q": {
+  "checked": "2026-12-05",
+  "status": "open",
+  "title": "Bogil",
+  "naver_id": "1150085870",
+  "naver_title": "보길",
+  "naver_status": "open",
+  "naver_category": "일식당",
+  "naver_lat": "37.5109672",
+  "naver_lng": "127.1083937",
+  "food_group": "jp",
+  "google_rating": "4.5",
+  "google_reviews": 101,
+  "naver_rating": 4.74,
+  "naver_reviews": 1029
  }
 }
