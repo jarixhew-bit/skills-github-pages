@@ -38,9 +38,9 @@
      ① D1–D5 每天的吃饭栏里，每个 href="#food-…" 都必须是 #food 区里真实存在的餐厅卡，中英两侧引用的店要一致；
      ② 那家店在当天（D1=1/3 … D5=1/7，用日期推星期）卡上营业时间必须有午餐时段（开门 ≤12:30 且午休／打烊 ≥13:30）；
      ③ 距离：引用的店与当天主要地点的**直线**距离（快照 Naver 坐标，haversine）不得超过当天上限——
-        D1 酒店 ≤1 公里、D3 乐天世界商场（乐天塔）≤8 公里、D4 Starfield 高阳 ≤12 公里、D5 The Hyundai Seoul ≤5 公里。
-        上限是照用户认可的距离定的（D3 金猪食堂离乐天塔约 9.5 公里，超限就红）；页面写的「直线约 X 公里」要与算出来的差不超过 0.5；
-     ④ D2 爱宝乐园不引用任何餐厅（园内吃），但文字要写出「园内」和「直线约 N 公里」，N 与手册里离爱宝最近那家的实际距离差不超过 1；
+        （2026-12-05 rv.1 起）D1 酒店 Sofitel ≤3 公里、D2 爱宝乐园 ≤5 公里、D3 Galaxy Robot Park ≤5 公里、D4 Sports Monster 高阳 ≤5 公里、D5 The Hyundai Seoul ≤3 公里。
+        页面写的「直线约 X 公里」要与算出来的差不超过 0.5；
+     ④ D2 爱宝乐园当天仍在园内吃，但园外附近也点名 4 家，同样走上面的规则；
      ⑤ D0、D6 不放用餐栏。
 
  12. 每张地点卡同时写 Google 与 Naver 两种评分（2026-11-21 用户：「你把所有景点Google和naver的评论评分都加下去 这样他们看了就不会懵了」）：
@@ -67,13 +67,19 @@
 
  14. 总览块＋手机底部导航＋餐厅午餐筛选（2026-12-04 用户看了别家 AI 做的版本，选方案 A：保留现有韩式风格，只把这三个功能用本手册自己的风格加进来）：
      ① 每张餐厅卡的 data-lunch-days（1/3–1/7 里中午有开的日子）用 lunch_days_from_hours() 从卡上营业时间重算、data-km 用快照 Naver 坐标对酒店
-        （The Westin Josun Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
+        （Sofitel Ambassador Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
      ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡，快捷按钮指向 #flights／#hotel；
      ③ 底部导航恰 5 个（总览／行程／餐厅／玩乐／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
-     ④ 午餐筛选（五个日期钮、两个开关、N 家符合、「距离按暂定酒店 The Westin Josun 计算」小字）与 .lf-off 隐藏逻辑俱在。
+     ④ 午餐筛选（五个日期钮、两个开关、N 家符合、「距离按酒店 Sofitel Ambassador Seoul 计算」小字，「离当天行程近」默认打开）与 .lf-off 隐藏逻辑俱在。
 
  15. 页首「出发前要确认」框拿掉、事实搬家（2026-12-04 用户：「出发前要确认不用了」）：页面不得有 id="precheck"／href="#pc-…"／href="#precheck"；
-     #info 有「入境」条（K-ETA、10 与 13 岁免办、e-Arrival、柬埔寨签证）、#hotel 写「1/2 晚」不在订单内与 18:00 通知、D1 Galaxy 站点写全营业日与表演日、Sports Monster 120 cm 仍在。
+     #info 有「入境」条（K-ETA、10 与 13 岁免办、e-Arrival、柬埔寨签证）、订房手续不写（VIP 团有人代办，禁用词仍守着）、D3 Galaxy 站点（rv.1 从 D1 搬来）写全营业日与「1/5（二）没有机器人表演」、Sports Monster 120 cm 仍在。
+
+ 16. 旅行社确认版 rv.1（2026-12-05，旅行社改名 VE Elite Travel；酒店确定 Sofitel Ambassador Seoul）：封面旅行社、酒店与三间分房（名字不串房）、
+     D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy（含顺序事实句与备用方案框）、D4 无弘大、五天共 18 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
+
+ 17. 不要平价面食／炸猪排店（2026-12-05 用户原话：「拉面 拌面 荞麦面 炸猪排这些 不要」，同日追加「大阪烧也不要」）：每张 #food 卡类型标签（.et）中文不准有 拉面／拌面／荞麦面／炸猪排／大阪烧、
+     英文不准有 ramen／noodles／buckwheat／pork cutlet／okonomiyaki／Osaka-style pancake；快照餐厅条目的 naver_category 不准是 라멘／라면／돈가스／소바／오코노미야키 一类。对删除前的页面（HEAD）跑红，删完绿；详见 check_no_cheap_noodles。
 
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
@@ -145,10 +151,14 @@ APP_URL = "https://jarixhew-bit.github.io/skills-github-pages/seoul-trip/"
 # Naver 业态类别 → 餐厅分组 id（2026-11-21：用户指出分组混乱，分组一律以 Naver 店家页的类别为准）
 CAT_GROUP = {
     "육류,고기요리": "bbq", "돼지고기구이": "bbq", "고기요리": "bbq", "소고기구이": "bbq",
-    "일식당": "jp", "장어요리": "jp", "초밥,롤": "jp", "돈가스": "jp", "일본식라면": "jp",
+    "일식당": "jp", "장어요리": "jp", "초밥,롤": "jp",
+    # 2026-12-05 用户：「拉面 拌面 荞麦面 炸猪排这些 不要」——돈가스／일본식라면／우동,소바 从对照表拿掉，
+    # 这类店再进快照会先在这里红（另见第 17 项 check_no_cheap_noodles）
     # 2026-11-21 用户：日本料理统一成一组——居酒屋、烤鸡串都归「日本料理」
     "이자카야": "jp",
     "꼬치": "jp", "닭꼬치": "jp", "야키토리": "jp",
+    # 2026-12-05 rv.1 新增 28 家里出现的类别
+    "정육식당": "bbq",
 }
 
 
@@ -262,8 +272,10 @@ def check_groups(page, src):
         if info.get("food_group") != gid:
             bad.append(f"{page}:{ln}  「{info.get('title')}」放在分组 {gid}，快照记录应在 {info.get('food_group')}（Naver 类别 {info.get('naver_category')}）")
         want = CAT_GROUP.get(info.get("naver_category"))
-        if want is None:
-            bad.append(f"{page}:{ln}  「{info.get('title')}」Naver 类别 {info.get('naver_category')!r} 不在 CAT_GROUP 对照表里，先补表")
+        if want is None and info.get("group_override_note") and info.get("food_group") == gid:
+            pass   # 类别太宽（如「한식」）没法进对照表：快照里写明理由（group_override_note）才放行
+        elif want is None:
+            bad.append(f"{page}:{ln}  「{info.get('title')}」Naver 类别 {info.get('naver_category')!r} 不在 CAT_GROUP 对照表里，先补表（或在快照写 group_override_note 说明为什么放这组）")
         elif want != info.get("food_group") and not info.get("group_override_note"):
             bad.append(f"{page}:{ln}  「{info.get('title')}」Naver 类别 {info.get('naver_category')} 属于 {want}，却放在 {info.get('food_group')}（要偏离就在快照写 group_override_note）")
     for g, (n_cn, n_en, pos) in head.items():
@@ -433,7 +445,7 @@ def check_depart_time(page, src):
             t = x.group(1) or x.group(2)
             if t != "10:00":
                 bad.append(f"{page}:{line_of(src, m.start())}  D{d} 文字里还写着 {t} 出发，应为 10:00")
-    for d in (2, 3, 4, 5):
+    for d in (1, 2, 3, 4, 5):
         if d not in seen:
             bad.append(f"{page}: D{d} 缺「10:00 出发」时间轴站点")
     for tag in ("私人团，时间可自行调整", "Private group: times are flexible"):
@@ -446,8 +458,10 @@ def check_depart_time(page, src):
 import math
 
 # 逐日吃饭栏：日 → (当天日期 1/N, 距离基准点在快照里的 title, 直线距离上限公里)
-MEAL_REF = {1: (3, "The Westin Josun Seoul", 1.0), 3: (5, "Lotte World Tower", 8.0),
-            4: (6, "Sports Monster Goyang", 12.0), 5: (7, "The Hyundai Seoul", 5.0)}
+# 2026-12-05 旅行社 rv.1：酒店换成 Sofitel（蚕室），1/3 蚕室、1/4 爱宝周边、1/5 Galaxy 周边、1/6 高阳、1/7 The Hyundai Seoul，五天都有午餐店
+HOTEL_TITLE = "Sofitel Ambassador Seoul"
+MEAL_REF = {1: (3, HOTEL_TITLE, 3.0), 2: (4, "Everland", 5.0), 3: (5, "Galaxy Robot Park", 5.0),
+            4: (6, "Sports Monster Goyang", 5.0), 5: (7, "The Hyundai Seoul", 3.0)}
 
 
 def haversine(a, b):
@@ -496,17 +510,6 @@ def check_meals(page, src):
         a_cn, a_en = set(re.findall(r'href="#(food-[a-z]+)"', cn)), set(re.findall(r'href="#(food-[a-z]+)"', en))
         if a_cn != a_en:
             bad.append(f"{page}:{ln}  D{d} 吃饭栏中英两侧引用的餐厅不一致：{sorted(a_cn)} vs {sorted(a_en)}")
-        if d == 2:
-            if a_cn:
-                bad.append(f"{page}:{ln}  D2 爱宝乐园当天在园内吃，不引用首尔市区餐厅：{sorted(a_cn)}")
-            ever = by_title.get("Everland")
-            near = min(haversine(pt(ever), pt(i)) for i, _ in cards.values() if i)
-            x = re.search(r"直线约 ?([\d.]+) ?公里", plain(cn))
-            if "园内" not in plain(cn) or not x:
-                bad.append(f"{page}:{ln}  D2 吃饭栏要写「园内」和「离爱宝最近的餐厅直线约 N 公里」")
-            elif abs(float(x.group(1)) - near) > 1:
-                bad.append(f"{page}:{ln}  D2 写离爱宝最近 {x.group(1)} 公里，实际最近的是 {near:.1f} 公里")
-            continue
         if not a_cn:
             bad.append(f"{page}:{ln}  D{d} 吃饭栏没有引用任何餐厅卡（href=\"#food-…\"）")
         day_n, ref_title, limit = MEAL_REF[d]
@@ -517,7 +520,7 @@ def check_meals(page, src):
         for mm in re.finditer(r'href="#(food-[a-z]+)"', cn):
             cid = mm.group(1)
             if cid not in cards:
-                bad.append(f"{page}:{ln}  D{d} 引用的 #{cid} 不是页面现有的餐厅卡（本页不新增餐厅）")
+                bad.append(f"{page}:{ln}  D{d} 引用的 #{cid} 不是页面现有的餐厅卡")
                 continue
             info, days = cards[cid]
             name = (info or {}).get("title", cid)
@@ -539,8 +542,8 @@ def check_meals(page, src):
 
 def check_lunch_slot(page, src):
     """午餐 12:30（用户 2026-11-21：「吃饭是12点半到1点之间 10点出发酒店 意思是10-12点这段时间要先去景点」）：
-    D1–D5 各有且只有一个 12:30「午餐」时间轴站点；D2–D5 在它之前至少一个景点站点（.stop，非出发非用餐）；
-    D1 凌晨 02:30 才到，例外但必须有「上午休息」字样；站点引用的餐厅锚点都是现有餐厅卡；D0、D6 不放午餐站点。"""
+    D1–D5 各有且只有一个 12:30「午餐」时间轴站点，在它之前至少一个景点站点（.stop，非出发非用餐）；
+    （2026-12-05 rv.1：D1 上午 10:00 出发去 Seoul Sky，不再有「上午休息」例外）站点引用的餐厅锚点都是现有餐厅卡；D0、D6 不放午餐站点。"""
     bad = []
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
@@ -567,10 +570,7 @@ def check_lunch_slot(page, src):
         if t != "12:30":
             bad.append(f"{page}:{line_of(src, m.start(1) + e.start())}  D{d} 午餐站点时刻是 {t!r}，应为 12:30（这团午餐 12:30–13:00）")
         before = body[:e.start()]
-        if d == 1:
-            if "上午休息" not in before:
-                bad.append(f"{page}:{ln}  D1 午餐前要有「上午休息」站点，写明凌晨才到酒店所以上午没有景点")
-        elif '<div class="stop"' not in before:
+        if '<div class="stop"' not in before:
             bad.append(f"{page}:{ln}  D{d} 12:30 午餐之前没有景点站点（10:00 出发后 10–12 点要先去景点）")
         cn, en = re.search(r'<span class="cn">(.*?)</span><span class="en">(.*?)</span>', e.group(3), re.S).groups()
         a_cn, a_en = set(re.findall(r'href="#([a-z0-9-]+)"', cn)), set(re.findall(r'href="#([a-z0-9-]+)"', en))
@@ -783,9 +783,9 @@ def check_overview_nav_filter(page, src):
        1/4 爱宝园内吃饭没有基准、要有中英说明。"""
     bad = []
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
-    hotel = next((v for v in snap.values() if v.get("title") == "The Westin Josun Seoul"), None)
+    hotel = next((v for v in snap.values() if v.get("title") == HOTEL_TITLE), None)
     if not hotel or not hotel.get("naver_lat"):
-        return [f"{page}: 快照里找不到酒店 The Westin Josun Seoul 的 Naver 坐标，距离检查失效"]
+        return [f"{page}: 快照里找不到酒店 {HOTEL_TITLE} 的 Naver 坐标，距离检查失效"]
     hp = (float(hotel["naver_lat"]), float(hotel["naver_lng"]))
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     n = 0
@@ -793,7 +793,7 @@ def check_overview_nav_filter(page, src):
     gj = src.find('<div class="grp" id="grp-jp">')
     gb = src.find('<div class="grp" id="grp-bbq">')
     by_title = {v.get("title"): v for v in snap.values()}
-    trip_ref = {day_n: (ref_title, lim) for (day_n, ref_title, lim) in MEAL_REF.values()}   # 1/3、1/5、1/6、1/7；1/4 在爱宝园内吃，无基准
+    trip_ref = {day_n: (ref_title, lim) for (day_n, ref_title, lim) in MEAL_REF.values()}   # 1/3–1/7 五天都有基准（1/4 是爱宝周边）
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"([^>]*)>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
         n += 1
         cid, attrs, blk = m.group(1), m.group(2), m.group(3)
@@ -833,7 +833,7 @@ def check_overview_nav_filter(page, src):
             bad.append(f"{page}:{ln}  {cid} 不在任何已知分组里（grp-bbq／grp-jp），算不出 data-cat")
         elif not dc or dc.group(1) != want_cat:
             bad.append(f"{page}:{ln}  {cid} data-cat={dc.group(1) if dc else None!r}，所在分组应为 {want_cat!r}")
-        # 离当天行程近：四天（1/3、1/5、1/6、1/7）都要有，对快照坐标重算差 ≤0.1，一位小数
+        # 离当天行程近：五天（1/3–1/7）都要有，对快照坐标重算差 ≤0.1，一位小数
         tkm = re.search(r'data-trip-km="([^"]*)"', attrs)
         if not tkm:
             bad.append(f"{page}:{ln}  {cid} 缺 data-trip-km（离当天行程近靠它）")
@@ -846,7 +846,7 @@ def check_overview_nav_filter(page, src):
                 else:
                     bad.append(f"{page}:{ln}  {cid} data-trip-km 里「{part}」格式不对（要「日:公里」且一位小数）")
             if sorted(got_tk) != sorted(trip_ref):
-                bad.append(f"{page}:{ln}  {cid} data-trip-km 要恰有 {sorted(trip_ref)} 四天，实际 {sorted(got_tk)}")
+                bad.append(f"{page}:{ln}  {cid} data-trip-km 要恰有 {sorted(trip_ref)} 五天，实际 {sorted(got_tk)}")
             for dn, (rt, lim) in trip_ref.items():
                 rinfo = by_title.get(rt)
                 if not rinfo or not rinfo.get("naver_lat") or not info or not info.get("naver_lat"):
@@ -947,7 +947,7 @@ def check_overview_nav_filter(page, src):
         # 新增四个控件（2026-12-04）：种类三选一、离当天行程近、高评分、评论多的排前面；日期钮带基准点与上限，要等于 MEAL_REF
         if re.findall(r'data-lf-cat="(\w+)"', f) != ["all", "bbq", "jp"]:
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「种类」三个钮（全部／韩式烤肉／日本料理，data-lf-cat=all|bbq|jp）")
-        for key, lbl in (("trip", "离当天行程近"), ("high", "高评分"), ("rev", "评论多的排前面")):
+        for key, lbl in (("high", "高评分"), ("rev", "评论多的排前面")):
             if not re.search(rf'data-lf-chip="{key}" aria-pressed="false"><span class="cn">{lbl}', f):
                 bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「{lbl}」开关（data-lf-chip=\"{key}\"，默认关）")
         for dn in (3, 4, 5, 6, 7):
@@ -956,17 +956,18 @@ def check_overview_nav_filter(page, src):
             if not pm:
                 continue
             gotref = re.search(r'data-ref-en="([^"]*)" data-ref-km="([^"]*)"', pm.group(1))
-            if ref is None:
-                if gotref:
-                    bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/{dn} 在爱宝园内吃午餐，日期钮不该有当天行程基准 data-ref-*")
-            elif not gotref or float(gotref.group(2)) != ref[1] or gotref.group(1).split(" Seoul")[0] not in ref[0]:
+            if not gotref or float(gotref.group(2)) != ref[1] or gotref.group(1).split(" Seoul")[0] not in ref[0]:
                 bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/{dn} 日期钮的基准点／上限要与 MEAL_REF 一致（{ref[0]}、{ref[1]:g} 公里），实际 {gotref.groups() if gotref else None}")
-        if "1/4 在爱宝乐园园内吃午餐，附近没有手册里的餐厅" not in f or "lunch is inside Everland" not in f:
-            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺 1/4 说明「1/4 在爱宝乐园园内吃午餐，附近没有手册里的餐厅」（中英）")
+        if "lf-empty" in f or "lunch is inside Everland" in f:
+            bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/4 爱宝周边已有 4 家，午餐筛选不该再留「1/4 园内吃饭没有基准」那句")
+        if not re.search(r'data-lf-chip="trip" aria-pressed="true"><span class="cn">离当天行程近', f):
+            bad.append(f"{page}:{line_of(src, fa + fm.start())}  「离当天行程近」开关要默认打开（aria-pressed=\"true\"，用户 2026-12-05）")
         if "家符合</span>" not in f or "matching</span>" not in f:
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「N 家符合」中英计数")
-        if "距离按暂定酒店 The Westin Josun 计算" not in f or "provisional hotel, The Westin Josun" not in f:
-            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「距离按暂定酒店 The Westin Josun 计算」中英小字")
+        if f"距离按酒店 {HOTEL_TITLE} 计算" not in f or f"from the hotel, {HOTEL_TITLE}" not in f or "Westin" in f:
+            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「距离按酒店 {HOTEL_TITLE} 计算」中英小字（或还留着 Westin）")
+    if "trip: true" not in src.split("(function lunchFilter", 1)[-1] or "noTrip" in src:
+        bad.append(f"{page}: 午餐筛选脚本里「离当天行程近」要默认 trip: true，且不再有 1/4 无基准的 noTrip 分支")
     for need in ("data-trip-km", "data-nrev", "data-cat", "data-g", "离今天行程直线约"):
         if need not in src.split("(function lunchFilter", 1)[-1]:
             bad.append(f"{page}: 午餐筛选脚本没用到 {need}（新增筛选项没接线）")
@@ -1001,14 +1002,209 @@ def check_precheck_moved(page, src):
     for pat in (r"押金", r"\bdeposit\b", r"不在[^。<]{0,20}订单内", r"先通知酒店", r"notify the hotel", r"not in the [^.<]{0,30}booking"):
         for m in re.finditer(pat, body, re.I):
             bad.append(f"{page}:{line_of(body, m.start())}  VIP 团手续有人代办，手册不写入境／订房细节：「{m.group(0)}」")
-    ga = src.find('<div class="stop" id="d1-galaxy">')
+    ga = src.find('<div class="stop" id="d3-galaxy">')
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
-    for need in ("周一休馆", "周二至周五 11:00–21:00", "周六、周日 10:00–21:00", "周五、周六、周日", "1/5 改去乐天世界", "closed Monday", "Tuesday to Friday 11:00–21:00", "Saturday and Sunday 10:00–21:00", "5 Jan goes to Lotte World"):
+    for need in ("周一休馆", "周二至周五 11:00–21:00", "周六、周日 10:00–21:00", "周五、周六、周日", "1/5（二）没有机器人表演", "closed Monday", "Tuesday to Friday 11:00–21:00", "Saturday and Sunday 10:00–21:00", "no robot shows on Tue 5 Jan"):
         if need not in gal:
-            bad.append(f"{page}:{line_of(src, ga) if ga >= 0 else 0}  D1 Galaxy Robot Park 站点缺事实「{need}」（原本在页首确认框第 2 条）")
+            bad.append(f"{page}:{line_of(src, ga) if ga >= 0 else 0}  D3 Galaxy Robot Park 站点（#d3-galaxy）缺事实「{need}」（rv.1：Galaxy 搬到 1/5）")
+    if 'id="d1-galaxy"' in src:
+        bad.append(f"{page}: Galaxy Robot Park 已搬到 D3（rv.1），D1 不该再有 #d1-galaxy")
     if "身高 120 cm 以下不能入场" not in src or "under 120 cm is not admitted" not in src:
         bad.append(f"{page}: Sports Monster「身高 120 cm 以下不能入场」中英说明不见了（原本在页首确认框第 4 条）")
+    return bad
+
+def check_rv1(page, src):
+    """第 16 项：旅行社确认版 rv.1（2026-12-05，VE Elite Travel；用户在对话里确认）的事实：
+    ① 封面旅行社是 VE Elite Travel（不再有 Alan Travel）；
+    ② 酒店是 Sofitel Ambassador Seoul，全页没有「待确认」「Westin／威斯汀」；`.stay` 仍写「首尔 · 1月3–8日」（老板 App 靠这串字解析）、标签「6 晚」；
+       写明凌晨提早入住、1/8 退房、含每日早餐；
+    ③ 分房三间都在同一层：Opera Suite＝Tan Kuan Ze＋Tan Yong Liang＋Chet Pov，Prestige Suite＝Tan Chin Hooi＋Thun Savry，Deluxe Room＝Hew Chern Yang（中英各一份，名字不串房）；
+    ④ D1：10:00 出发 → 乐天世界（#d1-lotte，一日自由券）→ 12:30 蚕室午餐 → Seoul Sky（#d1-seoulsky），顺序不能倒（2026-12-05 用户：早上直接去乐天世界）；
+    ⑤ D3：Galaxy（#d3-galaxy）在午餐前、草莓站点在午餐后（2026-12-05 用户：先去 Galaxy）；写明 Galaxy 周二 11:00 开门；
+       备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
+    ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
+    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／3／3／3／4 家，时间轴与吃饭栏点名的是同一批，合计 18 家（rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，故 1/3 为 5 家、合计 18）；
+    ⑧ D5 SEOULDAL 写明空中约 15 分钟、连安全说明和登机共约 30 分钟；D6 早餐写「简便早餐（三明治和饮料）」；
+    ⑨ 快照里有 Sofitel、没有 Westin。"""
+    bad = []
+    body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
+    # ① 封面
+    ag = re.search(r'<div class="agency">(.*?)</div>', src, re.S)
+    if not ag or "VE Elite Travel" not in ag.group(1) or ag.group(1).count("VE Elite Travel") < 2:
+        bad.append(f"{page}:{line_of(src, ag.start()) if ag else 0}  封面旅行社要写 VE Elite Travel（中英各一处）")
+    for m in re.finditer(r"Alan Travel", body):
+        bad.append(f"{page}:{line_of(body, m.start())}  旅行社已改 VE Elite Travel，不准再有 Alan Travel")
+    # ② 酒店
+    ha = src.find('<section id="hotel">'); hb = src.find("</section>", ha) if ha >= 0 else -1
+    hot = src[ha:hb] if ha >= 0 and hb >= 0 else ""
+    if not hot:
+        return bad + [f"{page}: 找不到 #hotel，rv.1 检查失效"]
+    hl = line_of(src, ha)
+    if "Sofitel Ambassador Seoul" not in re.sub(r"<[^>]+>", "", re.search(r"<h3>.*?</h3>", hot, re.S).group(0)):
+        bad.append(f"{page}:{hl}  住宿标题要是 Sofitel Ambassador Seoul（旅行社 rv.1 已确认）")
+    for m in re.finditer(r"待确认|[Tt]o be confirmed|Westin|威斯汀", body):
+        bad.append(f"{page}:{line_of(body, m.start())}  酒店已确认是 Sofitel，不准再有「{m.group(0)}」")
+    if '<span class="cn">首尔 · 1月3–8日</span><span class="en">Seoul · 3–8 Jan</span>' not in hot:
+        bad.append(f"{page}:{hl}  .stay 要保持「首尔 · 1月3–8日」（老板 App 靠这串字解析行程）")
+    if '<span class="cn">6 晚</span><span class="en">6 nights</span>' not in hot:
+        bad.append(f"{page}:{hl}  住宿标签要写「6 晚」／「6 nights」")
+    for need in ("凌晨", "提早入住", "1/8（五）退房", "含每日早餐", "early check-in", "check out on Fri 8 Jan", "daily breakfast is included"):
+        if need not in hot:
+            bad.append(f"{page}:{hl}  住宿说明缺「{need}」（1/3 凌晨提早入住、1/8 退房、含每日早餐）")
+    # ③ 分房
+    rooms = {"cn": None, "en": None}
+    for lang in rooms:
+        mm = re.search(r'<span class="%s"><strong>(?:分房|Rooms)[^<]*</strong>(.*?)</span>' % lang, hot, re.S)
+        rooms[lang] = [x.strip() for x in mm.group(1).split("<br>") if x.strip()] if mm else []
+    ROOMS = (("Opera Suite", ["Tan Kuan Ze", "Tan Yong Liang", "Chet Pov"]),
+             ("Prestige Suite", ["Tan Chin Hooi", "Thun Savry"]),
+             ("Deluxe Room", ["Hew Chern Yang"]))
+    ALL = ["Tan Kuan Ze", "Tan Yong Liang", "Chet Pov", "Tan Chin Hooi", "Thun Savry", "Hew Chern Yang"]
+    for lang, lines in rooms.items():
+        if len(lines) != 3:
+            bad.append(f"{page}:{hl}  分房（{lang}）要恰好三间，实际 {len(lines)} 行")
+            continue
+        for ln_, (room, names) in zip(lines, ROOMS):
+            if room not in ln_:
+                bad.append(f"{page}:{hl}  分房（{lang}）这一行要是 {room}：{ln_[:50]}")
+            for n in ALL:
+                if (n in ln_) != (n in names):
+                    bad.append(f"{page}:{hl}  分房（{lang}）{room} 应住 {' + '.join(names)}，{'缺' if n in names else '多了'} {n}")
+    for need in ("同一层", "same floor", "一张 King 床，另给保姆加一张床", "extra bed for the nanny", "就在 Opera Suite 隔壁", "next door to the Opera Suite", "37 ㎡", "37 m²"):
+        if need not in hot:
+            bad.append(f"{page}:{hl}  分房说明缺「{need}」")
+    # ④–⑧ 逐日
+    def day(n):
+        m = re.search(rf'<div class="day" data-date="[^"]*" id="day0{n}">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S)
+        return (m.group(1), line_of(src, m.start())) if m else ("", 0)
+    d1, l1 = day(1)
+    i_sky, i_lunch, i_lotte = d1.find('id="d1-seoulsky"'), d1.find('<div class="t">12:30</div>'), d1.find('id="d1-lotte"')
+    # 2026-12-05 用户：「一般来说 他们早上会直接去lotte world的」——上午乐天世界、下午 Seoul Sky
+    if not (0 <= i_lotte < i_lunch < i_sky):
+        bad.append(f"{page}:{l1}  D1 顺序要是 乐天世界（#d1-lotte）→ 12:30 午餐 → Seoul Sky（#d1-seoulsky）")
+    for need in ("提早入住", "10:00", "Seoul Sky", "一日自由券", "passport ticket", "含在旅行社的行程里", "early check-in"):
+        if need not in d1:
+            bad.append(f"{page}:{l1}  D1 缺「{need}」（rv.1：凌晨提早入住，10:00 去乐天世界（一日自由券），下午 Seoul Sky）")
+    d3, l3 = day(3)
+    i_b, i_l, i_g = d3.find('id="d3-berry"'), d3.find('<div class="t">12:30</div>'), d3.find('id="d3-galaxy"')
+    # 2026-12-05 用户：「galaxy先去 我们没那么早出门的」——照旅行社顺序，先 Galaxy、午餐、下午草莓
+    if not (0 <= i_g < i_l < i_b):
+        bad.append(f"{page}:{l3}  D3 顺序要是 Galaxy（#d3-galaxy）→ 12:30 午餐 → 草莓农场（#d3-berry）")
+    for need in ("Galaxy 周二 11:00 开门", "opens at 11:00 on Tuesday"):
+        if need not in d3:
+            bad.append(f"{page}:{l3}  D3 缺事实句「{need}」")
+    if "手册把草莓排在上午" in d3 or "旅行社文件的顺序是先 Galaxy" in d3:
+        bad.append(f"{page}:{l3}  D3 已改回旅行社顺序（先 Galaxy），不该再写「手册把草莓排在上午」")
+    bk = re.search(r'<div class="note amber"[^>]*><span class="cn"><strong>备用方案：不想去 Galaxy 的话</strong>(.*?)</span><span class="en">(.*?)</span>', d3, re.S)
+    if not bk:
+        bad.append(f"{page}:{l3}  D3 缺备用方案框（「备用方案：不想去 Galaxy 的话，跟导游说改去…」）")
+    else:
+        fa_, fb_ = src.find('<section id="fun">'), src.find('<section id="events">')
+        fun = src[fa_:fb_]
+        a_cn, a_en = re.findall(r'href="#(fun-[a-z0-9]+)"', bk.group(1)), re.findall(r'href="#(fun-[a-z0-9]+)"', bk.group(2))
+        if not 1 <= len(a_cn) <= 2 or sorted(a_cn) != sorted(a_en):
+            bad.append(f"{page}:{l3}  D3 备用方案要连 1–2 张玩乐卡，且中英一致：{a_cn} vs {a_en}")
+        for cid in a_cn:
+            cm = re.search(r'<div class="evt" id="%s">(.*?)\n</div>\n</div>' % cid, fun, re.S)
+            if not cm:
+                bad.append(f"{page}:{l3}  D3 备用方案引用的 #{cid} 不是玩乐区的卡")
+                continue
+            blk = cm.group(1)
+            if cid == "fun-lotte" or "乐天世界探险" in re.search(r"<h3>(.*?)</h3>", blk, re.S).group(1):
+                bad.append(f"{page}:{l3}  D3 备用方案不能是乐天世界（1/3 已经去过）")
+            hh = re.search(r"<strong>营业时间：</strong>(.*?)<br>", blk)
+            if not hh or lunch_days_from_hours(hh.group(1)).get(5) is not True:
+                bad.append(f"{page}:{l3}  D3 备用方案 #{cid} 周二（1/5）没有开")
+            g = re.search(r'class="btn-map" href="([^"]+)"', blk)
+            info = snap.get(g.group(1)) if g else None
+            arcade = "电玩城" in blk[:200]
+            if not info or float(info.get("google_rating") or 0) < (3.8 if arcade else 4.2):
+                bad.append(f"{page}:{l3}  D3 备用方案 #{cid} Google 评分不到门槛（{3.8 if arcade else 4.2}）")
+            if not re.search(r"直线约 ?[\d.]+ ?公里", bk.group(1)):
+                bad.append(f"{page}:{l3}  D3 备用方案要写离 Galaxy 的直线距离")
+    d4, l4 = day(4)
+    ov = re.search(r'<section id="overview">(.*?)</section>', src, re.S)
+    for where, txt in (("#day04", d4), ("总览", re.search(r'href="#day04">(.*?)</a>', ov.group(1), re.S).group(1) if ov else "")):
+        for m in re.finditer(r"弘大|Hongdae|Zzang|Gametopia|Pumparcade|Trickeye|#fun-zzang|#fun-gametopia|#fun-pump|#fun-trickeye", txt):
+            bad.append(f"{page}:{l4}  D4 已删掉弘大，{where} 里不准再有「{m.group(0)}」")
+    d5, l5 = day(5)
+    sd = re.search(r'<div class="stop" id="d5-seouldal">(.*?)</div>\n<div class="chips">', d5, re.S)
+    for need in ("空中约 15 分钟", "约 30 分钟", "12:00–22:00", "15 minutes in the air", "about 30 minutes in total"):
+        if not sd or need not in sd.group(1):
+            bad.append(f"{page}:{l5}  D5 SEOULDAL 缺「{need}」（rv.1：12:00–22:00 运营，空中 15 分钟，连安全说明和登机共约 30 分钟）")
+    d6, l6 = day(6)
+    if "简便早餐（三明治和饮料）" not in d6 or "a sandwich and a drink" not in d6:
+        bad.append(f"{page}:{l6}  D6 早餐要写「简便早餐（三明治和饮料）」／a light breakfast (a sandwich and a drink)")
+    # ⑦ 午餐点名
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
+    want_n = {1: 5, 2: 3, 3: 3, 4: 3, 5: 4}   # 2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18
+    named = set()
+    for n, k in want_n.items():
+        body_n, ln_n = day(n)
+        lunch = re.search(r'<div class="ev"><div class="t">12:30</div><h4>.*?</h4>(.*?</div></div>)', body_n, re.S)
+        foot = re.search(r'<div class="dayfoot">(.*?)</div>', body_n, re.S)
+        if not lunch or not foot:
+            bad.append(f"{page}:{ln_n}  D{n} 缺 12:30 午餐站点或吃饭栏")
+            continue
+        a1 = set(re.findall(r'href="#(food-[a-z]+)"', lunch.group(1)))
+        a2 = set(re.findall(r'href="#(food-[a-z]+)"', foot.group(1)))
+        if a1 != a2 or len(a1) != k:
+            bad.append(f"{page}:{ln_n}  D{n} 午餐站点与吃饭栏要点名同一批店共 {k} 家，实际 {len(a1)}／{len(a2)} 家（{sorted(a1 ^ a2)}）")
+        for c in a1 | a2:
+            if c not in cards:
+                bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
+        named |= a1
+    if len(named) != 18:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 18 家（各不重复），实际 {len(named)} 家")
+    d2, l2 = day(2)
+    if "爱宝乐园园内" not in d2 or "just outside the park" not in d2:
+        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 3 家（just outside the park）")
+    if "在餐厅区的日期筛选里选 1/4" not in d2:
+        bad.append(f"{page}:{l2}  D2 要指路「在餐厅区的日期筛选里选 1/4」")
+    # ⑨ 快照
+    titles = [v.get("title") for v in snap.values()]
+    if HOTEL_TITLE not in titles:
+        bad.append(f"{page}: 快照里没有 {HOTEL_TITLE}")
+    if any("Westin" in (t or "") for t in titles):
+        bad.append(f"{page}: 快照里还留着 Westin 一条（酒店已换，没用到就删）")
+    return bad
+
+
+def check_no_cheap_noodles(page, src):
+    """第 17 项：餐厅区不准有拉面／拌面／荞麦面／炸猪排这类平价店（2026-12-05 用户原话：
+    「拉面 拌面 荞麦面 炸猪排这些 不要」，同日追加「大阪烧也不要」——这个团档次偏高，rv.1 新增的 28 家里这 12 家被整张拿掉）。
+    ① 每张 #food 卡的类型标签（.et 里的「地区 · 类型」）中文侧不准有 拉面／拌面／荞麦面／炸猪排／大阪烧，
+       英文侧不准有 ramen／noodles／buckwheat／pork cutlet／okonomiyaki／Osaka-style pancake（顺带挡 tonkatsu）；
+    ② 快照里所有餐厅条目（有 food_group 的）的 naver_category 不准是 라멘／라면／돈가스／소바／오코노미야키 这类（含 일본식라면、우동,소바）。
+    要放行某一家，先问用户，别改这份名单。"""
+    bad = []
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    if fa < 0 or fb < 0:
+        return [f"{page}: 找不到 #food／#fun 区块，第 17 项失效"]
+    fs = src[fa:fb]
+    ZH = ("拉面", "拌面", "荞麦面", "炸猪排", "大阪烧")   # 大阪烧：用户同日追加「大阪烧也不要」
+    EN = re.compile(r"ramen|noodles|buckwheat|pork cutlet|tonkatsu|okonomiyaki|osaka-style pancake", re.I)
+    KO = ("라멘", "라면", "돈가스", "돈까스", "소바", "오코노미야키")
+    snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
+    n = 0
+    for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>\s*<div class="eh"><span class="et"><span class="cn">(.*?)</span><span class="en">(.*?)</span></span>', fs, re.S):
+        n += 1
+        cid, cn, en = m.groups()
+        ln = line_of(src, fa + m.start())
+        for w in ZH:
+            if w in cn:
+                bad.append(f"{page}:{ln}  {cid} 类型标签「{cn}」含「{w}」（用户 2026-12-05：拉面／拌面／荞麦面／炸猪排／大阪烧不要）")
+        e = EN.search(en)
+        if e:
+            bad.append(f"{page}:{ln}  {cid} 类型标签「{en}」含「{e.group(0)}」（用户 2026-12-05：拉面／拌面／荞麦面／炸猪排／大阪烧不要）")
+    if n == 0:
+        bad.append(f"{page}: 第 17 项没读到任何 #food 卡的类型标签（.et），检查本身失效")
+    for url, info in snap.items():
+        if info.get("food_group") and any(k in (info.get("naver_category") or "") for k in KO):
+            bad.append(f"{os.path.relpath(SNAP, REPO)}  「{info.get('title')}」Naver 类别 {info.get('naver_category')} 是拉面／炸猪排／荞麦面一类，不准留在餐厅快照里")
     return bad
 
 
@@ -1016,13 +1212,13 @@ def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 18 家午餐店、气球与简便早餐）")
     return 0
 
 
