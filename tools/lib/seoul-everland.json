@@ -1,0 +1,96 @@
+{
+ "_meta": {
+  "fetched": "2026-12-05",
+  "source": "爱宝官网「地图／设施」页背后的官方接口 wwwapi.everland.com/api/v1/iam/facilities/（kind 取每类设施清单，dailyOper 与 closed 取 2027-01-04 的运营时间表与停运名单），由 CI 用无头浏览器在 everland.com 页面内读取；沙盒连不上",
+  "note": "官网的 1/4 时间表目前多数标「准备中」（STND），时间是预排；停运名单（WNTR 冬季停运、PMCH 维修、CONR 施工）是官网已定的。页面上的数字都要能在这里找到，check-seoul-trip 第 19 项逐项对。",
+  "pages": {
+   "official_list": "https://www.everland.com/everland/map/list",
+   "twin_pandas_leave": "https://www.witheverland.com/427907",
+   "twin_pandas_quarantine": "https://www.witheverland.com/427923",
+   "zone_names": "https://en.wikipedia.org/wiki/Everland",
+   "panda_world_indoor_outdoor": "https://www.seoultourism.org/everland-guide/",
+   "dream_tour": "旅行社 rv.1 PDF（Highlight of Everland）"
+  }
+ },
+ "counts": {
+  "attractions": 46,
+  "animals": 16,
+  "shows": 4,
+  "restaurants": 35,
+  "services": 26,
+  "gift_shops": 23,
+  "photo_zone": 1,
+  "magic_land_rides": 19
+ },
+ "height_bands": {
+  "ge130": 5,
+  "110_120": 10,
+  "le105": 15,
+  "none": 16,
+  "note": "按官网各设施的身高下限分档；le105 含 Ball House（官网写 105–125 厘米）；none 含缆车上下站、动物类、电玩厅、游戏摊位等"
+ },
+ "min_height_cm": {
+  "Let’s Twist": 140,
+  "Double Rock Spin": 140,
+  "Hurricane": 130,
+  "Championship Rodeo": 130,
+  "Rolling X-Train": 120,
+  "Columbus Adventure": 110,
+  "Dragon Coaster": 110,
+  "Top Jet": 110,
+  "Racing Coaster": 100,
+  "Lenny’s Magic School": 110,
+  "Shooting Ghost": 110,
+  "Space Tour": 110
+ },
+ "max_height_cm": {
+  "Robot Car": 125,
+  "Boong Boong Car": 125,
+  "Ball House": 125,
+  "Magic Cookie House": 150
+ },
+ "closed_0104": [
+  "monimo-RUSH",
+  "Thunder Falls",
+  "Amazon Express",
+  "Flying Rescue",
+  "Play Yard"
+ ],
+ "hours_0104": {
+  "Panda World": "10:00–17:00",
+  "Panda 2nd House": "10:00–17:00",
+  "Wild Savanna Expedition": "11:00–16:00",
+  "Safari World": "10:00–16:00",
+  "Space Tour": "10:00–18:00",
+  "Game Pia": "18:40",
+  "Game Adventure": "18:30",
+  "Tiger Valley": "10:00–17:00"
+ },
+ "dream_tour": [
+  "Panda World",
+  "Tiger Valley",
+  "Lost Valley",
+  "Amazon Express",
+  "Safari World"
+ ],
+ "indoor": [
+  "Panda World",
+  "Panda 2nd House",
+  "Space Tour",
+  "Game Pia",
+  "Game Adventure"
+ ],
+ "twin_pandas": {
+  "names": [
+   "Rui Bao",
+   "Hui Bao"
+  ],
+  "leave": "2026 年 12 月第三周",
+  "en": "third week of December 2026"
+ },
+ "space_tour_films": {
+  "Mon-Wed": "To the Lost World",
+  "Thu-Sun": "Monster Family 4D"
+ },
+ "park_close": "20:00"
+}
