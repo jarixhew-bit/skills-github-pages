@@ -45,7 +45,8 @@
     "from": "06:30",
     "extra_min": 0
    }
-  }
+  },
+  "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟"
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
@@ -551,6 +552,62 @@
    "minutes": 20,
    "straight_km": 12.23,
    "title": "ZZANG GAMES Jongno"
+  },
+  "https://www.google.com/maps/place/Zzang+Games/data=!3m1!4b1!4m4!3m3!1s0x357b430a89d38803:0x12d2da0f06182c30!16s%2Fg%2F11nxbjjlsq!20s8Q997293%2B63C": {
+   "id": "fun-zzangsuwon",
+   "seconds": 2092,
+   "minutes": 45,
+   "straight_km": 28.81,
+   "title": "Zzang Games Suwon Station"
+  },
+  "https://www.google.com/maps/place/%ED%8E%80%EC%8B%9C%ED%8B%B0+%EC%88%98%EC%9B%90+%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C/data=!3m1!4b1!4m4!3m3!1s0x357b5d004be0373d:0x220484e841264a83!16s%2Fg%2F11lyg86d57!20s8Q987XPR%2BXFH": {
+   "id": "fun-funcitysuwon",
+   "seconds": 2032,
+   "minutes": 45,
+   "straight_km": 27.23,
+   "title": "Fun City Starfield Suwon"
+  },
+  "https://www.google.com/maps/place/%EB%BF%85%EB%BF%85+%EC%98%A4%EB%9D%BD%EC%8B%A4/data=!3m1!4b1!4m4!3m3!1s0x357ca5ad47432b83:0x822e68d8ac71c09!16s%2Fg%2F1tg4j9xv!20s8Q99G36M%2B8G2": {
+   "id": "fun-ppyong",
+   "seconds": 282,
+   "minutes": 5,
+   "straight_km": 2.03,
+   "title": "Ppyong Ppyong Arcade Jamsil"
+  },
+  "https://www.google.com/maps/place/Jjang+Arcade/data=!3m1!4b1!4m4!3m3!1s0x357cb14494565729:0x1bae0e066f9044bf!16s%2Fg%2F11h67mq2_g!20s8Q99J42R%2B2GC": {
+   "id": "fun-zzangguri",
+   "seconds": 970,
+   "minutes": 20,
+   "straight_km": 10.08,
+   "title": "Zzang Games Guri Doldari"
+  },
+  "https://www.google.com/maps/place/%EC%A7%B1%EC%98%A4%EB%9D%BD%EC%8B%A4/data=!3m1!4b1!4m4!3m3!1s0x357c99a82539b2d7:0x9ff7a01f0d2ef243!16s%2Fg%2F11fhksmft3!20s8Q98HV9X%2BV6J": {
+   "id": "fun-zzangsangam",
+   "seconds": 1552,
+   "minutes": 35,
+   "straight_km": 19.38,
+   "title": "Zzang Games Sangam Megabox"
+  },
+  "https://www.google.com/maps/place/ACTION/data=!3m1!4b1!4m4!3m3!1s0x357c9efbab7b06f7:0x8cf038058dd89a1f!16s%2Fg%2F11ghrh38xq!20s8Q98GW83%2BR8P": {
+   "id": "fun-action",
+   "seconds": 1270,
+   "minutes": 30,
+   "straight_km": 17.95,
+   "title": "Action Yeongdeungpo Times Square"
+  },
+  "https://maps.google.com/?cid=5783667391672690706": {
+   "id": "fun-zzanggu",
+   "seconds": 1594,
+   "minutes": 35,
+   "straight_km": 20.2,
+   "title": "Zzanggu Gameland Yeonsinnae"
+  },
+  "https://maps.google.com/?cid=11243370857042783245": {
+   "id": "fun-funcitygoyang",
+   "seconds": 1975,
+   "minutes": 45,
+   "straight_km": 23.96,
+   "title": "Fun City Starfield Goyang"
   }
  },
  "legs": {

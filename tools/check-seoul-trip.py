@@ -649,11 +649,13 @@ def check_ratings(page, src):
             continue
         cn, en = rate[0]
         gr, gn = info.get("google_rating"), info.get("google_reviews")
-        if gr is None or gn is None:
+        # Google 没有评分（google_rating 明确写 null、评价数 0，例如高阳 Fun City）：照实写「Google 未显示评分」，不是缺字段
+        no_google = "google_rating" in info and gr is None and gn == 0
+        if (gr is None or gn is None) and not no_google:
             bad.append(f"{page}:{ln}  「{title}」快照缺 google_rating／google_reviews")
             continue
-        want_cn = f"Google {gr}（{gn:,} 则）· "
-        want_en = f"Google {gr} ({gn:,}) · "
+        want_cn = "Google 未显示评分 · " if no_google else f"Google {gr}（{gn:,} 则）· "
+        want_en = "Google rating not shown · " if no_google else f"Google {gr} ({gn:,}) · "
         if info.get("naver_id"):
             nn = info.get("naver_reviews")
             if nn is None or "naver_rating" not in info:
@@ -1553,17 +1555,113 @@ def check_everland_guide(page, src):
     return bad
 
 
+# ---- 20. 玩乐区评分门槛＋8 家新增电玩城（2026-12-05）----
+# 门槛（CLAUDE.md）：一般地点 Google ≥4.2；电玩城／体感运动等游艺设施 ≥3.8。玩乐区里「电玩城 · 夹娃娃」组全按 3.8，其余按 4.2，
+# 例外是 VR Zone COEX（VR 游艺设施，3.8）。低于门槛的只准出现在下面这张破例名单里，名单外的一律拦，门槛本身不放宽。
+AMUSEMENT_38 = {"fun-vrzone"}
+RATING_EXCEPTIONS = {
+    # 用户 2026-12-05 原话：「Fun City 两家都放」。水原 Google 3.0（只有 4 则），高阳 Google 没有评分；两家 Naver 评论多（279／117 则）、
+    # 都是 Starfield 商场里的大型电玩城。快照里要有 rating_override_note 写明这件事。
+    "fun-funcitysuwon": "Fun City Starfield 水原：Google 3.0（4 则）",
+    "fun-funcitygoyang": "Fun City Starfield 高阳：Google 无评分",
+}
+NEW_ARCADES = {  # 卡片 id: (Naver 店名, 顺路的日子, 有没有「未满 18 岁可待到 22:00」)
+    "fun-zzangsuwon": ("짱오락실 수원역점", "1/4", True), "fun-funcitysuwon": ("펀시티 스타필드 수원점", "1/4", True),
+    "fun-ppyong": ("뿅뿅오락실", "1/5", True), "fun-zzangguri": ("짱오락실 구리돌다리점", "1/5", False),
+    "fun-zzanggu": ("짱구게임장", "1/6", True), "fun-zzangsangam": ("짱오락실 상암동 메가박스점", "1/6", True),
+    "fun-funcitygoyang": ("펀시티 스타필드고양점", "1/6", True), "fun-action": ("액션 영등포 타임스퀘어점", "1/7", True),
+}
+EXCLUDED_ARCADES = ["게임천국", "게임랜드", "액트몬", "PSR", "TFL", "삼산"]  # 用户：小店换掉；PSR、TFL、仁川삼산 不要
+
+
+def check_fun_ratings(page, src):
+    """第 20 项：玩乐区评分门槛（破例只准名单里的 Fun City 两家，且快照要有 rating_override_note）＋8 家新增电玩城的事实
+    （每张都在电玩城组里、写了顺路的日子、当天营业时间、未成年人 22:00 规定、离酒店车程；用户不要的店不准出现）。"""
+    snap = json.load(open(SNAP, encoding="utf-8"))
+    bad = []
+    fa, fb = src.find('<section id="fun">'), src.find('<section id="info">')
+    sec = src[fa:fb]
+    grp = [(m.start(), m.group(1), m.group(0)) for m in re.finditer(r'<div class="grp"><span class="cn">([^<]*)</span><span class="en">([^<]*)</span></div>', sec)]
+    cards = list(re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)\n</div>\n</div>', sec, re.S))
+    if len(grp) != 2 or len(cards) < 26:
+        return [f"{page}: 玩乐区只读到 {len(grp)} 个分组、{len(cards)} 张卡，第 20 项检查本身可能失效"]
+    arcade_n = 0
+    for m in cards:
+        cid, blk = m.group(1), m.group(2)
+        ln = line_of(src, fa + m.start())
+        g = re.search(r'class="btn-map" href="([^"]+)"', blk)
+        info = snap.get(g.group(1)) if g else None
+        if not info:
+            continue  # 第 3 项会报
+        is_arcade = m.start() < grp[1][0]
+        arcade_n += is_arcade
+        need = 3.8 if (is_arcade or cid in AMUSEMENT_38) else 4.2
+        gr = info.get("google_rating")
+        low = gr is None or float(gr) < need
+        if low and cid not in RATING_EXCEPTIONS:
+            bad.append(f"{page}:{ln}  {cid} Google 评分 {gr}，低于门槛 {need}，又不在破例名单 RATING_EXCEPTIONS 里（门槛不放宽，要放行就得用户明说并写进名单）")
+        if cid in RATING_EXCEPTIONS:
+            if not low:
+                bad.append(f"{page}:{ln}  {cid} 评分 {gr} 已过门槛 {need}，不需要破例，从 RATING_EXCEPTIONS 拿掉")
+            if not (info.get("rating_override_note") or "").strip():
+                bad.append(f"{page}:{ln}  {cid} 在破例名单里，快照缺 rating_override_note（写明谁拍板、为什么放行）")
+        elif info.get("rating_override_note"):
+            bad.append(f"{page}:{ln}  {cid} 不在破例名单里，快照却写了 rating_override_note")
+    for cid in RATING_EXCEPTIONS:
+        if not any(m.group(1) == cid for m in cards):
+            bad.append(f"{page}: 破例名单里的 {cid} 在页面上找不到")
+    # 8 家新增
+    if f"（{arcade_n} 处）" not in grp[0][1] or f"({arcade_n})" not in grp[0][2]:
+        bad.append(f"{page}:{line_of(src, fa + grp[0][0])}  电玩城组标题的数字要等于组里的卡片数 {arcade_n}：{grp[0][1]}")
+    by_id = {m.group(1): m for m in cards}
+    for cid, (ko, day, youth) in NEW_ARCADES.items():
+        m = by_id.get(cid)
+        if not m:
+            bad.append(f"{page}: 新增电玩城 {cid}（{ko}）不在页面上")
+            continue
+        blk, ln = m.group(2), line_of(src, fa + m.start())
+        if m.start() > grp[1][0]:
+            bad.append(f"{page}:{ln}  {cid} 要放在「电玩城 · 夹娃娃」组里")
+        if f'<div class="orig">{ko}</div>' not in blk:
+            bad.append(f"{page}:{ln}  {cid} 的 .orig 要是 Naver 店名 {ko}")
+        d_cn = re.search(r'<div class="desc"><span class="cn">(.*?)</span><span class="en">(.*?)</span></div>', blk, re.S)
+        if not d_cn:
+            bad.append(f"{page}:{ln}  {cid} 缺说明")
+            continue
+        cn, en = d_cn.group(1), d_cn.group(2)
+        near = re.search(r"<strong>顺路：</strong>([^<]*)", cn)
+        near_en = re.search(r"<strong>Fits the day:</strong>([^<]*)", en)
+        if not near or day not in near.group(1) or not near_en or day not in near_en.group(1):
+            bad.append(f"{page}:{ln}  {cid} 要写顺路的日子 {day}（中：顺路／英：Fits the day）")
+        hr = re.search(r"<strong>营业时间：</strong>([^<]*)", cn)
+        if not hr or not re.search(r"\d{1,2}/\d{1,2}", hr.group(1)) or not re.search(r"\d{1,2}:\d{2}\s*[–\-]\s*(?:次日\s*)?\d{1,2}:\d{2}", hr.group(1)):
+            bad.append(f"{page}:{ln}  {cid} 要写带日期和确切时刻的营业时间")
+        if youth != ("未满 18 岁可待到 22:00（韩国法规）" in cn) or youth != ("may stay until 22:00 (Korean law)" in en):
+            bad.append(f"{page}:{ln}  {cid} 「未满 18 岁可待到 22:00（韩国法规）」中英应{'有' if youth else '没有'}")
+        if not re.search(r"<strong>离酒店：</strong>车程约 \d+ 分钟", cn) or "<strong>From the hotel:</strong> about" not in en:
+            bad.append(f"{page}:{ln}  {cid} 要写「离酒店：车程约 X 分钟」")
+        if len(re.findall(r"<span class=\"chip\">", blk)) < 2 or "data-share" not in blk:
+            bad.append(f"{page}:{ln}  {cid} 缺标签或分享按钮")
+    for w in EXCLUDED_ARCADES:
+        for m in re.finditer(w, src):
+            bad.append(f"{page}:{line_of(src, m.start())}  用户不要的电玩城「{w}」不准出现")
+        for u, v in snap.items():
+            if w in (v.get("naver_title") or ""):
+                bad.append(f"seoul-place-status.json 里有用户不要的电玩城 {v.get('naver_title')}")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 16 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 16 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）")
     return 0
 
 
