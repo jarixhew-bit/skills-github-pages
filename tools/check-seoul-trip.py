@@ -107,6 +107,12 @@
      新放的 mike 484／yangsando 372／bogil 346 等当时都超过，对 origin/main 跑红。写法照旧卡：地址、店型一句、招牌两三样加价位、
      有牛肉的点名不点即可、营业时间；资料来源的解释（「Naver 上没抓到」「同品牌光教店」）不进说明，借价只写「价位参考同品牌分店」。详见 check_food_desc_length。
 
+ 13b. 读者视角清理（2026-12-06 用户：「读者视角看一下，不该出现的别出现」）：第 13 项的禁用清单（ASK_READER）加了资料来源／比对痕迹／编辑理由的真实旧写法
+     （「资料来源（」「来源 Google」「Naver 没有列出」「博客称」「另有说法」「价位参考同品牌」「官网原话」「对照官网」「官网目前」「沿用原安排」「只列离得最近」「范围放大到」
+     「有资料称」及英文对应），爱宝介绍不准有 <div class="src"> 来源块，雪橇场只写「往年 12 月中开放」。每条都对 c842086 的页面跑红过。
+
+ 24. 食物不写价钱（2026-12-06 用户：「食物多少钱不必放下去」）：#food 每张卡 .desc（中英文）不准有 韩元／원／KRW／₩／人均／价位。玩乐门票与汇率不管。详见 check_food_no_price
+
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
 import json
@@ -744,6 +750,12 @@ ASK_READER = [
     r"(到店|现场|到了)(再)?(确认|问)", r"confirm[^.<;]{0,40}on arrival",
     # 2026-12-06：1/4 上限放宽到 15 km 后，D2 仍写「超出 12 公里的范围，要关掉…才会显示」（过时且叫读者操作）
     r"超出 \d+ 公里的范围", r"beyond the \d+ km range", r"关掉「离当天行程近」才会显示",
+    # 2026-12-06 用户：「读者视角看一下，不该出现的别出现」——资料来源、比对痕迹、编辑理由不准回到页面上（每一条都是当时删掉的真实写法）
+    r"资料来源（", r"来源\s*(Google|Naver)", r"Naver 没有(列出|收录)", r"博客(称|说)|好几篇博客", r"另有说法", r"部分资料写", r"价位参考同品牌",
+    r"官网原话", r"对照官网", r"官网目前", r"沿用原安排", r"只列离得最近", r"范围放大到", r"有资料称", r"（Naver）|Naver 注明",
+    r"[Ss]ources? ?(\(|:)", r"source: (Google|Naver)", r"according to (the )?blogs", r"(several|local) blogs|[Bb]logs (say|call|describe)", r"another source|some sources say|one source says",
+    r"same brand’s other branch", r"the official (site|page) (says|currently|has not|puts|lists)|official closure list|per the notice", r"only the \d+ closest", r"range widened", r"keeps the original plan",
+    r"Naver (lists no|has no|notes)|\(Naver\)",
 ]
 BANNED_TRANSPORT = r"打车|地铁|T-?money|交通卡|出租车|\btaxi\b|\bsubway\b|\bmetro\b"
 # CI（web-lookup.yml）实测能打开的活动区外链；新增一律先测，打不开的改链报道（2026-11-22 实测：乐天百货官方页对用户打不开、DDP 官网 https 证书错）
@@ -779,13 +791,13 @@ def check_reader_voice(page, src):
             bad.append(f"{page}:{line_of(body, m.start())}  公里数没写「直线」：「{body[max(0, m.start() - 12):m.end()]}」（公里一律写直线约 N 公里，车程才写分钟；用户 2026-12-05 验收）")
     for m in re.finditer(r"(?:about|around|roughly) \d[\d.]* ?km(?![^<.;]{0,45}straight)", body):
         bad.append(f"{page}:{line_of(body, m.start())}  英文公里数没写 straight line：「{body[m.start():m.end() + 25]}」（用户 2026-12-05 验收）")
-    # ②c 雪橇场说法要一致（2026-12-05 验收：爱宝卡写「2025 季 12 月 12 日开放」像是今年已定，页尾却写本季日期没公布）：
-    #    Snow Buster 凡是提到去年的 12 月 12 日，都要同时写「今年的开放日期还没公布」／英文 this year’s opening date has not been announced
-    for m in re.finditer(r"Snow Buster（2025 季|Snow Buster \(opened", body):
-        bad.append(f"{page}:{line_of(body, m.start())}  Snow Buster 把去年的开放日写成像今年已定：「{m.group(0)[:50]}」（要写成「去年（2025 季）…，今年的开放日期还没公布」）")
-    for need in ("去年（2025 季）12 月 12 日开放，今年的开放日期还没公布", "Last year (2025 season) it opened on 12 Dec; this year’s opening date has not been announced yet"):
+    # ②c 雪橇场说法（2026-12-06 读者视角改版：爱宝卡只写「冬季有免费雪橇场 Snow Buster（往年 12 月中开放）」；
+    #    汝矣岛汉江雪橇场没排进行程，页尾「两处雪橇场…还没公布」那条整条删了，「开放日期还没公布」不准回来）
+    for m in re.finditer(r"Snow Buster（2025 季|Snow Buster \(opened|开放日期还没公布|opening date has not been announced|汝矣岛汉江公园雪橇场", body):
+        bad.append(f"{page}:{line_of(body, m.start())}  雪橇场写法不对：「{m.group(0)[:50]}」（爱宝卡只写「往年 12 月中开放」；没排进行程的雪橇场不写）")
+    for need in ("冬季有免费雪橇场 Snow Buster（往年 12 月中开放）", "a free sledding hill, Snow Buster (usually open from mid-December)"):
         if need not in body:
-            bad.append(f"{page}: 爱宝卡缺雪橇场说法「{need}」（要与页尾「本季日期还没公布」一致）")
+            bad.append(f"{page}: 爱宝卡缺雪橇场说法「{need}」")
     # ① 叫读者自己查／去做
     plain_body = body  # 页首「出发前要确认」框已拿掉（2026-12-04），不再有放行的东西
     for pat in ASK_READER:
@@ -1248,8 +1260,8 @@ def check_rv1(page, src):
     d2, l2 = day(2)
     if "爱宝乐园园内" not in d2 or "outside the park" not in d2:
         bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外的 6 家（outside the park）")
-    if "在餐厅区的日期筛选里选 1/4" not in d2:
-        bad.append(f"{page}:{l2}  D2 要指路「在餐厅区的日期筛选里选 1/4」")
+    if "更多午餐店见餐厅区" not in d2:
+        bad.append(f"{page}:{l2}  D2 要指路「更多午餐店见餐厅区」（2026-12-06 读者视角：不写筛选操作、不写 12 公里外的店）")
     # ⑨ 快照
     titles = [v.get("title") for v in snap.values()]
     if HOTEL_TITLE not in titles:
@@ -1550,7 +1562,7 @@ def check_everland_guide(page, src):
                 bad.append(f"{page}:{ln}  爱宝介绍{lang}里有叫读者自己查／问的字样：「{m.group(0)}」（用户 2026-11-22：不要让他们自己去查证）")
     # 分段
     secs = {}
-    for m in re.finditer(r'<h5><span class="cn">([^<]*)</span>.*?</h5>(.*?)(?=<h5>|<div class="src">)', blk, re.S):
+    for m in re.finditer(r'<h5><span class="cn">([^<]*)</span>.*?</h5>(.*?)(?=<h5>|<div class="src">|\Z)', blk, re.S):
         secs[m.group(1)] = m.group(2)
     def sec(prefix):
         for k, v in secs.items():
@@ -1586,7 +1598,7 @@ def check_everland_guide(page, src):
     for z_cn, z_en in [("环球市集", "Global Fair"), ("美洲探险", "American Adventure"), ("魔法乐园", "Magic Land"), ("欧洲探险", "European Adventure"), ("动物乐园", "Zootopia")]:
         if not has_li(zn, "cn", z_cn) or not has_li(zn, "en", z_en):
             bad.append(f"{page}:{ln}  五个园区缺「{z_cn}／{z_en}」")
-    m = re.search(r"官网列了 (\d+) 项", " ".join(lis(zn, "cn")))
+    m = re.search(r"有 (\d+) 项（", " ".join(lis(zn, "cn")))
     if not m or int(m.group(1)) != c["magic_land_rides"]:
         bad.append(f"{page}:{ln}  魔法乐园项数应是 {c['magic_land_rides']}，页面写 {m.group(1) if m else '没写'}")
     # ③ 室内
@@ -1616,8 +1628,8 @@ def check_everland_guide(page, src):
             bad.append(f"{page}:{ln}  旅行社优先入场缺「{name}」")
     for name in ej["dream_tour"]:
         if name in ("Amazon Express",) and name in ej["closed_0104"]:
-            if not has_li(dt, "cn", name, "冬季停运") or not has_li(dt, "en", name, "winter-suspension"):
-                bad.append(f"{page}:{ln}  {name} 官网 1/4 冬季停运，优先入场这一行要写明（中：冬季停运／英：winter-suspension）")
+            if not has_li(dt, "cn", name, "冬季停开") or not has_li(dt, "en", name, "closed for the winter"):
+                bad.append(f"{page}:{ln}  {name} 1/4 冬季停开，优先入场这一行要写明（中：冬季停开／英：closed for the winter）")
     # 停运＋时间
     wt = sec("冬季停运和时间")
     for name in ej["closed_0104"]:
@@ -1650,13 +1662,9 @@ def check_everland_guide(page, src):
                 bad.append(f"{page}:{ln}  孩子段（{lang}）{name} 身高上限应是 {h}{unit}，页面写 {m.group(1) if m else '没写'}")
     if "10 岁" not in " ".join(lis(kd, "cn")) or "13 岁" not in " ".join(lis(kd, "cn")) or "10-year-old" not in " ".join(lis(kd, "en")) or "13-year-old" not in " ".join(lis(kd, "en")):
         bad.append(f"{page}:{ln}  孩子段要分别写 10 岁、13 岁（10-year-old／13-year-old）")
-    # ④ 来源
-    srcdiv = re.search(r'<div class="src">(.*?)\n</div>', blk, re.S)
-    for key, url in ej["_meta"]["pages"].items():
-        if url.startswith("http"):
-            u = url.replace("https://", "")
-            if not srcdiv or u not in srcdiv.group(1):
-                bad.append(f"{page}:{ln}  来源缺 {key}：{url}")
+    # ④ 来源网址不写在页面上（2026-12-06 读者视角：资料来源是给编辑看的，不是给读者看的；来源记在 seoul-everland.json 的 _meta）
+    if '<div class="src">' in blk:
+        bad.append(f"{page}:{ln}  爱宝介绍里不准有「资料来源」块（<div class=\"src\">）；来源只记在 tools/lib/seoul-everland.json")
     return bad
 
 
@@ -1858,11 +1866,32 @@ def check_0104_more(page, src):
     return bad
 
 
+def check_food_no_price(page, src):
+    """第 24 项（2026-12-06，用户：「食物多少钱不必放下去」）：#food 每张餐厅卡的 .desc（中英文，含营业时间那几行）不准写菜价——
+    数字＋韩元／원／KRW／₩，或「人均」「价位」「per head」。只管食物：玩乐门票、Galaxy／SEOULDAL／NANTA 票价、汇率、电玩游戏币价不在 #food 区，不查。
+    （字面「won」不查：Suwon 里就有。）"""
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    if fa < 0 or fb < 0:
+        return [f"{page}: 找不到 #food／#fun 区块，菜价检查失效"]
+    bad, n = [], 0
+    pat = r"韩元|원|KRW|₩|人均|每人约|价位|价格|[Pp]er (head|person)|a head|\bprices?\b"
+    for m in re.finditer(r'<div class="evt" id="(food-[^"]+)"[^>]*>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
+        d = re.search(r'<div class="desc">(.*?)</div>', m.group(2), re.S)
+        if not d:
+            continue
+        n += 1
+        for x in re.finditer(pat, re.sub(r"<[^>]+>", " ", d.group(1))):
+            bad.append(f"{page}:{line_of(src, fa + m.start())}  {m.group(1)} 说明里写了菜价：「{x.group(0)}」（用户 2026-12-06：食物多少钱不必放下去）")
+    if n < 30:
+        bad.append(f"{page}: 只找到 {n} 张餐厅说明，菜价检查失效")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
