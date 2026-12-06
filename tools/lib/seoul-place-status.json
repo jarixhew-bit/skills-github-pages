@@ -1456,21 +1456,5 @@
   "google_reviews": 380,
   "naver_rating": null,
   "naver_reviews": 9278
- },
- "https://www.google.com/maps/place/%EC%95%84%EC%9D%B4%EB%85%B8%EC%87%BC%ED%85%90/data=!3m1!4b1!4m4!3m3!1s0x357b59cecffb32df:0xfda91f906a6e60e0!16s%2Fg%2F11xy_pls5y!20s8Q999464%2BRGQ": {
-  "checked": "2026-12-06",
-  "status": "open",
-  "title": "아이노쇼텐",
-  "naver_id": "1631374575",
-  "naver_title": "아이노쇼텐",
-  "naver_status": "open",
-  "naver_category": "이자카야",
-  "naver_lat": "37.3621034",
-  "naver_lng": "127.1063681",
-  "food_group": "jp",
-  "google_rating": "4.8",
-  "google_reviews": 13,
-  "naver_rating": 4.9,
-  "naver_reviews": 1776
  }
 }
