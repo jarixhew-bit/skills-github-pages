@@ -113,6 +113,12 @@
 
  24. 食物不写价钱（2026-12-06 用户：「食物多少钱不必放下去」）：#food 每张卡 .desc（中英文）不准有 韩元／원／KRW／₩／人均／价位。玩乐门票与汇率不管。详见 check_food_no_price
 
+ 25. 有冷面的餐厅要在说明里写出来（2026-12-06 用户：「你把里面餐厅里有冷面的也写在说明里」）：对着 Naver 菜单页（fetch-url.yml 抓 m.place.naver.com/restaurant/<id>/menu/list，
+     只认菜单品项名含 냉면，막국수／냉소면／냉쫄면 不算）的实证，状态快照里菜单有冷面的卡带 `naengmyeon`（品项名列表）、查过的带 `naengmyeon_checked`、
+     菜单页只有图片没抓到文字的带 `naengmyeon_note`（未查证）。检查：有 naengmyeon 的卡，说明中文要写「冷面」、英文要写 naengmyeon／cold noodles，
+     品项里有 물 才准写「水冷面」／mul、有 비빔（或 반반）才准写「拌冷面」／bibim（按实际品项写）；没有 naengmyeon 的卡，说明里不准写冷面／naengmyeon／cold noodles；
+     每张餐厅卡的快照条目都要有 naengmyeon_checked 或 naengmyeon_note（新放的店要先查菜单）。详见 check_food_naengmyeon。
+
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
 import json
@@ -1887,17 +1893,64 @@ def check_food_no_price(page, src):
     return bad
 
 
+def check_food_naengmyeon(page, src):
+    """第 25 项（2026-12-06，用户：「你把里面餐厅里有冷面的也写在说明里」）：#food 每张卡的说明对着快照 `naengmyeon`（Naver 菜单实证）：
+    有就必须写、没有就不准写；水／拌两种写法按品项名里有没有 물／비빔（반반）来定。"""
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    if fa < 0 or fb < 0:
+        return [f"{page}: 找不到 #food／#fun 区块，冷面检查失效"]
+    snap = json.load(open(SNAP, encoding="utf-8"))
+    bad, n, withn = [], 0, 0
+    for m in re.finditer(r'<div class="evt" id="(food-[^"]+)"[^>]*>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
+        cid, body = m.group(1), m.group(2)
+        d = re.search(r'<div class="desc"><span class="cn">(.*?)</span><span class="en">(.*?)</span></div>', body, re.S)
+        g = re.search(r'href="(https://(?:www\.google\.com/maps/place|maps\.google\.com)/[^"]+)"', body)
+        if not d or not g:
+            continue
+        n += 1
+        ln = line_of(src, fa + m.start())
+        cn = re.sub(r"<[^>]+>", "", d.group(1))
+        en = re.sub(r"<[^>]+>", "", d.group(2))
+        info = snap.get(g.group(1).replace("&amp;", "&"), {})
+        items = info.get("naengmyeon")
+        if not items:
+            if not (info.get("naengmyeon_checked") or info.get("naengmyeon_note")):
+                bad.append(f"{page}:{ln}  {cid} 快照条目没有 naengmyeon_checked／naengmyeon_note——还没查过 Naver 菜单有没有冷面（用 fetch-url.yml 抓 /menu/list）")
+            if "冷面" in cn or re.search(r"naengmyeon|cold noodle", en, re.I):
+                bad.append(f"{page}:{ln}  {cid} 的 Naver 菜单没有冷面（快照无 naengmyeon），说明里不准写冷面")
+            continue
+        withn += 1
+        if not all(isinstance(x, str) and "냉면" in x for x in items):
+            bad.append(f"{page}  {cid} 快照 naengmyeon 的品项名都应含 냉면：{items}")
+        if "冷面" not in cn:
+            bad.append(f"{page}:{ln}  {cid} 菜单有冷面（{'、'.join(items)}），中文说明没写「冷面」")
+        if not re.search(r"naengmyeon|cold noodle", en, re.I):
+            bad.append(f"{page}:{ln}  {cid} 菜单有冷面，英文说明没写 naengmyeon／cold noodles")
+        has_mul = any("물" in x for x in items)
+        has_bibim = any(("비빔" in x or "반반" in x) for x in items)
+        for has, zh, enp, enw, nm in ((has_mul, "水冷面", r"\bmul\b", "mul", "水（물）"), (has_bibim, "拌冷面", r"\bbibim\b", "bibim", "拌（비빔）")):
+            if has and (zh not in cn or not re.search(enp, en)):
+                bad.append(f"{page}:{ln}  {cid} 品项有{nm}冷面，说明中英文要分别写「{zh}」和 {enw}")
+            if not has and (zh in cn or re.search(enp, en)):
+                bad.append(f"{page}:{ln}  {cid} 品项里没有{nm}冷面（{'、'.join(items)}），说明不准写「{zh}」／{enw}")
+    if n < 30:
+        bad.append(f"{page}: 只找到 {n} 张餐厅说明，冷面检查失效")
+    if withn < 10:
+        bad.append(f"{page}: 只有 {withn} 张卡带 naengmyeon，冷面检查失效")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写")
     return 0
 
 
