@@ -18,10 +18,15 @@
 状态来源：不往仓库提交状态文件，用「有没有开着的同名 issue」当上一状态（tools/ci-notify.py 同一机制）：
     二级 issue 开着 → 上次是 2；否则一级 issue 开着 → 上次是 1；都没有 → 0。
     读 issue 失败时整轮罢工（退出码 1），绝不当成「没有」——否则会在回落区间里误关提醒。
+补仓价位提醒（2026-12-06 加，用户拍板）：同一个脚本顺带看 IBIT 收盘价（trading/history/IBIT.json），
+<= 政策里的 topup_ibit_price（trading/allocation-policy.json 的 btc_accumulation，约等于比特币 30000 美元）
+就开「比特币跌到预设的补仓价位」issue＋Telegram，提示照规则卖 CSPX 补满到目标个数的比特币；回到价位以上自动关。
+不读持仓，文案不含任何数字。IBIT 行情缺失/过期开独立的缺行情 issue（不动已开的补仓 issue）。
 级别 → issue：level>=1 时一级 issue 应开着，level==2 时二级 issue 也应开着（标题不同，
 所以二级能在一级之后再开一次）；回到 <15% 两个都自动关。一步跌穿 30% 会两个一起开。
 """
 import argparse
+import datetime
 import json
 import os
 import subprocess
@@ -31,6 +36,9 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 HIST_PATH = os.environ.get("DD_HISTORY_PATH") or os.path.join(REPO, "trading", "history", "VOO.json")
+
+IBIT_PATH = os.environ.get("DD_IBIT_PATH") or os.path.join(REPO, "trading", "history", "IBIT.json")
+POLICY_PATH = os.path.join(REPO, "trading", "allocation-policy.json")
 
 WINDOW = 252      # 交易日
 L1, L2 = 0.20, 0.30
@@ -47,6 +55,25 @@ TEXT = {
     "l2-tg-ok": "VOO 回落已收窄到解除线以内，大跌二级提醒解除。",
     "missing-tg-bad": "大跌检查拿不到可用的 VOO 行情，没法判断，请看仓库 issue。",
     "missing-tg-ok": "大跌检查的行情数据已恢复。",
+    "topup-title": "比特币跌到预设的补仓价位，请查看",
+    "topup-missing-title": "补仓价位检查缺行情数据，请查看",
+    "topup-tg-bad": "比特币跌到预设的补仓价位：照规则卖 CSPX 补满到一个比特币。（持仓数字不外发）",
+    "topup-tg-ok": "比特币已回到补仓价位以上，补仓提醒解除。",
+    "topup-missing-tg-bad": "补仓价位检查拿不到可用的 IBIT 行情，没法判断，请看仓库 issue。",
+    "topup-missing-tg-ok": "补仓价位检查的行情数据已恢复。",
+    "topup-body": (
+        "比特币跌到预设的补仓价位（用 IBIT 收盘价近似判断）。\n\n"
+        "按规则：卖出 CSPX，补满到一个比特币的目标。\n"
+        "做法前先打开交易页面核对当前持仓与比特币占比：\n"
+        "https://jarixhew-bit.github.io/skills-github-pages/trading/\n\n"
+        "价格回到补仓价位以上后，本提醒会自动关闭。\n\n"
+        "（本 issue 刻意不写任何数字、持仓或金额，因为仓库是公开的。）\n"
+    ),
+    "topup-missing-body": (
+        "补仓价位检查这次读不到可用的 IBIT 行情（文件缺失、格式不对或已过期），\n"
+        "所以没法判断有没有跌到补仓价位。常见原因：行情抓取（trading-daily）连续失败。\n\n"
+        "（本 issue 刻意不写任何数字。数据恢复后会自动关闭。）\n"
+    ),
     "missing-body": (
         "大跌开枪检查这次读不到可用的 VOO 行情（文件缺失、格式不对、历史太短或已过期），\n"
         "所以没法判断有没有触发。常见原因：行情抓取（trading-daily）连续失败。\n\n"
@@ -84,6 +111,17 @@ def evaluate(closes, prev=0):
         level = 0
     return {"level": level, "dd": dd, "high": high, "last": last,
             "high_idx": start + win.index(high), "used": len(win), "short": len(cs) < WINDOW}
+
+
+def evaluate_topup(last_close, threshold):
+    """IBIT 收盘价 <= 补仓价位 → True（该提醒）；价位以上 False；价格不合法回 None（判缺失）。"""
+    try:
+        c, t = float(last_close), float(threshold)
+    except (TypeError, ValueError):
+        return None
+    if not (c == c and c > 0 and c != float("inf") and t == t and t > 0):
+        return None
+    return c <= t + EPS
 
 
 def build_text(res, high_date, last_date):
@@ -147,8 +185,29 @@ def write_outputs(states, outdir, files):
     print("；".join(lines))
 
 
+def topup_states(today=None):
+    """补仓价位判定。回传 ({topup: ok|bad|skip, topupmissing: ok|bad}, 文件)。只读 IBIT 行情与政策，不读持仓。"""
+    try:
+        with open(POLICY_PATH, encoding="utf-8") as f:
+            thr = json.load(f)["btc_accumulation"]["topup_ibit_price"]
+        dates, closes = load_bars(IBIT_PATH)
+        hit = evaluate_topup(closes[-1], thr)
+        if hit is None or len(closes) < 1:
+            raise ValueError("收盘价或价位不合法")
+        if stale_days(dates[-1], today) > MAX_STALE_DAYS:
+            raise ValueError("行情过期")
+    except Exception as e:
+        print(f"补仓价位：读行情失败（{type(e).__name__}），判为数据缺失")
+        return ({"topup": "skip", "topupmissing": "bad"},
+                {"topup-body.md": TEXT["topup-body"], "topup-missing-body.md": TEXT["topup-missing-body"]})
+    print(f"补仓价位：{'已到价位' if hit else '未到价位'}")
+    return ({"topup": "bad" if hit else "ok", "topupmissing": "ok"},
+            {"topup-body.md": TEXT["topup-body"], "topup-missing-body.md": TEXT["topup-missing-body"]})
+
+
 def run(outdir, prev_fn=prev_level_from_issues, today=None):
     prev = prev_fn()   # 失败直接抛，整轮罢工
+    tstates, tfiles = topup_states(today)
     try:
         dates, closes = load_bars()
         res = evaluate(closes, prev)
@@ -158,14 +217,14 @@ def run(outdir, prev_fn=prev_level_from_issues, today=None):
             raise ValueError("行情过期")
     except Exception as e:
         print(f"读行情失败（{type(e).__name__}），判为数据缺失")
-        write_outputs({"l1": "skip", "l2": "skip", "missing": "bad"}, outdir,
-                      {"missing-body.md": TEXT["missing-body"]})
+        write_outputs({"l1": "skip", "l2": "skip", "missing": "bad", **tstates}, outdir,
+                      {"missing-body.md": TEXT["missing-body"], **tfiles})
         return 0
     lvl = res["level"]
     print(f"级别：{lvl}（上次 {prev}）；跌幅 {res['dd'] * 100:.1f}%（公开行情）")
     body, tg = build_text(res, dates[res["high_idx"]], dates[-1]) if lvl else ("", "")
-    write_outputs({"l1": "bad" if lvl >= 1 else "ok", "l2": "bad" if lvl >= 2 else "ok", "missing": "ok"},
-                  outdir, {"body.md": body, "tg.txt": tg})
+    write_outputs({"l1": "bad" if lvl >= 1 else "ok", "l2": "bad" if lvl >= 2 else "ok", "missing": "ok", **tstates},
+                  outdir, {"body.md": body, "tg.txt": tg, **tfiles})
     return 0
 
 
@@ -181,8 +240,18 @@ def series(high, last, n=300, high_at=None):
 
 
 def selftest():
-    global HIST_PATH
+    global HIST_PATH, IBIT_PATH
     fails = []
+    real_ibit = IBIT_PATH
+    _tmp = tempfile.TemporaryDirectory()
+    IBIT_PATH = os.path.join(_tmp.name, "IBIT.json")   # 全程用假 IBIT 行情，不随真行情漂移；末尾再验真文件
+
+    def set_ibit(last, dts=None):
+        import datetime as _d
+        ds = dts or [(_d.date(2026, 10, 28) - _d.timedelta(days=29 - i)).isoformat() for i in range(30)]
+        json.dump({"symbol": "IBIT", "bars": [[dt, 30, 30, 30, 30 if i < len(ds) - 1 else last, 1]
+                                              for i, dt in enumerate(ds)]}, open(IBIT_PATH, "w"))
+    set_ibit(30)
 
     def expect(name, cond, detail=""):
         if not cond:
@@ -310,6 +379,51 @@ def selftest():
             HIST_PATH = saved
             os.environ.pop("GITHUB_OUTPUT", None)
 
+    # 7b. 补仓价位（IBIT 收盘 <= 政策价位 17.08 提醒；17.09 不提醒；回到以上解除；缺行情/过期照缺数据处理）
+    thr = json.load(open(POLICY_PATH, encoding="utf-8"))["btc_accumulation"]["topup_ibit_price"]
+    expect("政策补仓价位 17.08", abs(thr - 17.08) < 1e-9, str(thr))
+    expect("收盘 17.09 不提醒", evaluate_topup(17.09, thr) is False)
+    expect("收盘 17.08 提醒", evaluate_topup(17.08, thr) is True)
+    expect("收盘 17.07 提醒", evaluate_topup(17.07, thr) is True)
+    expect("收盘 30 不提醒", evaluate_topup(30, thr) is False)
+    expect("收盘非法判缺失", evaluate_topup(None, thr) is None and evaluate_topup("x", thr) is None
+           and evaluate_topup(0, thr) is None and evaluate_topup(float("nan"), thr) is None)
+
+    def topup_e2e(last, name, want, mk=True, today=today, dts=None):
+        with tempfile.TemporaryDirectory() as d:
+            global HIST_PATH, IBIT_PATH
+            fp = os.path.join(d, "VOO.json")
+            json.dump({"symbol": "VOO", "bars": [[dt, 100, 100, 100, 100.0, 1] for dt in dates]}, open(fp, "w"))
+            if mk:
+                set_ibit(last, dts)
+            elif os.path.exists(IBIT_PATH):
+                os.remove(IBIT_PATH)
+            gh = os.path.join(d, "out.txt")
+            os.environ["GITHUB_OUTPUT"] = gh
+            saved, HIST_PATH = HIST_PATH, fp
+            try:
+                run(os.path.join(d, "o"), prev_fn=lambda: 0, today=today)
+                got = open(gh, encoding="utf-8").read().replace("\n", "；")
+                expect(name, want in got, got)
+                if want.startswith("topup=bad"):
+                    for fn in ("topup-body.md",):
+                        txt = open(os.path.join(d, "o", fn), encoding="utf-8").read()
+                        expect(name + " 正文无数字", not any(c.isdigit() for c in txt), txt)
+            finally:
+                HIST_PATH = saved
+                os.environ.pop("GITHUB_OUTPUT", None)
+
+    topup_e2e(17.09, "端到端 补仓 17.09 不提醒", "topup=ok；topupmissing=ok")
+    topup_e2e(17.08, "端到端 补仓 17.08 提醒", "topup=bad；topupmissing=ok")
+    topup_e2e(30, "端到端 补仓 回到价位以上解除", "topup=ok；topupmissing=ok")   # 上一次 bad → 这次 ok = ci-notify 关 issue
+    topup_e2e(10, "端到端 补仓 远低于价位提醒", "topup=bad")
+    topup_e2e(30, "端到端 补仓 行情文件缺失判缺数据（不动已开 issue）", "topup=skip；topupmissing=bad", mk=False)
+    topup_e2e(30, "端到端 补仓 行情过期判缺数据", "topup=skip；topupmissing=bad", today=datetime.date(2026, 12, 20))
+    for k in ("topup-title", "topup-missing-title"):
+        expect(f"{k} 与其他标题不同", TEXT[k] not in {TEXT["l1-title"], TEXT["l2-title"], TEXT["missing-title"]})
+    expect("补仓两个标题不同", TEXT["topup-title"] != TEXT["topup-missing-title"])
+    expect("补仓文案提到卖 CSPX 补满一个比特币", "CSPX" in TEXT["topup-tg-bad"] and "补满到一个比特币" in TEXT["topup-tg-bad"])
+
     # 8. 真实行情文件可读且格式对（不判级别，行情天天变）
     try:
         ds, cs = load_bars(HIST_PATH)
@@ -317,6 +431,16 @@ def selftest():
         expect("真行情可评估", evaluate(cs)["level"] in (0, 1, 2))
     except Exception as e:
         fails.append(f"真行情读取失败：{e}")
+
+    # 8b. 真 IBIT 行情文件可读且格式对（不判是否到价位，行情天天变）
+    IBIT_PATH = real_ibit
+    _tmp.cleanup()
+    try:
+        ds, cs = load_bars(IBIT_PATH)
+        expect("真 IBIT 行情升序", ds == sorted(ds) and len(ds) >= 1)
+        expect("真 IBIT 行情可评估", evaluate_topup(cs[-1], 17.08) in (True, False))
+    except Exception as e:
+        fails.append(f"真 IBIT 行情读取失败：{e}")
 
     if fails:
         print("check-drawdown 自检失败：")
