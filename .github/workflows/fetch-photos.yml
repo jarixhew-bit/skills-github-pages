@@ -26,6 +26,10 @@ on:
         type: choice
         options: [google, amap, naver]
 
+concurrency:
+  group: fetch-place-photos-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -111,13 +115,39 @@ jobs:
             echo "抓图结果是空的，不提交（上一步应该已经报错，去看 Run scraper 那步的日志）"
             exit 0
           fi
-          mkdir -p .photos
-          cp photos-output.txt .photos/latest.txt
+          ref="refs/heads/$GITHUB_REF_NAME"
+          result="$PWD/photos-output.txt"
+          target=.photos/latest.txt
+          worktree_dir="$(mktemp -d)"
+          worktree="$worktree_dir/checkout"
+          trap 'git worktree remove --force "$worktree" >/dev/null 2>&1 || true; rmdir "$worktree_dir" 2>/dev/null || true' EXIT
+          git worktree add --detach "$worktree" "$GITHUB_SHA"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # -f 不可省：.photos/ 在 .gitignore 里（这是暂存档、不进 main），
-          # 不加 -f 的话 git add 直接失败、整个任务红灯，明明图已经抓到了
-          # （2026-08-19 踩过：SkyPark 那次抓图成功却显示 failure）。
-          git add -f .photos/latest.txt
-          git commit -m "抓图结果（自动产生的暂存档）" || exit 0
-          git push origin HEAD:${{ github.ref_name }}
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin "$ref"
+            tip="$(git rev-parse FETCH_HEAD)"
+            # 不把本次结果写到被重置的分支，也不覆盖运行期间更新的照片结果。
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" "$tip" ||
+               ! git diff --quiet "$GITHUB_SHA" "$tip" -- "$target"; then
+              echo "::warning::分支已重置或已有更新的照片结果；本次结果仍可从 photos 附件下载。"
+              exit 0
+            fi
+            git -C "$worktree" reset --hard "$tip"
+            mkdir -p "$worktree/.photos"
+            cp "$result" "$worktree/$target"
+            git -C "$worktree" add -f -- "$target"
+            if git -C "$worktree" diff --cached --quiet; then
+              exit 0
+            fi
+            git -C "$worktree" commit -m "抓图结果（自动产生的暂存档）"
+            if push_output="$(LC_ALL=C git -C "$worktree" push --porcelain origin "HEAD:$ref" 2>&1)"; then
+              printf '%s\n' "$push_output"
+              exit 0
+            fi
+            printf '%s\n' "$push_output"
+            if ! grep -Eq '\[rejected\].*\((fetch first|non-fast-forward)\)' <<< "$push_output"; then
+              exit 1
+            fi
+          done
+          echo "::warning::分支持续更新，未写回；本次结果仍可从 photos 附件下载。"
