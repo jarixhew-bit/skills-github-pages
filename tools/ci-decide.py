@@ -49,7 +49,8 @@ RULES = {
                    ".github/workflows/allocation-check.yml", "trading/analyzer.py"],
     # 大跌开枪提醒：规则、行情档、跑它的 workflow、通知器
     "drawdown":  ["tools/check-drawdown.py", ".github/workflows/drawdown-check.yml",
-                  "trading/history/VOO.json", "tools/ci-notify.py"],
+                  "trading/history/VOO.json", "trading/history/IBIT.json",
+                  "trading/allocation-policy.json", "tools/ci-notify.py"],
     "notify":    ["tools/ci-notify.py", "tools/check-ci-notify.py"],
     # 生成物漂移：源文件、成品、生成器、登记表，动到任何一个都要重验
     "generated": ["expense-tracker.html", "staff/**", "tools/build-*.py",

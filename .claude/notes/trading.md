@@ -399,19 +399,23 @@ Yahoo 不認光禿禿的 `CSPX`，要 `CSPX.L`；而且第一檔取不到價整�
   頁面的淨值與配置就真的殘缺，`plan.html` 算出的年數會偏。
   副產物：`.github/workflows/fetch-url.yml`（沙盒連不上 `open.longbridge.com`，靠 CI 抓回來的）。
 
-## 配置偏离检查（2026-10-29 建）
+## 配置检查（2026-10-29 建，2026-12-06 改成比特币累积期规则）
 
-政策：标普一边 80% / IBIT 20%（只算两边占比，SGOV 当现金缓冲/大跌子弹不计入）。**标普一边 = VOO+CSPX+VUAA 市值合计**（`allocation-policy.json` 的 `members` 列代码；CSPX、VUAA 是爱尔兰上市、伦敦交易、美元计价的同指数 ETF，用户换仓用）。缺失只在「三者都没有」或 IBIT 没有时才判，偏离目标超过 ±5 个百分点
-才需再平衡，新钱优先买低配。**政策只放 `trading/allocation-policy.json`（目标，无任何数量或金额）**。
+政策：**标普一边 75% / 比特币一边 25%**（只算两边占比，SGOV 当现金缓冲/大跌子弹不计入）。**标普一边 = VOO+CSPX+VUAA 市值合计**（`allocation-policy.json` 的 `members`；CSPX、VUAA 是爱尔兰上市、伦敦交易、美元计价的同指数 ETF）；**比特币一边 = IBIT＋以后可能换的 IB1T／BTCN**。**政策只放 `trading/allocation-policy.json`（规则，无任何数量或金额）**。
 
-- 算法＋自检：`tools/check-allocation.py`。纯函数 `evaluate()` 回 ok / breach / missing；
-  `python3 tools/check-allocation.py --selftest`（含 VOO+CSPX 混持、只有 CSPX/VUAA、三者全无判缺失；手算用例：18.2% 在范围、26%/14% 超限、
-  恰好 5 个百分点算在范围内、缺 VOO 或 IBIT 判缺失；另含 SGOV 不计入、错密码判缺失、
-  用真加密函数造假 `data-private.enc` 的端到端、通知文案不含任何数字）。已登记 `check-all.py`
+**比特币累积期规则（`btc_accumulation`，2026-12-06 用户拍板）**：
+- 持有比特币总数**未满 1 个**：比特币一边占比**低于 20%** 才提醒「卖 CSPX 补回目标」；**超过上限不提醒、不卖**（目标是累积，`upper_alert` 为空）。恰好 20% 不提醒。
+- **满 1 个之后**：比特币一边不再参与再平衡提醒（不补、不卖），新钱全买标普那一边。
+- 持有比特币数 = **IBIT 股数 × `btc_per_ibit_share`**（参考日 2026-12-06 用 IBIT 收盘 ÷ 当日比特币价推算；每年按 `annual_fee`（0.25% 管理费）复利递减，`btc_per_share()`）。股数取自解密后的 `positions[].qty`（IBIT 不在持仓记 0；在但股数不是数字判缺失）。**只按 IBIT 股数估算**：换成 IB1T／BTCN 后它们的每股比例没登记，要先补比例再用，否则会低估比特币数、一直停在累积期。
+- 缺失只在「标普三者都没有」、比特币一边一只都没有、或 IBIT 股数不合法时才判。标普一边是补数，不单独提醒。
+
+- 算法＋自检：`tools/check-allocation.py`。纯函数 `evaluate(values, policy, ibit_qty, today)` 回 ok / breach / missing；
+  `python3 tools/check-allocation.py --selftest`（累积期 19.9% 提醒、20%／40%／60% 不提醒；满 1 个后 10%／60% 都不提醒；年费递减算出 1 年后每股比例约少 0.25%、1758 股参考日满 1 个而一年后掉回累积期；含 VOO+CSPX 混持、只有 CSPX/VUAA、BTCN 计入比特币一边、三者全无判缺失、股数缺失判缺失、
+  SGOV 不计入、错密码判缺失、用真加密函数造假 `data-private.enc`（带 IBIT 股数）的端到端、政策文件字段与补仓价位 17.08、通知文案不含任何数字）。已登记 `check-all.py`
   （名字 `allocation`）与 `checks.yml`／`ci-decide.py`。
 - 定期跑：`.github/workflows/allocation-check.yml`，每月 1、15 号 UTC 14:00，可手动触发
-  （Actions 页 allocation-check → Run workflow）。通知沿用 `tools/ci-notify.py`：超限开 issue
-  ＋ Telegram，已有就静默，回到范围内自动关；拿不到数据另开一个「缺数据」issue。
+  （Actions 页 allocation-check → Run workflow）。通知沿用 `tools/ci-notify.py`：低于下限开 issue
+  ＋ Telegram（issue 标题沿用「配置偏离…」，正文改成比特币累积期口吻），已有就静默，回到下限以上自动关；拿不到数据另开一个「缺数据」issue。
 - 数据来源：解密 `data-private.enc` 的 `positions[].value`（需 Secret `ANALYZER_PW`），
   **没有另打 IBKR Flex**——Flex 按 token 限流，上面 1001/1018 那条的教训。代价：数据新旧
   跟随 trading-daily 的持仓底数（Flex 失败时沿用旧底数，占比也就是旧的）。
@@ -419,7 +423,7 @@ Yahoo 不認光禿禿的 `CSPX`，要 `CSPX.L`；而且第一檔取不到價整�
   不得含任何数字（自检逐字拦，加文案时别写金额/百分比/股数）。(2) 缺 VOO 或 IBIT 必须判
   缺失而不是通过；但 IBIT 值为 0（清仓）是真实状态，判超限。(3) 浮点：恰好 5 个百分点
   （如 25% 对 20%）算出来可能是 0.05000000000000002，比较时带了 1e-9 容差。
-  (4) 改了政策的 band/目标，自检里第 8 项会因为数值对不上而红，要同步改自检。
+  (4) 改了政策的目标/下限/价位，自检里「政策文件」那一项会因为数值对不上而红，要同步改自检。
 - **CSPX 的 symbol（2026-10-29 判断，未实测）**：持仓 symbol 取自 Flex `OpenPosition` 的 `symbol` 属性
   （`trading/flex_account.py`），IBKR 对伦敦 ETF 的该属性就是裸代码 `CSPX`／`VUAA`（交易所在另一个
   `listingExchange` 字段，不进 symbol），所以政策直接写这两个代码。**两个疑虑**：(1) 若实际带后缀或
@@ -482,3 +486,14 @@ Yahoo 不認光禿禿的 `CSPX`，要 `CSPX.L`；而且第一檔取不到價整�
 - 公开仓库铁则：提醒只写 VOO 跌幅百分比与日期（公开行情）；脚本不读持仓，**文案不得出现持仓数量、
   金额、SGOV 余额**，自检逐字拦（去掉跌幅／日期后文案里不许再有任何数字）。
 - 坑：恰好 20%／30% 要触发，比较带 1e-9 容差；改阈值要同步改自检。
+
+### 补仓价位提醒（2026-12-06 加，同一脚本同一 workflow，每个交易日跑）
+
+用户规则：比特币跌到约 $30,000 就照规则卖 CSPX 补满到一个比特币。用 **IBIT 收盘价近似**：
+`trading/history/IBIT.json` 最新收盘 ≤ `allocation-policy.json` 的 `btc_accumulation.topup_ibit_price`（17.08，
+= 30000 × 每股比例 0.000569；每年因 0.25% 管理费每股比特币约少 0.25%，价位不自动随年费调整，要调就改政策）。
+- `check-drawdown.py` 的 `evaluate_topup()`＋`topup_states()`；workflow 输出 `topup`（bad/ok/skip）与 `topupmissing`。
+  跌到价位开 issue（标题「比特币跌到预设的补仓价位…」）＋ Telegram，回到价位以上自动关（无滞后区间）；
+  IBIT 行情缺失/过期（>10 天）开独立「补仓价位检查缺行情」issue，**不动**已开的补仓 issue。
+- 不读持仓，**不判有没有满一个比特币**（满了之后补仓提醒仍会响，要不要照做看政策书）；文案与日志不含任何数字，自检逐字拦。
+- 自检在 `check-drawdown.py --selftest`：收盘 17.09 不提醒、17.08 提醒、回到价位以上解除、行情缺失/过期判缺数据、文案无数字。

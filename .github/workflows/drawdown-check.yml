@@ -3,6 +3,7 @@
 #
 # 行情：trading/history/VOO.json（公开行情，trading-daily 每个交易日收盘后更新；本流程接在它后面跑）。
 # 上一状态：不提交状态文件，用「有没有开着的同名 issue」当状态位（同 tools/ci-notify.py 的机制）。
+# 同一个 workflow 还管「补仓价位提醒」（IBIT 收盘跌到 trading/allocation-policy.json 的 topup_ibit_price）。
 # 本仓库是公开的：issue 与日志只写 VOO 的跌幅与日期，绝不写持仓、金额、SGOV 余额
 # （脚本根本不读持仓；tools/check-drawdown.py --selftest 会拦文案）。
 name: drawdown-check
@@ -114,3 +115,32 @@ jobs:
             --state "$STATE" --body-file "$RUNNER_TEMP/drawdown/missing-body.md" \
             --tg-bad "$(python3 tools/check-drawdown.py --text missing-tg-bad)" \
             --tg-ok "$(python3 tools/check-drawdown.py --text missing-tg-ok)" || true
+
+      # 补仓价位提醒（2026-12-06 加）：IBIT 收盘 <= 政策价位就开 issue，回到价位以上自动关；文案不含数字
+      - name: 补仓价位提醒（跌到价位开 issue；回到价位以上自动关）
+        if: always() && steps.dd.outputs.topup != '' && steps.dd.outputs.topup != 'skip'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STATE: ${{ steps.dd.outputs.topup }}
+        run: |
+          python3 tools/ci-notify.py \
+            --title "$(python3 tools/check-drawdown.py --text topup-title)" \
+            --state "$STATE" --body-file "$RUNNER_TEMP/drawdown/topup-body.md" \
+            --tg-bad "$(python3 tools/check-drawdown.py --text topup-tg-bad)" \
+            --tg-ok "$(python3 tools/check-drawdown.py --text topup-tg-ok)" || true
+
+      - name: 补仓价位检查缺行情通知（不含数字）
+        if: always() && steps.dd.outputs.topupmissing != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STATE: ${{ steps.dd.outputs.topupmissing }}
+        run: |
+          python3 tools/ci-notify.py \
+            --title "$(python3 tools/check-drawdown.py --text topup-missing-title)" \
+            --state "$STATE" --body-file "$RUNNER_TEMP/drawdown/topup-missing-body.md" \
+            --tg-bad "$(python3 tools/check-drawdown.py --text topup-missing-tg-bad)" \
+            --tg-ok "$(python3 tools/check-drawdown.py --text topup-missing-tg-ok)" || true
