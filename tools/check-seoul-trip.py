@@ -742,6 +742,8 @@ ASK_READER = [
     r"可行的调法|建议改到|workable swap|suggested for", r"入境前仍要|You still need to",
     # 2026-12-06：Yangsando 卡写了「本店价位要到店确认」「confirm … on arrival」漏网
     r"(到店|现场|到了)(再)?(确认|问)", r"confirm[^.<;]{0,40}on arrival",
+    # 2026-12-06：1/4 上限放宽到 15 km 后，D2 仍写「超出 12 公里的范围，要关掉…才会显示」（过时且叫读者操作）
+    r"超出 \d+ 公里的范围", r"beyond the \d+ km range", r"关掉「离当天行程近」才会显示",
 ]
 BANNED_TRANSPORT = r"打车|地铁|T-?money|交通卡|出租车|\btaxi\b|\bsubway\b|\bmetro\b"
 # CI（web-lookup.yml）实测能打开的活动区外链；新增一律先测，打不开的改链报道（2026-11-22 实测：乐天百货官方页对用户打不开、DDP 官网 https 证书错）
