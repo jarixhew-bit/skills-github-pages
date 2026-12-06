@@ -1360,5 +1360,37 @@
   "rating_override_note": "用户 2026-12-05：「Fun City 两家都放」。Google 评分低于电玩类门槛 3.8（没有评分），但 Naver 有 117 则评论、两家都是 Starfield 商场里的大型电玩城；只放行这一家，门槛本身不放宽（check-seoul-trip 第 20 项的 RATING_EXCEPTIONS）",
   "naver_note": "Naver 没有营业状态与营业时间字段；Google 显示营业中；时间用 Naver 博客写的每日 10:00–22:00",
   "hours_source": "Naver 博客（见 size_sources）"
+ },
+ "https://www.google.com/maps/place/%EC%96%91%EC%82%B0%EB%8F%84+%EB%B6%84%EB%8B%B9%EC%A0%95%EC%9E%90%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357b59cafac9267b:0xb52b4846bc2b2bc7!16s%2Fg%2F11q34ypzc0!20s8Q999464%2B7FJ": {
+  "checked": "2026-12-05",
+  "status": "open",
+  "title": "양산도 분당정자점",
+  "naver_id": "1027336132",
+  "naver_title": "양산도 분당정자점",
+  "naver_status": "open",
+  "naver_category": "일식당",
+  "naver_lat": "37.3607057",
+  "naver_lng": "127.1062302",
+  "food_group": "jp",
+  "google_rating": "4.4",
+  "google_reviews": 108,
+  "naver_rating": null,
+  "naver_reviews": 795
+ },
+ "https://www.google.com/maps/place/%EB%AF%B8%EC%BC%80+%EA%B4%91%EA%B5%90%EC%95%84%EB%B8%8C%EB%89%B4%ED%94%84%EB%9E%91+%EB%B3%B8%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357b5bc31feca203:0x6c7ecb337a1b25d7!16s%2Fg%2F11ssghwxrj!20s8Q9973R2%2B766": {
+  "checked": "2026-12-05",
+  "status": "open",
+  "title": "미케 광교아브뉴프랑 본점",
+  "naver_id": "1469430853",
+  "naver_title": "미케 광교아브뉴프랑 본점",
+  "naver_status": "open",
+  "naver_category": "일식당",
+  "naver_lat": "37.2907281",
+  "naver_lng": "127.0504264",
+  "food_group": "jp",
+  "google_rating": "4.2",
+  "google_reviews": 26,
+  "naver_rating": null,
+  "naver_reviews": 486
  }
 }
