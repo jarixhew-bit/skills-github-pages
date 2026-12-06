@@ -29,6 +29,7 @@ on:
 concurrency:
   group: fetch-place-photos-${{ github.ref }}
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
@@ -61,6 +62,13 @@ jobs:
           # 整轮抓图产出空文件（2026-09-17 踩过，当时正在抢修全页破图）。
           # install 在浏览器已经就位时是秒过的，所以无条件跑才是对的。
           npx playwright install --with-deps chromium
+
+      # 等待排队的任务以真正开跑时的远端结果为基准，而非刚派发时的结果。
+      - name: 记录开跑时的分支版本
+        if: github.ref_type == 'branch' && github.ref_name != 'main'
+        run: |
+          git fetch --no-tags origin "refs/heads/$GITHUB_REF_NAME"
+          echo "PHOTO_WRITEBACK_BASE=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
 
       # pipefail 不可省：没有它时 `node ... | tee` 的退出码取自 tee，
       # 抓取脚本崩溃了这一步照样显示成功，绿灯是假的（2026-08-11 踩过）。
@@ -107,7 +115,7 @@ jobs:
       # 收尾步骤淹掉，两条路 Claude 在沙盒里都读不到；提交回分支它 git pull
       # 就能拿到完整结果。这是暂存档，合并回 main 前要删掉。
       - name: 把结果提交回分支
-        if: always() && github.ref_name != 'main'
+        if: success() && github.ref_type == 'branch' && github.ref_name != 'main'
         run: |
           # 抓取失败时产出的是空文件，照样 commit 会让人以为「抓到了但结果是空的」，
           # 而真相是根本没跑起来——2026-09-17 就这样多绕了一圈。空的就不提交。
@@ -129,7 +137,8 @@ jobs:
             tip="$(git rev-parse FETCH_HEAD)"
             # 不把本次结果写到被重置的分支，也不覆盖运行期间更新的照片结果。
             if ! git merge-base --is-ancestor "$GITHUB_SHA" "$tip" ||
-               ! git diff --quiet "$GITHUB_SHA" "$tip" -- "$target"; then
+               ! git merge-base --is-ancestor "$PHOTO_WRITEBACK_BASE" "$tip" ||
+               ! git diff --quiet "$PHOTO_WRITEBACK_BASE" "$tip" -- "$target"; then
               echo "::warning::分支已重置或已有更新的照片结果；本次结果仍可从 photos 附件下载。"
               exit 0
             fi
