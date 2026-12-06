@@ -102,6 +102,11 @@
  午餐范围（2026-12-05，用户：「请你放大距离，有包车不怕」）：MEAL_REF 五天上限统一 12 公里；第 14 项对日期钮 data-ref-km、第 16 项对点名数量
      （5／3／6／9／9 ＝ 32 家的点名；去重后合计 26 家。2026-12-05 起 1/4 的基准是爱宝与 Starfield 水原两个、取较近的）、逐日吃饭栏的距离上限检查都跟着读 MEAL_REF。
 
+ 22. 餐厅卡说明不准写太长（2026-12-06 用户：「新放的那几家餐厅按照旧的说明就好，你新放的几家太长了」）：#food 每张卡 .desc 的中文
+     （去掉标签与 <br>，含地址、营业时间、离酒店整段）不超过 302 字、英文不超过 646 字——就是最早那 22 张旧卡里最长一张（Dandan）的长度；
+     新放的 mike 484／yangsando 372／bogil 346 等当时都超过，对 origin/main 跑红。写法照旧卡：地址、店型一句、招牌两三样加价位、
+     有牛肉的点名不点即可、营业时间；资料来源的解释（「Naver 上没抓到」「同品牌光教店」）不进说明，借价只写「价位参考同品牌分店」。详见 check_food_desc_length。
+
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
 import json
@@ -1781,17 +1786,44 @@ def check_fun_not_itinerary(page, src):
     return bad
 
 
+FOOD_DESC_MAX_CN = 302   # 最早 22 张旧卡里最长的一张（food-dandan）的中文字数
+FOOD_DESC_MAX_EN = 646   # 同一张旧卡的英文字数
+
+
+def check_food_desc_length(page, src):
+    """#food 每张餐厅卡 .desc 的长度上限（第 22 项）。算法：去掉 HTML 标签与 <br> 后的字数，营业时间与离酒店也算在内。"""
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    if fa < 0 or fb < 0:
+        return [f"{page}: 找不到 #food／#fun 区块，说明长度检查失效"]
+    bad, n = [], 0
+    for m in re.finditer(r'<div class="evt" id="(food-[^"]+)"[^>]*>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
+        d = re.search(r'<div class="desc"><span class="cn">(.*?)</span><span class="en">(.*?)</span></div>', m.group(2), re.S)
+        if not d:
+            continue
+        n += 1
+        cn = len(re.sub(r"<[^>]+>", "", d.group(1).replace("<br>", "")))
+        en = len(re.sub(r"<[^>]+>", "", d.group(2).replace("<br>", " ")))
+        ln = line_of(src, fa + m.start())
+        if cn > FOOD_DESC_MAX_CN:
+            bad.append(f"{page}:{ln}  {m.group(1)} 中文说明 {cn} 字，超过上限 {FOOD_DESC_MAX_CN}（照旧卡：地址、店型、招牌两三样加价位、不吃牛点名、营业时间，别写资料来源）")
+        if en > FOOD_DESC_MAX_EN:
+            bad.append(f"{page}:{ln}  {m.group(1)} 英文说明 {en} 字，超过上限 {FOOD_DESC_MAX_EN}（与中文同步缩短）")
+    if n < 30:
+        bad.append(f"{page}: 只找到 {n} 张餐厅说明，检查本身失效")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）")
     return 0
 
 
