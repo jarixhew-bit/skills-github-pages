@@ -615,6 +615,41 @@
    "minutes": 40,
    "straight_km": 25.28,
    "title": "Mike Gwanggyo Avenue France"
+  },
+  "https://www.google.com/maps/place/%EC%A7%9A%EB%B6%88%ED%83%9C%EB%B0%B1+%EC%88%98%EC%A7%80%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357b5b0003ef6bed:0xc02382f10a34dc8c!16s%2Fg%2F11vm926q43!20s8Q9983FW%2BQ24": {
+   "id": "food-jjipbulsuji",
+   "seconds": 1416.8,
+   "minutes": 30,
+   "straight_km": 21.09,
+   "title": "Jjipbul Taebaek Yongin Suji"
+  },
+  "https://www.google.com/maps/place/%EB%B6%80%EC%97%B0%EA%B3%A0%EC%9D%84/data=!3m1!4b1!4m4!3m3!1s0x357b5b00777fdd7b:0xae31f1630d19bb78!16s%2Fg%2F11lz653yg7!20s8Q99837H%2BXW2": {
+   "id": "food-buyeon",
+   "seconds": 1516,
+   "minutes": 35,
+   "straight_km": 22.23,
+   "title": "Buyeon Goeul Seongbok Main"
+  },
+  "https://www.google.com/maps/place/%EC%A7%84%EC%A7%9C%EB%8F%BC%EC%A7%80+%EA%B4%91%EA%B5%90%EC%83%81%ED%98%84%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357b5b73f1db7f59:0xa7d29866448d5c1!16s%2Fg%2F11h7p6rtd_!20s8Q9973W9%2BJXW": {
+   "id": "food-jinjja",
+   "seconds": 1675.7,
+   "minutes": 35,
+   "straight_km": 24.35,
+   "title": "Jinjja Dwaeji Gwanggyo Sanghyeon"
+  },
+  "https://www.google.com/maps/place/%EC%A7%9A%EB%B6%88%ED%83%9C%EB%B0%B1/data=!3m1!4b1!4m4!3m3!1s0x357b4537e5ceed55:0x4d04c72007186458!16s%2Fg%2F11tjlzbzcd!20s8Q996447%2B8M6": {
+   "id": "food-jjipbuldongtan",
+   "seconds": 2105.9,
+   "minutes": 45,
+   "straight_km": 34.25,
+   "title": "Jjipbul Taebaek Dongtan Main"
+  },
+  "https://www.google.com/maps/place/%EC%95%84%EC%9D%B4%EB%85%B8%EC%87%BC%ED%85%90/data=!3m1!4b1!4m4!3m3!1s0x357b59cecffb32df:0xfda91f906a6e60e0!16s%2Fg%2F11xy_pls5y!20s8Q999464%2BRGQ": {
+   "id": "food-aino",
+   "seconds": 1053.3,
+   "minutes": 25,
+   "straight_km": 16.86,
+   "title": "Aino Shoten Bundang Jeongja"
   }
  },
  "legs": {
