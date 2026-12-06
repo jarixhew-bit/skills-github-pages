@@ -492,7 +492,7 @@ import math
 # Starfield 水原的坐标取自 #d2-suwon 站点的快照（title 是 Google 的韩文名）。
 HOTEL_TITLE = "Sofitel Ambassador Seoul"
 SUWON_TITLE = "별마당 도서관 수원 스타필드"
-MEAL_REF = {1: (3, (HOTEL_TITLE,), 12.0), 2: (4, ("Everland", SUWON_TITLE), 12.0), 3: (5, ("Galaxy Robot Park",), 12.0),
+MEAL_REF = {1: (3, (HOTEL_TITLE,), 12.0), 2: (4, ("Everland", SUWON_TITLE), 15.0), 3: (5, ("Galaxy Robot Park",), 12.0),
             4: (6, ("Sports Monster Goyang",), 12.0), 5: (7, ("The Hyundai Seoul",), 12.0)}
 # 日期钮上给人看的基准点名称（data-ref-cn／data-ref-en）：单个基准点只要求名称对得上，1/4 两个基准点要写成「爱宝或 Starfield 水原」
 REF_LABEL = {4: ("爱宝或 Starfield 水原", "Everland or Starfield Suwon")}
