@@ -70,7 +70,7 @@
         （Sofitel Ambassador Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
      ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡，快捷按钮指向 #flights／#hotel；
      ③ 底部导航恰 5 个（总览／行程／餐厅／玩乐／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
-     ④ 午餐筛选（五个日期钮、两个开关、N 家符合、「距离按酒店 Sofitel Ambassador Seoul 计算」小字，「离当天行程近」默认打开）与 .lf-off 隐藏逻辑俱在。
+     ④ 午餐筛选（五个日期钮、两个开关、N 家符合、大白话说明小字（两个开关各按哪里算、都是直线不是开车时间），「离当天行程近」默认打开）与 .lf-off 隐藏逻辑俱在。
 
  15. 页首「出发前要确认」框拿掉、事实搬家（2026-12-04 用户：「出发前要确认不用了」）：页面不得有 id="precheck"／href="#pc-…"／href="#precheck"；
      #info 有「入境」条（K-ETA、10 与 13 岁免办、e-Arrival、柬埔寨签证）、订房手续不写（VIP 团有人代办，禁用词仍守着）、D3 Galaxy 站点（rv.1 从 D1 搬来）写全营业日与「1/5（二）没有机器人表演」、Sports Monster 120 cm 仍在。
@@ -100,7 +100,7 @@
      不准跟逐日 .stop 的任何 Google 链接相同（同一个地点），且不再有 id=fun-lotte。快照与车程表里乐天世界那条留着——逐日的
      d1-lotte 站点还在用它（车程表里它的 id 已改成 d1-lotte）。
  午餐范围（2026-12-05，用户：「请你放大距离，有包车不怕」）：MEAL_REF 五天上限统一 12 公里；第 14 项对日期钮 data-ref-km、第 16 项对点名数量
-     （5／1／6／9／9 ＝ 24 家）、逐日吃饭栏的距离上限检查都跟着读 MEAL_REF。
+     （5／3／6／9／9 ＝ 32 家的点名；去重后合计 26 家。2026-12-05 起 1/4 的基准是爱宝与 Starfield 水原两个、取较近的）、逐日吃饭栏的距离上限检查都跟着读 MEAL_REF。
 
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
@@ -482,9 +482,31 @@ import math
 # 2026-12-05 旅行社 rv.1：酒店换成 Sofitel（蚕室），1/3 蚕室、1/4 爱宝周边、1/5 Galaxy 周边、1/6 高阳、1/7 The Hyundai Seoul，五天都有午餐店
 # 2026-12-05 用户：「是的请你放大距离，有包车不怕」——五天上限统一放大到直线 12 公里（原 3／5／5／5／3）；
 # 车程分钟数没有逐个基准点的 OSRM 数据（drive-times 只算了酒店出发），所以范围只写直线距离、不写车程
+# 2026-12-05 用户：1/4 上午爱宝、下午 Starfield 水原——所以 1/4 有两个基准点，一家店只要离其中任何一个在上限内就算「离当天行程近」，
+# 距离取两者较近的那个（양산도 分当离爱宝 11.3、미케 离 Starfield 水原 5.2 才都排得进 1/4）。基准点因此是「一组快照 title」，不是单个。
+# Starfield 水原的坐标取自 #d2-suwon 站点的快照（title 是 Google 的韩文名）。
 HOTEL_TITLE = "Sofitel Ambassador Seoul"
-MEAL_REF = {1: (3, HOTEL_TITLE, 12.0), 2: (4, "Everland", 12.0), 3: (5, "Galaxy Robot Park", 12.0),
-            4: (6, "Sports Monster Goyang", 12.0), 5: (7, "The Hyundai Seoul", 12.0)}
+SUWON_TITLE = "별마당 도서관 수원 스타필드"
+MEAL_REF = {1: (3, (HOTEL_TITLE,), 12.0), 2: (4, ("Everland", SUWON_TITLE), 12.0), 3: (5, ("Galaxy Robot Park",), 12.0),
+            4: (6, ("Sports Monster Goyang",), 12.0), 5: (7, ("The Hyundai Seoul",), 12.0)}
+# 日期钮上给人看的基准点名称（data-ref-cn／data-ref-en）：单个基准点只要求名称对得上，1/4 两个基准点要写成「爱宝或 Starfield 水原」
+REF_LABEL = {4: ("爱宝或 Starfield 水原", "Everland or Starfield Suwon")}
+
+
+# 午餐筛选区的说明小字（2026-12-05 用户读不懂旧句「距离按酒店 Sofitel Ambassador Seoul 计算（直线距离）」，改成这两句；两边都是静态 HTML，脚本不改写它）
+LF_NOTE_CN = "「离酒店 1 公里内」按酒店算；「离当天行程近」按当天要去的地方算（1/4 按爱宝或 Starfield 水原，哪边近算哪边）。两种都是地图上的直线距离，不是开车时间。"
+LF_NOTE_EN = "“Within 1 km of the hotel” is measured from the hotel; “Near that day’s plan” is measured from the places you go that day (on 4 Jan, from Everland or Starfield Suwon, whichever is closer). Both are straight-line distances on the map, not driving time."
+
+
+def min_km(refs, info, by_title):
+    """info 离一组基准点（快照 title）里最近那个的直线公里；任何一个基准点缺坐标就回 None。"""
+    ds = []
+    for t in refs:
+        r = by_title.get(t)
+        if not r or not r.get("naver_lat") or not info or not info.get("naver_lat"):
+            return None
+        ds.append(haversine((float(r["naver_lat"]), float(r["naver_lng"])), (float(info["naver_lat"]), float(info["naver_lng"]))))
+    return min(ds)
 
 
 def haversine(a, b):
@@ -535,9 +557,9 @@ def check_meals(page, src):
             bad.append(f"{page}:{ln}  D{d} 吃饭栏中英两侧引用的餐厅不一致：{sorted(a_cn)} vs {sorted(a_en)}")
         if not a_cn:
             bad.append(f"{page}:{ln}  D{d} 吃饭栏没有引用任何餐厅卡（href=\"#food-…\"）")
-        day_n, ref_title, limit = MEAL_REF[d]
-        ref = by_title.get(ref_title)
-        if not ref:
+        day_n, ref_titles, limit = MEAL_REF[d]
+        ref_title = "／".join(ref_titles)
+        if any(t not in by_title for t in ref_titles):
             bad.append(f"{page}: 快照里找不到基准点 {ref_title}")
             continue
         for mm in re.finditer(r'href="#(food-[a-z]+)"', cn):
@@ -552,7 +574,7 @@ def check_meals(page, src):
             if not info or not info.get("naver_lat"):
                 bad.append(f"{page}:{ln}  D{d} 引用 {cid} 快照没有 Naver 坐标，算不了距离")
                 continue
-            km = haversine(pt(ref), pt(info))
+            km = min_km(ref_titles, info, by_title)   # 1/4 有两个基准点，取较近的
             if km > limit:
                 bad.append(f"{page}:{ln}  D{d} 引用 {cid}（{name}）离当天基准点 {ref_title} 直线 {km:.1f} 公里，超过上限 {limit:g} 公里（别排太远的店）")
             x = re.search(r"直线约 ?([\d.]+) ?公里", plain(cn[mm.end():]))
@@ -766,7 +788,8 @@ def check_reader_voice(page, src):
             bad.append(f"{page}:{line_of(plain_body, m.start())}  不是大白话：「{w}」（用户要简单易懂的口语）")
     # ②d 2026-12-05 第二轮验收的大白话改写：这些行话／内部称呼不准回来（rv.1 是内部版本号，读者看到只会问「那是什么」）
     for w in [r"rv\.1", "定食", "第三方报价", "室内放养馆", "室内体感运动乐园", "体感运动", "体感", "[Mm]otion games", "[Mm]otion sports", "明洞二街", r"Gaole 机", "三家里离", "保龄球场", "周日休，1/6", "「准备中」", "评分在 4\\.2 以上的一个选择",
-              "写到 12/31", "两个孩子一起玩得到", "third-party quote", "the agency itinerary rv", "with children arrive when it opens", "Gaole machines", "closest of the three"]:
+              "写到 12/31", "两个孩子一起玩得到", "third-party quote", "the agency itinerary rv", "with children arrive when it opens", "Gaole machines", "closest of the three",
+              "距离按酒店", "Distances are measured in a straight line from the hotel"]:
         for m in re.finditer(w, body):
             bad.append(f"{page}:{line_of(body, m.start())}  不是大白话／读者看不懂：「{m.group(0)}」（2026-12-05 验收：已改成口语，不准回来；rv.1 注释里可以有、页面上不行）")
     # 第一次出现要带白话（用户 2026-12-05）：星鳗＝海鳗；蒲烧＝刷酱烤；白烧＝只撒盐烤；散寿司＝寿司饭上铺海鲜
@@ -843,7 +866,7 @@ def check_overview_nav_filter(page, src):
     gj = src.find('<div class="grp" id="grp-jp">')
     gb = src.find('<div class="grp" id="grp-bbq">')
     by_title = {v.get("title"): v for v in snap.values()}
-    trip_ref = {day_n: (ref_title, lim) for (day_n, ref_title, lim) in MEAL_REF.values()}   # 1/3–1/7 五天都有基准（1/4 是爱宝周边）
+    trip_ref = {day_n: (ref_titles, lim) for (day_n, ref_titles, lim) in MEAL_REF.values()}   # 1/3–1/7 五天都有基准（1/4 是爱宝＋Starfield 水原两个，取较近的）
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"([^>]*)>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
         n += 1
         cid, attrs, blk = m.group(1), m.group(2), m.group(3)
@@ -897,14 +920,13 @@ def check_overview_nav_filter(page, src):
                     bad.append(f"{page}:{ln}  {cid} data-trip-km 里「{part}」格式不对（要「日:公里」且一位小数）")
             if sorted(got_tk) != sorted(trip_ref):
                 bad.append(f"{page}:{ln}  {cid} data-trip-km 要恰有 {sorted(trip_ref)} 五天，实际 {sorted(got_tk)}")
-            for dn, (rt, lim) in trip_ref.items():
-                rinfo = by_title.get(rt)
-                if not rinfo or not rinfo.get("naver_lat") or not info or not info.get("naver_lat"):
-                    bad.append(f"{page}:{ln}  {cid} 1/{dn} 基准点 {rt} 或本店快照没有 Naver 坐标，算不了 data-trip-km")
+            for dn, (rts, lim) in trip_ref.items():
+                want_km = min_km(rts, info, by_title)
+                if want_km is None:
+                    bad.append(f"{page}:{ln}  {cid} 1/{dn} 基准点 {'／'.join(rts)} 或本店快照没有 Naver 坐标，算不了 data-trip-km")
                     continue
-                want_km = haversine((float(rinfo["naver_lat"]), float(rinfo["naver_lng"])), (float(info["naver_lat"]), float(info["naver_lng"])))
                 if dn in got_tk and abs(got_tk[dn] - want_km) > 0.1:
-                    bad.append(f"{page}:{ln}  {cid} data-trip-km 的 1/{dn} 写 {got_tk[dn]}，对 {rt} 实算直线 {want_km:.2f} 公里（差要 ≤0.1）")
+                    bad.append(f"{page}:{ln}  {cid} data-trip-km 的 1/{dn} 写 {got_tk[dn]}，对 {'／'.join(rts)}（取较近的）实算直线 {want_km:.2f} 公里（差要 ≤0.1）")
         # 高评分、评论数：取自卡上评分行（评分行本身由第 12 项对快照）
         rm = re.search(r'<div class="rate"><span class="cn">Google ([\d.]+)（[\d,]+ 则）· (.*?)</span>', blk)
         dg = re.search(r'data-g="([^"]*)"', attrs)
@@ -1005,17 +1027,22 @@ def check_overview_nav_filter(page, src):
             ref = trip_ref.get(dn)
             if not pm:
                 continue
-            gotref = re.search(r'data-ref-en="([^"]*)" data-ref-km="([^"]*)"', pm.group(1))
-            if not gotref or float(gotref.group(2)) != ref[1] or gotref.group(1).split(" Seoul")[0] not in ref[0]:
-                bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/{dn} 日期钮的基准点／上限要与 MEAL_REF 一致（{ref[0]}、{ref[1]:g} 公里），实际 {gotref.groups() if gotref else None}")
+            gotref = re.search(r'data-ref-cn="([^"]*)" data-ref-en="([^"]*)" data-ref-km="([^"]*)"', pm.group(1))
+            if dn in REF_LABEL:   # 双基准：名称要写成「爱宝或 Starfield 水原」
+                ok_name = bool(gotref) and (gotref.group(1), gotref.group(2)) == REF_LABEL[dn]
+            else:
+                ok_name = bool(gotref) and gotref.group(2).split(" Seoul")[0] in ref[0][0]
+            if not gotref or float(gotref.group(3)) != ref[1] or not ok_name:
+                bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/{dn} 日期钮的基准点／上限要与 MEAL_REF 一致（{'／'.join(ref[0])}{'，名称 ' + '／'.join(REF_LABEL[dn]) if dn in REF_LABEL else ''}、{ref[1]:g} 公里），实际 {gotref.groups() if gotref else None}")
         if "lf-empty" in f or "lunch is inside Everland" in f:
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  1/4 爱宝周边已有 4 家，午餐筛选不该再留「1/4 园内吃饭没有基准」那句")
         if not re.search(r'data-lf-chip="trip" aria-pressed="true"><span class="cn">离当天行程近', f):
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  「离当天行程近」开关要默认打开（aria-pressed=\"true\"，用户 2026-12-05）")
         if "家符合</span>" not in f or "matching</span>" not in f:
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「N 家符合」中英计数")
-        if f"距离按酒店 {HOTEL_TITLE} 计算" not in f or f"from the hotel, {HOTEL_TITLE}" not in f or "Westin" in f:
-            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「距离按酒店 {HOTEL_TITLE} 计算」中英小字（或还留着 Westin）")
+        # 2026-12-05 用户问「距离按酒店…计算（直线距离）这句话是什么意思」→ 改大白话：两个开关各按哪里算、都是直线不是开车时间
+        if LF_NOTE_CN not in f or LF_NOTE_EN not in f or "Westin" in f:
+            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选的说明小字要是大白话版（中英都要）：「{LF_NOTE_CN}」（或还留着 Westin）")
     if "trip: true" not in src.split("(function lunchFilter", 1)[-1] or "noTrip" in src:
         bad.append(f"{page}: 午餐筛选脚本里「离当天行程近」要默认 trip: true，且不再有 1/4 无基准的 noTrip 分支")
     for need in ("data-trip-km", "data-nrev", "data-cat", "data-g", "离今天行程直线约"):
@@ -1074,7 +1101,7 @@ def check_rv1(page, src):
     ⑤ D3：Galaxy（#d3-galaxy）在午餐前、草莓站点在午餐后（2026-12-05 用户：先去 Galaxy）；写明 Galaxy 周二 11:00 开门；
        备用方案框连到 #fun 卡，卡是真的、1/5 有开、不是乐天世界、Google ≥4.2（电玩类 ≥3.8）；
     ⑥ D4 没有弘大（总览、标题、站点、备注都不准有）；
-    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／1／6／9／9 家，时间轴与吃饭栏点名的是同一批，合计 24 家（2026-12-05 范围放大到直线 12 公里后：1/5 加 Saikabo、1/6 加 6 家日料、1/7 加 Dandan 与 Namu，原是 5／1／3／3／3＝15；以下是更早的演变：2026-12-05 验收后又删 Jyo Jyo［招牌是大阪烧］，1/7 由 4 家变 3 家；以下是更早的演变：rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，1/3 为 5 家、合计 18；同日用户再说「自助烤肉不要」，爱宝周边的 Biwichi、Lagrils 两家拿掉，1/4 剩 Yukpanjang 一家，合计 16）；
+    ⑦ D1–D5 每天 12:30 午餐点名的店（连到卡片）：5／3／6／9／9 家，时间轴与吃饭栏点名的是同一批，合计 26 家（2026-12-05 用户从 1/4 爱宝周边日料候选里挑了 Yangsando［鳗鱼饭］与 Mike［日式料理］，1/4 由 1 家变 3 家，合计 24 → 26；以下是更早的演变：2026-12-05 范围放大到直线 12 公里后：1/5 加 Saikabo、1/6 加 6 家日料、1/7 加 Dandan 与 Namu，原是 5／1／3／3／3＝15；以下是更早的演变：2026-12-05 验收后又删 Jyo Jyo［招牌是大阪烧］，1/7 由 4 家变 3 家；以下是更早的演变：rv.1 新增 28 家，2026-12-05 用户说拉面／拌面／荞麦面／炸猪排不要、又说大阪烧也不要，删掉 12 家后剩 16；同日用户又从日料候选里挑了 Haemok 与 Bogil 放 1/3 蚕室，1/3 为 5 家、合计 18；同日用户再说「自助烤肉不要」，爱宝周边的 Biwichi、Lagrils 两家拿掉，1/4 剩 Yukpanjang 一家，合计 16）；
     ⑧ D5 SEOULDAL 写明空中约 15 分钟、连安全说明和登机共约 30 分钟；D6 早餐写「简便早餐（三明治和饮料）」；
     ⑨ 快照里有 Sofitel、没有 Westin。"""
     bad = []
@@ -1190,7 +1217,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 5, 2: 1, 3: 6, 4: 9, 5: 9}   # 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 5, 2: 3, 3: 6, 4: 9, 5: 9}   # 2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1207,11 +1234,11 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 24:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 24 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 26:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 26 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
-    if "爱宝乐园园内" not in d2 or "just outside the park" not in d2:
-        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外附近的 1 家（just outside the park）")
+    if "爱宝乐园园内" not in d2 or "outside the park" not in d2:
+        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外的 3 家（outside the park）")
     if "在餐厅区的日期筛选里选 1/4" not in d2:
         bad.append(f"{page}:{l2}  D2 要指路「在餐厅区的日期筛选里选 1/4」")
     # ⑨ 快照
