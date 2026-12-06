@@ -1224,7 +1224,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 5, 2: 7, 3: 6, 4: 9, 5: 9}   # 2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 5, 2: 6, 3: 6, 4: 9, 5: 9}   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1241,11 +1241,11 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 30:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 30 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 29:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 29 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
     if "爱宝乐园园内" not in d2 or "outside the park" not in d2:
-        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外的 7 家（outside the park）")
+        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外的 6 家（outside the park）")
     if "在餐厅区的日期筛选里选 1/4" not in d2:
         bad.append(f"{page}:{l2}  D2 要指路「在餐厅区的日期筛选里选 1/4」")
     # ⑨ 快照
@@ -1814,12 +1814,14 @@ def check_food_desc_length(page, src):
 
 
 def check_0104_more(page, src):
-    """第 23 项（2026-12-06，用户从 1/4 候选里挑 5 家）：4 家烤肉＋Aino Shoten 的卡俱在、说明不超过 220 字、Aino 与东滩店的关键事实照实写、
-    1/4 午餐栏点名烤肉 4 家＋日料 3 家（东滩 12.4 公里超过 12 公里上限，不点名、只在文字里提一句）。"""
+    """第 23 项（2026-12-06，用户从 1/4 候选里挑 5 家；同日拿掉其中的 Aino Shoten）：4 家烤肉的卡俱在、说明不超过 220 字、东滩店的关键事实照实写、
+    1/4 午餐栏点名烤肉 4 家＋日料 2 家（东滩 12.4 公里超过 12 公里上限，不点名、只在文字里提一句）；
+    **Aino Shoten（food-aino）不准回来**——用户 2026-12-06：「아이노쇼텐 拿掉，选择太少了」（中午能吃的饭只有生海鲜盖饭和牛肉杂炊，
+    其余是意面和沙拉，对「不吃生、不吃牛、要有饭」的人不够）；整页（卡、午餐栏、日期筛选里的链接）、快照、车程表里都不准再有它。"""
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     food = src[fa:fb]
     bad = []
-    want = {"food-jjipbulsuji": "bbq", "food-buyeon": "bbq", "food-jinjja": "bbq", "food-jjipbuldongtan": "bbq", "food-aino": "jp"}
+    want = {"food-jjipbulsuji": "bbq", "food-buyeon": "bbq", "food-jinjja": "bbq", "food-jjipbuldongtan": "bbq"}
     descs = {}
     for cid, cat in want.items():
         m = re.search(rf'<div class="evt" id="{cid}"[^>]*data-cat="{cat}"[^>]*>(.*?)\n</div>\n</div>', food, re.S)
@@ -1833,24 +1835,20 @@ def check_0104_more(page, src):
             bad.append(f"{page}  {cid} 中文说明 {len(cn)} 字，用户要求新卡 ≤220 字")
         if not d.group(1).startswith("地址："):
             bad.append(f"{page}  {cid} 说明要以「地址：」开头（分享按钮读它）")
-    if "food-aino" in descs:
-        cn, raw, en = descs["food-aino"]
-        for need in ("居酒屋", "生海鲜盖饭", "牛肉杂炊", "不吃牛", "南蛮炸鸡", "晚上的菜单", "未核实"):
-            if need not in cn:
-                bad.append(f"{page}  food-aino 说明缺「{need}」（居酒屋、午餐饭类是生海鲜盖饭和牛肉杂炊、南蛮炸鸡在晚上的菜单上、午餐能否点没核实）")
-        if re.search(r"南蛮炸鸡[^。]{0,20}(可以点|能点。|供应午餐)", cn):
-            bad.append(f"{page}  food-aino 不准把南蛮炸鸡写成中午能点（没核实）")
-        for need in ("raw seafood rice bowl", "beef", "chicken nanban", "unverified"):
-            if need not in en.lower():
-                bad.append(f"{page}  food-aino 英文说明缺「{need}」")
-        if '1/3（日）午餐不营业' not in food[food.find('id="food-aino"'):food.find('id="food-aino"') + 6000]:
-            bad.append(f"{page}  food-aino 1/3（周日）15:00 才开门，要有「1/3（日）午餐不营业」chip")
+    # Aino Shoten 已拿掉（用户 2026-12-06）：页面、快照、车程表三处都不准再有
+    for m in re.finditer(r"food-aino|Aino Shoten|아이노쇼텐", src):
+        bad.append(f"{page}:{line_of(src, m.start())}  Aino Shoten 已被用户拿掉（午餐饭类只有生食与牛肉），不准再有「{m.group(0)}」")
+    for sf in (SNAP, os.path.join(os.path.dirname(SNAP), "seoul-drive-times.json")):
+        if os.path.exists(sf):
+            raw = open(sf, encoding="utf-8").read()
+            if re.search(r"food-aino|Aino Shoten|아이노쇼텐|%EC%95%84%EC%9D%B4%EB%85%B8%EC%87%BC%ED%85%90", raw):
+                bad.append(f"{sf}  快照／车程表里还留着 Aino Shoten 的条目，要删")
     if "food-jjipbuldongtan" in descs and "没有单点白饭" not in descs["food-jjipbuldongtan"][0]:
         bad.append(f"{page}  food-jjipbuldongtan 要写「菜单没有单点白饭」（菜单只有炒饭）")
     # 1/4 午餐栏：烤肉 ≤4、日料 ≤4（其余靠筛选）；东滩不点名
     m = re.search(r'<div class="dayfoot">(.*?)</div>', re.search(r'<div class="day" data-date="[^"]*" id="day02">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S).group(1), re.S)
     ids = set(re.findall(r'href="#(food-[a-z]+)"', m.group(1))) if m else set()
-    for need in ("food-jjipbulsuji", "food-buyeon", "food-jinjja", "food-aino"):
+    for need in ("food-jjipbulsuji", "food-buyeon", "food-jinjja"):
         if need not in ids:
             bad.append(f"{page}  1/4 午餐栏要点名 #{need}")
     if "food-jjipbuldongtan" in ids:
