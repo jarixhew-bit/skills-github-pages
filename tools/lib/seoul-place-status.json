@@ -790,13 +790,6 @@
   "naver_rating": 4.48,
   "naver_reviews": 58678
  },
- "https://maps.google.com/?cid=13875197639586923066": {
-  "checked": "2026-11-20",
-  "status": "open",
-  "title": "마음 농장(유기농 딸기체험)",
-  "google_rating": "4.3",
-  "google_reviews": 132
- },
  "https://maps.google.com/?cid=12388013674260724962": {
   "checked": "2026-11-21",
   "status": "open",
@@ -1558,5 +1551,20 @@
    "메밀 물냉면",
    "메밀 비빔냉면"
   ]
+ },
+ "https://www.google.com/maps/place/%EA%BD%83%EB%B3%B4%EB%8B%A4%EB%94%B8%EA%B8%B0/data=!3m1!4b1!4m4!3m3!1s0x357c850f58b8121d:0x232957c7f8f9959a!16s%2Fg%2F11c6sm9nmm!20s8Q98JPXR%2B4PQ": {
+  "checked": "2026-12-07",
+  "status": "open",
+  "title": "꽃보다딸기",
+  "naver_id": "37842586",
+  "naver_title": "꽃보다딸기",
+  "naver_status": "open",
+  "naver_category": "과실재배",
+  "naver_lat": "37.6481149",
+  "naver_lng": "126.7416276",
+  "google_rating": "4.2",
+  "google_reviews": 20,
+  "naver_rating": null,
+  "naver_reviews": 319
  }
 }

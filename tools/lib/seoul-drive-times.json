@@ -46,7 +46,8 @@
     "extra_min": 0
    }
   },
-  "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟"
+  "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟",
+  "added_berry": "2026-12-07 用户指定 1/5 草莓农场改为 Naver 博客 flowerberry2015 的「꽃보다딸기」（高阳一山，Naver 37842586）；同一次 OSRM table 请求（酒店→Galaxy→农场，fetch-url.yml，坐标取 Naver 37.6481149,126.7416276），酒店→农场 2644 秒、Galaxy→农场 3060 秒，同乘 1.3 取整到 5 分钟：55 分钟与 1 小时 5 分钟。注意：Galaxy→农场这段（65 分钟）页面写「约 65 分钟」，不写「1 小时 5 分钟」——后者已登记在 stale_unscaled_phrases（仁川 T1 旧车程）里，检查会判红"
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
@@ -643,6 +644,13 @@
    "minutes": 45,
    "straight_km": 34.25,
    "title": "Jjipbul Taebaek Dongtan Main"
+  },
+  "https://www.google.com/maps/place/%EA%BD%83%EB%B3%B4%EB%8B%A4%EB%94%B8%EA%B8%B0/data=!3m1!4b1!4m4!3m3!1s0x357c850f58b8121d:0x232957c7f8f9959a!16s%2Fg%2F11c6sm9nmm!20s8Q98JPXR%2B4PQ": {
+   "id": "d3-berry",
+   "seconds": 2644,
+   "minutes": 55,
+   "straight_km": 35.45,
+   "title": "꽃보다딸기"
   }
  },
  "legs": {
@@ -665,6 +673,10 @@
   "everland_starfield_suwon": {
    "seconds": 1698,
    "minutes": 35
+  },
+  "galaxy_berry": {
+   "seconds": 3060,
+   "minutes": 65
   }
  },
  "stale_westin_phrases": [
