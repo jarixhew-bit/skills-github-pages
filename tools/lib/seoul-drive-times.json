@@ -48,8 +48,7 @@
   },
   "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟",
   "added_berry": "2026-12-07 用户指定 1/5 草莓农场改为 Naver 博客 flowerberry2015 的「꽃보다딸기」（高阳一山，Naver 37842586）；同一次 OSRM table 请求（酒店→Galaxy→农场，fetch-url.yml，坐标取 Naver 37.6481149,126.7416276），酒店→农场 2644 秒、Galaxy→农场 3060 秒，同乘 1.3 取整到 5 分钟：55 分钟与 1 小时 5 分钟。注意：Galaxy→农场这段（65 分钟）页面写「约 65 分钟」，不写「1 小时 5 分钟」——后者已登记在 stale_unscaled_phrases（仁川 T1 旧车程）里，检查会判红",
-  "added_mart": "2026-12-08 超市独立成 #mart 一节（用户：只要独立一栋的大型超市、买完开回酒店 ≤30 分钟）：mart-songpa／mart-hanaro／mart-myeongil 三家。酒店→各店 OSRM table 驾车秒数（272／653／517），来源 GitHub Actions（fetch-url.yml，以 Sofitel Ambassador Seoul 为终点），坐标取快照 naver_lat／naver_lng；乘 factor 后四舍五入到整分钟（5.9→6、14.1→14、11.2→11；用户 2026-12-08 指定超市卡写整分钟，places 里带 rounding:\"minute\" 的条目按整分钟核对，其余仍取整到 5 分钟）。卡上不用「离酒店」标签，写「开回酒店：车程约 N 分钟」，由第 28 项 check_dinner_mart 对着这里的 minutes 核对；旧 4 家（世界塔／百货食品馆／Zettaplex／Godeok）已删。",
-  "added_gplex": "2026-12-08 用户抓到 G-Plex 卡没有 Naver 按钮与「离酒店」：Naver 上同一地址（창천동 31-32／명물길 17）登记为「대빵오락실 신촌점」（id 2098394713，坐标 37.5579004,126.9375343）；酒店→该点 OSRM table 驾车 1226.1 秒（GitHub Actions fetch-url.yml，酒店 sources=0），×1.3 取整到 5 分钟＝25 分钟"
+  "added_mart": "2026-12-08 超市独立成 #mart 一节（用户：只要独立一栋的大型超市、买完开回酒店 ≤30 分钟）：mart-songpa／mart-hanaro／mart-myeongil 三家。酒店→各店 OSRM table 驾车秒数（272／653／517），来源 GitHub Actions（fetch-url.yml，以 Sofitel Ambassador Seoul 为终点），坐标取快照 naver_lat／naver_lng；乘 factor 后四舍五入到整分钟（5.9→6、14.1→14、11.2→11；用户 2026-12-08 指定超市卡写整分钟，places 里带 rounding:\"minute\" 的条目按整分钟核对，其余仍取整到 5 分钟）。卡上不用「离酒店」标签，写「开回酒店：车程约 N 分钟」，由第 28 项 check_dinner_mart 对着这里的 minutes 核对；旧 4 家（世界塔／百货食品馆／Zettaplex／Godeok）已删。"
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
@@ -677,13 +676,6 @@
    "rounding": "minute",
    "straight_km": 6.33,
    "title": "이마트 명일점"
-  },
-  "https://www.google.com/maps/place/G-Plex/data=!3m1!4b1!4m4!3m3!1s0x357c9894068bc603:0xc70b1cd6b77f2658!16s%2Fg%2F11c7smj2vb!20s8Q98HW5Q%2B42J": {
-   "id": "fun-gplex",
-   "seconds": 1226,
-   "minutes": 25,
-   "straight_km": 15.68,
-   "title": "G-Plex"
   }
  },
  "legs": {
