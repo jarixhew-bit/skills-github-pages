@@ -101,11 +101,35 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   // 2026-11-24 起组间休息按动作分（第 23 段）。既有各段的手算都是按旧版统一的 60 秒写的：给了 opt.cfg 的情境一律当成
   // 「存过旧 cfg.rest＝60 的老用户」（App 迁移成 restBase＝60，跟改版前逐秒一样）；opt.cfg 自带 rest／restV2 的照原样。
   if (opt.cfg && !('rest' in opt.cfg) && !opt.cfg.restV2) opt = { ...opt, cfg: { rest: 60, ...opt.cfg } };
-  await page.addInitScript(([h, c]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('fit.sessions', JSON.stringify(h)); if (c) localStorage.setItem('fit.cfg', JSON.stringify(c)); sessionStorage.setItem('seeded', '1'); } }, [hist, opt.cfg || null]);
+  await page.addInitScript(([h, c, plan]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); if (plan) localStorage.setItem('fit.plan', JSON.stringify(plan)); localStorage.setItem('fit.sessions', JSON.stringify(h)); if (c) localStorage.setItem('fit.cfg', JSON.stringify(c)); sessionStorage.setItem('seeded', '1'); } }, [hist, opt.cfg || null, opt.twoDay ? null : 'classic']);
   await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
   await page.goto(URL);
   await page.waitForSelector('#workout .ex');
   return { ctx, page, errors };
+}
+
+// 默认两日计划。下面的旧课表情境通过同一个切换设置继续覆盖 A/B/C。
+{
+  const { ctx, page, errors } = await openWith([], { width: 360, height: 800 }, { twoDay: true });
+  check(await page.locator('#picker button').count() === 2, '周二周四仅列两课');
+  for (const day of ['A', 'B']) {
+    await page.click('[data-wk="' + day + '"]');
+    const steps = await page.evaluate(d => window.__fit.vol.buildSteps(d), day);
+    const sets = steps.filter(s => s.kind === 'set');
+    const keys = [...new Set(sets.map(s => s.k))];
+    const expected = day === 'A' ? ['db:gsquat','gym:bench','gym:row2','x:floorbridge'] : ['bw:lunge','gym:fpress','db:row1','x:lateral','x:deadbug'];
+    check(sets.length === 11 && keys.join() === expected.join(), day + ' 动作与组数');
+    check(!steps.some(s => s.fin || s.kind === 'cdlog') && steps.at(-2).anim === 'child', day + ' 直接放松');
+    check(await page.locator('#workout [data-done]').count() === 11, day + ' 打卡与播放器一致');
+    check(await page.evaluate(() => document.body.scrollWidth <= innerWidth), day + ' 手机宽度');
+  }
+  await page.click('#startPlayer');
+  await page.evaluate(() => { for (let i = 0; i < 8; i++) document.getElementById('plNextBtn').click(); });
+  check(await page.inputValue('#plReps') === '8', '反向弓步每侧 8 次');
+  await page.click('#plAct');
+  check(await page.textContent('#plTime') === '1:15', '弓步第一组休息 75 秒');
+  check(!errors.length, '两日课表正常运行 ' + errors.join());
+  await ctx.close();
 }
 
 // ---- 情境 A：进步建议 ----
