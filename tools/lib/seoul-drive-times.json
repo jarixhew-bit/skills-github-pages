@@ -48,7 +48,7 @@
   },
   "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟",
   "added_berry": "2026-12-07 用户指定 1/5 草莓农场改为 Naver 博客 flowerberry2015 的「꽃보다딸기」（高阳一山，Naver 37842586）；同一次 OSRM table 请求（酒店→Galaxy→农场，fetch-url.yml，坐标取 Naver 37.6481149,126.7416276），酒店→农场 2644 秒、Galaxy→农场 3060 秒，同乘 1.3 取整到 5 分钟：55 分钟与 1 小时 5 分钟。注意：Galaxy→农场这段（65 分钟）页面写「约 65 分钟」，不写「1 小时 5 分钟」——后者已登记在 stale_unscaled_phrases（仁川 T1 旧车程）里，检查会判红",
-  "added_mart": "2026-12-08 实用资讯「晚餐超市」4 家（mart-worldtower／mart-jamsildept／mart-zettaplex／mart-godeok）：酒店→各店用 OSRM table 驾车秒数，来源 GitHub Actions run 47979604972（fetch-url.yml，以 Sofitel Ambassador Seoul 为终点），坐标取快照 naver_lat／naver_lng；同乘 factor 取整到 5 分钟。直线 <1 公里的三家卡上不用「离酒店」标签（那个标签要写直线公里），改用「开回酒店：车程约 N 分钟」，由第 28 项 check_dinner_mart 对着这里的 minutes 核对"
+  "added_mart": "2026-12-08 超市独立成 #mart 一节（用户：只要独立一栋的大型超市、买完开回酒店 ≤30 分钟）：mart-songpa／mart-hanaro／mart-myeongil 三家。酒店→各店 OSRM table 驾车秒数（272／653／517），来源 GitHub Actions（fetch-url.yml，以 Sofitel Ambassador Seoul 为终点），坐标取快照 naver_lat／naver_lng；乘 factor 后四舍五入到整分钟（5.9→6、14.1→14、11.2→11；用户 2026-12-08 指定超市卡写整分钟，places 里带 rounding:\"minute\" 的条目按整分钟核对，其余仍取整到 5 分钟）。卡上不用「离酒店」标签，写「开回酒店：车程约 N 分钟」，由第 28 项 check_dinner_mart 对着这里的 minutes 核对；旧 4 家（世界塔／百货食品馆／Zettaplex／Godeok）已删。"
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
@@ -653,33 +653,29 @@
    "straight_km": 35.45,
    "title": "꽃보다딸기"
   },
-  "https://www.google.com/maps/place/LOTTE+MART+World+Tower/data=!3m1!4b1!4m4!3m3!1s0x357ca50b29a42dc3:0x6fccb1b2e7fbe922!16s%2Fg%2F11ckqrnsk7!20s8Q99G473%2BMW9": {
-   "id": "mart-worldtower",
-   "seconds": 49,
-   "minutes": 5,
-   "straight_km": 0.18,
-   "title": "LOTTE MART World Tower"
+  "https://www.google.com/maps/place/LOTTE+MART+Songpa/data=!3m1!4b1!4m4!3m3!1s0x357ca58dcc5a39c1:0x4b416ce878870b74!16s%2Fg%2F1tgw_zh7!20s8Q99F4R9%2BM5V": {
+   "id": "mart-songpa",
+   "seconds": 272,
+   "minutes": 6,
+   "rounding": "minute",
+   "straight_km": 2.64,
+   "title": "LOTTE MART Songpa"
   },
-  "https://www.google.com/maps/place/LOTTE+Department+Store+Jamsil/data=!3m1!4b1!4m4!3m3!1s0x357ca5a0cdcbf099:0xb2240f44949b6000!16s%2Fg%2F11fldwwp4z!20s8Q99G36X%2BVP7": {
-   "id": "mart-jamsildept",
-   "seconds": 73,
-   "minutes": 5,
-   "straight_km": 0.64,
-   "title": "LOTTE Department Store Jamsil"
+  "https://www.google.com/maps/place/HANARO+MART/data=!3m1!4b1!4m4!3m3!1s0x357ca736354a3f8b:0xdd24619eb4d5ec85!16s%2Fg%2F11j95dqz_5!20s8Q99F27V%2B6F8": {
+   "id": "mart-hanaro",
+   "seconds": 653,
+   "minutes": 14,
+   "rounding": "minute",
+   "straight_km": 7.85,
+   "title": "HANARO MART"
   },
-  "https://www.google.com/maps/place/LOTTE+Mart+ZETTAPLEX+Jamsil/data=!3m1!4b1!4m4!3m3!1s0x357ca5a6fa2a5c37:0xe78af615f327933a!16s%2Fg%2F12hq518ww!20s8Q99G36W%2BJG7": {
-   "id": "mart-zettaplex",
-   "seconds": 86,
-   "minutes": 5,
-   "straight_km": 0.89,
-   "title": "LOTTE Mart ZETTAPLEX Jamsil"
-  },
-  "https://www.google.com/maps/place/%EC%9D%B4%EB%A7%88%ED%8A%B8%ED%91%B8%EB%93%9C%EB%A7%88%EC%BC%93+%EA%B3%A0%EB%8D%95%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357cb1001e3678ef:0xee3225114eae008e!16s%2Fg%2F11x8871_sq!20s8Q99H585%2BG22": {
-   "id": "mart-godeok",
-   "seconds": 659,
-   "minutes": 15,
-   "straight_km": 7.4,
-   "title": "이마트푸드마켓 고덕점"
+  "https://www.google.com/maps/place/%EC%9D%B4%EB%A7%88%ED%8A%B8+%EB%AA%85%EC%9D%BC%EC%A0%90/data=!4m8!1m2!2m1!1sEmart+Myeongil!3m4!1s0x357cb1006871cd4b:0x162e930966898c66!15sCg5FbWFydCBNeWVvbmdpbFoQIg5lbWFydCBteWVvbmdpbJIBC2h5cGVybWFya2V04AEA!16s%2Fg%2F11ltrv__q_!20s8Q99H534%2BWC3": {
+   "id": "mart-myeongil",
+   "seconds": 517,
+   "minutes": 11,
+   "rounding": "minute",
+   "straight_km": 6.33,
+   "title": "이마트 명일점"
   }
  },
  "legs": {
