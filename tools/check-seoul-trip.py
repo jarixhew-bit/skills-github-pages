@@ -2182,7 +2182,8 @@ def check_dinner_mart(page, src):
 # 连锁品牌／商场的中文侧一律写招牌上的英文名（必要时括号附中文），不写生硬音译：Lotte Mart、Emart、新世界百货（Shinsegae）。
 # 华人熟悉的地名（乐天世界、爱宝乐园、明洞、汝矣岛、光化门……）不在此列——用户 2026-12-08 一度要改又改回，保持中文。
 # 全页扫（正文、alt 都算），英文侧本来就是英文。
-BRAND_TRANSLIT = r"乐天玛特|易买得|喜互惠|乐购|新世界百货(?!（Shinsegae）)"
+# 2026-12-08 用户：「乐天塔」与「乐天世界塔」统一成「乐天世界塔」
+BRAND_TRANSLIT = r"乐天玛特|易买得|喜互惠|乐购|新世界百货(?!（Shinsegae）)|乐天塔"
 
 
 def check_brand_signage(page, src):
