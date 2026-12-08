@@ -879,7 +879,7 @@ def check_overview_nav_filter(page, src):
        卡上若写「直线约 X 公里」也要与它一致（差不超过 0.1）；数据不准手填，这里就是对着源头重算；
     ② 总览块 #overview 夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除；原本是：条数＝确认框条数、每条点了跳到确认框对应那一条（#pc-N 存在、标题文字相同），
        「7 天一览」恰 7 行、链接依次指向 #day00…#day06、标题与逐日卡的标题相同，快捷按钮指向 #flights、#hotel；
-    ③ 底部导航 #botnav 恰 5 个链接（总览／行程／餐厅／玩乐／资讯），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
+    ③ 底部导航 #botnav 恰 6 个链接（总览／行程／餐厅／玩乐／超市／资讯；2026-12-08 超市独立成节后加第 6 项，botNav 高亮认得 #mart），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
        宽屏（≥900px）隐藏、打印隐藏、body 底部留位；
     ④ 午餐筛选 #lunchFilter：1/3–1/7 五个日期钮、「当天中午有开」「离酒店 1 公里内」两个开关、「N 家符合」、
        「距离按暂定酒店 The Westin Josun 计算」中英说明，脚本用 .lf-off 隐藏（不删 DOM）并连组标题一起藏；
@@ -1018,8 +1018,10 @@ def check_overview_nav_filter(page, src):
         bad.append(f"{page}: 缺手机底部导航 <nav class=\"botnav\" id=\"botnav\">")
     else:
         links = re.findall(r'<a href="#([a-z]+)" data-sec="([a-z]+)">.*?<span class="cn">(.*?)</span><span class="en">(.*?)</span>', nm.group(1), re.S)
-        if [l[2] for l in links] != ["总览", "行程", "餐厅", "玩乐", "资讯"]:
-            bad.append(f"{page}:{line_of(src, nm.start())}  底部导航要恰好 总览／行程／餐厅／玩乐／资讯 5 个，实际 {[l[2] for l in links]}")
+        if [l[2] for l in links] != ["总览", "行程", "餐厅", "玩乐", "超市", "资讯"]:
+            bad.append(f"{page}:{line_of(src, nm.start())}  底部导航要恰好 总览／行程／餐厅／玩乐／超市／资讯 6 个（超市在玩乐与资讯之间），实际 {[l[2] for l in links]}")
+        if not any(l[0] == "mart" for l in links) or "['mart', 'mart']" not in src:
+            bad.append(f"{page}:{line_of(src, nm.start())}  底部导航要有 #mart，且当前区块高亮的脚本（botNav 的 ORDER）要认得 mart")
         for href, sec, _, _ in links:
             if href != sec or f'<section id="{href}">' not in src:
                 bad.append(f"{page}:{line_of(src, nm.start())}  底部导航链接 #{href} 没有对应的 <section id=\"{href}\">")
@@ -1398,7 +1400,12 @@ def check_drive_times(page, src):
         bad.append(f"seoul-drive-times.json 的 _meta.factor 缺失或不是大于 1 的数字（{factor!r}）：车程要在 OSRM 免路况时间上乘系数")
         factor = 1.0
     r5 = lambda sec: max(5, int(sec * factor / 60 / 5 + 0.5) * 5)
+    r1 = lambda sec: max(1, int(sec * factor / 60 + 0.5))   # 超市条目（rounding:"minute"，用户 2026-12-08 指定写整分钟：6／14／11）
     for url, v in list(places.items()) + [(k, v) for k, v in legs.items()]:
+        if v.get("rounding") == "minute":
+            if not str(v.get("id", "")).startswith("mart-") or v.get("minutes") != r1(v.get("seconds", 0)):
+                bad.append(f"seoul-drive-times.json {v.get('id') or url[:40]} minutes={v.get('minutes')} 与 seconds={v.get('seconds')} × {factor} 取整到整分钟（{r1(v.get('seconds', 0))}）不符（rounding:minute 只准超市条目用）")
+            continue
         if v.get("minutes") != r5(v.get("seconds", 0)):
             bad.append(f"seoul-drive-times.json {v.get('id') or url[:40]} minutes={v.get('minutes')} 与 seconds={v.get('seconds')} × {factor} 取整到 5 分钟（{r5(v.get('seconds', 0))}）不符")
     body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
@@ -2017,42 +2024,67 @@ def check_d3_berry(page, src):
     return bad
 
 
-# ---- 28. 晚餐超市（2026-12-08，用户：「这个团晚餐都在超市买，带回酒店吃」）----
-# #info（实用资讯）里要有「晚餐超市」一条，卡片 id 都是 mart-*；每家：开回酒店的车程 ≤30 分钟（食物不会凉），
-# 车程写法对着 tools/lib/seoul-drive-times.json 的 minutes（OSRM 秒数×factor 取整到 5 分钟，不是凭印象）；
-# 不准出现水原 Traders（离酒店 27 公里，带回来早就凉了，用户明确不要）。
-# 评分门槛：超市不适用「Google ≥4.2」（该门槛是给餐厅／景点的；用户 2026-12-08 同意超市放宽，实际 4.1–4.6），
-# 这里只设一个保底 4.0，防止把评分很差的店放进来；百货食品馆用的是整栋百货的分，卡上必须注明。
-# 1/3–1/7 傍晚 17:00–21:00 的营业情况由 Naver 周表查过（大型超市都开到 23:00，不是公休日），不写成提醒；
-# 百货食品馆 20:00（周日 20:30）关门，卡上用直述句指向开到 23:00 的乐天玛特，不写「请确认」。
+# ---- 28. 超市（2026-12-08，用户：「这个团晚餐都在超市买，带回酒店吃」；同日改版：「换进手册，别放在实用资讯，超市独立一节」）----
+# 超市是独立的一节 <section id="mart">（编号 07，夹在活动与实用资讯之间，顶部目录与底部导航都有入口），不在实用资讯里；
+# 只准这 3 家（用户要「独立一栋的大型超市」，不要开在购物中心或百货公司里的；买完开回酒店车程 ≤30 分钟）：
+#   mart-songpa（乐天玛特松坡店，主推）／mart-hanaro（农协 Hanaro 良才店，24 小时）／mart-myeongil（易买得明逸店，1/5 顺路）。
+# 车程写法对着 tools/lib/seoul-drive-times.json 的 minutes（OSRM 秒数×factor，超市条目取整到整分钟，不是凭印象）；
+# 快照里每个超市条目都要有 standalone:true＋standalone_evidence（证据：Naver 地址的建筑名、外观照、楼层指引，从研究 JSON 抄来）。
+# 不准出现：乐天世界购物中心里的乐天玛特（世界塔店）、百货食品馆、Zettaplex、Traders、Costco，以及用户点名不要的
+# 易买得天户店／驿三店、Lotte MAXX、清溪川店。评分门槛：超市不适用「Google ≥4.2」（用户 2026-12-08 同意），只设保底 4.0。
+# 营业时间：1/3 周日那格按平日推定，照 10:00–23:00 写，不加「推定」字样；不写价格、不写「请确认」。
 MART_MAX_MIN = 30
 MART_MIN_RATING = 4.0
-MART_IDS = ("mart-worldtower", "mart-jamsildept", "mart-zettaplex", "mart-godeok")
+MART_IDS = ("mart-songpa", "mart-hanaro", "mart-myeongil")
+MART_BANNED_PAGE = r"乐天玛特 ?世界塔|Lotte Mart World Tower|LOTTE MART World Tower|월드타워점|食品馆|food hall|Food Hall|Zettaplex|ZETTAPLEX|제타플렉스|Traders|트레이더스|수원화서|Costco|COSTCO|코스트코|百货食品|dinner-mart|晚餐超市"
+MART_BANNED_SEC = r"天户|Cheonho|천호|驿三|Yeoksam|역삼|MAXX|Maxx|맥스|清溪川|Cheonggyecheon|청계천|推定|请确认|Please confirm|₩|\d+,\d{3} ?(?:韩元|won)|韩元"
+MART_BANNED_ROW = r"直接下楼|地下 2 楼|level B2"
 
 
 def check_dinner_mart(page, src):
     bad = []
+    ma = src.find('<section id="mart">')
+    mb = src.find("</section>", ma) if ma >= 0 else -1
     ia = src.find('<section id="info">')
     ib = src.find("</section>", ia) if ia >= 0 else -1
-    if ia < 0 or ib < 0:
-        return [f"{page}: 找不到 #info 区块，晚餐超市检查失效"]
-    info = src[ia:ib]
-    if not re.search(r'<div class="grp" id="dinner-mart"[^>]*><span class="cn">晚餐超市（买好带回酒店吃）</span><span class="en">[^<]+</span></div>', info):
-        bad.append(f"{page}: 实用资讯区缺「晚餐超市（买好带回酒店吃）」一条（<div class=\"grp\" id=\"dinner-mart\">）")
-    for need in ("回酒店的路上让司机停一下就好", "1/4、1/6、1/7 回程直接回酒店旁边这几家买最方便"):
-        if need not in info:
-            bad.append(f"{page}: 晚餐超市导语缺「{need}」")
+    ea = src.find('<section id="events">')
+    if ma < 0 or mb < 0 or ia < 0 or ib < 0 or ea < 0:
+        return [f"{page}: 找不到 #mart／#info／#events 区块，超市检查失效（超市要是独立一节 <section id=\"mart\">）"]
+    if not (ea < ma < ia):
+        bad.append(f"{page}:{line_of(src, ma)}  #mart 要放在活动（#events）之后、实用资讯（#info）之前")
+    mart, info = src[ma:mb], src[ia:ib]
+    if not re.search(r'<div class="sec-head"><span class="no">07</span><h2><span class="cn">超市</span><span class="en">Supermarkets</span></h2>', mart):
+        bad.append(f"{page}:{line_of(src, ma)}  #mart 标题要是「07 · 超市 / Supermarkets」")
+    if not re.search(r'<div class="sec-head"><span class="no">08</span><h2><span class="cn">实用资讯</span>', info):
+        bad.append(f"{page}:{line_of(src, ia)}  实用资讯编号要顺延成 08")
+    for need in ('<a href="#mart"><span class="d"><span class="cn">超市</span><span class="en">Markets</span></span><span class="m">VII</span></a>',
+                 '<a href="#info"><span class="d"><span class="cn">资讯</span><span class="en">Info</span></span><span class="m">VIII</span></a>'):
+        if need not in src[:src.find('<div class="wrap">')]:
+            bad.append(f"{page}: 顶部目录缺 {need[:34]}…（超市 VII、资讯 VIII）")
+    # 超市不准留在实用资讯里
+    for m in re.finditer(r'id="(?:mart-[^"]*|dinner-mart)"', info):
+        bad.append(f"{page}:{line_of(src, ia + m.start())}  超市不准放在实用资讯里（要在独立的 #mart 一节）：{m.group(0)}")
+    for need_cn, need_en in (("回酒店的路上让司机停一下就好；以下都是独立一栋的大型超市，买完开回酒店都在 30 分钟内。",
+                              "All of these are large supermarkets in their own standalone buildings, and each is within 30 minutes of the hotel by car."),
+                             ("1/4、1/6、1/7 回程直接去酒店附近的乐天玛特松坡店最方便。",
+                              "On 4, 6 and 7 Jan, the easiest choice on the way back is Lotte Mart Songpa, near the hotel.")):
+        if need_cn not in mart or need_en not in mart:
+            bad.append(f"{page}: #mart 导语缺「{need_cn[:20]}…」（中英都要有）")
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
     places = json.load(open(DRIVE_JSON, encoding="utf-8")).get("places", {}) if os.path.exists(DRIVE_JSON) else {}
-    cards = {m.group(1): (m, m.group(2)) for m in re.finditer(r'<div class="evt" id="(mart-[a-z0-9]+)">(.*?)\n</div>\n</div>', info, re.S)}
-    for cid in MART_IDS:
-        if cid not in cards:
-            bad.append(f"{page}: 晚餐超市缺卡 {cid}")
+    cards = {m.group(1): (m, m.group(2)) for m in re.finditer(r'<div class="evt" id="(mart-[a-z0-9]+)">(.*?)\n</div>\n</div>', mart, re.S)}
+    if set(cards) != set(MART_IDS):
+        bad.append(f"{page}:{line_of(src, ma)}  超市只准这 3 家 {sorted(MART_IDS)}，实际 {sorted(cards)}")
     for m in re.finditer(r'<div class="evt" id="(mart-[^"]+)"', src):
-        if not (ia < m.start() < ib):
-            bad.append(f"{page}:{line_of(src, m.start())}  超市卡 {m.group(1)} 不在实用资讯区里")
+        if not (ma < m.start() < mb):
+            bad.append(f"{page}:{line_of(src, m.start())}  超市卡 {m.group(1)} 不在 #mart 一节里")
+    for cid in MART_IDS:
+        if len(re.findall(r'id="%s"' % cid, src)) != 1:
+            bad.append(f"{page}: 超市卡 {cid} 的 id 应恰好出现一次")
     for cid, (m, blk) in cards.items():
-        ln = line_of(src, ia + m.start())
+        ln = line_of(src, ma + m.start())
+        if len(re.findall(r'<img ', blk)) != 4:
+            bad.append(f"{page}:{ln}  {cid} 要恰好 4 张照片")
         g = re.search(r'<a class="btn-map" href="([^"]+)"', blk)
         if not g:
             bad.append(f"{page}:{ln}  {cid} 没有 Google 地图按钮")
@@ -2074,23 +2106,39 @@ def check_dinner_mart(page, src):
                 bad.append(f"{page}:{ln}  {cid} Google 评分 {info_s.get('google_rating')} 低于超市保底 {MART_MIN_RATING}")
         except ValueError:
             bad.append(f"{page}:{ln}  {cid} 快照 google_rating 不是数字")
+        if info_s.get("standalone") is not True:
+            bad.append(f"{page}:{ln}  {cid} 快照条目没有 standalone:true（用户只要独立一栋的大型超市）")
         if "data-share onclick=\"shareCard(this)\"" not in blk:
             bad.append(f"{page}:{ln}  {cid} 没有分享按钮")
-        if not re.search(r'<div class="orig">[^<]*[\uac00-\ud7a3]', blk):
+        if not re.search(r'<div class="orig">[^<]*[가-힣]', blk):
             bad.append(f"{page}:{ln}  {cid} 缺韩文原名（.orig），分享给导游时会少韩文店名")
         if len(re.findall(r'<a class="btn-map btn-map-naver"', blk)) != 2:
             bad.append(f"{page}:{ln}  {cid} 要有 Naver 导航＋中文介绍两颗按钮")
-    if "mart-jamsildept" in cards:
-        blk = cards["mart-jamsildept"][1]
-        if "整栋百货" not in blk or "whole department store" not in blk:
-            bad.append(f"{page}: 百货食品馆卡要注明评分是整栋百货的（中「整栋百货」／英 whole department store）")
-        if "乐天玛特" not in blk or "23:00" not in blk:
-            bad.append(f"{page}: 百货食品馆 20:00 关门，卡上要用直述句指向开到 23:00 的乐天玛特")
-    # 逐日末尾那一行（2026-12-08 用户：「你有在每天行程里结束回酒店的时候再加一行去超市吗」——要加）：
-    # D1–D5 每天最后一个 .ev 是「傍晚 · 超市买晚餐 → 回酒店」，连到实用资讯里对应的超市卡（锚点要真实存在）
-    EVE = {"day01": {"mart-worldtower"}, "day02": {"mart-worldtower", "mart-jamsildept"},
-           "day03": {"mart-godeok", "mart-worldtower"}, "day04": {"mart-worldtower", "mart-jamsildept"},
-           "day05": {"mart-worldtower", "mart-jamsildept"}}
+        hm = re.search(r"<strong>营业时间：</strong>([^<]*)<br>", blk)
+        want_h = "24 小时营业" if cid == "mart-hanaro" else "10:00–23:00"
+        if not hm or want_h not in hm.group(1):
+            bad.append(f"{page}:{ln}  {cid} 营业时间要写「{want_h}」：{hm.group(1) if hm else None}")
+    # 快照里每个超市条目都要有 standalone:true ＋ 证据（从研究 JSON 抄来）；超市条目＝Naver 类别是 슈퍼/마트
+    mart_snap = {u: v for u, v in snap.items() if re.search(r"슈퍼|마트", v.get("naver_category") or "")}
+    if len(mart_snap) != len(MART_IDS):
+        bad.append(f"seoul-place-status.json 里超市条目 {len(mart_snap)} 条，应恰好 {len(MART_IDS)} 条（只留页面上的 3 家，旧的要删）")
+    for u, v in mart_snap.items():
+        if v.get("standalone") is not True:
+            bad.append(f"seoul-place-status.json 超市条目 {v.get('title')} 缺 standalone:true")
+        if len((v.get("standalone_evidence") or "").strip()) < 20:
+            bad.append(f"seoul-place-status.json 超市条目 {v.get('title')} 缺 standalone_evidence（独栋证据：Naver 地址建筑名／外观照／楼层指引）")
+    for m in re.finditer(MART_BANNED_PAGE, src):
+        bad.append(f"{page}:{line_of(src, m.start())}  超市不准出现这类（购物中心／百货里的、会员制仓储、水原 Traders）：{m.group(0)}")
+    for m in re.finditer(MART_BANNED_SEC, mart):
+        bad.append(f"{page}:{line_of(src, ma + m.start())}  #mart 里不准出现用户点名不要的店／价格／「请确认」／「推定」：{m.group(0)}")
+    # 逐日末尾那一行：D1–D5 每天最后一个 .ev 是「傍晚 · 超市买晚餐 → 回酒店」，连到 #mart 里对应的卡
+    EVE = {"day01": {"mart-songpa", "mart-hanaro"}, "day02": {"mart-songpa", "mart-hanaro"},
+           "day03": {"mart-myeongil", "mart-songpa"}, "day04": {"mart-songpa", "mart-hanaro"},
+           "day05": {"mart-songpa", "mart-hanaro"}}
+    EVE_TEXT = {
+        "mart-songpa": "回酒店路上去<a href=\"#mart-songpa\">乐天玛特松坡店</a>（约 6 分钟，开到 23:00）；晚一点也可以去 24 小时的 <a href=\"#mart-hanaro\">Hanaro 良才店</a>。",
+        "mart-myeongil": "Galaxy 旁的<a href=\"#mart-myeongil\">易买得明逸店</a>顺路（开回酒店约 11 分钟），或回酒店附近的<a href=\"#mart-songpa\">乐天玛特松坡店</a>。",
+    }
     for did, want in EVE.items():
         dm = re.search(r'<div class="day"[^>]* id="%s">' % did, src)
         if not dm:
@@ -2119,11 +2167,14 @@ def check_dinner_mart(page, src):
             bad.append(f"{page}:{ln}  #{did} 超市行要连到 {sorted(want)}，实际连到 {sorted(links)}")
         for l in links:
             if l not in cards:
-                bad.append(f"{page}:{ln}  #{did} 超市行连到的 #{l} 不是实用资讯里的超市卡")
+                bad.append(f"{page}:{ln}  #{did} 超市行连到的 #{l} 不是 #mart 里的超市卡")
+        key = "mart-myeongil" if did == "day03" else "mart-songpa"
+        if EVE_TEXT[key] not in e:
+            bad.append(f"{page}:{ln}  #{did} 超市行的中文要写「{plain(EVE_TEXT[key])}」")
         if re.search(r"晚餐", re.sub(r"超市买晚餐", "", e)):
             bad.append(f"{page}:{ln}  #{did} 超市行里除标题外不准再写「晚餐」（只放行「超市买晚餐」）")
-    for m in re.finditer(r"Traders|트레이더스|수원화서", src):
-        bad.append(f"{page}:{line_of(src, m.start())}  不准出现水原 Traders（离酒店太远，用户不要）：{m.group(0)}")
+        for m in re.finditer(MART_BANNED_ROW, e):
+            bad.append(f"{page}:{ln}  #{did} 超市行不准再写乐天世界购物中心里的超市：{m.group(0)}")
     return bad
 
 
