@@ -349,6 +349,7 @@ def check_events(page, src):
 
 
 LUNCH_DAYS = range(3, 8)           # 1/3–1/7
+MART_DINNER_OK = re.compile(r"超市买晚餐|[Ss]upermarket for dinner")
 DINNER_RE = re.compile(r"晚餐|晚饭|晚市|宵夜|夜宵|[Dd]inner|[Ss]upper")
 FLIGHT_RE = re.compile(r"机上|航班|飞机|[Ii]n-?flight|on board|onboard|on the plane")
 
@@ -396,7 +397,9 @@ def check_lunch_only(page, src):
     if a < 0 or b < 0:
         return [f"{page}: 找不到 #itinerary，检查本身失效"]
     for i, ln in enumerate(src[a:b].split("\n")):
-        txt = plain(ln)
+        # 2026-12-08 用户：「他们晚餐都会去超市买」——每天时间轴末尾有一行「傍晚 · 超市买晚餐 → 回酒店」，
+        # 只放行这一种写法（中「超市买晚餐」／英 Supermarket for dinner），其余晚餐字样照拦（餐厅晚餐建议仍然不排）
+        txt = MART_DINNER_OK.sub("", plain(ln))
         if DINNER_RE.search(txt) and not FLIGHT_RE.search(txt):
             bad.append(f"{page}:{line_of(src, a) + i}  逐日里出现晚餐建议（本团只吃午餐）：{DINNER_RE.search(txt).group(0)}")
     # ② 餐厅区
@@ -2083,6 +2086,42 @@ def check_dinner_mart(page, src):
             bad.append(f"{page}: 百货食品馆卡要注明评分是整栋百货的（中「整栋百货」／英 whole department store）")
         if "乐天玛特" not in blk or "23:00" not in blk:
             bad.append(f"{page}: 百货食品馆 20:00 关门，卡上要用直述句指向开到 23:00 的乐天玛特")
+    # 逐日末尾那一行（2026-12-08 用户：「你有在每天行程里结束回酒店的时候再加一行去超市吗」——要加）：
+    # D1–D5 每天最后一个 .ev 是「傍晚 · 超市买晚餐 → 回酒店」，连到实用资讯里对应的超市卡（锚点要真实存在）
+    EVE = {"day01": {"mart-worldtower"}, "day02": {"mart-worldtower", "mart-jamsildept"},
+           "day03": {"mart-godeok", "mart-worldtower"}, "day04": {"mart-worldtower", "mart-jamsildept"},
+           "day05": {"mart-worldtower", "mart-jamsildept"}}
+    for did, want in EVE.items():
+        dm = re.search(r'<div class="day"[^>]* id="%s">' % did, src)
+        if not dm:
+            bad.append(f"{page}: 找不到 #{did}，逐日超市行检查失效")
+            continue
+        nd = re.search(r'<div class="day"', src[dm.end():])
+        day = src[dm.start(): dm.end() + (nd.start() if nd else len(src) - dm.end())]
+        ln = line_of(src, dm.start())
+        tls = [m.start() for m in re.finditer(r'<div class="tl">', day)]
+        if not tls:
+            bad.append(f"{page}:{ln}  #{did} 没有时间轴")
+            continue
+        last_tl = day[tls[-1]: day.find("\n</div>\n", tls[-1])]
+        evs = re.findall(r'<div class="ev(?: [a-z]+)?">.*', last_tl)
+        mine = [e for e in evs if "超市买晚餐" in e or "Supermarket for dinner" in e]
+        if len(mine) != 1 or not evs or evs[-1] != (mine[0] if mine else None):
+            bad.append(f"{page}:{ln}  #{did} 时间轴最后一个站点要是「傍晚 · 超市买晚餐 → 回酒店」，且只有这一行（现有 {len(mine)} 行，最后一行{'是' if mine and evs and evs[-1] == mine[0] else '不是'}它）")
+            continue
+        e = mine[0]
+        if not re.search(r'<div class="t"><span class="cn">傍晚</span><span class="en">Evening</span></div>', e):
+            bad.append(f"{page}:{ln}  #{did} 超市行时间要写「傍晚／Evening」")
+        if "<h4><span class=\"cn\">超市买晚餐 → 回酒店</span><span class=\"en\">Supermarket for dinner → back to hotel</span></h4>" not in e:
+            bad.append(f"{page}:{ln}  #{did} 超市行标题要写「超市买晚餐 → 回酒店／Supermarket for dinner → back to hotel」")
+        links = set(re.findall(r'href="#(mart-[a-z0-9]+)"', e))
+        if links != want:
+            bad.append(f"{page}:{ln}  #{did} 超市行要连到 {sorted(want)}，实际连到 {sorted(links)}")
+        for l in links:
+            if l not in cards:
+                bad.append(f"{page}:{ln}  #{did} 超市行连到的 #{l} 不是实用资讯里的超市卡")
+        if re.search(r"晚餐", re.sub(r"超市买晚餐", "", e)):
+            bad.append(f"{page}:{ln}  #{did} 超市行里除标题外不准再写「晚餐」（只放行「超市买晚餐」）")
     for m in re.finditer(r"Traders|트레이더스|수원화서", src):
         bad.append(f"{page}:{line_of(src, m.start())}  不准出现水原 Traders（离酒店太远，用户不要）：{m.group(0)}")
     return bad
@@ -2098,7 +2137,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日吃饭栏只引用现有餐厅（当天午餐有开、直线距离在上限内）、D1–D5 每天 12:30 午餐站点且饭前先排景点（D1 上午休息）、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡")
     return 0
 
 
