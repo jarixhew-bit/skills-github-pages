@@ -1023,7 +1023,7 @@
   "anim": "deadbug",
   "type": "strength",
   "title_zh": "死虫",
-  "reps": "40秒",
+  "reps": "40秒 / 6/侧",
   "cue_zh": "腰贴地，对侧手脚慢慢伸",
   "primary": [
    "abs"
@@ -1044,7 +1044,7 @@
    "https://www.bodyspec.com/blog/post/dead_bug_exercise_form_benefits_and_variations",
    "https://www.hingehealth.com/gb/en/resources/articles/deadbug/"
   ],
-  "note": "心肺收尾 B 的 40 秒项。第三个来源网址为推论的英区版本路径（搜索结果给的是 /fr/fr/ 与 /de/de/ 版本），如需严谨可换回 https://www.hingehealth.com/fr/fr/resources/articles/deadbug/。"
+  "note": "心肺收尾 B 的 40 秒项。第三个来源网址为推论的英区版本路径（搜索结果给的是 /fr/fr/ 与 /de/de/ 版本），如需严谨可换回 https://www.hingehealth.com/fr/fr/resources/articles/deadbug/。 2026-12-08 起也是健身房版 B 课的「仰卧死虫 2×6/侧」：同一张图两处次数不同，图上只写标题。"
  },
  {
   "file": "jack",
