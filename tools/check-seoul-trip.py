@@ -46,7 +46,7 @@
  12. 每张地点卡同时写 Google 与 Naver 两种评分（2026-11-21 用户：「你把所有景点Google和naver的评论评分都加下去 这样他们看了就不会懵了」）：
      酒店、逐日站点、餐厅、玩乐、活动每张卡标题下有一行 `<div class="rate">`，中文「Google 4.5（64,280 则）· Naver 4.37（40,700 则评论）」、
      英文「Google 4.5 (64,280) · Naver 4.37 (40,700 reviews)」；Naver 隐藏星级的店写「Naver 未显示星级（N 则评论）」／「Naver rating not shown (N reviews)」；
-     快照有 naver_missing_note（Naver 真的查不到）的卡写「Naver 无收录」／「Not listed on Naver」（2026-12-08 起 G-Plex 已补上 Naver，目前没有这样的卡；见第 31 项）。
+     快照有 naver_missing_note（Naver 真的查不到）的卡写「Naver 无收录」／「Not listed on Naver」（目前没有这样的卡；G-Plex 2026-12-08 已整张删掉，见第 20／31 项）。
      数字一律与快照 google_rating／google_reviews／naver_rating／naver_reviews 逐项相同，快照缺这些字段也红。
      同时：JUMP、VR Zone COEX、国立果川科学馆三张玩乐卡在页面里（fun-jump／fun-vrzone／fun-gwacheon），
      JUMP 与果川科学馆（周一固定休）卡上有「1/4（一）休」／「Closed Mon 4 Jan」标注。
@@ -138,6 +138,7 @@
         d2-everland／d2-suwon／d4-smob／d5-hyundai（STOP_LEG_EXEMPT，各自对应 seoul-drive-times.json 的 legs 段，段不在就红）；
      ④ 评分行 Google／Naver 两边都要有。
      对修改前的页面（G-Plex 无 Naver 按钮、无离酒店；10 张活动卡与 SEOULDAL 无离酒店）跑红，改完绿。详见 check_card_completeness。
+     （同日稍后用户决定「G-Plex 没有就拿走」：Naver 查无此店，卡已整张删掉，由第 20 项 check_fun_ratings 里的 gone_re 守着不准回来。）
 
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
@@ -1743,7 +1744,7 @@ def check_fun_ratings(page, src):
     sec = src[fa:fb]
     grp = [(m.start(), m.group(1), m.group(0)) for m in re.finditer(r'<div class="grp"><span class="cn">([^<]*)</span><span class="en">([^<]*)</span></div>', sec)]
     cards = list(re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)\n</div>\n</div>', sec, re.S))
-    if len(grp) != 2 or len(cards) < 25:
+    if len(grp) != 2 or len(cards) < 24:
         return [f"{page}: 玩乐区只读到 {len(grp)} 个分组、{len(cards)} 张卡，第 20 项检查本身可能失效"]
     arcade_n = 0
     for m in cards:
@@ -1802,6 +1803,13 @@ def check_fun_ratings(page, src):
             bad.append(f"{page}:{ln}  {cid} 要写「离酒店：车程约 X 分钟」")
         if len(re.findall(r"<span class=\"chip\">", blk)) < 2 or "data-share" not in blk:
             bad.append(f"{page}:{ln}  {cid} 缺标签或分享按钮")
+    # G-Plex 新村（fun-gplex）2026-12-08 用户拍板拿掉：「G-Plex 没有就拿走」。Naver 搜不到它，同一地址上 Naver 只有另一家
+    # 「대빵오락실 신촌점」，确认不了 G-Plex 还在营业。页面、地点状态快照、车程数据里都不准再出现（含 Naver 上同址那家）。
+    gone_re = re.compile(r"(?i)\bg-?plex|fun-gplex|added_gplex|지플렉스|대빵오락실")
+    for label, text in ((page, src), ("seoul-place-status.json", open(SNAP, encoding="utf-8").read()),
+                        ("seoul-drive-times.json", open(DRIVE_JSON, encoding="utf-8").read())):
+        for m in gone_re.finditer(text):
+            bad.append(f"{label}:{line_of(text, m.start())}  G-Plex 新村 2026-12-08 已删（Naver 查无此店，用户：「没有就拿走」），「{m.group(0)}」不准回来")
     for w in EXCLUDED_ARCADES:
         for m in re.finditer(w, src):
             bad.append(f"{page}:{line_of(src, m.start())}  用户不要的电玩城「{w}」不准出现")
