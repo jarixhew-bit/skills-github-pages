@@ -2418,6 +2418,18 @@ async function adminImportPage(trips){
   ok('★排序：07:00 → 09:35 航班 → 下午接机 → 晚上晚餐', JSON.stringify(r.items.filter(i => i.date === '2026-11-11').map(i => i.title.zh)) ===
      JSON.stringify(['家里出发去机场', 'SQ153 金边 Techo → 新加坡 樟宜', '接机 → 到酒店', '晚餐']), r.items.map(i => i.title.zh));
 
+  // 「中午」午餐（首尔手册 2026-12-08：乐天世界、爱宝两天孩子玩得久，午餐不写死 12:30，时间栏只写「中午」）：
+  // 要排在上午那几站之后、当天后面的钟点条目（17:30 离开）之前，不能被甩到当天最前面。
+  const NOON = `<html><body><section id="itinerary"><div class="day" data-date="2027-01-04" id="day02"><div class="db">
+<div class="tl"><div class="ev"><div class="t">10:00</div><h4><span class="cn">出发 → 龙仁</span><span class="en">Leave</span></h4></div></div>
+<div class="stop" id="d2-x"><h4><span class="cn">爱宝乐园</span><span class="en">Everland</span></h4></div>
+<div class="tl"><div class="ev"><div class="t"><span class="cn">中午</span><span class="en">Midday</span></div><h4><span class="cn">午餐 · 园内</span><span class="en">Lunch</span></h4><div class="s"><span class="cn">玩到饿了再吃。</span><span class="en">Eat when hungry.</span></div></div>
+<div class="ev"><div class="t"><span class="cn">约 17:30</span><span class="en">About 17:30</span></div><h4><span class="cn">离开</span><span class="en">Leave</span></h4></div></div>
+</div></div></section></body></html>`;
+  const rn = await page.evaluate(h => sortItemsByTime(parseGuideHtml(h, 'https://x/n.html').items), NOON);
+  ok('★「中午」午餐排在爱宝乐园之后、17:30 之前（不被甩到当天最前面），备注留着「中午」', JSON.stringify(rn.map(i => i.title.zh)) ===
+     JSON.stringify(['出发 → 龙仁', '爱宝乐园', '午餐 · 园内', '离开']) && rn[2].time === '' && rn[2].period === 'morning' && rn[2].note.zh.startsWith('中午'), rn);
+
   // 走一遍按钮
   await page.selectOption('#admin-import-guide', 'sg-jkt-trip/singapore.html');
   await page.click('#admin-import-btn');
