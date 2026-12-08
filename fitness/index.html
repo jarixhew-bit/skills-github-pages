@@ -354,7 +354,7 @@ canvas.wide{width:100%;height:180px;background:var(--bg);border-radius:12px;disp
   <!-- ===== 训练 ===== -->
   <section id="tab-train" class="stack">
     <div id="deloadBanner" class="banner" hidden>
-      <span><b>本周是减量周</b>　每个超级组只做 2 轮，重量自动降到约 9 成。</span>
+      <span><b>本周是减量周</b>　<span id="deloadTxt">每个超级组只做 2 轮，重量自动降到约 9 成。</span></span>
       <span class="small muted">连续练 3 周后安排 1 周轻松的（App 的做法，用意是让身体缓一缓）。不想减量可在「更多 → 设置」关掉。</span>
     </div>
     <div id="retBanner" class="banner ret" hidden>
@@ -535,8 +535,8 @@ canvas.wide{width:100%;height:180px;background:var(--bg);border-radius:12px;disp
       <div class="set-row"><span>每周目标次数</span><div class="seg" role="group" aria-label="每周目标次数" id="cfgGoal"></div></div>
       <div class="set-row"><span>自动减量周<br><span class="small muted">每练 3 周，第 4 周自动减量</span></span><button class="toggle" id="cfgDeload" aria-label="自动减量周" aria-pressed="true"></button></div>
       <div class="set-row"><span>停练后自动降重<br><span class="small muted">停练 7 天以上，回来头 2 次重量先打 9 折（停 3 周以上打 8 折）</span></span><button class="toggle" id="cfgReturn" aria-label="停练后自动降重" aria-pressed="true"></button></div>
-      <div class="set-row" id="sets4Row"><span>每个动作做 4 组<br><span class="small muted" id="sets4Why">默认关。开了：正常周每个超级组做 4 轮（每个动作 4 组），减量周仍是 2 轮；每次多几分钟（看组间休息的设定，开始按钮下会写这次全部约几分钟）。来源：15 个研究的汇总，每周每多做 1 组，增肌的效果量多 0.023、肌肉增长的百分比多 0.37%（<a href="https://pubmed.ncbi.nlm.nih.gov/27433992/" target="_blank" rel="noopener">Schoenfeld 2017</a>）；把每周组数分成 &lt;5、5–9、10 组以上三档比较，只有趋势、没达到统计显著（P=0.074）。另一篇汇总：总量一样时，每周练几次不影响增肌（<a href="https://pubmed.ncbi.nlm.nih.gov/30558493/" target="_blank" rel="noopener">Schoenfeld 2019</a>）。多一组的好处小（App 的判断）；平常做 3 组是 App 的安排。</span></span><button class="toggle" id="cfgSets4" aria-label="每个动作做 4 组" aria-pressed="false"></button></div>
-      <div class="set-row" id="armsRow"><span>加练手臂<br><span class="small muted" id="armsWhy">默认关。开了：两个超级组之后、心肺收尾／有氧之前，多一组手臂超级组（二头弯举＋三头下压／臂屈伸，各 2 轮、每组 10–12 下；减量周 1 轮——App 的保守安排）；每次多几分钟（看组间休息的设定，开始按钮下会写这次全部约几分钟）。只加在哑铃版与健身房版，徒手版不加（徒手能练手臂的都是多关节动作，跟课表里的推、拉重复——App 的判断）。来源：10 名没训练过的男性、8 周，一只手臂只做弯举、另一只只做划船，弯举那只的肘屈肌（上臂前侧）厚度 +11.06%，划船那只 +5.16%（他们每次 4–6 组、做到力竭）（<a href="https://pubmed.ncbi.nlm.nih.gov/31268995/" target="_blank" rel="noopener">Mannarino 2021</a>）；另一篇 20 名没训练过的男性，多加单关节动作的那组，力量与皮褶厚度跟没加的没有差别，屈臂围度 +5.2% 对 +4.0%（<a href="https://pubmed.ncbi.nlm.nih.gov/30662699/" target="_blank" rel="noopener">Barbalho 2018</a>；同一第一作者的另一篇同类研究已被撤稿，这一篇有没有问题本 App 没查证）。</span></span><button class="toggle" id="cfgArms" aria-label="加练手臂" aria-pressed="false"></button></div>
+      <div class="set-row" id="sets4Row"><span>每个动作做 4 组<br><span class="small muted" id="sets4Why">默认关。开了：正常周每个超级组做 4 轮（每个动作 4 组），减量周仍是 2 轮；健身房版是每个动作多 1 组（3 组→4 组、2 组→3 组），减量周每个动作少 1 组；每次多几分钟（看组间休息的设定，开始按钮下会写这次全部约几分钟）。来源：15 个研究的汇总，每周每多做 1 组，增肌的效果量多 0.023、肌肉增长的百分比多 0.37%（<a href="https://pubmed.ncbi.nlm.nih.gov/27433992/" target="_blank" rel="noopener">Schoenfeld 2017</a>）；把每周组数分成 &lt;5、5–9、10 组以上三档比较，只有趋势、没达到统计显著（P=0.074）。另一篇汇总：总量一样时，每周练几次不影响增肌（<a href="https://pubmed.ncbi.nlm.nih.gov/30558493/" target="_blank" rel="noopener">Schoenfeld 2019</a>）。多一组的好处小（App 的判断）；平常做 3 组是 App 的安排。</span></span><button class="toggle" id="cfgSets4" aria-label="每个动作做 4 组" aria-pressed="false"></button></div>
+      <div class="set-row" id="armsRow"><span>加练手臂<br><span class="small muted" id="armsWhy">默认关。开了：两个超级组之后（健身房版是课表最后一个动作之后）、心肺收尾／有氧之前，多一组手臂超级组（二头弯举＋三头下压／臂屈伸，各 2 轮、每组 10–12 下；减量周 1 轮——App 的保守安排）；每次多几分钟（看组间休息的设定，开始按钮下会写这次全部约几分钟）。只加在哑铃版与健身房版，徒手版不加（徒手能练手臂的都是多关节动作，跟课表里的推、拉重复——App 的判断）。来源：10 名没训练过的男性、8 周，一只手臂只做弯举、另一只只做划船，弯举那只的肘屈肌（上臂前侧）厚度 +11.06%，划船那只 +5.16%（他们每次 4–6 组、做到力竭）（<a href="https://pubmed.ncbi.nlm.nih.gov/31268995/" target="_blank" rel="noopener">Mannarino 2021</a>）；另一篇 20 名没训练过的男性，多加单关节动作的那组，力量与皮褶厚度跟没加的没有差别，屈臂围度 +5.2% 对 +4.0%（<a href="https://pubmed.ncbi.nlm.nih.gov/30662699/" target="_blank" rel="noopener">Barbalho 2018</a>；同一第一作者的另一篇同类研究已被撤稿，这一篇有没有问题本 App 没查证）。</span></span><button class="toggle" id="cfgArms" aria-label="加练手臂" aria-pressed="false"></button></div>
       <div class="set-row" id="cdMinRow"><span>有氧时长（健身房版）<br><span class="small muted" id="cdMinWhy">默认 15 分钟。健身房版力量课做完接的有氧，15 或 20 分钟；三个方案的分段、kcal、剧烈／中等分钟、跟练与 Garmin 步骤都跟着换（分段长度是 App 的安排）。「有氧」页顶端也能改。</span></span><div class="seg" role="group" aria-label="有氧时长" id="cfgCdMin"></div></div>
       <p class="small muted" id="addVolNote">提醒（App 的保守判断）：减脂期加量，先只开一个，观察 2–3 周。重量连续两次推不上去、酸痛超过 3 天、睡眠变差、不想去练——出现两项以上就关掉。</p>
       <div class="set-row"><span>动作示范<br><span class="small muted">动图＝人体模型连续示范，发力的肌肉亮红光、拉伸的部位亮蓝光（离线也能看）；照片＝真人起始／结束两张</span></span><div class="seg" role="group" aria-label="动作示范" id="cfgMedia"></div></div>
@@ -573,9 +573,9 @@ canvas.wide{width:100%;height:180px;background:var(--bg);border-radius:12px;disp
       <summary>这套计划怎么安排</summary>
       <div class="stack">
         <ul class="list">
-          <li><b>A → B → C 轮流做</b>，一周 2 次就接着轮，不用管星期几。两次训练之间至少隔 1 天。</li>
-          <li>每次：热身 4 分钟 → 超级组 ×2（约 <span id="helpSsMin">…</span> 分钟，看组间休息的设定）→ 心肺收尾 6 分钟 → 放松 3 分钟 ≈ <span id="helpDbMin">…</span> 分钟。<b>健身房版</b>的心肺收尾换成 <span id="helpCdMin">15</span> 分钟有氧（跑步机／单车／椭圆机，设置里可选 15 或 20 分钟），≈ <span id="helpGymMin">…</span> 分钟，详见「有氧」页。设置里开「每个动作做 4 组」或「加练手臂」，各多几分钟（看组间休息的设定）；训练页开始按钮下会写这次全部约几分钟（App 的估算：每组按 45 秒算）。</li>
-          <li><b>超级组</b>：两个动作连着做、中间不休息，做完两个再休息，这样算一轮，共 3 轮（设置开「每个动作做 4 组」就是 4 轮；减量周 2 轮）。</li>
+          <li><b>哑铃／徒手版：A → B → C 轮流做</b>，一周 2 次就接着轮，不用管星期几。<b>健身房版：一周 2 天，周二 A、周四 B</b>（A、B 轮流；哪天错过了就接着轮）。两次训练之间至少隔 1 天。</li>
+          <li>哑铃／徒手版每次：热身 4 分钟 → 超级组 ×2（约 <span id="helpSsMin">…</span> 分钟，看组间休息的设定）→ 心肺收尾 6 分钟 → 放松 3 分钟 ≈ <span id="helpDbMin">…</span> 分钟。<b>健身房版</b>是另一份课表：热身 4 分钟 → A 课 4 个动作／B 课 5 个动作（每个动作单独做，做完一组就休息，组数、次数、休息照课表）→ <span id="helpCdMin">15</span> 分钟有氧（跑步机／单车／椭圆机，设置里可选 15 或 20 分钟）→ 放松 3 分钟，A 课 ≈ <span id="helpGymMin">…</span> 分钟，有氧详见「有氧」页。设置里开「每个动作做 4 组」或「加练手臂」，各多几分钟（看组间休息的设定）；训练页开始按钮下会写这次全部约几分钟（App 的估算：每组按 45 秒算）。</li>
+          <li><b>超级组</b>（哑铃／徒手版）：两个动作连着做、中间不休息，做完两个再休息，这样算一轮，共 3 轮（设置开「每个动作做 4 组」就是 4 轮；减量周 2 轮）。健身房版不做超级组：开「每个动作做 4 组」＝每个动作多 1 组（3 组→4 组、2 组→3 组），减量周每个动作少 1 组。</li>
           <li><b>器材三选一</b>：家里有哑铃选「哑铃」，什么都没有选「徒手」，去健身房选「健身房」。</li>
         </ul>
       </div>
@@ -990,6 +990,9 @@ const EX = {
     cue:"站直，两手各拿一只哑铃垂在身侧、掌心朝前。上臂贴住身体不动，只弯手肘把哑铃举到肩前，再慢慢放到手臂伸直。身体不要往后仰、不要甩。", gcue:"面对低滑轮站，两手与肩同宽握直杆、掌心朝上。上臂贴住身体不动，只弯手肘把杆拉到肩前，再慢慢放到手臂伸直。身体不要往后仰、不要甩。"},
   tri:{db:["坐姿哑铃过头臂屈伸","10–12","Seated Dumbbell Overhead Triceps Extension","ohext","one"], gym:["绳索下压","10–12","Cable Triceps Pushdown","pushdown",null],
     cue:"两手一起捧住一只哑铃，举到头顶上方、手臂伸直。上臂保持竖直不动，只弯手肘把哑铃慢慢放到头后，再伸直推回去。坐在有椅背的长凳上、背贴椅背做，是 App 的安排（站着做也是同一个动作）；先用轻重量，肩膀不舒服就换成绳索下压（App 的保守安排）。", gcue:"面对高滑轮站，两手握绳索（或短杆），上身微微前倾，手肘贴在身体两侧。上臂不动，只伸直手肘往下压到手臂伸直，再慢慢让手回到约胸口高度。身体不动，要前倾就从髋往前倾、背保持直。"},
+  // 健身房版课表（2026-12-08）才用到的槽位：只有徒手一种
+  dbug:{bw:["仰卧死虫","6/侧","Dead Bug","deadbug",null],
+    cue:"① 仰躺，大腿垂直地面、膝盖弯 90°，两手往天花板伸直。② 下背贴住地面，一只手往头后放、同时对侧的腿往前伸直到快碰地，再收回来换另一边（左右各算 1 次）。③ 常见错误：腰离开地面拱起来、动作太快、憋气——伸不远就伸短一点，腰贴地优先（App 的安排）。"},
 };
 const ARM_SLOTS=new Set(["curl","tri"]); // 手臂超级组的两个槽位
 
@@ -1013,6 +1016,29 @@ const PLAN = {
   B:{focus:"弓步 + 肩",blocks:[["lunge","ohp"],["thrust","row2"]]},
   C:{focus:"单腿 + 背",blocks:[["split","fpress"],["step","rfly"]]},
 };
+// ---------- 健身房版课表（2026-12-08 用户给的，一周 2 天：周二 A、周四 B；取代原本健身房版的 A/B/C 超级组） ----------
+// 哑铃／徒手版仍用上面的 PLAN（A/B/C 超级组），没动。健身房版每个动作单独做（做完一组休息），组数、次数、休息照用户给的。
+// s＝槽位（草稿 key、换动作记在哪：cfg.alts["g2:槽位"]，跟旧课表的选择分开，旧的换动作选择不会套到新课表）
+// k＝默认动作身份：同一个动作沿用原本的身份＝历史与加重建议接得上（史密斯深蹲 x:smithsquat、坐姿推胸机 gym:bench、高位下拉 gym:row2、
+//   哑铃罗马尼亚硬拉 db:rdl、哑铃反向弓步 gym:lunge、上斜哑铃卧推 gym:fpress、单臂哑铃划船 db:row1）；绳索面拉 gym:rfly（旧健身房 C 课的同一个动作）；新动作只有仰卧死虫 bw:dbug。
+// n＝组数、t＝次数（「/侧」＝每侧）、r＝默认休息秒（设置里逐个改过的 cfg.restBy 仍优先）、c＝动作要领（健身房版显示这份）。
+const GV=2; // 健身房课表版本：旧课表留下的草稿（槽位意思不同）自动作废
+const GPLAN={
+  A:{focus:"胸·背阔·大腿·臀",day:"周二",items:[
+    {s:"gsquat",k:"x:smithsquat",n:3,t:"10",r:75,c:"① 杠放在上背（斜方肌上，不压脖子），两手略宽于肩握杠；脚与肩同宽、放在杠的正下方再往前一点，转开挂钩。② 吸气收紧腹部，屁股往后往下坐，膝盖对准脚尖，蹲到大腿至少与地面平行，脚跟踩稳往上站直。③ 常见错误：膝盖往内倒、脚跟离地、做完忘了转杠挂回钩上。"},
+    {s:"bench",k:"gym:bench",n:3,t:"10",r:60,c:"① 座椅调到把手在胸口中间高度，背贴住靠垫。② 往前推到手臂接近伸直，回来时慢慢放。③ 常见错误：耸肩、背离开靠垫、回程让配重片砸下去（App 的安排）。"},
+    {s:"row2",k:"gym:row2",n:3,t:"10",r:60,c:"① 握距比肩略宽，挺胸坐稳、大腿压在垫子下。② 手肘往下往后，把横杆拉到锁骨，再慢慢放回到手臂伸直。③ 常见错误：用身体往后仰甩、耸肩、横杆拉到脖子后面（App 的安排）。"},
+    {s:"rdl",k:"db:rdl",n:2,t:"12",r:60,c:"① 两手各拿一只哑铃，膝盖微弯，屁股往后推、上身往前倒，背保持平直。② 哑铃贴着大腿往下滑到小腿中段，感觉大腿后侧拉紧再站起。③ 常见错误：拱背、膝盖弯太多变成深蹲、哑铃离开腿往前荡（App 的安排）。"}]},
+  B:{focus:"上胸·中背·单腿·核心",day:"周四",items:[
+    {s:"lunge",k:"gym:lunge",n:2,t:"8/侧",r:75,c:"① 两手各拿一只哑铃站直，往后跨一大步，后膝轻触地面。② 前脚脚跟发力站回来，上身保持直立；一侧做完 8 下再换另一侧。③ 常见错误：前膝往内倒、上身往前趴（App 的安排）。"},
+    {s:"fpress",k:"gym:fpress",n:3,t:"10",r:60,c:"① 椅背调约 30°，背贴椅背，哑铃从胸口上方推起。② 慢慢下放到胸口两侧，手肘与身体约 45°。③ 常见错误：腰拱离椅背、下放太快、两只哑铃在顶端互撞（App 的安排）。"},
+    {s:"row1",k:"db:row1",n:2,t:"10/侧",r:60,c:"① 一只手撑在长凳或前腿大腿上，背打平，另一只手拿哑铃垂直往下。② 手肘往后口袋方向拉，顶点停 1 秒，再慢慢放；一侧做完 10 下再换手。③ 常见错误：身体扭转、耸肩、用甩的把哑铃拉上来（App 的安排）。"},
+    {s:"rfly",k:"gym:rfly",n:2,t:"12",r:45,c:"① 滑轮调到约眉毛（脸）的高度，两手握住绳索两端，往后退一步站稳。② 把绳往脸拉，手肘抬高、往两侧打开，拉到底时两手在耳朵旁边、肩胛骨往后夹，停 1 秒再慢慢放回。③ 常见错误：耸肩——不要耸肩，肩膀往下放；身体往后仰借力；重量太重——用轻重量（App 的安排）。"},
+    {s:"dbug",k:"bw:dbug",n:2,t:"6/侧",r:45,h:"第一次做（App 的安排）：不用重量，每侧 6 下、慢慢做，腰一直贴地；记下实际做了几下，之后每次争取多 1 下。"}]},
+};
+const GSLOT={}; for(const w in GPLAN) GPLAN[w].items.forEach(it=>{ GSLOT[it.s]=Object.assign({wk:w},it); });
+function planOf(eq){ return eq==="gym"?GPLAN:PLAN; }
+function wksFor(eq){ return Object.keys(planOf(eq)); }
 // 每项：[名称, 秒数, 动画, 动作要点, 示范影片搜索用英文名]
 const WARM = [
   ["原地高抬腿踏步",30,"march","膝盖抬到约腰的高度，手臂跟着前后摆，保持正常呼吸，不用跳。","high knee march"],
@@ -1133,24 +1159,32 @@ try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); 
 const DAY=864e5;
 const $=id=>document.getElementById(id);
 function sorted(){ return sessions.slice().sort((a,b)=>b.ts-a.ts); }
-function nextWk(){ const s=sorted()[0]; if(!s) return "A"; return {A:"B",B:"C",C:"A"}[s.wk]||"A"; }
-function exInfo(id,eq){ const e=EX[id], v=e[eq]||e.db; return {name:v[0],target:v[1],en:v[2],anim:v[3],hold:v[4],cue:(eq==="gym"&&e.gcue)?e.gcue:e.cue}; }
+// 下一次练哪天：按当前器材版的课表轮（哑铃／徒手 A→B→C，健身房 A→B）；上一次不在这份课表里就从 A 开始
+function nextWk(){ const s=sorted()[0], W=wksFor(cfg.equip); if(!s) return "A"; const i=W.indexOf(s.wk); return i<0?"A":W[(i+1)%W.length]; }
+function exInfo(id,eq){ const e=EX[id], v=e[eq]||e.db||e.bw||e.gym; return {name:v[0],target:v[1],en:v[2],anim:v[3],hold:v[4],cue:(eq==="gym"&&e.gcue)?e.gcue:e.cue}; }
 // 动作身份（见上面 ALTX 的说明）
 function idKey(id,eq){ return eq+":"+id; }
 function setKey(s,x){ return x.k||idKey(x.ex,s.equip||"db"); }
 function validKey(k){ if(typeof k!=="string") return false; const i=k.indexOf(":"), a=k.slice(0,i), b=k.slice(i+1); return a==="x"?!!ALTX[b]:!!(EX[b]&&EQ_LABEL[a]); }
-function curKey(id,eq){ const k=cfg.alts[idKey(id,eq)]; return k&&validKey(k)?k:idKey(id,eq); }
+// 健身房版课表的槽位：默认动作身份看 GPLAN 的 k，换动作记在 cfg.alts["g2:槽位"]（旧课表的选择 "gym:槽位" 留在存储里、不再读）
+function defK(id,eq){ return eq==="gym"&&GSLOT[id]?GSLOT[id].k:idKey(id,eq); }
+function altSK(id,eq){ return eq==="gym"&&GSLOT[id]?"g2:"+id:idKey(id,eq); }
+function curKey(id,eq){ const k=cfg.alts[altSK(id,eq)]; return k&&validKey(k)?k:defK(id,eq); }
+// 健身房版课表里，现在是这个动作身份的那一项（次数／组数／休息／要领按课表）；不在课表里＝null
+function gItemOfK(k,eq){ if((eq||cfg.equip)!=="gym") return null; for(const id in GSLOT) if(curKey(id,"gym")===k) return GSLOT[id]; return null; }
 function kInfo(k){
   const i=k.indexOf(":"), a=k.slice(0,i), b=k.slice(i+1);
   if(a==="x"){ const x=ALTX[b]; return {name:x.name,target:x.target,en:x.en,anim:x.anim,hold:x.hold,cue:x.cue,eq:x.eq,tag:x.tag}; }
   const x=exInfo(b,a); x.eq=a; x.tag=a==="gym"?GYM_TAG[b]:EQ_LABEL[a]; return x;
 }
+// 带课表的版本：健身房版课表里的动作，次数与要领照课表（kInfo 是动作本身、不看课表）
+function kInfoP(k){ const x=kInfo(k), it=gItemOfK(k); if(it){ x.target=it.t; if(it.c) x.cue=it.c; } return x; }
 function kName(k){ return validKey(k)?kInfo(k).name:k; }
 function kgK(k){ return validKey(k)&&kInfo(k).eq!=="bw"; }
 function stepK(k){ return stepOf(kInfo(k).eq); }
 // 某槽位在某器材版可换的动作（去掉原动作本身、以及名字一样的重复项）
 function altList(id,eq){
-  const def=idKey(id,eq), d=kInfo(def), seen=new Set([d.en+"|"+d.name]);
+  const def=defK(id,eq), d=kInfo(def), seen=new Set([d.en+"|"+d.name]);
   return (ALTS[id]||[]).filter(k=>{ if(k===def||!validKey(k)) return false; const x=kInfo(k), sig=x.en+"|"+x.name; if(seen.has(sig)) return false; seen.add(sig); return true; });
 }
 // 热身／放松：w＝WARM/COOL 的一项 → 实际要做的那个（换过就是替代动作）
@@ -1158,7 +1192,7 @@ function mvAlt(slot){ const n=cfg.malts[slot]; return n&&MOVEX[n]&&(MOVE_ALTS[sl
 function curMove(w){ const slot=w[2], n=mvAlt(slot), x=n?MOVEX[n].w:w;
   return {name:x[0],sec:x[1],anim:x[2],cue:x[3],en:x[4],half:n?!!MOVEX[n].half:w[1]>=60,slot,alt:n,orig:w}; }
 function setMalt(slot,n){ if(!n||!MOVEX[n]) delete cfg.malts[slot]; else cfg.malts[slot]=n; saveCfg(); }
-function setAlt(id,eq,k){ if(!k||k===idKey(id,eq)) delete cfg.alts[idKey(id,eq)]; else cfg.alts[idKey(id,eq)]=k; saveCfg(); }
+function setAlt(id,eq,k){ const sk=altSK(id,eq); if(!k||k===defK(id,eq)) delete cfg.alts[sk]; else cfg.alts[sk]=k; saveCfg(); }
 // ---------- 真人示范照片（Free Exercise DB，公共领域；存在 photos/，离线可看） ----------
 // [照片编号, 跟本动作不完全一样时的说明]
 const PH_EN={
@@ -1358,6 +1392,11 @@ function rounds(){ return cycleInfo().deload?2:(cfg.sets4?4:3); }
 // 加练手臂（设置开关，默认关）：哑铃／健身房版才有；2 轮，减量周 1 轮（App 的保守安排）
 function armsOn(eq){ return !!cfg.arms&&eq!=="bw"; }
 function armRounds(){ return cycleInfo().deload?1:2; }
+// 健身房版课表每个动作各自的组数 n：正常周 n（开「每个动作做 4 组」＝每个动作多 1 组：3→4、2→3），减量周少 1 组（3→2、2→1）
+// ——跟原本超级组「3 轮／开关 4 轮／减量 2 轮」同一个规则（App 的安排）
+function gRounds(n){ return cycleInfo().deload?Math.max(1,n-1):n+(cfg.sets4?1:0); }
+// 双重进步法「做满」要几组：健身房版课表里的动作按课表组数，其余照旧（手臂 2、其他 3）
+function needSets(k){ const it=gItemOfK(k); return it?it.n:(isArmK(k)?2:3); }
 function slotOfK(k){ const i=k.indexOf(":"); return k.slice(i+1); }
 function isArmK(k){ return k.slice(0,2)!=="x:"&&ARM_SLOTS.has(slotOfK(k)); }
 // ---------- 每个动作各自的组间休息（2026-11-24） ----------
@@ -1367,9 +1406,12 @@ function isArmK(k){ return k.slice(0,2)!=="x:"&&ARM_SLOTS.has(slotOfK(k)); }
 // 超级组是两个动作连做完才休息，所以那一轮的休息取两个动作中较长的（App 的安排）。
 // 小动作＝单关节或轻重量：反向飞鸟槽位（哑铃反向飞鸟／Y-T 字／绳索面拉）、二头、三头、弹力带拉开、健身房版的俯卧腿弯举机
 const REST_SMALL=new Set(["rfly","curl","tri"]), REST_SMALL_K=new Set(["x:pullapart","gym:rdl"]);
-function restDef(k){ const i=k.indexOf(":"), a=k.slice(0,i), b=k.slice(i+1); return REST_SMALL_K.has(k)||(a!=="x"&&REST_SMALL.has(b))?60:90; }
-function restOf(k){ const v=cfg.restBy[k]; return REST_OPTS.includes(v)?v:(cfg.restBase!=null?cfg.restBase:restDef(k)); }
-function blockRest(pair,eq){ return Math.max(...pair.map(id=>restOf(curKey(id,eq)))); }
+// 健身房版课表（2026-12-08）：每个槽位的休息照用户给的课表（GPLAN 的 r）当默认；设置里逐个改过的（restBy）仍优先、不被覆盖。
+// 课表的休息也优先于旧版全 App 统一的 restBase——那是以前的总开关，不是对这个动作的选择（App 的安排）。
+function slotRest(id,eq){ return id!=null&&eq==="gym"&&GSLOT[id]?GSLOT[id].r:null; }
+function restDef(k,id,eq){ const pr=slotRest(id,eq); if(pr) return pr; const i=k.indexOf(":"), a=k.slice(0,i), b=k.slice(i+1); return REST_SMALL_K.has(k)||(a!=="x"&&REST_SMALL.has(b))?60:90; }
+function restOf(k,id,eq){ const v=cfg.restBy[k]; if(REST_OPTS.includes(v)) return v; const pr=slotRest(id,eq); return pr?pr:(cfg.restBase!=null?cfg.restBase:restDef(k)); }
+function blockRest(pair,eq){ return Math.max(...pair.map(id=>restOf(curKey(id,eq),id,eq))); }
 
 // ---------- 史密斯机算片（2026-11-24） ----------
 // 用在史密斯深蹲（x:smithsquat）与健身房版臀推（gym:thrust「臀推机或史密斯臀推」，用史密斯机做时才适用）。
@@ -1404,7 +1446,8 @@ function plateText(kgv,k){
 function platesHTML(kgv,k,id){ return k in SMITH_K?'<div class="plates small"'+(id?' id="'+id+'"':'')+' data-plk="'+k+'">'+esc(plateText(kgv,k))+'</div>':''; }
 function refreshPlates(){ document.querySelectorAll(".plates[data-plk]").forEach(d=>{ const ex=d.closest(".ex"), inp=d.id==="plPlates"?$("plKg"):(ex&&(ex.querySelector('input[data-f="kg"][data-plast]')||ex.querySelector('input[data-f="kg"]'))); d.textContent=plateText(inp?inp.value:"",d.dataset.plk); }); }
 // 这次训练的超级组：[{pair, R（轮数）, arms}]
-function blocksFor(wk,eq){ const R=rounds(), out=PLAN[wk].blocks.map(pair=>({pair,R,arms:false}));
+// 健身房版：课表每个动作单独一组（one:true，做完一组就休息），组数各自按课表
+function blocksFor(wk,eq){ if(eq==="gym"&&!GPLAN[wk]) wk="A"; const R=rounds(), out=eq==="gym"?GPLAN[wk].items.map(it=>({pair:[it.s],R:gRounds(it.n),arms:false,one:true})):PLAN[wk].blocks.map(pair=>({pair,R,arms:false}));
   if(armsOn(eq)) out.push({pair:["curl","tri"],R:armRounds(),arms:true}); return out; }
 
 // ---------- 进步建议（双重进步法） ----------
@@ -1425,14 +1468,14 @@ function suggest(k){ // k＝动作身份；回归模式在一般建议上再打�
   if(!rt||sg.dir==="new") return sg;
   const pre="回归第 "+rt.n+"/"+RET_N+" 次：", h=histFor(k,1);
   if(!kgK(k)){ const best=h[0].sets.reduce((m,s)=>Math.max(m,+s.reps||0),0); return {kg:null,reps:Math.min(sg.reps||best,best)||sg.reps,dir:"same",text:pre+"先照上次的次数做（约 "+best+" 下），别硬拼，动作做稳就好。"}; }
-  const r=parseRange(kInfo(k).target), st=stepK(k), w=topKg(h[0].sets);
+  const r=parseRange(kInfoP(k).target), st=stepK(k), w=topKg(h[0].sets);
   if(h[0].ret) return {kg:w,reps:r?r.hi:null,dir:"same",text:pre+"用上次的 "+kgStr(w)+" kg，每组留 2–3 下力气。"};
   const base=Math.min(sg.kg,w), kg=Math.min(w,Math.max(st,roundTo(base*rt.f,st))); // 绝不加重
   return {kg,reps:r?r.hi:null,dir:kg<w?"down":"same",text:pre+"用 "+kgStr(kg)+" kg（停练前 "+kgStr(w)+" kg 的"+(rt.f===0.8?"八":"九")+"成），每组留 2–3 下力气。"};
 }
 function suggestBase(k){
-  const x=kInfo(k), r=parseRange(x.target), h=histFor(k,2), dl=cycleInfo().deload, st=stepK(k);
-  if(!h.length) return {kg:null,reps:r?r.hi:null,dir:"new",text:kgK(k)?"第一次做：先试重，找到做到目标次数时还剩 1–2 下力气的重量。":"第一次做：先照目标次数做，记下实际做了几下。"};
+  const x=kInfoP(k), r=parseRange(x.target), h=histFor(k,2), dl=cycleInfo().deload, st=stepK(k), need=needSets(k), gi=gItemOfK(k);
+  if(!h.length) return {kg:null,reps:r?r.hi:null,dir:"new",text:gi&&gi.h?gi.h:kgK(k)?"第一次做：先试重，找到做到目标次数时还剩 1–2 下力气的重量。":"第一次做：先照目标次数做，记下实际做了几下。"};
   const last=h[0].sets;
   if(!kgK(k)){
     const best=last.reduce((m,s)=>Math.max(m,+s.reps||0),0);
@@ -1441,15 +1484,15 @@ function suggestBase(k){
     return {kg:null,reps:goal,dir:"up",text:"上次最多 "+best+" 下 → 今天争取 "+goal+" 下"+(r&&best>=r.hi?"；已超过范围上限，可放慢下放（数 3 秒）加难度。":"。")};
   }
   const w=topKg(last);
-  const arm=isArmK(k), full=r&&last.length>=(arm?2:3)&&last.every(s=>(+s.reps||0)>=r.hi&&(s.rir==null||s.rir===""||+s.rir>=1));
+  const arm=isArmK(k), full=r&&last.length>=need&&last.every(s=>(+s.reps||0)>=r.hi&&(s.rir==null||s.rir===""||+s.rir>=1));
   const miss=r&&last.some(s=>(+s.reps||0)<r.lo);
   const prev=h[1]&&h[1].sets, miss2=miss&&prev&&topKg(prev)===w&&prev.some(s=>(+s.reps||0)<r.lo);
   let kg=w, dir="same", text;
-  if(full){ kg=roundTo(w+st,st); dir="up"; text="上次 "+last.length+" 组都做到 "+r.hi+" 下 → 加到 "+kgStr(kg)+" kg，次数从 "+r.lo+" 下重新往上累积。"; }
+  if(full){ kg=roundTo(w+st,st); dir="up"; text="上次 "+last.length+" 组都做到 "+r.hi+" 下 → 加到 "+kgStr(kg)+" kg，"+(r.lo<r.hi?"次数从 "+r.lo+" 下重新往上累积。":"新重量先求每组做满 "+r.hi+" 下（做不满就维持这个重量，做满了再加）。"); }
   else if(miss2){ kg=Math.max(st,roundTo(w*0.9,st)); dir="down"; text="连续两次有组不到 "+r.lo+" 下 → 减到 "+kgStr(kg)+" kg 重新累积，不丢人。"; }
   else if(miss){ text="上次有组不到 "+r.lo+" 下 → 维持 "+kgStr(w)+" kg，先把次数做满。"; }
   else { const lo=last.reduce((m,s)=>Math.min(m,+s.reps||0),99); text="维持 "+kgStr(w)+" kg，每组争取比上次多 1 下（上次最少 "+lo+" 下，做到 "+(r?r.hi:"上限")+" 下就加重）。"; }
-  if(dl){ kg=Math.max(st,roundTo(kg*0.9,st)); dir="down"; text="减量周：用 "+kgStr(kg)+" kg（约 9 成），只做 "+(arm?1:2)+" 轮，每组留 3 下力气。"; }
+  if(dl){ kg=Math.max(st,roundTo(kg*0.9,st)); dir="down"; text="减量周：用 "+kgStr(kg)+" kg（约 9 成），只做 "+Math.max(1,need-1)+(gi?" 组":" 轮")+"，每组留 3 下力气。"; }
   return {kg,reps:r?(dir==="up"&&!dl?r.lo:r.hi):null,dir,text};
 }
 function lastText(k){
@@ -1529,7 +1572,9 @@ document.addEventListener("click",e=>{
 
 // ---------- Draft（练到一半关掉也不会丢） ----------
 let draft=ls.get(DKEY,null), current=null, selWk=null;
-function ensureDraft(wk){ if(!draft||draft.wk!==wk||draft.equip!==cfg.equip){ draft={wk,equip:cfg.equip,start:null,vals:{},fin:"",feel:null,note:""}; } current=draft; }
+function ensureDraft(wk){ if(!draft||draft.wk!==wk||draft.equip!==cfg.equip||(cfg.equip==="gym"&&draft.gv!==GV)){ draft={wk,equip:cfg.equip,start:null,vals:{},fin:"",feel:null,note:""}; if(cfg.equip==="gym") draft.gv=GV; } current=draft; }
+// 草稿是不是这份课表的（健身房旧课表留下的草稿槽位意思不同，不接）
+function draftOk(){ return !!(draft&&draft.start&&draft.equip===cfg.equip&&wksFor(cfg.equip).includes(draft.wk)&&(cfg.equip!=="gym"||draft.gv===GV)); }
 function ensureStarted(){ if(current&&!current.start){ current.start=Date.now(); saveDraft(); } }
 function saveDraft(){ ls.set(DKEY,current); }
 function val(key){ return current.vals[key]=current.vals[key]||{}; }
@@ -1541,6 +1586,7 @@ function renderHeader(){
   $("cycleLine").textContent=sessions.length?("第 "+c.week+" 周 · 本周期第 "+c.pos+"/4 周"+(c.deload?" · 减量周":"")):"";
   headMin();
   $("deloadBanner").hidden=!c.deload;
+  $("deloadTxt").textContent=cfg.equip==="gym"?"每个动作少做 1 组（3 组的做 2 组、2 组的做 1 组），重量自动降到约 9 成。":"每个超级组只做 2 轮，重量自动降到约 9 成。";
   const rt=retInfo();
   if(rt) $("cycleLine").textContent+=" · 回归期";
   $("retBanner").hidden=!rt;
@@ -1553,15 +1599,16 @@ function renderHeader(){
 $("retWhy").addEventListener("click",e=>{ const b=e.target.closest("[data-why]"), id=$("retWhy").dataset.gap; if(!b||!id) return;
   if(cfg.gapWhy[id]===b.dataset.why) delete cfg.gapWhy[id]; else cfg.gapWhy[id]=b.dataset.why; saveCfg(); renderHeader(); renderHist(); });
 // 没有训练记录时页首写这次全部约几分钟（跟开始按钮下同一个 estMin，按器材／开关／休息／有氧时长现算）
-function headMin(){ if(sessions.length) return; $("cycleLine").textContent="每周 2–3 次 · 每次约 "+estMin(selWk||((draft&&draft.start)?draft.wk:nextWk()))+" 分钟"; }
+function headMin(){ if(sessions.length) return; $("cycleLine").textContent=(cfg.equip==="gym"?"每周 2 次（周二 A、周四 B）":"每周 2–3 次")+" · 每次约 "+estMin(selWk||(draftOk()?draft.wk:nextWk()))+" 分钟"; }
 function renderPicker(){
-  const nx=nextWk(); if(!selWk) selWk=(draft&&draft.start)?draft.wk:nx;
-  $("picker").innerHTML=["A","B","C"].map(k=>'<button data-wk="'+k+'" aria-pressed="'+(k===selWk)+'"><b>'+k+'</b><small>'+PLAN[k].focus+'</small>'+(k===nx?'<small style="color:var(--accent);font-weight:700">下一次</small>':'<small>&nbsp;</small>')+'</button>').join("");
+  const nx=nextWk(), W=wksFor(cfg.equip), P=planOf(cfg.equip); if(!selWk||!W.includes(selWk)) selWk=draftOk()?draft.wk:nx;
+  $("picker").innerHTML=W.map(k=>'<button data-wk="'+k+'" aria-pressed="'+(k===selWk)+'"><b>'+k+'</b><small>'+(P[k].day?P[k].day+' · ':'')+P[k].focus+'</small>'+(k===nx?'<small style="color:var(--accent);font-weight:700">下一次</small>':'<small>&nbsp;</small>')+'</button>').join("");
   headMin();
-  $("goSub").textContent="训练 "+selWk+" · "+EQ_LABEL[cfg.equip]+"版 · "+rounds()+" 轮"+(armsOn(cfg.equip)?"＋手臂 "+armRounds()+" 轮":"")+" · 全部约 "+estMin(selWk)+" 分钟 · 全屏动画带练、自动计时";
+  const GB=cfg.equip==="gym"?blocksFor(selWk,"gym").filter(b=>b.one):null;
+  $("goSub").textContent="训练 "+selWk+" · "+EQ_LABEL[cfg.equip]+"版 · "+(GB?GB.length+" 个动作、共 "+GB.reduce((a,b)=>a+b.R,0)+" 组":rounds()+" 轮")+(armsOn(cfg.equip)?"＋手臂 "+armRounds()+" 轮":"")+" · 全部约 "+estMin(selWk)+" 分钟 · 全屏动画带练、自动计时";
 }
 $("picker").addEventListener("click",e=>{ const b=e.target.closest("[data-wk]"); if(!b) return; selWk=b.dataset.wk; renderPicker(); renderWorkout(); });
-function setEquip(eq){ cfg.equip=eq; saveCfg(); document.querySelectorAll("#eqSeg [data-eq]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.eq===eq)); renderPicker(); renderWorkout(); renderGarmin(); }
+function setEquip(eq){ cfg.equip=eq; saveCfg(); if(!wksFor(eq).includes(selWk)) selWk=null; document.querySelectorAll("#eqSeg [data-eq]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.eq===eq)); renderPicker(); renderWorkout(); renderGarmin(); }
 $("eqSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-eq]"); if(b) setEquip(b.dataset.eq); });
 
 function rirSelect(key,v){
@@ -1572,15 +1619,15 @@ function renderWorkout(){
   const F=FIN[selWk], eq=cfg.equip;
   let h='';
   h+='<div class="card" id="warmCard"><div class="block-head"><h2>热身</h2><span class="num">4 分钟</span></div>'+timerHTML("warm","每个动作 30 秒")+moveList(WARM)+'</div>';
-  blocksFor(selWk,eq).forEach(({pair,R,arms},bi)=>{
-    h+='<div class="card"'+(arms?' id="armCard"':'')+'><div class="block-head"><h2>超级组 '+(bi+1)+(arms?' · 手臂':'')+'</h2><span class="small muted">两个动作连做 → 休息 <b class="brest">'+blockRest(pair,eq)+'</b> 秒 · 共 '+R+' 轮</span></div>'+
+  blocksFor(selWk,eq).forEach(({pair,R,arms,one},bi)=>{
+    h+='<div class="card'+(one?' gone':'')+'"'+(arms?' id="armCard"':'')+'><div class="block-head"><h2>'+(one?'动作 '+(bi+1):arms&&eq==="gym"?'手臂超级组':'超级组 '+(bi+1)+(arms?' · 手臂':''))+'</h2><span class="small muted">'+(one?'做完一组休息 <b class="brest">'+blockRest(pair,eq)+'</b> 秒 · 共 '+R+' 组':'两个动作连做 → 休息 <b class="brest">'+blockRest(pair,eq)+'</b> 秒 · 共 '+R+' 轮')+'</span></div>'+
       (arms?'<p class="small muted">设置里开了「加练手臂」才有这一组（'+R+' 轮'+(R===1?'，减量周':'')+'，App 的保守安排）。</p>':'');
     pair.forEach((id,ei)=>{
-      const k=curKey(id,eq), sw=k!==idKey(id,eq), x=kInfo(k), kg=kgK(k), sg=suggest(k);
+      const k=curKey(id,eq), sw=k!==defK(id,eq), x=kInfoP(k), kg=kgK(k), sg=suggest(k), canSw=altList(id,eq).length>0||sw;
       const ph=photoOf(x.en,x.anim,x.hold);
       h+='<div class="ex'+(ei===0?' first':'')+'" data-slot="'+id+'" data-k="'+k+'">'+(ph?photoHTML(ph):'')+'<div class="ex-top'+(ph?' one':'')+'">'+(ph?'':'<canvas class="thumb" data-anim="'+x.anim+'" data-hold="'+(x.hold||"")+'"></canvas>')+'<div>'+
-         '<span class="eyebrow">'+(ei?'B':'A')+(bi+1)+'</span><h3>'+esc(x.name)+'</h3><span class="target">'+esc(tgtLabel(x.target))+'</span></div></div>';
-      h+='<div class="swap-row">'+(sw?'<span class="pill swp" title="已换成替代动作">已换</span><span class="small muted">原动作：'+esc(kInfo(idKey(id,eq)).name)+'</span>':'')+
+         '<span class="eyebrow">'+(one?(bi+1)+' / '+GPLAN[selWk].items.length:(ei?'B':'A')+(arms&&eq==="gym"?'':bi+1))+'</span><h3>'+esc(x.name)+'</h3><span class="target">'+esc(tgtLabel(x.target))+'</span></div></div>';
+      if(canSw) h+='<div class="swap-row">'+(sw?'<span class="pill swp" title="已换成替代动作">已换</span><span class="small muted">原动作：'+esc(kInfo(defK(id,eq)).name)+'</span>':'')+
          '<button class="btn ghost small" data-swap="'+id+'" aria-expanded="false" aria-controls="alts-'+id+'">换动作</button></div><div class="alts" id="alts-'+id+'" hidden></div>';
       h+=postCueHTML(x.anim)+sugHTML(sg)+'<div class="last">'+esc(lastText(k))+'</div>'+platesHTML((current.vals[id+"_0"]||{}).kg!=null?current.vals[id+"_0"].kg:(sg.kg!=null?kgStr(sg.kg):""),k);
       h+='<div class="sets'+(kg?'':' bw')+'"><span class="lbl">组</span>'+(kg?'<span class="lbl">重量 kg</span>':'')+'<span class="lbl">次数</span><span class="lbl">余力</span><span></span>';
@@ -1590,7 +1637,7 @@ function renderWorkout(){
         if(kg) h+='<input class="inp" id="kg-'+key+'" inputmode="decimal" aria-label="第'+(s+1)+'组重量" data-key="'+key+'" data-f="kg" value="'+esc(kgv)+'" placeholder="kg">';
         h+='<input class="inp" id="rp-'+key+'" inputmode="numeric" aria-label="第'+(s+1)+'组次数" data-key="'+key+'" data-f="reps" value="'+esc(v.reps)+'" placeholder="'+(sg.reps||topReps(x.target)||"次数")+'">';
         h+=rirSelect(key,v.rir);
-        h+='<button class="chk" aria-label="完成第'+(s+1)+'组" data-done="'+key+'" data-last="'+(ei===pair.length-1?1:0)+'" data-round="'+(s+1)+'" data-rn="'+R+'" data-rs="'+blockRest(pair,eq)+'" aria-pressed="'+(!!v.done)+'">✓</button>';
+        h+='<button class="chk" aria-label="完成第'+(s+1)+'组" data-done="'+key+'" data-last="'+(ei===pair.length-1?1:0)+'" data-round="'+(s+1)+'" data-rn="'+R+'" data-one="'+(one?1:0)+'" data-rs="'+blockRest(pair,eq)+'" aria-pressed="'+(!!v.done)+'">✓</button>';
       }
       h+='</div><details><summary>动作要点</summary><p>'+esc(x.cue)+'</p></details><a class="vid" href="'+vidUrl(x.en)+'" target="_blank" rel="noopener">看真人示范影片 ↗</a></div>';
     });
@@ -1614,9 +1661,9 @@ function renderWorkout(){
 }
 // 「换动作」清单：原动作在最前（标「原动作」），之后按接近程度排；点一个就换，会记住（每个槽位、每种器材版各记各的）
 function altHTML(id,eq){
-  const cur=curKey(id,eq), def=idKey(id,eq);
+  const cur=curKey(id,eq), def=defK(id,eq);
   return '<p class="small muted">器材没有或被占用就换一个，练的是同样的部位。会记住，下次「'+EQ_LABEL[eq]+'版」还是这个；记录与加重建议各算各的。</p>'+
-    [def].concat(altList(id,eq)).map(k=>{ const x=kInfo(k), f=animFile(x.anim,x.hold);
+    [def].concat(altList(id,eq)).map(k=>{ const x=k===def?kInfoP(k):kInfo(k), f=animFile(x.anim,x.hold);
       return '<button class="alt" data-alt="'+k+'" data-slot="'+id+'" aria-pressed="'+(k===cur)+'">'+(f?'<img src="anim/'+f+'.webp" alt="" loading="lazy" decoding="async">':'<span class="noimg"></span>')+
         '<span class="alt-t"><b>'+esc(x.name)+'</b><span class="small muted"><span class="tag">'+esc(x.tag)+'</span>'+esc(tgtLabel(x.target))+(k===def?' · 原动作':'')+(k===cur?' · 现在用这个':'')+'</span></span></button>'; }).join("")+
     (cur!==def?'<button class="btn ghost small" data-alt="'+def+'" data-slot="'+id+'" data-restore="1">恢复原动作</button>':'');
@@ -1661,7 +1708,7 @@ function markDone(key,done){
   const v=val(key), [id]=key.split("_"), kgEl=$("kg-"+key), k=curKey(id,current.equip);
   if(done) v.k=k; // 记下这组是用哪个动作做的（中途换动作也不会算错）
   if(v.kg==null) v.kg=kgEl?kgEl.value:defaultKg(k);
-  if(!v.reps){ const sg=suggest(k); v.reps=String(sg.reps||topReps(kInfo(k).target)||""); }
+  if(!v.reps){ const sg=suggest(k); v.reps=String(sg.reps||topReps(kInfoP(k).target)||""); }
   v.done=done; ensureStarted(); saveDraft();
 }
 $("workout").addEventListener("click",e=>{
@@ -1679,7 +1726,7 @@ $("workout").addEventListener("click",e=>{
   if(b){ const key=b.dataset.done, nd=!(current.vals[key]&&current.vals[key].done); markDone(key,nd); b.setAttribute("aria-pressed",nd);
     const rp=$("rp-"+key); if(rp&&!rp.value&&current.vals[key].reps) rp.value=current.vals[key].reps;
     keepAwake();
-    if(nd){ if(b.dataset.last==="1"){ const r=+b.dataset.round, R=+b.dataset.rn||rounds(); startRest(+b.dataset.rs||90,r<R?"接着第 "+(r+1)+" 轮":"这个超级组完成，下一组准备"); } else beep(1); }
+    if(nd){ if(b.dataset.last==="1"){ const r=+b.dataset.round, R=+b.dataset.rn||rounds(); const one=b.dataset.one==="1"; startRest(+b.dataset.rs||90,r<R?"接着第 "+(r+1)+(one?" 组":" 轮"):(one?"这个动作完成，下一个准备":"这个超级组完成，下一组准备")); } else beep(1); }
     return; }
   if(e.target.id==="finishBtn") finishWorkout(e.target);
 });
@@ -1881,20 +1928,20 @@ $("histList").addEventListener("click",e=>{
 // ---------- 设置 ----------
 const SEGS={cfgDb:["dbStep",[1,2,2.5],v=>v+" kg"],cfgGym:["gymStep",[2.5,5],v=>v+" kg"],cfgGoal:["goal",[2,3,4],v=>v+" 次"]};
 // 组间休息：设置里逐个动作改（当前器材版、含换过的动作与加练手臂）
-function restGroups(eq){ return ["A","B","C"].map(w=>({t:"训练 "+w,blocks:PLAN[w].blocks})).concat(eq!=="bw"?[{t:"加练手臂（设置开了才做）",blocks:[["curl","tri"]]}]:[]); }
+function restGroups(eq){ return (eq==="gym"?["A","B"].map(w=>({t:"训练 "+w+"（"+GPLAN[w].day+"）",blocks:GPLAN[w].items.map(it=>[it.s])})):["A","B","C"].map(w=>({t:"训练 "+w,blocks:PLAN[w].blocks}))).concat(eq!=="bw"?[{t:"加练手臂（设置开了才做）",blocks:[["curl","tri"]]}]:[]); }
 function renderRestCfg(){
   const eq=cfg.equip, leg=cfg.restBase!=null&&!Object.keys(cfg.restBy).length;
   $("restSum").textContent=cfg.restBase!=null?"沿用你以前选的 "+cfg.restBase+" 秒（可逐个改）":"每个动作各自设定；超级组取两个动作中较长的";
   let h='<p class="small muted" id="restWhy">超级组是两个动作连做完才休息，所以那一轮休息取两个动作中较长的（App 的安排）。默认：多关节的大动作 90 秒、小动作（反向飞鸟／面拉、腿弯举机、二头、三头等）60 秒——这样分是 App 的安排。'+
     '依据：9 个研究的汇总，休息超过 60 秒对增肌有小幅好处，超过 90 秒没再看到明显差别（<a href="https://pubmed.ncbi.nlm.nih.gov/39205815/" target="_blank" rel="noopener">Singer 2024</a>）；'+
-    '有训练经验的年轻男性，每组休息 3 分钟比 1 分钟，深蹲与卧推最大力量、大腿前侧肌肉厚度增加更多（21 人、8 周，<a href="https://pubmed.ncbi.nlm.nih.gov/26605807/" target="_blank" rel="noopener">Schoenfeld 2016</a>）。下面列的是「'+EQ_LABEL[eq]+'版」现在用的动作（换过的动作照换过的列）。</p>';
-  if(cfg.restBase!=null) h+='<p class="small" id="restLegacy">以前这台设备的组间休息是全 App 统一 '+cfg.restBase+' 秒，'+(leg?'现在每个动作都照旧用 '+cfg.restBase+' 秒':'没单独改过的动作照旧用 '+cfg.restBase+' 秒')+'。按「全部恢复默认」改用上面按动作分的默认。</p>';
+    '有训练经验的年轻男性，每组休息 3 分钟比 1 分钟，深蹲与卧推最大力量、大腿前侧肌肉厚度增加更多（21 人、8 周，<a href="https://pubmed.ncbi.nlm.nih.gov/26605807/" target="_blank" rel="noopener">Schoenfeld 2016</a>）。下面列的是「'+EQ_LABEL[eq]+'版」现在用的动作（换过的动作照换过的列）。'+(eq==="gym"?'健身房版课表（周二 A、周四 B）每个动作的默认休息照课表：史密斯深蹲、反向弓步 75 秒，推胸、下拉、硬拉、上斜卧推、单臂划船 60 秒，面拉、死虫 45 秒；你在这里单独改过的照你改的。':'')+'</p>';
+  if(cfg.restBase!=null) h+='<p class="small" id="restLegacy">以前这台设备的组间休息是全 App 统一 '+cfg.restBase+' 秒，'+(leg?'现在每个动作都照旧用 '+cfg.restBase+' 秒':'没单独改过的动作照旧用 '+cfg.restBase+' 秒')+(eq==="gym"?'（健身房版课表的动作除外：照课表的休息）':'')+'。按「全部恢复默认」改用上面按动作分的默认。</p>';
   restGroups(eq).forEach(g=>{
     h+='<div class="rest-grp"><b class="small">'+esc(g.t)+'</b>';
     g.blocks.forEach(pair=>{
-      pair.forEach(id=>{ const k=curKey(id,eq), x=kInfo(k), v=restOf(k), d=restDef(k);
+      pair.forEach(id=>{ const k=curKey(id,eq), x=kInfo(k), v=restOf(k,id,eq), d=restDef(k,id,eq);
         h+='<label class="rest-row"><span>'+esc(x.name)+'</span><select class="inp" data-restk="'+esc(k)+'" aria-label="'+esc(x.name)+' 的休息秒数">'+REST_OPTS.map(o=>'<option value="'+o+'"'+(o===v?' selected':'')+'>'+o+' 秒'+(o===d?'（默认）':'')+'</option>').join("")+'</select></label>'; });
-      h+='<div class="small muted rest-blk">→ 这一轮休息 '+blockRest(pair,eq)+' 秒</div>';
+      if(pair.length>1) h+='<div class="small muted rest-blk">→ 这一轮休息 '+blockRest(pair,eq)+' 秒</div>';
     });
     h+='</div>';
   });
@@ -1974,7 +2021,7 @@ $("bkFile").onchange=async e=>{
     if(d.cfg&&d.cfg.screen&&typeof d.cfg.screen==="object"&&(!cfg.screen||cfg.screen.preset)&&!d.cfg.screen.preset){ cfg.screen=Object.assign({},d.cfg.screen); saveCfg(); } // 运动前自查：本机还是预填的才用备份里改过的
     if(d.cfg&&(d.cfg.view==="side"||d.cfg.view==="front")&&!cfg.view){ cfg.view=d.cfg.view; saveCfg(); } // 示范角度：本机没选过才用备份里的
     if(d.cfg&&d.cfg.malts&&typeof d.cfg.malts==="object"){ for(const k in d.cfg.malts){ const n=d.cfg.malts[k]; if(MOVE_ALTS[k]&&MOVE_ALTS[k].includes(n)&&!cfg.malts[k]) cfg.malts[k]=n; } saveCfg(); } // 热身／放松换过的动作
-    if(d.cfg&&d.cfg.alts&&typeof d.cfg.alts==="object"){ for(const k in d.cfg.alts){ const [eq,id]=k.split(":"); if(EX[id]&&EQ_LABEL[eq]&&validKey(d.cfg.alts[k])&&!cfg.alts[k]) cfg.alts[k]=d.cfg.alts[k]; } saveCfg(); } // 换过的动作也一起还原（本机已经换过的不覆盖）
+    if(d.cfg&&d.cfg.alts&&typeof d.cfg.alts==="object"){ for(const k in d.cfg.alts){ const [eq,id]=k.split(":"); if(EX[id]&&(EQ_LABEL[eq]||(eq==="g2"&&GSLOT[id]))&&validKey(d.cfg.alts[k])&&!cfg.alts[k]) cfg.alts[k]=d.cfg.alts[k]; } saveCfg(); } // 换过的动作也一起还原（本机已经换过的不覆盖）
     if(d.swim&&typeof d.swim==="object"){ for(const k in d.swim) if(!swim[k]&&SWIM.some(x=>x.id===k)) swim[k]=d.swim[k]; ls.set(WKEY,swim); }
     const np=await postImport(d); dietImport(d.diet);
     saveSessions(); saveBody(); renderAll();
@@ -1986,18 +2033,18 @@ $("bkFile").onchange=async e=>{
 // ---------- Garmin ----------
 let gWk="A";
 function garminText(wk){
-  const P=PLAN[wk], F=FIN[wk], L=[];
+  const P=planOf(cfg.equip)[wk], F=FIN[wk], L=[];
   L.push("训练 "+wk+"（"+P.focus+"）· 力量 · "+EQ_LABEL[cfg.equip]+"版");
   const nm=arr=>arr.map(w=>curMove(w).name.split("（")[0]).join("、");
   L.push("1. 热身：按时间 4:00（"+nm(WARM)+"）");
   const B=blocksFor(wk,cfg.equip); let n=B.length+2;
-  B.forEach(({pair,R,arms},i)=>{ L.push((i+2)+". 重复 "+R+" 次"+(arms?"（手臂）":"")+"："); pair.forEach(id=>{ const x=kInfo(curKey(id,cfg.equip)); L.push("   · "+x.name+"（"+x.en+"）"+x.target+(/^\d/.test(x.target)?" 次":"")); }); L.push("   · 休息 "+mmss(blockRest(pair,cfg.equip))); });
+  B.forEach(({pair,R,arms},i)=>{ L.push((i+2)+". 重复 "+R+" 次"+(arms?"（手臂）":"")+"："); pair.forEach(id=>{ const x=kInfoP(curKey(id,cfg.equip)); L.push("   · "+x.name+"（"+x.en+"）"+x.target+(/^\d/.test(x.target)?" 次":"")); }); L.push("   · 休息 "+mmss(blockRest(pair,cfg.equip))); });
   if(cfg.equip==="gym"){ const pk=cdPick(wk); L.push((n++)+". 有氧 "+cdLen()+" 分钟："); cdGarminText(pk.id).split("\n").forEach(x=>L.push("   "+x)); }
   else L.push((n++)+". 心肺收尾："+F.garmin);
   L.push(n+". 放松：按时间 3:00（"+nm(COOL)+"）");
   return L.join("\n");
 }
-function renderGarmin(){ $("gPick").innerHTML=["A","B","C"].map(k=>'<button data-g="'+k+'" aria-pressed="'+(k===gWk)+'">'+k+'</button>').join(""); $("gText").textContent=garminText(gWk); }
+function renderGarmin(){ const W=wksFor(cfg.equip); if(!W.includes(gWk)) gWk="A"; $("gPick").innerHTML=W.map(k=>'<button data-g="'+k+'" aria-pressed="'+(k===gWk)+'">'+k+'</button>').join(""); $("gText").textContent=garminText(gWk); }
 $("gPick").addEventListener("click",e=>{ const b=e.target.closest("[data-g]"); if(!b) return; gWk=b.dataset.g; renderGarmin(); });
 $("gCopy").onclick=()=>{ const txt=garminText(gWk), msg=$("gCopyMsg");
   const fb=()=>{ const r=document.createRange(); r.selectNodeContents($("gText")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="已选取，请长按复制"; };
@@ -2008,11 +2055,11 @@ let steps=[], si=0, pl={run:false,end:0,remain:0,lastBeep:-1,amrap:0}, plMode="s
 function buildSteps(wk){
   wk=wk||selWk; const F=FIN[wk], S=[], eq=cfg.equip, B=blocksFor(wk,eq);
   WARM.forEach((w0,i)=>{ const m=curMove(w0); S.push({kind:"timed",phase:"热身 "+(i+1)+"/"+WARM.length,name:m.name,sec:m.sec,anim:m.anim,hold:null,cue:m.cue,en:m.en,half:m.half,mslot:MOVE_ALTS[m.slot]?m.slot:null,speak:m.name.split("（")[0]+"，"+m.sec+"秒"}); });
-  B.forEach(({pair,R,arms},bi)=>{
+  B.forEach(({pair,R,arms,one},bi)=>{
     for(let r=0;r<R;r++){
-      pair.forEach((id,ei)=>{ const k=curKey(id,eq), x=kInfo(k); S.push({kind:"set",k,phase:"超级组 "+(bi+1)+(arms?"（手臂）":"")+" · 第 "+(r+1)+"/"+R+" 轮 · "+(ei?"B":"A")+(bi+1),name:x.name,target:x.target,anim:x.anim,hold:x.hold,cue:x.cue,en:x.en,id,key:id+"_"+r,speak:x.name+"，"+tgtLabel(x.target).replace("–","到")}); });
+      pair.forEach((id,ei)=>{ const k=curKey(id,eq), x=kInfoP(k); S.push({kind:"set",k,phase:one?"动作 "+(bi+1)+" · 第 "+(r+1)+"/"+R+" 组":(arms&&eq==="gym"?"手臂超级组":"超级组 "+(bi+1)+(arms?"（手臂）":""))+" · 第 "+(r+1)+"/"+R+" 轮 · "+(ei?"B":"A")+(arms&&eq==="gym"?"":bi+1),name:x.name,target:x.target,anim:x.anim,hold:x.hold,cue:x.cue,en:x.en,id,key:id+"_"+r,speak:x.name+"，"+tgtLabel(x.target).replace("–","到")}); });
       const lastOfBlock=r===R-1, lastBlock=bi===B.length-1;
-      const nextLabel=!lastOfBlock?"第 "+(r+2)+" 轮":(!lastBlock?"超级组 "+(bi+2)+(B[bi+1].arms?"（手臂）":""):(eq==="gym"?"有氧 "+cdLen()+" 分钟":"心肺收尾"));
+      const nb=B[bi+1], nextLabel=!lastOfBlock?"第 "+(r+2)+(one?" 组":" 轮"):(!lastBlock?(nb.one?"下一个动作："+kInfo(curKey(nb.pair[0],eq)).name:nb.arms&&eq==="gym"?"手臂超级组":"超级组 "+(bi+2)+(nb.arms?"（手臂）":"")):(eq==="gym"?"有氧 "+cdLen()+" 分钟":"心肺收尾"));
       const rs=blockRest(pair,eq); S.push({kind:"rest",phase:"休息",name:"休息，准备"+nextLabel,sec:rs,speak:"休息"+rs+"秒"});
     }
   });
@@ -2072,9 +2119,9 @@ function showStep(autostart){
   if(s.kind==="set"){
     const v=val(s.key), kg=kgK(s.k), sg=suggest(s.k), kgv=v.kg!=null?v.kg:(sg.kg!=null?kgStr(sg.kg):"");
     if(v.kg==null&&kgv!=="") v.kg=kgv;
-    const st=stepK(s.k), swd=s.k!==idKey(s.id,cfg.equip);
+    const st=stepK(s.k), swd=s.k!==defK(s.id,cfg.equip), canSw=swd||altList(s.id,cfg.equip).length>0;
     m+='<div class="row between"><span class="pl-target">'+esc(tgtLabel(s.target))+'</span>'+(v.done?'<span class="pill" style="background:var(--ok);color:#fff">已完成 ✓</span>':'')+'</div>';
-    m+='<div class="swap-row">'+(swd?'<span class="pill swp">已换</span><span class="small muted">原动作：'+esc(kInfo(idKey(s.id,cfg.equip)).name)+'</span>':'')+'<button class="btn ghost small" data-plswap="'+s.id+'" aria-expanded="false">换动作</button></div><div class="alts" id="plAlts" hidden></div>';
+    if(canSw) m+='<div class="swap-row">'+(swd?'<span class="pill swp">已换</span><span class="small muted">原动作：'+esc(kInfo(defK(s.id,cfg.equip)).name)+'</span>':'')+'<button class="btn ghost small" data-plswap="'+s.id+'" aria-expanded="false">换动作</button></div><div class="alts" id="plAlts" hidden></div>';
     m+=postCueHTML(s.anim)+sugHTML(sg)+'<div class="small muted">'+esc(lastText(s.k))+'</div>';
     m+='<div class="pl-inputs">'+(kg?'<label>重量 kg<div class="stepper"><button data-stp="kg" data-d="-'+st+'" aria-label="减 '+st+' kg">−</button><input class="inp" id="plKg" inputmode="decimal" value="'+esc(kgv)+'" placeholder="kg"><button data-stp="kg" data-d="'+st+'" aria-label="加 '+st+' kg">＋</button></div></label>':'')+
        '<label'+(kg?'':' style="grid-column:1 / -1"')+'>实际次数<div class="stepper"><button data-stp="reps" data-d="-1" aria-label="减次数">−</button><input class="inp" id="plReps" inputmode="numeric" value="'+esc(v.reps!=null&&v.reps!==""?v.reps:(sg.reps||topReps(s.target)))+'" placeholder="次"><button data-stp="reps" data-d="1" aria-label="加次数">＋</button></div></label></div>';
@@ -2257,7 +2304,7 @@ $("tab-swim").addEventListener("click",e=>{
 // ---------- 力量课后有氧（2026-11-22 取代旧版分周有氧计划；2026-11-23 改 20 分钟；2026-11-24 起设置「有氧时长」15／20 分钟可选、默认 15） ----------
 // 查证正本：.claude/notes/fitness-cardio-research.md。每句事实要对得上那里的引句，否则标「App 的安排／推论／保守判断／做法」。
 // 健身房版：力量课的「心肺收尾」换成 15／20 分钟有氧（cfg.cdMin）（同一节课、力量做完之后、全屏跟练里自动接上）；哑铃／徒手版照旧做心肺收尾。
-// 配对（App 的安排）：A→方案3、B→方案1、C→方案2；第一次记下有氧那天起 2 周内三天都做方案3（cdPick）。
+// 配对（App 的安排）：A→方案3、B→方案1、C→方案2（健身房版 2026-12-08 起一周 2 天只有 A/B，C 不会出现）；第一次记下有氧那天起 2 周内都做方案3（cdPick）。
 // 自查（cfg.screen）有任何一项答「有」→ 只排方案3＋看医生提示（App 的保守判断）。
 // 记录 fit.cardio：新记录 {kind:p1|p2|p3, min:15 或 20（按当时的设定）, vig, mod, hr, machine, day}；旧计划的记录（easy／i44／i3030）照样读得出来、进备份。
 const CD_SRC={
@@ -2384,8 +2431,8 @@ function cdPick(wk,now,noSwap){
 function cdNoteHTML(pk){
   if(pk.why==="screen") return '<div class="warn" id="cdNote">自查里「'+esc(pk.yes.join("、"))+'」答了「有」：有氧只排方案3 坡度快走，建议先给医生看过、医生说可以再上间歇（App 的保守判断）。'+
     (cfg.screen.sym==="yes"?'<br><b>运动时胸痛、胸闷或头晕：先停下来，看医生</b>（'+cA("ideafit")+'：有症状者 “Stop exercise and seek medical clearance.”）。':'')+'</div>';
-  if(pk.why==="intro") return '<p class="small" id="cdNote"><b>前 2 周三天都做方案3</b>'+(pk.until?'（到 '+fmtDate(pk.until-DAY)+' 为止）':'（从第一次记下有氧那天算起）')+'，之后自动换成 A 日方案3、B 日方案1、C 日方案2。这是 App 的安排：先用中等强度确认没有不舒服，再加强度（'+cA("who")+'：规律做中等强度的人可以「逐步」增加到剧烈）。</p>';
-  if(pk.fresh) return '<p class="small cd-ok" id="cdNote"><b>已满 2 周，换成配对：</b>A 日方案3 坡度快走、B 日方案1 单车间歇、C 日方案2 椭圆机 2×4（App 的安排）。</p>';
+  if(pk.why==="intro") return '<p class="small" id="cdNote"><b>前 2 周每次都做方案3</b>'+(pk.until?'（到 '+fmtDate(pk.until-DAY)+' 为止）':'（从第一次记下有氧那天算起）')+'，之后自动换成 A 日（周二）方案3、B 日（周四）方案1。这是 App 的安排：先用中等强度确认没有不舒服，再加强度（'+cA("who")+'：规律做中等强度的人可以「逐步」增加到剧烈）。</p>';
+  if(pk.fresh) return '<p class="small cd-ok" id="cdNote"><b>已满 2 周，换成配对：</b>A 日（周二）方案3 坡度快走、B 日（周四）方案1 单车间歇（App 的安排）。方案2 椭圆机原本配 C 日，健身房版改成一周 2 天后不再固定排。</p>';
   return "";
 }
 // 剧烈／中等分钟（App 的推论：方案1 用力 7 分钟、方案2 快段 8 分钟算剧烈，其余算中等；记录里存了 vig／mod 的照存的算，所以 15 分钟时代的旧记录不变；旧计划按当时的练法估）
@@ -2443,7 +2490,7 @@ const CD_WHY0='<ul class="list small">'+
   '<li><b>减脂：很小或没有。</b>上面那篇汇总里，跟不运动比体脂百分比少一点（SMD −0.22，95% 信赖区间 −0.41 到 −0.02：有统计意义，但效果小）、腰围 SMD −0.53（'+cA("yin")+'）；另一篇 47 个研究的汇总，低量间歇跟不运动的全身脂肪量没有差别，作者结论：能提升体能，但不能改善身体组成（'+cA("sultana")+'）。两篇合起来：减脂效果很小或没有。所以这 %LEN% 分钟练的是心肺与血压（App 的推论）；减脂靠饮食（见「饮食」页）。</li>'+
   '<li><b>方案1 的来源：</b>热身与放松用约 50 W，取自 '+cA("gillen")+' 的热身／放松强度（他们放松 3 分钟）；1 分钟用力段的形式取自 '+cA("little")+'（他们做 8–12 次、每次间隔 75 秒恢复）。%P1ARR%是 App 的安排——这个精确组合没有直接试验。</li>'+
   '<li><b>方案2 的来源：</b>4×4 间歇：快 4 分钟（90–95% 最大心率）＋慢 3 分钟主动恢复（约 70%），40 名中等训练男性、每周 3 次、8 周，4×4 组 VO2max 提升 7.2%（'+cA("helgerud")+'）。只做 2 轮（%P2ARR%）是 App 的安排，「2×4」没有直接试验。另一篇汇总：跟耐力训练比，间歇对 VO2max 有可能小幅较好（多 1.2 ml/kg/min）（'+cA("milan")+'）。</li>'+
-  '<li><b>方案3 与配对：</b>热身 2 分钟、坡度从 5% 起每 2 分钟按心率调（高于上限减 1%、低于下限加 0.5%、最高 12%）、最后 %P3COOL% 分钟坡度 0 慢走、A 日配方案3／B 日配方案1／C 日配方案2、前 2 周只做方案3，都是 App 的安排（腿最累的 A 日排最温和的；C 日腿太酸可以改方案3）。坡度太陡心率容易一路升高，宁可从低坡度开始往上加（App 的安排）。%P3INT%</li>'+
+  '<li><b>方案3 与配对：</b>热身 2 分钟、坡度从 5% 起每 2 分钟按心率调（高于上限减 1%、低于下限加 0.5%、最高 12%）、最后 %P3COOL% 分钟坡度 0 慢走、A 日（周二）配方案3／B 日（周四）配方案1、前 2 周只做方案3，都是 App 的安排（腿最累的 A 日排最温和的；B 日腿太酸可以改方案3）。健身房版改成一周 2 天后没有 C 日，原本配 C 日的方案2 不再固定排（App 的安排）。坡度太陡心率容易一路升高，宁可从低坡度开始往上加（App 的安排）。%P3INT%</li>'+
   '<li><b>心率怎么算：</b>最大心率 ≈ 208 − 0.7 × 年龄（'+cA("tanaka")+'），40 岁＝180。Garmin 上有实测最大心率就填实测的。</li>'+
   '<li><b>不看心率时用说话判断：</b>强度低于通气阈值时还能舒服说话，超过就不太能；走路、慢跑、单车、椭圆机都一致，但不一定适合高强度间歇（'+cA("reed")+'）——所以间歇段看心率。一项 15 人（18–35 岁、跑步机）的研究：还能舒服说话时约在 82% 最大心率、RPE 12（'+cA("quinn")+'）；综述：说话开始吃力的阶段对应通气阈值（'+cA("bok")+'）。方案3 的「能讲完整句子、唱不了歌」是 App 依此定的目标。</li>'+
   '<li><b>每周多少分钟：</b>每周 150–300 分钟中等强度，或 75–150 分钟剧烈强度，或两者的等量组合；任何长度都算。中等强度大约是 0–10 分里的 5–6 分，剧烈是 7–8 分（'+cA("who")+'）。</li>'+
@@ -2458,7 +2505,7 @@ const CD_ARR={
 const cdWhy=()=>{ const L=cdLen(), A=CD_ARR[L]; return CD_WHY0.replace("%P3INT%",cdP3Int()).replace("%LEN%",L).replace("%YIN%",CD_YIN[L]).replace("%P1ARR%",A.p1).replace("%P2ARR%",A.p2).replace("%P3COOL%",A.p3); };
 // 使用说明里跟时长有关的两句（更多 → 这套计划怎么安排／减脂）
 // 使用说明里的时间（App 的估算）：训练 A、不开加量开关——每组 45 秒×12 组＋每轮超级组后的休息（跟设置走）＋热身 4／放松 3＋心肺收尾 6 或有氧
-function ssSec(eq){ return PLAN.A.blocks.length*2*3*SET_SEC+PLAN.A.blocks.reduce((a,p)=>a+3*blockRest(p,eq),0); }
+function ssSec(eq){ if(eq==="gym") return GPLAN.A.items.reduce((a,it)=>a+it.n*(SET_SEC+blockRest([it.s],eq)),0); return PLAN.A.blocks.length*2*3*SET_SEC+PLAN.A.blocks.reduce((a,p)=>a+3*blockRest(p,eq),0); }
 function helpRange(sec){ const m=Math.round(sec/60); return m+"–"+(m+2); }
 function renderCdLen(){ const L=cdLen(); $("helpCdMin").textContent=L; $("helpGymMin").textContent=helpRange(240+ssSec("gym")+L*60+180);
   $("helpSsMin").textContent=Math.round(ssSec("db")/60); $("helpDbMin").textContent=helpRange(240+ssSec("db")+360+180);
@@ -2472,7 +2519,7 @@ function renderCardio(){
   const L=cdLen();
   let t='<div class="eyebrow">有氧 · 力量课后 '+L+' 分钟</div><h2>力量课后有氧</h2><p class="small">在训练页选「健身房」，每次力量课做完接 '+L+' 分钟有氧（全屏跟练里自动接上）；哑铃／徒手版照旧是 6 分钟心肺收尾。</p>'+
     '<div class="set-row" id="cdLenRow"><span>有氧时长<br><span class="small muted">默认 15 分钟；「更多 → 设置」也能改</span></span><div class="seg" role="group" aria-label="有氧时长" id="cdLenSeg">'+cdMinSegHTML()+'</div></div>';
-  t+=["A","B","C"].map(d=>{ const p=cdPick(d,null,true), P=CD_PLANS[p.id]; return '<div class="cd-sess" data-cdday="'+d+'"><span><b>'+d+' 日 · '+esc(P.name)+'</b><br><span class="small muted">'+esc(P.sum)+'</span></span></div>'; }).join("");
+  t+=["A","B"].map(d=>{ const p=cdPick(d,null,true), P=CD_PLANS[p.id]; return '<div class="cd-sess" data-cdday="'+d+'"><span><b>'+d+' 日（'+GPLAN[d].day+'）· '+esc(P.name)+'</b><br><span class="small muted">'+esc(P.sum)+'</span></span></div>'; }).join("");
   t+=cdNoteHTML(pk);
   t+='<details class="fold"><summary>三个方案的心率与机器设定</summary>'+["p1","p2","p3"].map(id=>{ const P=CD_PLANS[id]; return '<p><b>'+esc(P.name)+'</b>　<span class="small muted">'+esc(P.machine)+' · 约 '+P.kcal+' kcal（App 的推论）</span></p>'+cdRowsHTML(P); }).join("")+'</details>';
   $("cdTop").innerHTML=t;
@@ -3649,7 +3696,7 @@ const WATCH_FIB=[["yiren","薏仁"],["ricebrown","糙米"],["sweetpotato","地�
 // 默认菜单（App 的安排）：早餐沿用二四六四神粥、一三五日蒸地瓜；午晚餐蛋白质来源轮替三文鱼／鸡／牛／蛋，配糙米或地瓜与蔬菜；训练日主食多 50 g
 const P_LUNCH=["chk","beef","sal","chk","beef","sal","chk"], P_DIN=["sal","chk","egg","beef","chk","egg","beef"], P_VEG=["choysum","bokchoy","spinach","choysum","bokchoy","spinach","choysum"];
 const P_PROT={chk:[{f:"chkbreast",g:150}],beef:[{f:"beefflank",g:150}],sal:[{f:"salmon",g:150}],egg:[{f:"egg",g:100,lab:"2 颗大号"},{f:"chkbreast",g:100}]};
-const TRAIN_DEF=[false,true,false,false,true,false,false]; // 一周 2 次力量：默认星期二、五（App 的安排，可改）
+const TRAIN_DEF=[false,true,false,true,false,false,false]; // 一周 2 次力量：默认星期二、四（2026-12-08 跟健身房版课表周二 A、周四 B 对齐；只是没设过时的默认，本机已存的菜单不动）
 function planDayDefault(w,size,train){
   const jd=(w+1)%7, porr=[2,4,6].includes(jd), cp=x=>JSON.parse(JSON.stringify(x));
   const b=porr?[{r:size==="l"?"sishenL":"sishen",q:1},{f:"egg",g:100,lab:"2 颗大号"},{f:"olive",g:9,lab:"10 ml"},{f:"walnut",g:16,lab:"4 颗"}]:[{f:"sweetpotato",g:150},{f:"egg",g:100,lab:"2 颗大号"},{f:"walnut",g:16,lab:"4 颗"}];
@@ -3990,7 +4037,7 @@ function animCombos(){
 }
 // 侧面版动图（render 脚本连同 animCombos 一起渲染；自检核对每张都在）
 function sideCombos(){ return animCombos().filter(c=>SIDE_VIEW.has(c.file)).map(c=>Object.assign({},c,{file:c.file+"-side",base:c.file,side:true})); }
-window.__fit={vol:{blocksFor,rounds,armRounds,estMin,estSec,buildSteps:wk=>buildSteps(wk)},rest:{restDef,restOf,blockRest,REST_OPTS},smith:{plateCalc,plateText,SMITH_K},weekAvgInfo,suggest,cycleInfo,retInfo,gapsOf,e1rm,photos:{PH_EN,PH_ANIM},animCombos,sideCombos,SIDE_VIEW:[...SIDE_VIEW],alts:{ALTS,ALTX,altList,curKey,kInfo,validKey},moves:{MOVEX,MOVE_ALTS,WARM,COOL,curMove},player:()=>({steps,si}),animFile,diet:{qigong,plateauInfo,mealPlan,bmi,get:()=>diet},wk:{planDefault,planDayDefault,planDayVals,mealVals,wkTargets,wkAgg,wkAdvice,logPlanDay,bmrMSJ,inWin,winIssues,dayKind,FOOD_FIB,PAL,FAT_FLOOR,get:()=>diet.wp,dq:()=>diet.dq,setWv},food:{FOODS,RECIPES,COMBOS_BUILTIN,FOOD_UNVER,recipeVals,comboTotals,comboFor,comboTpl,calcItem,dayTot,foodSearch,offLookup,ai:{compressPhoto,FOOD_PHOTO_URL,AI_TOKEN_KEY,state:()=>fd.ai}},posture:{get:()=>post,postSteps,postSides,hasRed,postDue,photoAll,PMOVE,redLevel,HABITS},cardio:{CD_PLANS,CD_BY,cdLen,cdSync,cdWhy,cdPick,cdSteps,cdWeekMins,cdMins,hrMax,said:()=>sayLog.slice()}}; // 给自检脚本用
+window.__fit={gym:{GPLAN,GSLOT,GV,defK,kInfoP,needSets,gRounds,ssSec,wksFor,nextWk},vol:{blocksFor,rounds,armRounds,estMin,estSec,buildSteps:wk=>buildSteps(wk)},rest:{restDef,restOf,blockRest,REST_OPTS},smith:{plateCalc,plateText,SMITH_K},weekAvgInfo,suggest,cycleInfo,retInfo,gapsOf,e1rm,photos:{PH_EN,PH_ANIM},animCombos,sideCombos,SIDE_VIEW:[...SIDE_VIEW],alts:{ALTS,ALTX,altList,curKey,kInfo,validKey},moves:{MOVEX,MOVE_ALTS,WARM,COOL,curMove},player:()=>({steps,si}),animFile,diet:{qigong,plateauInfo,mealPlan,bmi,get:()=>diet},wk:{planDefault,planDayDefault,planDayVals,mealVals,wkTargets,wkAgg,wkAdvice,logPlanDay,bmrMSJ,inWin,winIssues,dayKind,FOOD_FIB,PAL,FAT_FLOOR,get:()=>diet.wp,dq:()=>diet.dq,setWv},food:{FOODS,RECIPES,COMBOS_BUILTIN,FOOD_UNVER,recipeVals,comboTotals,comboFor,comboTpl,calcItem,dayTot,foodSearch,offLookup,ai:{compressPhoto,FOOD_PHOTO_URL,AI_TOKEN_KEY,state:()=>fd.ai}},posture:{get:()=>post,postSteps,postSides,hasRed,postDue,photoAll,PMOVE,redLevel,HABITS},cardio:{CD_PLANS,CD_BY,cdLen,cdSync,cdWhy,cdPick,cdSteps,cdWeekMins,cdMins,hrMax,said:()=>sayLog.slice()}}; // 给自检脚本用
 })();
 </script>
 <script type="module" src="anim3d.js"></script>

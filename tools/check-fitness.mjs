@@ -35,7 +35,7 @@
  *      平台期提示（3 周没降才出、2 周不出）、燃脂收尾改名心肺收尾、备份来回、文案守门。
  *  20. 力量课后 20 分钟有氧（取代 12 周有氧计划；2026-11-23 由 15 分钟改 20 分钟）：健身房版结尾是有氧、哑铃／徒手照旧心肺收尾；前 2 周全方案3、之后 A3/B1/C2；
  *      40 岁心率手算；各段合计 20:00、kcal 与剧烈／中等分钟对得上手算；语音加速／放慢；放大；记一笔；中等／剧烈分钟（含旧记录）；旧记录照样显示＋备份来回；
- *      自查答「有」只给方案3；C 日换方案3；问年龄；洗髓功 45 分钟数字；文案守门。
+ *      自查答「有」只给方案3；B 日换方案3（健身房版 2026-12-08 起只有 A/B）；问年龄；洗髓功 45 分钟数字；文案守门。
  *  21. 两个加量开关（默认关）：「每个动作做 4 组」正常周 4／减量周 2、「加练手臂」三种器材（徒手不加）、跟练／Garmin／全部约几分钟（手算）、
  *      手臂加重建议与新纪录、每周训练量、旧 3 组记录相容、备份来回、文案守门。
  *  22. 有氧时长 15／20 分钟（默认 15）：旧 cfg 没设过＝15、设置与有氧页都能切、重载还在；15 分钟版三方案 900 秒、kcal 110／128／94 手算、
@@ -43,7 +43,7 @@
  *  23. 史密斯机算片（50→20＋5、52.5→20＋5＋1.25、凑不出给较轻／较重、杠 15 先减掉）、每个动作各自的休息（默认多关节 90／小动作 60、
  *      超级组取较长者、逐个改、恢复默认、旧 cfg.rest 迁移、总时间手算、跟练／Garmin／卡片倒数、备份来回）、体重卡（每周平均与变化手算、
  *      不足两周只给提示、目标线、备份来回、NHS 原文链接）。
- *  24. 页首总时长：没有记录时页首写「每次约 N 分钟」＝estMin（哑铃 31、健身房 40、有氧 20＝45、手臂＝45，手算），原始码与画面不准再有「每次约 30 分钟」等写死的总时长。
+ *  24. 页首总时长：没有记录时页首写「每次约 N 分钟」＝estMin（哑铃 31、健身房 42、有氧 20＝47、手臂＝47，手算；健身房写「每周 2 次（周二 A、周四 B）」），原始码与画面不准再有「每次约 30 分钟」等写死的总时长。
  *  25. 食物库＋称重记录：四神粥／两个早餐组合合计手算（脚本独立重算）、星期几推荐、每个内建食物有来源与编号、中英搜寻、改克数／删除、
  *      照片估算一笔、最近吃过、自建食物与我的组合、包装条码（Open Food Facts 拦截：找到／查不到／没网）、旧 log{p,kcal,win} 相容、备份来回（本机没有才补）。
  *  26. 拍照估算（AI，butler-bot /food-photo 用 page.route 拦）：自动读记账 App 的钥匙、读不到才贴一次；照片压成长边 1024 JPEG；改克数按比例改热量／蛋白；
@@ -51,6 +51,9 @@
  *  27. 每周饮食与体重：四神粥小碗／大碗热量与宏量（脚本独立手算）、星期三默认菜单合计手算、训练日／休息日目标（Mifflin×活动系数−400，手算）与切换、
  *      目标太低（少 >500）与脂肪低于 20% 的警告、改克数／删／加／搬整餐／复制一天、16/8 窗口外的时间会警告、「今天照计划记入」写进当天记录且不重复（外食有数字才记）、
  *      每日快速记录（体重腹围写进原本的 fit.body、精神／消化／夜尿／睡眠）、四条调整提示各造资料出现与不出现、周复盘趋势图、备份来回（本机没有才补）、旧资料相容、文案与出处守门。
+ *  28. 健身房版课表（2026-12-08，一周 2 天：周二 A、周四 B）：逐项＝用户给的（动作／组数／次数／休息）、卡片／跟练／Garmin／设置／有氧页都照这份；
+ *      同名动作沿用旧身份与历史（含旧课表没存 k 的组）、新动作第一次做提示；总时间手算 A 2520／B 2445；4 组开关＝每个动作多 1 组、减量周少 1 组；
+ *      本机改过的休息不覆盖；旧课表草稿作废；每个动作有动图／规格／分条要领；哑铃版不动；饮食训练日默认周二、周四。
  *  12. 回归模式（停练 ≥7 天）：没停练时周期与旧公式逐日一致；停 10 天九成、25 天八成（手算取整）、
  *      回归不加重；练满 2 次后照停练前的重量往上加；停练整周不算进周期、回归那周不排减量；
  *      停练原因存得住、记录页有分隔行；关掉开关不打折；备份带开关与原因。
@@ -582,8 +585,8 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   await page.click('#eqSeg [data-eq="gym"]'); await page.click('#picker [data-wk="A"]');
   const g = page.locator('#workout .ex[data-slot="gsquat"]');
   await g.locator('[data-swap]').click();
-  const first = await g.locator('.alts [data-alt]').nth(1).getAttribute('data-alt');
-  check(first === 'x:smithsquat', `健身房没有腿举机：替代清单第一个就是史密斯深蹲（实得 ${first}）`);
+  const first = await g.locator('.alts [data-alt]').nth(0).getAttribute('data-alt');
+  check(first === 'x:smithsquat', `健身房版课表 A1 就是史密斯深蹲（换动作清单的「原动作」）（实得 ${first}）`);
   await g.locator('.alts [data-alt="x:smithsquat"]').click();
   check(/史密斯深蹲/.test(await g.locator('h3').textContent()) && await g.locator('.vw [data-view]').count() === 2, '换成史密斯深蹲 → 卡片有自己的动图与「正面／侧面」切换');
   await g.locator('.vw [data-view="side"]').click();
@@ -609,7 +612,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
 // 守：健身房版力量课结尾是 20 分钟有氧（没有心肺收尾）、哑铃／徒手版照旧心肺收尾；第一次有氧后 2 周内三天都方案3、
 // 之后 A→方案3、B→方案1、C→方案2（固定假日期）；40 岁心率（手算：180×85%＝153、95%＝171、70%＝126、80%＝144、90%＝162）；
 // 每个方案各段加起来 20:00（1200 秒）、kcal 与剧烈／中等分钟＝手算；语音「加速」「放慢」；放大画面；记一笔（平均心率＋机器）；中等／剧烈分钟分开、旧记录也算；
-// 12 周计划的画面不见了但旧记录还在、备份来回不丢；自查答「有」→ 只给方案3＋看医生；C 日可换方案3；洗髓功 45 分钟数字；文案守门。
+// 12 周计划的画面不见了但旧记录还在、备份来回不丢；自查答「有」→ 只给方案3＋看医生；B 日可换方案3；洗髓功 45 分钟数字；文案守门。
 {
   const T = NOW.getTime();
   const PROF = { profile: { sex: 'M', age: 40, kg: 72, cm: 168 }, mode: 'deficit', tre: { on: false, start: '12:00', end: '20:00', meals: 3 }, qg: { on: true, min: 45, minSet: 1 }, log: {}, setTs: T - 5 * DAY };
@@ -638,7 +641,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   await guard('有氧 (a) 健身房版结尾是有氧', async () => {
   {
     const { ctx, page, errors } = await setup([]);
-    for (const wk of ['A', 'B', 'C']) {
+    for (const wk of ['A', 'B']) { // 健身房版 2026-12-08 起一周 2 天（周二 A、周四 B）
       await page.click(`#picker [data-wk="${wk}"]`);
       const heads = await page.locator('#workout h2').allTextContents();
       check(heads.includes('力量课后有氧') && !heads.includes('心肺收尾'), `健身房 ${wk}：训练卡片有「力量课后有氧」、没有「心肺收尾」（${heads.join('／')}）`);
@@ -665,7 +668,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   });
   // (c) 前 2 周规则：没记过 → 全方案3；第一次在 13 天前 → 仍全方案3；14 天前 → A3 B1 C2 并出现「已满 2 周」；30 天前 → 配对、不再提示
   await guard('有氧 (c) 前 2 周规则', async () => {
-  for (const [cd, want, note, label] of [[null, 'p3p3p3', /前 2 周三天都做方案3/, '还没记过有氧'], [13, 'p3p3p3', /到 9月30日/, '第一次有氧在 13 天前'], [14, 'p3p1p2', /已满 2 周/, '第一次有氧在 14 天前'], [30, 'p3p1p2', null, '第一次有氧在 30 天前']]) {
+  for (const [cd, want, note, label] of [[null, 'p3p3p3', /前 2 周每次都做方案3/, '还没记过有氧'], [13, 'p3p3p3', /到 9月30日/, '第一次有氧在 13 天前'], [14, 'p3p1p2', /已满 2 周/, '第一次有氧在 14 天前'], [30, 'p3p1p2', null, '第一次有氧在 30 天前']]) {
     const { ctx, page } = await setup(cd == null ? [] : [first(cd)]);
     const got = await picks(page);
     await page.click('#picker [data-wk="B"]');
@@ -701,12 +704,15 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
     // 每周练 2 次（A→B→C 轮着做，任两天相邻）：B+C＝方案1＋方案2 → 中等 13＋12＝25、剧烈 7＋8＝15 → 折合 25＋30＝55
     const wk2 = await page.evaluate(() => { const F = window.__fit.cardio; const a = F.cdMins({ kind: 'p1' }), b = F.cdMins({ kind: 'p2' }), c = F.cdMins({ kind: 'p3' }); return { bc: a.mod + b.mod + 2 * (a.vig + b.vig), ab: c.mod + a.mod + 2 * a.vig, ca: b.mod + c.mod + 2 * b.vig, abc: a.mod + b.mod + c.mod + 2 * (a.vig + b.vig) }; });
     check(wk2.bc === 55 && wk2.ab === 47 && wk2.ca === 48 && wk2.abc === 75, `每周中等当量：2 次 B+C＝55、A+B＝47、C+A＝48，3 次＝75（${JSON.stringify(wk2)}）`);
-    for (const [wk, re] of [['A', /约 125 kcal/], ['B', /约 149 kcal/], ['C', /约 158 kcal/]]) {
+    // 健身房版 2026-12-08 起只有 A/B：方案2（原 C 日）改看有氧页的「三个方案的心率与机器设定」
+    for (const [wk, re] of [['A', /约 125 kcal/], ['B', /约 149 kcal/], ['C', /方案2[^]*?约 158 kcal/]]) {
+      if (wk === 'C') { await page.click('nav.tabs [data-tab="cardio"]'); check(re.test(await page.textContent('#cdTop')), `方案2（有氧页）：写 ${re.source}`); await page.click('nav.tabs [data-tab="train"]'); continue; }
       await page.click(`#picker [data-wk="${wk}"]`);
       check(re.test(await page.textContent('#cdBlock')) && /20 分钟/.test(await page.textContent('#cdBlock .block-head')), `${wk} 日卡片：标题 20 分钟、写 ${re.source}`);
     }
     check((await page.evaluate(() => window.__fit.cardio.hrMax().v)) === 180, '40 岁 → 最大心率 208 − 0.7×40 ＝ 180');
-    for (const [wk, re, label] of [['A', /126–144/, '方案3 坡度快走 70–80% ＝ 126–144'], ['B', /153–171[\s\S]*≤126/, '方案1 用力 85–95% ＝ 153–171、轻踩 ≤126'], ['C', /约 126[\s\S]*162–171/, '方案2 热身／慢段约 126、快段 90–95% ＝ 162–171']]) {
+    for (const [wk, re, label] of [['A', /126–144/, '方案3 坡度快走 70–80% ＝ 126–144'], ['B', /153–171[\s\S]*≤126/, '方案1 用力 85–95% ＝ 153–171、轻踩 ≤126'], ['C', /方案2[^]*?约 126[\s\S]*162–171/, '方案2 热身／慢段约 126、快段 90–95% ＝ 162–171']]) {
+      if (wk === 'C') { await page.click('nav.tabs [data-tab="cardio"]'); check(re.test(await page.textContent('#cdTop')), `40 岁心率：有氧页 ${label}`); await page.click('nav.tabs [data-tab="train"]'); continue; }
       await page.click(`#picker [data-wk="${wk}"]`);
       check(re.test(await page.textContent('#cdBlock')), `40 岁心率：${wk} 日 ${label}`);
     }
@@ -806,20 +812,20 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
     await b2.ctx.close(); await ctx.close();
   }
   });
-  // (l) C 日腿太酸：换成方案3（只这次）、跟练跟着换、恢复
-  await guard('有氧 (l) C 日换方案3', async () => {
+  // (l) 腿太酸：非方案3 的日子换成方案3（只这次）、跟练跟着换、恢复。健身房版 2026-12-08 起一周 2 天只有 A/B，改用 B 日（方案1）验
+  await guard('有氧 (l) B 日换方案3', async () => {
   {
     const { ctx, page } = await setup([first(20)]);
-    await page.click('#picker [data-wk="C"]');
-    check((await page.textContent('#cdPlanName')).includes('方案2'), 'C 日：方案2 椭圆机 2×4');
+    await page.click('#picker [data-wk="B"]');
+    check((await page.textContent('#cdPlanName')).includes('方案1'), 'B 日：方案1 单车间歇');
     await page.click('[data-cdalt="p3"]');
-    const st = await page.evaluate(() => window.__fit.cardio.cdPick('C').id);
-    check(st === 'p3' && (await page.textContent('#cdPlanName')).includes('方案3') && /原本是 方案2/.test(await page.textContent('#cdSwapNote')), 'C 日按「换成方案3」→ 卡片变方案3、注明原本是方案2');
+    const st = await page.evaluate(() => window.__fit.cardio.cdPick('B').id);
+    check(st === 'p3' && (await page.textContent('#cdPlanName')).includes('方案3') && /原本是 方案1/.test(await page.textContent('#cdSwapNote')), 'B 日按「换成方案3」→ 卡片变方案3、注明原本是方案1');
     const ph = await page.evaluate(() => { document.getElementById('startPlayer').click(); return window.__fit.player().steps.filter(s => s.cdv).map(s => s.name).join('、'); });
-    check(/坡度走/.test(ph) && !/快段/.test(ph), `C 日换成方案3 后跟练也是坡度快走（${ph}）`);
+    check(/坡度走/.test(ph) && !/用力|快段/.test(ph), `B 日换成方案3 后跟练也是坡度快走（${ph}）`);
     await page.click('#plClose');
     await page.click('[data-cdalt=""]');
-    check((await page.textContent('#cdPlanName')).includes('方案2'), 'C 日按「恢复」→ 回到方案2');
+    check((await page.textContent('#cdPlanName')).includes('方案1'), 'B 日按「恢复」→ 回到方案1');
     await ctx.close();
   }
   });
@@ -884,7 +890,8 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
     const g190 = await page.evaluate(() => { document.querySelector('[data-cdg="p3"]').click(); return document.getElementById('cdgText').textContent; });
     check(/133–152/.test(g190) && !/126–144/.test(g190), 'Garmin 方案3（190）：心率 133–152');
     await page.click('nav.tabs [data-tab="train"]');
-    for (const [wk, re, label] of [['A', /133–152/, '方案3 133–152'], ['B', /162–181[\s\S]*≤133/, '方案1 162–181、轻踩 ≤133'], ['C', /约 133[\s\S]*171–181/, '方案2 约 133、快段 171–181']]) {
+    for (const [wk, re, label] of [['A', /133–152/, '方案3 133–152'], ['B', /162–181[\s\S]*≤133/, '方案1 162–181、轻踩 ≤133'], ['C', /方案2[^]*?约 133[\s\S]*171–181/, '方案2 约 133、快段 171–181']]) {
+      if (wk === 'C') { await page.click('nav.tabs [data-tab="cardio"]'); check(re.test(await page.textContent('#cdTop')), `最大心率 190：有氧页 ${label}`); await page.click('nav.tabs [data-tab="train"]'); continue; }
       await page.click(`#picker [data-wk="${wk}"]`);
       check(re.test(await page.textContent('#cdBlock')), `最大心率 190：${wk} 日卡片 ${label}`);
     }
@@ -934,7 +941,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
 {
   const HIST_ALT = [
     sess('s_a1', 9, 'A', sets('gsquat', 12, 12, 2)), // 哑铃版：高脚杯深蹲 12kg×12×3 → 下次 14
-    sess('s_a2', 5, 'A', sets('gsquat', 80, 12, 2), { equip: 'gym' }), // 健身房版：腿举 80kg×12×3 → 下次 82.5
+    sess('s_a2', 5, 'A', sets('gsquat', 80, 12, 2), { equip: 'gym' }), // 旧健身房课表：腿举 80kg×12×3（2026-12-08 起健身房 A1 是史密斯深蹲，这笔不能拿来建议它）
   ];
   const { ctx, page, errors } = await openWith(HIST_ALT);
   // 静态：每个槽位在三种器材版都至少 3 个替代，每个替代都有动图与规格
@@ -953,7 +960,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   await page.click('#eqSeg [data-eq="gym"]');
   await page.click('#picker [data-wk="A"]');
   const card = () => page.locator('#workout .ex[data-slot="gsquat"]');
-  check(/腿举机/.test(await card().locator('h3').textContent()) && /82\.5 kg/.test(await card().locator('.sug').textContent()), '健身房版原动作是腿举机，建议 82.5 kg（80＋2.5）');
+  check(/史密斯深蹲/.test(await card().locator('h3').textContent()) && !/82|80/.test(await card().locator('.sug').textContent()) && /第一次做/.test(await card().locator('.sug').textContent()), '健身房版课表 A1 是史密斯深蹲（第一次做），旧课表腿举的 80 kg 不会拿来建议它');
   await card().locator('[data-swap]').click();
   const opts = card().locator('.alts [data-alt]');
   const n = await opts.count(), imgs = await card().locator('.alts .alt img').count();
@@ -961,7 +968,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   check(n >= 4 && imgs === n && /高脚杯深蹲/.test(optTxt) && /哑铃/.test(optTxt) && /原动作/.test(optTxt), `「换动作」列出原动作＋≥3 个替代，每个都有小动图、名称、器材标签（${n} 项）`);
   await card().locator('.alts [data-alt="db:gsquat"]').click();
   const swTxt = await card().textContent();
-  check(/高脚杯深蹲/.test(await card().locator('h3').textContent()) && /已换/.test(swTxt) && /原动作：腿举机/.test(swTxt), '选了高脚杯深蹲 → 卡片换成它，并标「已换」与原动作名');
+  check(/高脚杯深蹲/.test(await card().locator('h3').textContent()) && /已换/.test(swTxt) && /原动作：史密斯深蹲/.test(swTxt), '选了高脚杯深蹲 → 卡片换成它，并标「已换」与原动作名');
   const sugSw = await card().locator('.sug').textContent();
   check(/14 kg/.test(sugSw) && !/82|80/.test(sugSw), `换成高脚杯深蹲后的建议用它自己的历史（14 kg），不拿腿举的 80 kg（实得：${sugSw}）`);
   check((await page.locator('#workout .ex[data-slot="gsquat"] .ph.anim img').getAttribute('src')) === 'anim/squatG-one.webp', '换了之后卡片动图也换成高脚杯深蹲');
@@ -969,12 +976,12 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   await page.reload(); await page.waitForSelector('#workout .ex');
   await page.click('#picker [data-wk="A"]');
   check(/高脚杯深蹲/.test(await card().locator('h3').textContent()), '重载 App 后仍是换过的动作（每个槽位、每种器材版记住）');
-  check((await page.evaluate(() => JSON.parse(localStorage.getItem('fit.cfg')).alts))['gym:gsquat'] === 'db:gsquat', '选择存在设定 cfg.alts（"gym:gsquat" → "db:gsquat"）');
+  check((await page.evaluate(() => JSON.parse(localStorage.getItem('fit.cfg')).alts))['g2:gsquat'] === 'db:gsquat', '选择存在设定 cfg.alts（健身房版课表记在 "g2:gsquat" → "db:gsquat"）');
   await page.click('#eqSeg [data-eq="db"]');
   check(!/已换/.test(await card().textContent()), '哑铃版不受健身房版的选择影响');
   await page.click('#eqSeg [data-eq="gym"]');
   // Garmin 文字
-  check(/高脚杯深蹲（Goblet Squat）/.test(await page.textContent('#gText')) && !/腿举机/.test(await page.textContent('#gText')), 'Garmin 步骤文字用换过的动作');
+  check(/高脚杯深蹲（Goblet Squat）/.test(await page.textContent('#gText')) && !/史密斯深蹲/.test(await page.textContent('#gText')), 'Garmin 步骤文字用换过的动作');
   // 全屏跟练：名称、动图、建议都用换过的；跟练里也能换
   await page.click('#startPlayer');
   for (let i = 0; i < 8; i++) await page.click('#plNextBtn');
@@ -992,12 +999,12 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   const x0 = last.sets.find(x => x.ex === 'gsquat');
   check(last.equip === 'gym' && x0 && x0.k === 'db:gsquat' && x0.kg === 14 && x0.reps === 12, `换动作后记录的组存成替代动作的身份（ex=gsquat、k=db:gsquat、14kg×12）（实得：${JSON.stringify(x0)}）`);
   check(/新纪录：高脚杯深蹲/.test(await page.textContent('#storeNote')), '新纪录只跟同一个动作比：高脚杯 14kg×12 胜过上次 12kg×12（不拿腿举 80kg 比）');
-  // 恢复原动作：腿举的建议仍是 82.5（没被 14 kg 污染）
+  // 恢复原动作：史密斯深蹲仍是「第一次做」（没被高脚杯 14 kg 污染）
   await page.click('#picker [data-wk="A"]');
   await card().locator('[data-swap]').click();
   await card().locator('[data-restore]').click();
-  check(/腿举机/.test(await card().locator('h3').textContent()) && !/已换/.test(await card().textContent()) && /82\.5 kg/.test(await card().locator('.sug').textContent()), '「恢复原动作」→ 回到腿举机，建议仍是 82.5 kg（换动作的记录没混进来）');
-  check(!('gym:gsquat' in (await page.evaluate(() => JSON.parse(localStorage.getItem('fit.cfg')).alts))), '恢复后设定里那一笔删掉');
+  check(/史密斯深蹲/.test(await card().locator('h3').textContent()) && !/已换/.test(await card().textContent()) && /第一次做/.test(await card().locator('.sug').textContent()), '「恢复原动作」→ 回到史密斯深蹲，建议仍是「第一次做」（换动作的记录没混进来）');
+  check(!('g2:gsquat' in (await page.evaluate(() => JSON.parse(localStorage.getItem('fit.cfg')).alts))), '恢复后设定里那一笔删掉');
   // 哑铃版的高脚杯：最新一笔是健身房版里换来的 14kg（同一个动作，历史接得上）
   await page.click('#eqSeg [data-eq="db"]');
   check(/14 kg/.test(await card().locator('.sug').textContent()), '同一个动作在不同器材版的历史接得上：哑铃版高脚杯也看到上次 14 kg');
@@ -1013,7 +1020,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   // 备份：换动作的选择跟着走
   await page.click('nav.tabs [data-tab="train"]');
   await page.click('#eqSeg [data-eq="gym"]');
-  await page.click('#picker [data-wk="B"]');
+  await page.click('#picker [data-wk="A"]');
   const r2 = page.locator('#workout .ex[data-slot="row2"]');
   await r2.locator('[data-swap]').click();
   await r2.locator('.alts [data-alt="x:pullup"]').click();
@@ -1022,7 +1029,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#bkJson')]);
   const bfile = `${os.tmpdir()}/fit-alt-backup-${process.pid}.json`; fs.copyFileSync(await dl.path(), bfile); // 关掉这个浏览器后下载档会被删，先拷一份
   const bk = JSON.parse(fs.readFileSync(bfile, 'utf8'));
-  check(bk.cfg && bk.cfg.alts && bk.cfg.alts['gym:row2'] === 'x:pullup', '导出备份包含换动作的选择');
+  check(bk.cfg && bk.cfg.alts && bk.cfg.alts['g2:row2'] === 'x:pullup', '导出备份包含换动作的选择');
   check(errors.length === 0, `替代动作没有 JS 错误${errors.length ? '：' + errors.join(' | ') : ''}`);
   await ctx.close();
   // 新手机：导入备份 → 选择还原
@@ -1032,7 +1039,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   await b2.page.waitForFunction(() => /导入完成/.test(document.getElementById('bkMsg').textContent));
   await b2.page.click('nav.tabs [data-tab="train"]');
   await b2.page.click('#eqSeg [data-eq="gym"]');
-  await b2.page.click('#picker [data-wk="B"]');
+  await b2.page.click('#picker [data-wk="A"]');
   check(/辅助引体向上/.test(await b2.page.locator('#workout .ex[data-slot="row2"] h3').textContent()), '在另一台设备导入备份 → 换动作的选择也还原');
   check(b2.errors.length === 0, `导入备份没有 JS 错误${b2.errors.length ? '：' + b2.errors.join(' | ') : ''}`);
   await b2.ctx.close(); fs.rmSync(bfile, { force: true });
@@ -1188,7 +1195,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   let multiSeen = 0;
   for (const eq of ['db', 'bw', 'gym']) {
     await page.click(`#eqSeg [data-eq="${eq}"]`);
-    for (const wk of ['A', 'B', 'C']) {
+    for (const wk of (eq === 'gym' ? ['A', 'B'] : ['A', 'B', 'C'])) { // 健身房版 2026-12-08 起一周 2 天只有 A/B
       await page.click(`#picker [data-wk="${wk}"]`);
       const nCv = await page.locator('#workout canvas').count();
       if (nCv) bad.push(`${eq}/${wk} 卡片清单有 ${nCv} 个画布`);
@@ -1233,6 +1240,7 @@ async function openWith(hist, viewport = { width: 390, height: 844 }, opt = {}) 
   check(bad.length === 0 && multiSeen >= 4, `动图模式：A/B/C × 三种器材的卡片、跟练每一步、燃脂收尾两个动作的放大画面、游泳课都用新动图、没有画布（两动作同框 ${multiSeen} 处）${bad.length ? '：' + bad.slice(0, 12).join('；') + (bad.length > 12 ? `…共 ${bad.length} 处` : '') : ''}`);
   // 手机 390px：燃脂收尾两张动图并排不撑破、放大画面两张都在画面里
   await page.click('nav.tabs [data-tab="train"]');
+  await page.click('#eqSeg [data-eq="db"]'); // 上面最后停在健身房版（只有 A/B、没有燃脂收尾）
   await page.click('#picker [data-wk="C"]');
   await page.click('#startPlayer');
   for (let i = 0; i < 80 && !(await page.evaluate(() => { const { steps, si } = window.__fit.player(); return steps[si].kind === 'amrap'; })); i++) await page.evaluate(() => document.getElementById('plNextBtn').click());
@@ -1801,7 +1809,9 @@ for (const [label, rows, want] of [
   const gsess = (id, d, wk, list, extra = {}) => sess(id, d, wk, list, { equip: 'gym', ...extra });
 
   await guard('加量开关 (a) 默认关', async () => {
-    for (const [eq, sec, mins] of [['gym', 2220, 37], ['db', 1680, 28], ['bw', 1680, 28]]) {
+    // 健身房版 2026-12-08 起是另一份课表（A：史密斯深蹲 3×10／75 秒、推胸 3×10／60、下拉 3×10／60、哑铃硬拉 2×12／60）：
+    // 240＋11 组×45＝495＋休息 3×75＋3×60＋3×60＋2×60＝705＋有氧 900＋放松 180 ＝ 2520 秒 ＝ 42 分钟
+    for (const [eq, sec, mins, nSet, subRe] of [['gym', 2520, 42, 11, /4 个动作、共 11 组 ·/], ['db', 1680, 28, 12, /· 3 轮 ·/], ['bw', 1680, 28, 12, /· 3 轮 ·/]]) {
       const { ctx, page, errors } = await openWith([], undefined, { cfg: { equip: eq } });
       await page.click('#picker [data-wk="A"]');
       const rows = await page.locator('#workout [data-done^="gsquat_"]').count();
@@ -1809,9 +1819,9 @@ for (const [label, rows, want] of [
       const e = await est(page);
       const g = await page.textContent('#gText');
       const sub = await page.textContent('#goSub');
-      check(rows === 3 && !(await page.locator('#armCard').count()) && st.filter(s => s.k === 'set').length === 12 && !st.some(s => /curl|tri/.test(s.id)),
-        `默认关（${eq}）：每个动作 3 组、没有手臂超级组、跟练 12 组（组 ${rows}／跟练 ${st.filter(s => s.k === 'set').length}）`);
-      check(e[0] === sec && new RegExp('全部约 ' + mins + ' 分钟').test(sub) && /· 3 轮 ·/.test(sub) && !/手臂/.test(sub), `默认关（${eq}）：全部约 ${mins} 分钟（手算 ${sec} 秒；实得 ${e[0]} 秒、「${sub}」）`);
+      check(rows === 3 && !(await page.locator('#armCard').count()) && st.filter(s => s.k === 'set').length === nSet && !st.some(s => /curl|tri/.test(s.id)),
+        `默认关（${eq}）：第一个动作 3 组、没有手臂超级组、跟练 ${nSet} 组（组 ${rows}／跟练 ${st.filter(s => s.k === 'set').length}）`);
+      check(e[0] === sec && new RegExp('全部约 ' + mins + ' 分钟').test(sub) && subRe.test(sub) && !/手臂/.test(sub), `默认关（${eq}）：全部约 ${mins} 分钟（手算 ${sec} 秒；实得 ${e[0]} 秒、「${sub}」）`);
       check(/重复 3 次/.test(g) && !/重复 4 次|（手臂）|哑铃弯举|绳索弯举|绳索下压|臂屈伸/.test(g), `默认关（${eq}）：Garmin 照旧「重复 3 次」、没有手臂`);
       await page.click('nav.tabs [data-tab="more"]');
       check(await page.getAttribute('#cfgSets4', 'aria-pressed') === 'false' && await page.getAttribute('#cfgArms', 'aria-pressed') === 'false', `默认关（${eq}）：设置里两个开关都是关的`);
@@ -1827,12 +1837,14 @@ for (const [label, rows, want] of [
     const rows = await page.locator('#workout [data-done^="gsquat_"]').count();
     const st = await steps(page, 'A');
     const e = await est(page);
-    check(rows === 4 && st.filter(s => s.k === 'set').length === 16 && st.some(s => /第 4\/4 轮/.test(s.ph)), `开 4 组：正常周每个动作 4 组、跟练 16 组、有「第 4/4 轮」（组 ${rows}）`);
-    check(e[0] === 2520 && /全部约 42 分钟/.test(await page.textContent('#goSub')), `开 4 组（健身房，有氧 15）：全部约 42 分钟（手算 2520 秒；实得 ${e[0]}）`);
+    // 健身房版课表：每个动作多 1 组（3→4、2→3）＝4＋4＋4＋3＝15 组；240＋15×45＝675＋休息 4×75＋4×60＋4×60＋3×60＝960＋900＋180 ＝ 2955 秒 ≈ 49 分钟
+    const rdlRows = await page.locator('#workout [data-done^="rdl_"]').count();
+    check(rows === 4 && rdlRows === 3 && st.filter(s => s.k === 'set').length === 15 && st.some(s => /第 4\/4 组/.test(s.ph)), `开 4 组（健身房）：3 组的动作变 4 组、2 组的（哑铃硬拉）变 3 组、跟练 15 组、有「第 4/4 组」（深蹲 ${rows}／硬拉 ${rdlRows}）`);
+    check(e[0] === 2955 && /全部约 49 分钟/.test(await page.textContent('#goSub')), `开 4 组（健身房，有氧 15）：全部约 49 分钟（手算 2955 秒；实得 ${e[0]}）`);
     check(/重复 4 次/.test(await page.textContent('#gText')), '开 4 组：Garmin 写「重复 4 次」');
     // 4 组中途：第 3 组做完还要再一轮，第 4 组才换下一个超级组
     await page.click('#workout [data-done="bench_2"]');
-    check(/接着第 4 轮/.test(await page.textContent('#restNext')), '开 4 组：第 3 轮做完的休息提示「接着第 4 轮」');
+    check(/接着第 4 组/.test(await page.textContent('#restNext')) && /1:00/.test(await page.textContent('#restT')), '开 4 组（健身房）：推胸第 3 组做完的休息提示「接着第 4 组」、休息 60 秒（课表）');
     await page.click('#restSkip');
     // 旧的 3 组记录：深蹲 12kg×12×3 有余力 → 照旧 +2 到 14
     await page.click('#eqSeg [data-eq="db"]');
@@ -1864,7 +1876,8 @@ for (const [label, rows, want] of [
 
   await guard('加量开关 (c) 加练手臂', async () => {
     for (const [eq, names, files, sec, mins] of [
-      ['gym', ['绳索弯举（直杆）', '绳索下压'], ['anim/cablecurl.webp', 'anim/pushdown.webp'], 2520, 42],
+      // 健身房：2520＋手臂 2 轮×(2×45＋60)＝300 → 2820 秒 ＝ 47 分钟
+      ['gym', ['绳索弯举（直杆）', '绳索下压'], ['anim/cablecurl.webp', 'anim/pushdown.webp'], 2820, 47],
       ['db', ['哑铃弯举', '坐姿哑铃过头臂屈伸'], ['anim/curl-hands.webp', 'anim/ohext-one.webp'], 1980, 33]]) {
       const { ctx, page, errors } = await openWith([], undefined, { cfg: { equip: eq, arms: true } });
       await page.click('#picker [data-wk="A"]');
@@ -1872,16 +1885,17 @@ for (const [label, rows, want] of [
       const nm = await card.locator('h3').allTextContents();
       const srcs = await card.locator('.ph.anim img').evaluateAll(a => a.map(i => i.getAttribute('src')));
       const rows = await card.locator('[data-done]').count();
-      check(nm.join('|') === names.join('|') && srcs.join('|') === files.join('|') && rows === 4 && /超级组 3 · 手臂/.test(await card.locator('h2').textContent()),
+      check(nm.join('|') === names.join('|') && srcs.join('|') === files.join('|') && rows === 4 && (eq === 'gym' ? /手臂超级组/ : /超级组 3 · 手臂/).test(await card.locator('h2').textContent()),
         `加练手臂（${eq}）：第 3 个超级组＝${names.join('＋')}，各 2 组，动图 ${srcs.join('、')}`);
       const st = await steps(page, 'A');
-      const iArm = st.findIndex(s => s.id === 'curl'), iLastMain = st.map(s => /^(gsquat|bench|rdl|row1)$/.test(s.id)).lastIndexOf(true), iEnd = st.findIndex(s => s.cdv || s.fin);
-      check(iArm > iLastMain && iArm < iEnd && st.filter(s => s.id === 'curl' || s.id === 'tri').length === 4 && st.some(s => /超级组 3（手臂） · 第 2\/2 轮/.test(s.ph)),
-        `加练手臂（${eq}）：跟练在两个超级组之后、${eq === 'gym' ? '有氧' : '心肺收尾'}之前，弯举＋臂屈伸各 2 组`);
+      const iArm = st.findIndex(s => s.id === 'curl'), iLastMain = st.map(s => /^(gsquat|bench|rdl|row1|row2)$/.test(s.id)).lastIndexOf(true), iEnd = st.findIndex(s => s.cdv || s.fin);
+      check(iArm > iLastMain && iArm < iEnd && st.filter(s => s.id === 'curl' || s.id === 'tri').length === 4 && st.some(s => (eq === 'gym' ? /手臂超级组 · 第 2\/2 轮/ : /超级组 3（手臂） · 第 2\/2 轮/).test(s.ph)),
+        `加练手臂（${eq}）：跟练在${eq === 'gym' ? '课表最后一个动作' : '两个超级组'}之后、${eq === 'gym' ? '有氧' : '心肺收尾'}之前，弯举＋臂屈伸各 2 组`);
       const e = await est(page);
       check(e[0] === sec && new RegExp('全部约 ' + mins + ' 分钟').test(await page.textContent('#goSub')), `加练手臂（${eq}）：全部约 ${mins} 分钟（手算 ${sec} 秒；实得 ${e[0]}）`);
       const g = await page.textContent('#gText');
-      check(new RegExp('4\\. 重复 2 次（手臂）：[\\s\\S]*' + names[0].replace(/[()（）]/g, '.') + '[\\s\\S]*' + names[1]).test(g) && /6\. 放松/.test(g), `加练手臂（${eq}）：Garmin 第 4 步是手臂（重复 2 次），放松变第 6 步`);
+      const [na, nc] = eq === 'gym' ? [6, 8] : [4, 6]; // 健身房：热身 1、四个动作 2–5、手臂 6、有氧 7、放松 8
+      check(new RegExp(na + '\\. 重复 2 次（手臂）：[\\s\\S]*' + names[0].replace(/[()（）]/g, '.') + '[\\s\\S]*' + names[1]).test(g) && new RegExp(nc + '\\. 放松').test(g), `加练手臂（${eq}）：Garmin 第 ${na} 步是手臂（重复 2 次），放松变第 ${nc} 步`);
       // 换动作：手臂两个槽位都有替代，而且有动图
       await card.locator('[data-swap="curl"]').click();
       const alts = await card.locator('#alts-curl .alt').count();
@@ -1906,12 +1920,13 @@ for (const [label, rows, want] of [
     // 两个都开（健身房，有氧 15）47 分钟；减量周手臂 1 轮、时间 2070 秒
     {
       const { ctx, page } = await openWith([], undefined, { cfg: { equip: 'gym', arms: true, sets4: true } });
-      check((await est(page))[0] === 2820 && /4 轮＋手臂 2 轮 · 全部约 47 分钟/.test(await page.textContent('#goSub')), '两个都开（健身房，有氧 15）：4 轮＋手臂 2 轮，全部约 47 分钟（手算 2820 秒）');
+      check((await est(page))[0] === 3255 && /共 15 组＋手臂 2 轮 · 全部约 54 分钟/.test(await page.textContent('#goSub')), '两个都开（健身房，有氧 15）：15 组＋手臂 2 轮，全部约 54 分钟（手算 2955＋300＝3255 秒）');
       await ctx.close();
       const o = await openWith(HIST_B.map(s => ({ ...s, equip: 'gym' })), undefined, { cfg: { equip: 'gym', arms: true, sets4: true } });
       await o.page.click('#picker [data-wk="A"]');
-      check((await o.page.locator('#armCard [data-done^="curl_"]').count()) === 1 && (await o.page.locator('#workout [data-done^="gsquat_"]').count()) === 2 && (await est(o.page))[0] === 2070 && /全部约 35 分钟/.test(await o.page.textContent('#goSub')),
-        '减量周（两个都开，有氧 15）：主动作 2 组、手臂 1 组，全部约 35 分钟（手算 2070 秒＝34.5）');
+      // 减量周健身房：每个动作少 1 组＝2＋2＋2＋1＝7 组；240＋315＋休息 2×75＋2×60＋2×60＋1×60＝450＋手臂 1×(90＋60)＝150＋900＋180 ＝ 2235 秒 ≈ 37
+      check((await o.page.locator('#armCard [data-done^="curl_"]').count()) === 1 && (await o.page.locator('#workout [data-done^="gsquat_"]').count()) === 2 && (await o.page.locator('#workout [data-done^="rdl_"]').count()) === 1 && (await est(o.page))[0] === 2235 && /全部约 37 分钟/.test(await o.page.textContent('#goSub')),
+        '减量周（两个都开，有氧 15）：3 组的动作 2 组、2 组的 1 组、手臂 1 组，全部约 37 分钟（手算 2235 秒）');
       await o.ctx.close();
     }
   });
@@ -1923,8 +1938,8 @@ for (const [label, rows, want] of [
     check(c.kg === 22.5 && /上次 2 组都做到 12/.test(c.text), `手臂：上次 2 组都做到 12 下 → 加到 22.5 kg（器械 +2.5；实得 ${c.kg}：${c.text}）`);
     const t = await page.evaluate(() => window.__fit.suggest('gym:tri'));
     check(t.kg === 25 && t.dir === 'same', `手臂：下压有组不到 10 下（只一次）→ 维持 25 kg（实得 ${t.kg} ${t.dir}）`);
-    // 新纪录：绳索弯举 25kg×12 > 以前 20kg×12
-    await page.click('#picker [data-wk="C"]');
+    // 新纪录：绳索弯举 25kg×12 > 以前 20kg×12（健身房版 2026-12-08 起只有 A/B：上次练 A → 这次 B）
+    await page.click('#picker [data-wk="B"]');
     await page.fill('#kg-curl_0', '25'); await page.fill('#rp-curl_0', '12');
     await page.click('#workout [data-done="curl_0"]');
     await page.click('#finishBtn');
@@ -2020,10 +2035,11 @@ for (const [label, rows, want] of [
     await page.click('nav.tabs [data-tab="more"]');
     check((await page.getAttribute('#cfgCdMin [data-cdmin="15"]', 'aria-pressed')) === 'true' && (await page.getAttribute('#cfgCdMin [data-cdmin="20"]', 'aria-pressed')) === 'false' && /默认 15 分钟/.test(await page.textContent('#cdMinRow')),
       '更多 → 设置：「有氧时长（健身房版）」15 分钟被选中、写「默认 15 分钟」');
-    check(/37–39/.test(await page.textContent('#helpGymMin')) && (await page.textContent('#helpCdMin')) === '15', '使用说明：健身房版 15 分钟有氧、≈ 37–39 分钟');
+    // 健身房版课表 A（2026-12-08）：240＋1200（3×(45＋75)＋3×(45＋60)×2＋2×(45＋60)）＋900＋180 ＝ 2520 → 42
+    check(/42–44/.test(await page.textContent('#helpGymMin')) && (await page.textContent('#helpCdMin')) === '15', '使用说明：健身房版 15 分钟有氧、A 课 ≈ 42–44 分钟');
     await page.click('#cfgCdMin [data-cdmin="20"]');
     const c1 = await page.evaluate(() => JSON.parse(localStorage.getItem('fit.cfg')));
-    check(c1.cdMin === 20 && c1.cdMinSet === 1 && (await len(page)) === 20 && /42–44/.test(await page.textContent('#helpGymMin')), '设置点 20 分钟 → cfg.cdMin＝20（记 cdMinSet）、使用说明改 ≈ 42–44 分钟');
+    check(c1.cdMin === 20 && c1.cdMinSet === 1 && (await len(page)) === 20 && /47–49/.test(await page.textContent('#helpGymMin')), '设置点 20 分钟 → cfg.cdMin＝20（记 cdMinSet）、使用说明改 ≈ 47–49 分钟');
     await page.click('nav.tabs [data-tab="train"]');
     check(/20 分钟/.test(await page.textContent('#cdBlock .block-head')), '切 20 后训练卡片标题「20 分钟」');
     await page.reload(); await page.waitForSelector('#workout .ex');
@@ -2052,7 +2068,8 @@ for (const [label, rows, want] of [
     check(/坡度调到 5%、时速 5\.0 km/.test(ph.p3a) && ph.p3b && /从坡度 5%/.test(ph.p3sum) && /12 分钟/.test(ph.p3sum) && !/8–12/.test(P.p3.json), `15 分钟版方案3：仍从坡度 5%、5.0 km/h 起、每 2 分钟按心率调（减 1%／加 0.5%／最高 12%），没有「8–12%」（${ph.p3sum}）`);
     const wk = await page.evaluate(() => { const F = window.__fit.cardio; const a = F.cdMins({ kind: 'p1' }), b = F.cdMins({ kind: 'p2' }), c = F.cdMins({ kind: 'p3' }); return { abc: a.mod + b.mod + c.mod + 2 * (a.vig + b.vig), bc: a.mod + b.mod + 2 * (a.vig + b.vig), ab: c.mod + a.mod + 2 * a.vig, ca: b.mod + c.mod + 2 * b.vig }; });
     check(wk.abc === 58 && wk.bc === 43 && wk.ab === 35 && wk.ca === 38, `15 分钟版每周中等当量：3 次 58；2 次 B+C 43、A+B 35、C+A 38（${JSON.stringify(wk)}）`);
-    for (const [d, re] of [['A', /约 94 kcal/], ['B', /约 110 kcal/], ['C', /约 128 kcal/]]) {
+    for (const [d, re] of [['A', /约 94 kcal/], ['B', /约 110 kcal/], ['C', /方案2[^]*?约 128 kcal/]]) {
+      if (d === 'C') { await page.click('nav.tabs [data-tab="cardio"]'); check(re.test(await page.textContent('#cdTop')), `15 分钟版方案2（有氧页）：${re.source}`); await page.click('nav.tabs [data-tab="train"]'); continue; }
       await page.click(`#picker [data-wk="${d}"]`);
       const t = await page.textContent('#cdBlock');
       check(re.test(t) && /15 分钟/.test(await page.textContent('#cdBlock .block-head')) && /接这 15 分钟/.test(t) && !/20 分钟/.test(t.replace('15／20 分钟', '')), `15 分钟版 ${d} 日卡片：标题 15 分钟、${re.source}、没有别的「20 分钟」`);
@@ -2106,7 +2123,8 @@ for (const [label, rows, want] of [
 
   await guard('有氧时长 (e) 总时间估算（20 分钟）', async () => {
     const est = page => page.evaluate(() => window.__fit.vol.estSec(window.__fit.vol.buildSteps('A')));
-    for (const [x, sec, mins] of [[{}, 2520, 42], [{ sets4: true }, 2820, 47], [{ arms: true }, 2820, 47], [{ sets4: true, arms: true }, 3120, 52]]) {
+    // 健身房版课表（2026-12-08）有氧 20：A 2820；4 组 2955＋300＝3255；手臂 2820＋300＝3120；都开 3555
+    for (const [x, sec, mins] of [[{}, 2820, 47], [{ sets4: true }, 3255, 54], [{ arms: true }, 3120, 52], [{ sets4: true, arms: true }, 3555, 59]]) {
       const { ctx, page } = await openWith([], undefined, { cfg: { equip: 'gym', cdMin: 20, ...x } });
       await page.click('#picker [data-wk="A"]');
       const e = await est(page);
@@ -2114,7 +2132,7 @@ for (const [label, rows, want] of [
       await ctx.close();
     }
     const o = await openWith(HIST_B.map(s => ({ ...s, equip: 'gym' })), undefined, { cfg: { equip: 'gym', cdMin: 20, arms: true, sets4: true } });
-    check((await est(o.page)) === 2370 && /全部约 40 分钟/.test(await o.page.textContent('#goSub')), '减量周（两个都开、有氧 20）：全部约 40 分钟（2370 秒）');
+    check((await est(o.page)) === 2535 && /全部约 42 分钟/.test(await o.page.textContent('#goSub')), '减量周（两个都开、有氧 20）：全部约 42 分钟（2235＋300＝2535 秒）');
     await o.ctx.close();
   });
 
@@ -2212,9 +2230,8 @@ for (const [label, rows, want] of [
     await page.click('#plMain [data-stp="kg"][data-d="2.5"]');
     check(/凑不出 62.5 kg/.test(await page.textContent('#plPlates')), `算片：跟练按 +2.5 → 62.5（每边 23.75）凑不出（没有 1.25 的片）（实得：${await page.textContent('#plPlates')}）`);
     await page.click('#plClose');
-    // 健身房 B 的臀推：注明「用史密斯机做时」
-    await page.click('#picker [data-wk="B"]');
-    check(/^用史密斯机做时，/.test(await page.textContent('#workout .ex[data-slot="thrust"] .plates')), '算片：健身房版臀推（臀推机或史密斯臀推）写明「用史密斯机做时」');
+    // 臀推机或史密斯臀推（gym:thrust，2026-12-08 起不在健身房课表里、仍是哑铃版臀推的替代）：注明「用史密斯机做时」
+    check(/^用史密斯机做时，/.test(await page.evaluate(() => window.__fit.smith.plateText('50', 'gym:thrust'))), '算片：臀推机或史密斯臀推写明「用史密斯机做时」');
     // 备份来回
     await page.click('nav.tabs [data-tab="more"]');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#bkJson')]);
@@ -2272,7 +2289,7 @@ for (const [label, rows, want] of [
     check(/大腿前侧肌肉厚度/.test(await page.textContent('#restWhy')) && !/力量与肌肉厚度/.test(await page.textContent('#restWhy')), '休息说明：Schoenfeld 2016 只写大腿前侧肌肉厚度（不比原文强）');
     check(!/约多 5 分钟/.test(await page.evaluate(() => document.body.innerHTML)), '加量开关与使用说明不再写死「约多 5 分钟」');
     const help = [await page.textContent('#helpGymMin'), await page.textContent('#helpDbMin'), await page.textContent('#helpSsMin')];
-    check(JSON.stringify(help) === '["40–42","31–33","18"]', `使用说明的时间跟着休息走：健身房 40–42、哑铃 31–33、超级组 18（实得 ${help}）`);
+    check(JSON.stringify(help) === '["42–44","31–33","18"]', `使用说明的时间跟着休息走：健身房（2026-12-08 课表 A）42–44、哑铃 31–33、超级组 18（实得 ${help}）`);
     check(errors.length === 0, `休息：没有 JS 错误${errors.length ? '：' + errors.join(' | ') : ''}`);
     await ctx.close();
   });
@@ -2280,28 +2297,30 @@ for (const [label, rows, want] of [
   await guard('休息 (b) 健身房、手臂、跟练', async () => {
     const { ctx, page } = await openWith([], undefined, { cfg: { equip: 'gym', arms: true, restV2: 1 } });
     const e = await page.evaluate(() => window.__fit.vol.estSec(window.__fit.vol.buildSteps('A')));
-    check(e === 2700 && /全部约 45 分钟/.test(await page.textContent('#goSub')), `休息：全新用户健身房 A＋手臂（有氧 15）全部约 45 分钟（手算 2700；实得 ${e}）`);
+    // 健身房课表 A 2520＋手臂 2×(2×45＋60)＝300 → 2820 秒 ＝ 47 分钟
+    check(e === 2820 && /全部约 47 分钟/.test(await page.textContent('#goSub')), `休息：全新用户健身房 A＋手臂（有氧 15）全部约 47 分钟（手算 2820；实得 ${e}）`);
     const arm = await page.textContent('#armCard .brest');
     await page.click('nav.tabs [data-tab="more"]'); await page.click('#restBox summary');
     const rows = await page.locator('#restBody select[data-restk]').count();
     await page.selectOption('#restBody select[data-restk="gym:tri"]', '90');
     await page.click('nav.tabs [data-tab="train"]');
-    check(arm === '60' && rows === 14 && (await page.textContent('#armCard .brest')) === '90', `休息：手臂组默认 60；设置列出 12＋2 个动作（${rows}）；三头改 90 → 手臂组 90`);
+    check(arm === '60' && rows === 11 && (await page.textContent('#armCard .brest')) === '90', `休息：手臂组默认 60；设置列出健身房课表 A 4＋B 5＋手臂 2 个动作（${rows}）；三头改 90 → 手臂组 90`);
     await page.click('#startPlayer');
     const rs = await page.evaluate(() => window.__fit.player().steps.filter(s => s.kind === 'rest').map(s => s.sec + '|' + s.speak));
-    check(rs.length === 8 && rs.slice(0, 6).every(x => x === '90|休息90秒') && rs.slice(6).every(x => x === '90|休息90秒'), `跟练：休息步骤与语音按每组的秒数（${rs.join(',')}）`);
+    const want = [75, 75, 75, 60, 60, 60, 60, 60, 60, 60, 60, 90, 90].map(x => x + '|休息' + x + '秒');
+    check(JSON.stringify(rs) === JSON.stringify(want), `跟练：休息步骤与语音按每组的秒数（课表 75×3、60×8，手臂改成 90×2）（${rs.join(',')}）`);
     await ctx.close();
   });
 
   await guard('休息 (c) 旧 cfg.rest 迁移', async () => {
-    const o = await openWith([], undefined, { cfg: { equip: 'gym', rest: 75 } });
+    const o = await openWith([], undefined, { cfg: { equip: 'db', rest: 75 } }); // 2026-12-08 起健身房版课表的休息照课表，迁移规则改用哑铃版验
     const r = await o.page.evaluate(() => { const c = JSON.parse(localStorage.getItem('fit.cfg')); return { c, a: window.__fit.vol.buildSteps('A').filter(s => s.kind === 'rest').map(s => s.sec) }; });
     check(r.c.restBase === 75 && !('rest' in r.c) && r.c.restV2 === 1 && r.a.every(x => x === 75), `迁移：旧 cfg.rest＝75 → restBase 75，每轮照旧 75 秒（实得 ${r.a}）`);
     await o.page.click('nav.tabs [data-tab="more"]'); await o.page.click('#restBox summary');
     check(/全 App 统一 75 秒/.test(await o.page.textContent('#restLegacy')) && /沿用你以前选的 75 秒/.test(await o.page.textContent('#restSum')), '迁移：设置里说明沿用了以前的 75 秒');
-    await o.page.selectOption('#restBody select[data-restk="gym:rdl"]', '120');
+    await o.page.selectOption('#restBody select[data-restk="db:rdl"]', '120');
     const a2 = await o.page.evaluate(() => window.__fit.vol.buildSteps('A').filter(s => s.kind === 'rest').map(s => s.sec));
-    check(JSON.stringify(a2) === '[75,75,75,120,120,120]', `迁移后逐个改：腿弯举 120 → 那组 120、其余仍 75（实得 ${a2}）`);
+    check(JSON.stringify(a2) === '[75,75,75,120,120,120]', `迁移后逐个改：硬拉 120 → 那组 120、其余仍 75（实得 ${a2}）`);
     await o.page.reload(); await o.page.waitForSelector('#workout .ex');
     const a3 = await o.page.evaluate(() => window.__fit.vol.buildSteps('A').filter(s => s.kind === 'rest').map(s => s.sec));
     check(JSON.stringify(a3) === '[75,75,75,120,120,120]', '迁移：重载后不会再迁移一次（仍 75／120）');
@@ -2310,9 +2329,9 @@ for (const [label, rows, want] of [
     const nc = await n.page.evaluate(() => JSON.parse(localStorage.getItem('fit.cfg') || '{}'));
     check(nc.restBase == null && nc.restV2 === 1, '迁移：全新用户没有 restBase，直接用按动作分的默认');
     await n.ctx.close();
-    const o6 = await openWith([], undefined, { cfg: { equip: 'gym', rest: 60 } });
+    const o6 = await openWith([], undefined, { cfg: { equip: 'db', rest: 60 } });
     const e6 = await o6.page.evaluate(() => window.__fit.vol.estSec(window.__fit.vol.buildSteps('A')));
-    check(e6 === 2220, `迁移：旧默认 60 秒的老用户也照旧 60（健身房 A 仍 2220 秒＝37 分钟；实得 ${e6}）`);
+    check(e6 === 1680, `迁移：旧默认 60 秒的老用户也照旧 60（哑铃 A 仍 1680 秒＝28 分钟；实得 ${e6}）`);
     await o6.ctx.close();
   });
 
@@ -2393,9 +2412,9 @@ for (const [label, rows, want] of [
 // ---- 24. 页首总时长跟着设定走（2026-11-24 用户抓到：页首写死「每次约 30 分钟」，健身房版实际约 40 分钟）----
 // 手算（全新用户＝新版休息默认：多关节 90、小动作 60；每组按 SET_SEC 45 秒）：
 //   哑铃 A：热身 240＋心肺收尾 360＋放松 180＝780；超级组 2×3 轮×2 组×45＝540；休息 2 组×3 轮×90＝540 → 1860 秒＝31 分钟
-//   健身房 A（有氧 15）：240＋900＋180＝1320；540；540 → 2400 秒＝40 分钟
-//   健身房 A（有氧 20）：1320＋300＝1620；540；540 → 2700 秒＝45 分钟
-//   健身房 A（有氧 15）＋加练手臂：2400＋2 轮×2 组×45（180）＋2×60 休息（120）＝2700 秒＝45 分钟
+//   健身房 A（2026-12-08 课表，有氧 15）：240＋900＋180＝1320；11 组×45＝495；休息 3×75＋8×60＝705 → 2520 秒＝42 分钟
+//   健身房 A（有氧 20）：2520＋300 → 2820 秒＝47 分钟
+//   健身房 A（有氧 15）＋加练手臂：2520＋2 轮×2 组×45（180）＋2×60 休息（120）＝2820 秒＝47 分钟
 // 页首是没有训练记录时才写时长（有记录时写第几周）；同一行要等于 estMin（开始按钮下那个数）。
 {
   const { ctx, page, errors } = await openWith([]);
@@ -2403,12 +2422,12 @@ for (const [label, rows, want] of [
   const em = wk => page.evaluate(w => window.__fit.vol.estMin(w), wk);
   check((await head()) === '每周 2–3 次 · 每次约 31 分钟' && (await em('A')) === 31, `页首总时长：哑铃 A 默认＝每次约 31 分钟＝estMin（实得 ${await head()}）`);
   await page.click('#eqSeg [data-eq="gym"]');
-  check((await head()) === '每周 2–3 次 · 每次约 40 分钟' && (await em('A')) === 40 && /全部约 40 分钟/.test(await page.textContent('#goSub')), `页首总时长：健身房 A 默认（有氧 15）＝每次约 40 分钟＝estMin＝开始按钮下（实得 ${await head()}）`);
+  check((await head()) === '每周 2 次（周二 A、周四 B） · 每次约 42 分钟' && (await em('A')) === 42 && /全部约 42 分钟/.test(await page.textContent('#goSub')), `页首总时长：健身房 A 默认（有氧 15）＝每周 2 次（周二 A、周四 B）· 每次约 42 分钟＝estMin＝开始按钮下（实得 ${await head()}）`);
   await page.evaluate(() => document.querySelector('#cfgCdMin [data-cdmin="20"]').click());
-  check((await head()) === '每周 2–3 次 · 每次约 45 分钟' && (await em('A')) === 45, `页首总时长：健身房有氧改 20 → 每次约 45 分钟（实得 ${await head()}）`);
+  check((await head()) === '每周 2 次（周二 A、周四 B） · 每次约 47 分钟' && (await em('A')) === 47, `页首总时长：健身房有氧改 20 → 每次约 47 分钟（实得 ${await head()}）`);
   await page.evaluate(() => document.querySelector('#cfgCdMin [data-cdmin="15"]').click());
   await page.evaluate(() => { const b = document.getElementById('cfgArms'); b.click(); });
-  check((await head()) === '每周 2–3 次 · 每次约 45 分钟' && (await em('A')) === 45, `页首总时长：健身房有氧 15＋加练手臂 → 每次约 45 分钟（实得 ${await head()}）`);
+  check((await head()) === '每周 2 次（周二 A、周四 B） · 每次约 47 分钟' && (await em('A')) === 47, `页首总时长：健身房有氧 15＋加练手臂 → 每次约 47 分钟（实得 ${await head()}）`);
   const bad = /每次约 30 分钟|30 分钟全身|28–30|37–39/;
   check(!bad.test(await page.evaluate(() => document.documentElement.innerHTML)), '页面里没有写死的「每次约 30 分钟」「30 分钟全身」「28–30」「37–39」');
   check(!bad.test(fs.readFileSync(new globalThis.URL('../fitness/index.html', import.meta.url), 'utf8')) && !bad.test(fs.readFileSync(new globalThis.URL('../fitness/manifest.webmanifest', import.meta.url), 'utf8')),
@@ -2930,6 +2949,162 @@ for (const [label, rows, want] of [
   }
   check(errors.length === 0, `每周饮食与体重没有 JS 错误${errors.length ? '：' + errors.join(' | ') : ''}`);
   await ctx.close();
+}
+
+// ---- 28. 健身房版课表（2026-12-08 用户给的一周 2 天：周二 A、周四 B；之后三次补充：A1 高脚杯→史密斯深蹲、A4 臀桥→哑铃罗马尼亚硬拉、B4 侧平举→绳索面拉） ----
+// 守：(a) 课表逐项＝用户给的（动作身份、组数、次数、休息）——画面卡片、跟练、Garmin、设置的休息清单都照这份；只 A/B、周二／周四；轮换 A↔B。
+// (b) 同名动作沿用旧身份：旧历史（含旧健身房课表没存 k 的组）读得到、加重建议照双重进步法（2 组的动作 2 组做满就加）；
+//     新动作（死虫）给「第一次做（App 的安排）」；旧课表的腿举 80 kg 不会喂给史密斯深蹲。
+// (c) 总时间手算：A 240＋11×45＋(3×75＋8×60)＋900＋180＝2520＝42 分钟；B 240＋11×45＋(2×75＋3×60＋2×60＋2×45＋2×45)＝630＋900＋180＝2445≈41。
+// (d) 「每个动作做 4 组」＝每个动作多 1 组（3→4、2→3）；减量周少 1 组。(e) 休息：本机逐个改过的 restBy 不被课表覆盖；旧版统一 restBase 让位给课表。
+// (f) 旧健身房课表留下的草稿（没有 gv）作废，不会把旧槽位的重量带进新课表。(g) 每个动作有动图（文件在）、规格、要领 ①②③ 含「常见错误」，面拉写「不要耸肩」。
+// (h) 哑铃版课表不动（仍是 A/B/C 超级组）；有氧页只列 A/B；饮食菜单的训练日默认改成周二、周四。
+{
+  const guard = async (label, fn) => { try { await fn(); } catch (e) { check(false, `${label}：执行出错 ${String(e).split('\n')[0].slice(0, 160)}`); } };
+  const WANT = {
+    A: [['gsquat', 'x:smithsquat', '史密斯深蹲', 3, '10', 75], ['bench', 'gym:bench', '坐姿推胸机', 3, '10', 60], ['row2', 'gym:row2', '高位下拉', 3, '10', 60], ['rdl', 'db:rdl', '哑铃罗马尼亚硬拉', 2, '12', 60]],
+    B: [['lunge', 'gym:lunge', '哑铃反向弓步', 2, '8/侧', 75], ['fpress', 'gym:fpress', '上斜哑铃卧推', 3, '10', 60], ['row1', 'db:row1', '单臂哑铃划船', 2, '10/侧', 60], ['rfly', 'gym:rfly', '绳索面拉', 2, '12', 45], ['dbug', 'bw:dbug', '仰卧死虫', 2, '6/侧', 45]],
+  };
+  const lbl = t => /\/侧$/.test(t) ? '每侧 ' + t.replace('/侧', '') + ' 次' : t + ' 次';
+  const gs = (id, d, wk, list, extra = {}) => sess(id, d, wk, list, { equip: 'gym', ...extra });
+  const nset = (ex, kg, reps, n, k) => Array.from({ length: n }, (_, i) => ({ ex, set: i + 1, kg, reps, rir: 2, done: true, ...(k ? { k } : {}) }));
+
+  await guard('健身房课表 (a) 逐项对用户给的', async () => {
+    const { ctx, page, errors } = await openWith([], undefined, { cfg: { equip: 'gym', restV2: 1 } });
+    const G = await page.evaluate(() => JSON.parse(JSON.stringify(window.__fit.gym.GPLAN)));
+    const got = Object.fromEntries(Object.entries(G).map(([w, P]) => [w, P.items.map(it => [it.s, it.k, it.n, it.t, it.r])]));
+    const want = Object.fromEntries(Object.entries(WANT).map(([w, L]) => [w, L.map(x => [x[0], x[1], x[3], x[4], x[5]])]));
+    check(JSON.stringify(got) === JSON.stringify(want), `健身房课表资料＝用户给的（A 4 个、B 5 个；动作身份／组数／次数／休息）${JSON.stringify(got) === JSON.stringify(want) ? '' : '（实得 ' + JSON.stringify(got) + '）'}`);
+    check(G.A.day === '周二' && G.B.day === '周四' && !G.C, '健身房课表：A＝周二、B＝周四、没有 C');
+    const pk = await page.locator('#picker [data-wk]').allTextContents();
+    check(pk.length === 2 && /周二/.test(pk[0]) && /周四/.test(pk[1]), `训练页只有 A（周二）／B（周四）两个按钮（${pk.join(' | ')}）`);
+    for (const wk of ['A', 'B']) {
+      await page.click(`#picker [data-wk="${wk}"]`);
+      const cards = await page.evaluate(() => [...document.querySelectorAll('#workout .ex[data-k]')].map(e => { const c = e.closest('.card'); return [e.dataset.slot, e.dataset.k, e.querySelector('h3').textContent, e.querySelectorAll('[data-done]').length, e.querySelector('.target').textContent, +c.querySelector('.brest').textContent, c.querySelector('h2').textContent]; }));
+      const exp = WANT[wk].map((x, i) => [x[0], x[1], x[2], x[3], lbl(x[4]), x[5], '动作 ' + (i + 1)]);
+      check(JSON.stringify(cards) === JSON.stringify(exp), `健身房 ${wk} 卡片：顺序、名称、组数、次数（「/侧」显示每侧）、休息秒数都照课表${JSON.stringify(cards) === JSON.stringify(exp) ? '' : '（实得 ' + JSON.stringify(cards) + '）'}`);
+      const st = await page.evaluate(w => window.__fit.vol.buildSteps(w).filter(s => s.kind === 'set' || s.kind === 'rest').map(s => s.kind === 'set' ? s.k + '|' + s.target : 'r' + s.sec), wk);
+      const est = WANT[wk].flatMap(x => Array.from({ length: x[3] }, () => [x[1] + '|' + x[4], 'r' + x[5]]).flat());
+      check(JSON.stringify(st) === JSON.stringify(est), `健身房 ${wk} 跟练：每个动作逐组＋每组后照课表休息${JSON.stringify(st) === JSON.stringify(est) ? '' : '（实得 ' + st.join(',') + '）'}`);
+      const g = await page.evaluate(w => { document.querySelector(`#gPick [data-g="${w}"]`).click(); return document.getElementById('gText').textContent; }, wk);
+      const gOk = WANT[wk].every((x, i) => new RegExp((i + 2) + '\\. 重复 ' + x[3] + ' 次：\\n   · ' + x[2] + '（[^）]+）' + x[4].replace('/', '\\/') + '[^\\n]*\\n   · 休息 ' + Math.floor(x[5] / 60) + ':' + String(x[5] % 60).padStart(2, '0')).test(g));
+      check(gOk && (await page.locator('#gPick [data-g]').count()) === 2, `健身房 ${wk} Garmin：每个动作「重复 N 次」＋次数＋休息 m:ss，只有 A/B 两个钮`);
+    }
+    const e = await page.evaluate(() => ['A', 'B'].map(w => window.__fit.vol.estSec(window.__fit.vol.buildSteps(w))));
+    check(e[0] === 2520 && e[1] === 2445, `总时间手算：A 2520 秒（42 分钟）、B 2445 秒（≈41 分钟）（实得 ${e}）`);
+    await page.click('#picker [data-wk="B"]');
+    check(/5 个动作、共 11 组 · 全部约 41 分钟/.test(await page.textContent('#goSub')) && (await page.textContent('#cycleLine')) === '每周 2 次（周二 A、周四 B） · 每次约 41 分钟', `B：开始按钮下与页首都写约 41 分钟（${await page.textContent('#goSub')}）`);
+    await page.click('nav.tabs [data-tab="more"]'); await page.click('#restBox summary');
+    const rr = await page.evaluate(() => [...document.querySelectorAll('#restBody select[data-restk]')].map(s => s.dataset.restk + '=' + s.value));
+    const rw = [...WANT.A, ...WANT.B].map(x => x[1] + '=' + x[5]).concat(['gym:curl=60', 'gym:tri=60']);
+    check(JSON.stringify(rr) === JSON.stringify(rw), `设置「组间休息」列出健身房课表 9 个动作（默认值照课表）＋加练手臂 2 个（${rr.join(',')}）`);
+    await page.click('nav.tabs [data-tab="cardio"]');
+    const days = await page.locator('#cdTop [data-cdday]').evaluateAll(a => a.map(e => e.dataset.cdday + ':' + e.textContent.slice(0, 12)));
+    check(days.length === 2 && /周二/.test(days[0]) && /周四/.test(days[1]), `有氧页只列 A（周二）／B（周四）（${days.join(' | ')}）`);
+    check(errors.length === 0, `健身房课表没有 JS 错误${errors.length ? '：' + errors.join(' | ') : ''}`);
+    await ctx.close();
+  });
+
+  await guard('健身房课表 (b) 旧历史与加重建议', async () => {
+    const hist = [
+      sess('s_d1', 13, 'A', [...sets('gsquat', 12, 12, 2), ...sets('rdl', 16, 12, 2), ...sets('row1', 14, 10, 2)]), // 哑铃版：高脚杯、硬拉 16×12×3、单臂划船 14×10×3
+      gs('s_g1', 11, 'A', [...sets('gsquat', 80, 12, 2), ...sets('bench', 40, 10, 2)]), // 旧健身房课表（没存 k）：腿举 80、推胸 40×10×3
+      gs('s_g2', 10, 'C', sets('rfly', 15, 12, 2)), // 旧健身房 C：绳索面拉 15×12×3
+      gs('s_g3', 9, 'A', nset('gsquat', 40, 10, 3, 'x:smithsquat')), // 以前在健身房换成史密斯深蹲（存了 k）：40×10×3
+      gs('s_g4', 6, 'B', [...nset('lunge', 10, 8, 2), ...nset('fpress', 14, [10, 9][0], 3)]),
+    ];
+    hist[4].sets[2].reps = 8; hist[4].sets[3].reps = 10; hist[4].sets[4].reps = 9; // 上斜卧推 14×10,9,8 → 维持
+    const { ctx, page, errors } = await openWith(hist, undefined, { cfg: { equip: 'gym' } });
+    const S = await page.evaluate(() => Object.fromEntries(['x:smithsquat', 'gym:bench', 'db:rdl', 'gym:lunge', 'gym:fpress', 'db:row1', 'gym:rfly', 'bw:dbug', 'gym:row2'].map(k => [k, window.__fit.suggest(k)])));
+    check(S['x:smithsquat'].kg === 42.5 && /上次 3 组都做到 10 下/.test(S['x:smithsquat'].text), `史密斯深蹲沿用原身份 x:smithsquat：40×10×3 → 加到 42.5（${S['x:smithsquat'].text}）`);
+    check(S['gym:bench'].kg === 42.5, `坐姿推胸机：旧健身房课表没存 k 的组（ex=bench）照样读得到，40×10×3 → 42.5（实得 ${S['gym:bench'].kg}）`);
+    check(S['db:rdl'].kg === 18 && /新重量先求每组做满 12 下/.test(S['db:rdl'].text), `哑铃硬拉沿用 db:rdl（哑铃版的历史）：16×12 做满 → 18，次数固定 12 的文案（${S['db:rdl'].text}）`);
+    check(S['db:row1'].kg === 16, `单臂划船沿用 db:row1：14×10 做满 → 16（实得 ${S['db:row1'].kg}）`);
+    check(S['gym:rfly'].kg === 17.5, `绳索面拉沿用旧 C 课的 gym:rfly：15×12 做满 → 17.5（实得 ${S['gym:rfly'].kg}）`);
+    check(S['gym:lunge'].kg === 12.5, `反向弓步（gym:lunge，按健身房加重单位 2.5）：课表 2 组，上次 2 组都每侧 8 下 → 2 组做满就加到 12.5（实得 ${S['gym:lunge'].kg}：${S['gym:lunge'].text}）`);
+    check(S['gym:fpress'].kg === 14 && S['gym:fpress'].dir === 'same', `上斜卧推 14×10/9/8 没做满 → 维持 14（实得 ${S['gym:fpress'].kg}）`);
+    check(S['bw:dbug'].dir === 'new' && /第一次做（App 的安排）/.test(S['bw:dbug'].text) && S['gym:row2'].dir === 'new', `新动作死虫：第一次做（App 的安排）（${S['bw:dbug'].text}）`);
+    await page.click('#picker [data-wk="A"]');
+    check(!/80|82/.test(await page.locator('#workout .ex[data-slot="gsquat"] .sug').textContent()), '旧课表腿举 80 kg 不会拿来建议史密斯深蹲');
+    await page.click('nav.tabs [data-tab="prog"]');
+    const ks = await page.locator('#exPick [data-exk]').evaluateAll(a => a.map(e => e.dataset.exk));
+    check(['db:gsquat', 'gym:gsquat', 'x:smithsquat', 'gym:bench', 'db:rdl', 'gym:rfly'].every(k => ks.includes(k)), `进度页：旧动作（高脚杯、腿举）的曲线都还在，课表动作各自一条（${ks.join(',')}）`);
+    await page.click('nav.tabs [data-tab="hist"]');
+    check(/高脚杯深蹲/.test(await page.textContent('#histList')) && /腿举机/.test(await page.textContent('#histList')), '记录页：旧的高脚杯深蹲、腿举机记录照常显示');
+    // 轮换：上次练 A → 下次 B；上次 B → 下次 A；上次是哑铃版 C → 健身房从 A
+    const nx = await page.evaluate(() => window.__fit.gym.nextWk());
+    check(nx === 'A', `轮换：上次健身房 B → 下次 A（实得 ${nx}）`);
+    check(errors.length === 0, `旧历史没有 JS 错误${errors.length ? '：' + errors.join(' | ') : ''}`);
+    await ctx.close();
+    const o = await openWith([sess('s_c', 2, 'C', sets('split', 10, 8, 2))], undefined, { cfg: { equip: 'gym' } });
+    check((await o.page.evaluate(() => window.__fit.gym.nextWk())) === 'A' && (await o.page.getAttribute('#picker [data-wk="A"]', 'aria-pressed')) === 'true', '轮换：上次是哑铃版 C → 健身房版从 A 开始');
+    await o.ctx.close();
+    const o2 = await openWith([gs('s_a', 2, 'A', nset('gsquat', 40, 10, 3, 'x:smithsquat'))], undefined, { cfg: { equip: 'gym' } });
+    check((await o2.page.evaluate(() => window.__fit.gym.nextWk())) === 'B', '轮换：上次健身房 A → 下次 B');
+    await o2.ctx.close();
+  });
+
+  await guard('健身房课表 (c) 4 组开关与减量周', async () => {
+    const { ctx, page } = await openWith([], undefined, { cfg: { equip: 'gym', sets4: true, restV2: 1 } });
+    await page.click('#picker [data-wk="B"]');
+    const rows = await page.evaluate(() => [...document.querySelectorAll('#workout .ex[data-k]')].map(e => e.querySelectorAll('[data-done]').length));
+    check(JSON.stringify(rows) === '[3,4,3,3,3]', `开「每个动作做 4 组」：B 每个动作多 1 组（2→3、3→4）（${rows}）`);
+    await ctx.close();
+    const D = [1, 2, 3].map(i => gs('s_dl' + i, 7 * (4 - i), i % 2 ? 'A' : 'B', nset('gsquat', 40, 10, 3, 'x:smithsquat'))); // 第 1–3 周各练一次，今天第 4 周＝减量
+    const o = await openWith(D, undefined, { cfg: { equip: 'gym', restV2: 1 } });
+    const dl = await o.page.evaluate(() => window.__fit.cycleInfo().deload);
+    await o.page.click('#picker [data-wk="A"]');
+    const r2 = await o.page.evaluate(() => [...document.querySelectorAll('#workout .ex[data-k]')].map(e => e.querySelectorAll('[data-done]').length));
+    check(dl && JSON.stringify(r2) === '[2,2,2,1]' && /少做 1 组/.test(await o.page.textContent('#deloadTxt')), `减量周：A 每个动作少 1 组（${r2}）、横幅写「每个动作少做 1 组」`);
+    await o.ctx.close();
+  });
+
+  await guard('健身房课表 (d) 休息：本机改过的不覆盖', async () => {
+    const { ctx, page } = await openWith([], undefined, { cfg: { equip: 'gym', rest: 90, restBy: { 'gym:bench': 120 } } });
+    const r = await page.evaluate(() => window.__fit.vol.buildSteps('A').filter(s => s.kind === 'rest').map(s => s.sec));
+    check(JSON.stringify(r) === '[75,75,75,120,120,120,60,60,60,60,60]', `旧版统一 90 秒的老用户：课表休息照课表，自己改过的推胸 120 保留（${r}）`);
+    await ctx.close();
+  });
+
+  await guard('健身房课表 (e) 旧课表草稿作废', async () => {
+    const { ctx, page } = await openWith([], undefined, { cfg: { equip: 'gym' } });
+    await page.evaluate(() => localStorage.setItem('fit.draft', JSON.stringify({ wk: 'C', equip: 'gym', start: Date.now() - 6e5, vals: { split_0: { kg: '30' }, gsquat_0: { kg: '120' } }, fin: '', feel: null, note: '' })));
+    await page.reload(); await page.waitForSelector('#workout .ex');
+    check((await page.getAttribute('#picker [data-wk="A"]', 'aria-pressed')) === 'true' && (await page.locator('#picker [data-wk="C"]').count()) === 0, '旧健身房课表 C 的草稿：不会卡在不存在的 C，回到 A');
+    await page.evaluate(() => localStorage.setItem('fit.draft', JSON.stringify({ wk: 'A', equip: 'gym', start: Date.now() - 6e5, vals: { gsquat_0: { kg: '120' } }, fin: '', feel: null, note: '' })));
+    await page.reload(); await page.waitForSelector('#workout .ex');
+    check((await page.inputValue('#kg-gsquat_0')) !== '120', '旧健身房课表的草稿（没有课表版本）作废：腿举 120 不会带进史密斯深蹲');
+    await ctx.close();
+  });
+
+  await guard('健身房课表 (f) 动图、规格、要领', async () => {
+    const { ctx, page } = await openWith([], undefined, { cfg: { equip: 'gym' } });
+    const info = await page.evaluate(() => { const F = window.__fit; return Object.values(F.gym.GSLOT).map(it => { const x = F.gym.kInfoP(it.k); return { k: it.k, file: F.animFile(x.anim, x.hold), anim: x.anim, hold: x.hold, cue: x.cue }; }); });
+    const spec = JSON.parse(fs.readFileSync('tools/lib/fitness-anim-spec.json', 'utf8'));
+    const miss = info.filter(i => !i.file || !fs.existsSync(`fitness/anim/${i.file}.webp`) || !spec.some(s => s.file === i.file && s.anim === i.anim)).map(i => i.k);
+    check(miss.length === 0 && info.length === 9, `健身房课表 9 个动作都有示范动图档与规格${miss.length ? '（缺：' + miss.join(', ') + '）' : ''}`);
+    const badCue = info.filter(i => !/①/.test(i.cue) || !/②/.test(i.cue) || !/常见错误/.test(i.cue) || !/App 的安排/.test(i.cue) && !/x:smithsquat/.test(i.k)).map(i => i.k);
+    check(badCue.length === 0, `每个动作的要领分条（①②③）、含常见错误、标「App 的安排」${badCue.length ? '（不合：' + badCue.join(', ') + '）' : ''}`);
+    check(/不要耸肩/.test(info.find(i => i.k === 'gym:rfly').cue) && /眉毛/.test(info.find(i => i.k === 'gym:rfly').cue), '绳索面拉要领：滑轮约眉毛高、写「不要耸肩」');
+    const dbSpec = spec.find(s => s.file === 'deadbug');
+    check(/\s\/\s/.test(dbSpec.reps), '死虫动图被燃脂收尾（40 秒）与健身房 B（6/侧）共用：规格次数写「A / B」，图上只写标题');
+    await page.click('#picker [data-wk="B"]');
+    await page.click('#startPlayer');
+    const ph = await page.evaluate(() => { const { steps } = window.__fit.player(); return steps.filter(s => s.kind === 'set').map(s => s.phase); });
+    check(ph[0] === '动作 1 · 第 1/2 组' && ph.includes('动作 5 · 第 2/2 组'), `跟练阶段文字写「动作 N · 第 r/R 组」（${ph[0]}…）`);
+    await page.click('#plClose');
+    await ctx.close();
+  });
+
+  await guard('健身房课表 (g) 哑铃版不动、饮食训练日默认', async () => {
+    const { ctx, page } = await openWith([]);
+    const h = await page.evaluate(() => [...document.querySelectorAll('#workout .card .block-head h2')].map(e => e.textContent).join('|'));
+    const nm = await page.locator('#workout .ex[data-k] h3').allTextContents();
+    check(/超级组 1\|超级组 2/.test(h) && nm.join('|') === '高脚杯深蹲|哑铃卧推（长凳或地板）|哑铃罗马尼亚硬拉|单臂哑铃划船' && (await page.locator('#picker [data-wk]').count()) === 3, `哑铃版课表不动：A/B/C 三天、A 仍是两个超级组（${nm.join('、')}）`);
+    const tr = await page.evaluate(() => window.__fit.wk.planDefault('s').train);
+    check(JSON.stringify(tr) === '[false,true,false,true,false,false,false]', `饮食菜单「训练日」默认改周二、周四（${tr}）`);
+    await ctx.close();
+  });
 }
 
 // ---- 手机宽度：没有横向卷动 ----
