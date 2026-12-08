@@ -2027,16 +2027,16 @@ def check_d3_berry(page, src):
 # ---- 28. 超市（2026-12-08，用户：「这个团晚餐都在超市买，带回酒店吃」；同日改版：「换进手册，别放在实用资讯，超市独立一节」）----
 # 超市是独立的一节 <section id="mart">（编号 07，夹在活动与实用资讯之间，顶部目录与底部导航都有入口），不在实用资讯里；
 # 只准这 3 家（用户要「独立一栋的大型超市」，不要开在购物中心或百货公司里的；买完开回酒店车程 ≤30 分钟）：
-#   mart-songpa（乐天玛特松坡店，主推）／mart-hanaro（农协 Hanaro 良才店，24 小时）／mart-myeongil（易买得明逸店，1/5 顺路）。
+#   mart-songpa（Lotte Mart 松坡店，主推）／mart-hanaro（农协 Hanaro 良才店，24 小时）／mart-myeongil（Emart 明逸店，1/5 顺路）。
 # 车程写法对着 tools/lib/seoul-drive-times.json 的 minutes（OSRM 秒数×factor，超市条目取整到整分钟，不是凭印象）；
 # 快照里每个超市条目都要有 standalone:true＋standalone_evidence（证据：Naver 地址的建筑名、外观照、楼层指引，从研究 JSON 抄来）。
-# 不准出现：乐天世界购物中心里的乐天玛特（世界塔店）、百货食品馆、Zettaplex、Traders、Costco，以及用户点名不要的
-# 易买得天户店／驿三店、Lotte MAXX、清溪川店。评分门槛：超市不适用「Google ≥4.2」（用户 2026-12-08 同意），只设保底 4.0。
+# 不准出现：乐天世界购物中心里的 Lotte Mart（世界塔店）、百货食品馆、Zettaplex、Traders、Costco，以及用户点名不要的
+# Emart 天户店／驿三店、Lotte MAXX、清溪川店。评分门槛：超市不适用「Google ≥4.2」（用户 2026-12-08 同意），只设保底 4.0。
 # 营业时间：1/3 周日那格按平日推定，照 10:00–23:00 写，不加「推定」字样；不写价格、不写「请确认」。
 MART_MAX_MIN = 30
 MART_MIN_RATING = 4.0
 MART_IDS = ("mart-songpa", "mart-hanaro", "mart-myeongil")
-MART_BANNED_PAGE = r"乐天玛特 ?世界塔|Lotte Mart World Tower|LOTTE MART World Tower|월드타워점|食品馆|food hall|Food Hall|Zettaplex|ZETTAPLEX|제타플렉스|Traders|트레이더스|수원화서|Costco|COSTCO|코스트코|百货食品|dinner-mart|晚餐超市"
+MART_BANNED_PAGE = r"Lotte Mart ?世界塔|Lotte Mart World Tower|LOTTE MART World Tower|월드타워점|食品馆|food hall|Food Hall|Zettaplex|ZETTAPLEX|제타플렉스|Traders|트레이더스|수원화서|Costco|COSTCO|코스트코|百货食品|dinner-mart|晚餐超市"
 MART_BANNED_SEC = r"天户|Cheonho|천호|驿三|Yeoksam|역삼|MAXX|Maxx|맥스|清溪川|Cheonggyecheon|청계천|推定|请确认|Please confirm|₩|\d+,\d{3} ?(?:韩元|won)|韩元"
 MART_BANNED_ROW = r"直接下楼|地下 2 楼|level B2"
 
@@ -2066,7 +2066,7 @@ def check_dinner_mart(page, src):
         bad.append(f"{page}:{line_of(src, ia + m.start())}  超市不准放在实用资讯里（要在独立的 #mart 一节）：{m.group(0)}")
     for need_cn, need_en in (("回酒店的路上让司机停一下就好；以下都是独立一栋的大型超市，买完开回酒店都在 30 分钟内。",
                               "All of these are large supermarkets in their own standalone buildings, and each is within 30 minutes of the hotel by car."),
-                             ("1/4、1/6、1/7 回程直接去酒店附近的乐天玛特松坡店最方便。",
+                             ("1/4、1/6、1/7 回程直接去酒店附近的 Lotte Mart 松坡店最方便。",
                               "On 4, 6 and 7 Jan, the easiest choice on the way back is Lotte Mart Songpa, near the hotel.")):
         if need_cn not in mart or need_en not in mart:
             bad.append(f"{page}: #mart 导语缺「{need_cn[:20]}…」（中英都要有）")
@@ -2136,8 +2136,8 @@ def check_dinner_mart(page, src):
            "day03": {"mart-myeongil", "mart-songpa"}, "day04": {"mart-songpa", "mart-hanaro"},
            "day05": {"mart-songpa", "mart-hanaro"}}
     EVE_TEXT = {
-        "mart-songpa": "回酒店路上去<a href=\"#mart-songpa\">乐天玛特松坡店</a>（约 6 分钟，开到 23:00）；晚一点也可以去 24 小时的 <a href=\"#mart-hanaro\">Hanaro 良才店</a>。",
-        "mart-myeongil": "Galaxy 旁的<a href=\"#mart-myeongil\">易买得明逸店</a>顺路（开回酒店约 11 分钟），或回酒店附近的<a href=\"#mart-songpa\">乐天玛特松坡店</a>。",
+        "mart-songpa": "回酒店路上去<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>（约 6 分钟，开到 23:00）；晚一点也可以去 24 小时的 <a href=\"#mart-hanaro\">Hanaro 良才店</a>。",
+        "mart-myeongil": "Galaxy 旁的<a href=\"#mart-myeongil\">Emart 明逸店</a>顺路（开回酒店约 11 分钟），或回酒店附近的<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>。",
     }
     for did, want in EVE.items():
         dm = re.search(r'<div class="day"[^>]* id="%s">' % did, src)
@@ -2178,11 +2178,25 @@ def check_dinner_mart(page, src):
     return bad
 
 
+# ---- 29. 品牌、商场写现场招牌名（2026-12-08，用户：「乐天玛特」读起来别扭，要现场招牌上看得到的写法）----
+# 连锁品牌／商场的中文侧一律写招牌上的英文名（必要时括号附中文），不写生硬音译：Lotte Mart、Emart、新世界百货（Shinsegae）。
+# 华人熟悉的地名（乐天世界、爱宝乐园、明洞、汝矣岛、光化门……）不在此列——用户 2026-12-08 一度要改又改回，保持中文。
+# 全页扫（正文、alt 都算），英文侧本来就是英文。
+BRAND_TRANSLIT = r"乐天玛特|易买得|喜互惠|乐购|新世界百货(?!（Shinsegae）)"
+
+
+def check_brand_signage(page, src):
+    bad = []
+    for m in re.finditer(BRAND_TRANSLIT, src):
+        bad.append(f"{page}:{line_of(src, m.start())}  品牌／商场要写现场招牌名（Lotte Mart、Emart、新世界百货（Shinsegae）），不准写音译：{m.group(0)}")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d3_berry(page, src) + check_dinner_mart(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d3_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
