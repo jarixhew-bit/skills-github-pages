@@ -46,7 +46,7 @@
  12. 每张地点卡同时写 Google 与 Naver 两种评分（2026-11-21 用户：「你把所有景点Google和naver的评论评分都加下去 这样他们看了就不会懵了」）：
      酒店、逐日站点、餐厅、玩乐、活动每张卡标题下有一行 `<div class="rate">`，中文「Google 4.5（64,280 则）· Naver 4.37（40,700 则评论）」、
      英文「Google 4.5 (64,280) · Naver 4.37 (40,700 reviews)」；Naver 隐藏星级的店写「Naver 未显示星级（N 则评论）」／「Naver rating not shown (N reviews)」；
-     快照里没有 naver_id 的（G-Plex）写「Naver 无收录」／「Not listed on Naver」。
+     快照有 naver_missing_note（Naver 真的查不到）的卡写「Naver 无收录」／「Not listed on Naver」（2026-12-08 起 G-Plex 已补上 Naver，目前没有这样的卡；见第 31 项）。
      数字一律与快照 google_rating／google_reviews／naver_rating／naver_reviews 逐项相同，快照缺这些字段也红。
      同时：JUMP、VR Zone COEX、国立果川科学馆三张玩乐卡在页面里（fun-jump／fun-vrzone／fun-gwacheon），
      JUMP 与果川科学馆（周一固定休）卡上有「1/4（一）休」／「Closed Mon 4 Jan」标注。
@@ -126,6 +126,18 @@
      #d3-berry 的 Google 链接在快照里、naver_id＝37842586、Naver 导航与中文介绍按钮在、全页没有「南杨州／Namyangju／Maeum」、老实写「1/5（二） 不开放」、
      「离 Galaxy」＝JSON legs.galaxy_berry；草莓站点后有备用方案框，依序连 #fun-ppyong（大型电玩城排第一）／#fun-zzangguri／#fun-lumieres，另加乐天世界购物中心一句，
      链接中英一致、卡真实存在且 1/5 有开、每处写离 Galaxy 的直线距离。对修改前的页面跑红 35 项，改完绿，4 种人工变异验过会红。详见 check_d3_berry。
+
+ 31. 每张地点卡都要有 Naver 导航＋中文介绍／菜单按钮和「离酒店」一行（2026-12-08 用户抓到：「G-Plex 新村卡片是不是少了 Naver 和介绍？怎么会出现这种情况？距离也没写」）：
+     G-Plex 当年 Naver 搜不到，建卡时只放了 Google 按钮、评分行写「Naver 无收录」，快照没有 Naver 坐标于是「离酒店」整行也被省掉；
+     而原有检查只查「有 naver_id 的卡按钮对不对」「有『离酒店』的卡数字对不对」，缺的地方没人点名，一路绿灯。
+     现在逐张查（餐厅／玩乐／活动／超市 `.evt`、逐日 `.stop`、酒店）：
+     ① Naver 导航＋中文介绍／菜单按钮必须有；唯一例外是快照条目写了 `naver_missing_note`（说明换过哪几种搜法都查不到），这样的卡不准放 Naver 按钮、
+        评分行要写「Naver 无收录／Not listed on Naver」，反过来有 naver_id 的卡不准写「无收录」；
+     ② 快照里没有 naver_id 又没有 naver_missing_note 的卡，一律红（不准默默缺着）；
+     ③ 「离酒店」一行（超市卡用「开回酒店」）每张都要有，中英各一；唯一例外是逐日站点里距离已写在时间轴车程段上的
+        d2-everland／d2-suwon／d4-smob／d5-hyundai（STOP_LEG_EXEMPT，各自对应 seoul-drive-times.json 的 legs 段，段不在就红）；
+     ④ 评分行 Google／Naver 两边都要有。
+     对修改前的页面（G-Plex 无 Naver 按钮、无离酒店；10 张活动卡与 SEOULDAL 无离酒店）跑红，改完绿。详见 check_card_completeness。
 
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
@@ -2233,17 +2245,98 @@ def check_no_mealbar_midday(page, src):
     return bad
 
 
+
+# ---- 31. 每张地点卡都有 Naver 按钮与离酒店（2026-12-08）----
+# 距离写在时间轴车程段上的逐日站点：卡上不另写「离酒店」，但对应的车程段必须在 seoul-drive-times.json 的 legs 里
+STOP_LEG_EXEMPT = {
+    "d2-everland": "hotel_everland",
+    "d2-suwon": "everland_starfield_suwon",
+    "d4-smob": "hotel_starfield_goyang",
+    "d5-hyundai": "hotel_the_hyundai_seoul",
+}
+
+
+def check_card_completeness(page, src):
+    """第 31 项（见文件头）：逐张查 Naver 导航＋介绍／菜单按钮、离酒店一行、两边评分。"""
+    snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
+    legs = json.load(open(DRIVE_JSON, encoding="utf-8")).get("legs", {}) if os.path.exists(DRIVE_JSON) else {}
+    bad, seen = [], 0
+    body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r'<div class="(?:evt|stop)" id="([^"]+)"[^>]*>', body)]
+    hotel = body.find('<div class="hotel">')
+    if hotel < 0:
+        bad.append(f"{page}: 找不到酒店卡，第 31 项检查失效")
+    items = [(st, cid) for st, cid in starts]
+    if hotel >= 0:
+        items.append((hotel, "hotel"))
+    items.sort()
+    ends = [x[0] for x in items[1:]] + [len(body)]
+    for (st, cid), en in zip(items, ends):
+        blk = body[st:en]
+        if cid == "hotel":
+            blk = body[st:body.find('<section id="itinerary"', st)]
+        g = re.search(r'<a class="btn-map" href="([^"]+)"', blk)
+        ln = line_of(body, st)
+        if not g:
+            bad.append(f"{page}:{ln}  {cid} 没有 Google 地图按钮")
+            continue
+        seen += 1
+        info = snap.get(g.group(1).replace("&amp;", "&")) or {}
+        title = info.get("title") or cid
+        missing = (info.get("naver_missing_note") or "").strip()
+        navs = re.findall(r'class="btn-map btn-map-naver" href="https://nmap\.place\.naver\.com/launchApp/route\?', blk)
+        infos = re.findall(r'class="btn-map btn-map-naver" href="https://m\.place\.naver\.com/', blk)
+        rate = re.search(r'<div class="rate"><span class="cn">(.*?)</span><span class="en">(.*?)</span></div>', blk)
+        if not rate:
+            bad.append(f"{page}:{ln}  「{title}」({cid}) 没有评分行")
+        else:
+            if "Google" not in rate.group(1) or "Naver" not in rate.group(1) or "Google" not in rate.group(2) or "Naver" not in rate.group(2):
+                bad.append(f"{page}:{ln}  「{title}」({cid}) 评分行要同时有 Google 和 Naver 两边：{rate.group(1)}")
+            unlisted = "Naver 无收录" in rate.group(1) or "Not listed on Naver" in rate.group(2)
+            if unlisted and not missing:
+                bad.append(f"{page}:{ln}  「{title}」({cid}) 评分行写了「Naver 无收录」，但快照没有 naver_missing_note（要写清换过哪几种搜法都查不到）")
+            if missing and not unlisted:
+                bad.append(f"{page}:{ln}  「{title}」({cid}) 快照写了 naver_missing_note，评分行却没写「Naver 无收录／Not listed on Naver」")
+        if missing:
+            if navs or infos:
+                bad.append(f"{page}:{ln}  「{title}」({cid}) 快照写了 naver_missing_note（Naver 查不到），卡上却放了 Naver 按钮")
+        else:
+            if not info.get("naver_id"):
+                bad.append(f"{page}:{ln}  「{title}」({cid}) 快照没有 naver_id，也没有 naver_missing_note：Naver 要么补上，要么写明换了哪几种搜法都查不到")
+            if len(navs) != 1:
+                bad.append(f"{page}:{ln}  「{title}」({cid}) 缺 Naver 导航按钮（launchApp/route），实际 {len(navs)} 颗")
+            if len(infos) != 1:
+                bad.append(f"{page}:{ln}  「{title}」({cid}) 缺 Naver 中文介绍／菜单按钮（m.place），实际 {len(infos)} 颗")
+        if cid == "hotel":
+            continue
+        has_cn = re.search(r"<strong>(?:离酒店|开回酒店)：</strong>[^<]+(?:<br>|</span>)", blk)
+        has_en = re.search(r"<strong>(?:From the hotel|Back to the hotel):</strong>\s*[^<]+(?:<br>|</span>)", blk)
+        if cid in STOP_LEG_EXEMPT:
+            key = STOP_LEG_EXEMPT[cid]
+            if key not in legs:
+                bad.append(f"{page}:{ln}  {cid} 的距离靠逐日车程段 {key}，但 seoul-drive-times.json 的 legs 里没有它")
+            continue
+        if not has_cn or not has_en:
+            bad.append(f"{page}:{ln}  「{title}」({cid}) 缺「离酒店」一行（中文 {'有' if has_cn else '无'}／英文 {'有' if has_en else '无'}）：步行可达写「直线约 X 公里」，其余写车程")
+    for cid in STOP_LEG_EXEMPT:
+        if f'id="{cid}"' not in body:
+            bad.append(f"{page}: STOP_LEG_EXEMPT 里的 {cid} 在页面上已不存在，清单要同步删掉")
+    if seen < 90:
+        bad.append(f"{page}: 第 31 项只读到 {seen} 张地点卡，检查本身可能失效")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d3_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d3_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2 写「中午」、D3–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2 写「中午」、D3–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Seoul Sky＋乐天世界、D3 草莓＋Galaxy＋备用方案、D4 无弘大、五天 15 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行")
     return 0
 
 

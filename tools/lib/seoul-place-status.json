@@ -585,11 +585,20 @@
   "naver_reviews": 2212
  },
  "https://www.google.com/maps/place/G-Plex/data=!3m1!4b1!4m4!3m3!1s0x357c9894068bc603:0xc70b1cd6b77f2658!16s%2Fg%2F11c7smj2vb!20s8Q98HW5Q%2B42J": {
-  "checked": "2026-11-20",
+  "checked": "2026-12-08",
   "status": "open",
   "title": "G-Plex",
   "google_rating": "4.3",
-  "google_reviews": 412
+  "google_reviews": 412,
+  "naver_id": "2098394713",
+  "naver_title": "대빵오락실 신촌점",
+  "naver_status": "unknown",
+  "naver_note": "Naver 页面没有营业状态／时间字段（只有 8 则访客评论、没有星级与营业时间）；地址 서울 서대문구 창천동 31-32（명물길 17）与 Google 的 G-Plex 完全相同、Naver 坐标与 Google 加码 8Q98HW5Q+42J 相差约 12 米，营业时间写的是 Google 的；2026-11 仍有访客上传照片",
+  "naver_category": "오락실",
+  "naver_lat": "37.5579004",
+  "naver_lng": "126.9375343",
+  "naver_rating": null,
+  "naver_reviews": 8
  },
  "https://www.google.com/maps/place/Lucky+Pop/data=!3m1!4b1!4m4!3m3!1s0x357ca5002f025131:0x17445e7382d045ea!16s%2Fg%2F11y0fgkwjn!20s8Q99G3R4%2BX28": {
   "checked": "2026-11-20",
