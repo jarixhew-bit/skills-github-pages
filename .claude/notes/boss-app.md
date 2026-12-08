@@ -638,6 +638,7 @@ cron 不带 recurring → 1 红。
   跟 butler `data/boss-app/trips.json` 里 `guideSync:true`、还没走完（end ≥ 金边今天）那几趟比对；`--write` 才改写。
   手册来的条目带 `fromGuide:true`，手动加的（没标记）保留；航班 `trackId` 保留；id／标题／地点不动、起讫跟手册；改写时更新顶层 `updatedAt`（红点）、`recurring` 原样带过。
   新建一趟：`--add seoul-trip/ --id trip-seoul-2027-01 --title-zh … --title-en …`。
+  **时间栏写「中午／Midday」的条目**（首尔手册 1/3、1/4 午餐，2026-12-08）：`parseGuideHtml` 在上午之后遇到「中午」记成上午时段、原话进备注、之后的卡进下午（不照「下午」排，否则当天后面有钟点条目时会被甩到最前面）；`check-boss-2` 有一条锁住。
   **安全阀**：解析出的条目少于原来一半、或航班全没了 → 不写、退出码 2（手册改版解析器认不出，要人看）。
 - 自动跑：butler-bot `.github/workflows/boss-guide-sync.yml`（每天 UTC 01:41／13:41＝金边 08:41／20:41，也可手动），
   拉公开的本仓库 main、装 chromium、跑 `--write`，有差异就以 butler-bot 身份提交 main。没有 `guideSync` 行程时不装浏览器直接结束。
