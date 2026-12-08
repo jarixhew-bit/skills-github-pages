@@ -32,7 +32,7 @@
  *
  * 浏览器用「有硬盘的正式设定档」（launchPersistentContext）而不是无痕：无痕的照片缓存
  * 放在内存里，实测存到约 1GB（不透明照片约 137 张）就满，比手机正常浏览小得多，会冤枉 SW。
- * 配额用 CDP 钉死（主情境 4GB、配额情境 600MB），结果不随机器的硬盘大小变。
+ * 配额用 CDP 钉死（主情境 4GB、配额情境 600MB、首尔 900MB），结果不随机器的硬盘大小变。
  *
  * false-red 验证过（2026-11-04）：拿掉页面里 navigator.serviceWorker.register → 第 1、2 步红；
  * SW 断网不退回缓存 → 第 2 步红；照片不从缓存拿 → 离线照片那条红；页面改成缓存优先 → 第 5 步红。
@@ -294,11 +294,15 @@ async function checkBook(spec) {
  * 手机配额不够存完全部照片（Naver 的不透明响应每张按好几 MB 计）：
  *   - 先抓每张卡的第 1 张——存不完时至少每张卡都有图，而不是前面几张卡满、后面全空；
  *   - 满了就停：不能把剩下的照片照样下载一遍再一张张存失败（在韩国用的是漫游流量）。
- * 配额钉成 600MB：够存手册本身＋每张卡头一张（约 55 张不透明，平均约 400MB），存不下全部。
+ * 配额钉成 spec.quotaMB（默认 600MB）：够存手册本身＋每张卡头一张（约 55 张不透明，平均约 400MB），存不下全部。
+ * 首尔钉 900MB（2026-12-08）：新增 4 张超市卡后首卡 93 张，已贴着 600MB 上限（Chrome 每张不透明响应随机记 0～14MB，
+ * 实测 main 原样 8/8 过、加卡后 3/8 红：缺 2～5 张卡的头一张）。这条测的是「先抓每张卡第 1 张」的顺序，不是绝对容量；
+ * 以后首卡数再涨、又随机红时，同样调大这里，但要保持「配额本该存不下全部照片」那条仍成立（全部约 250 张 ≈ 1.7GB）。
  */
 async function checkQuota(spec) {
   const T = s => `[${spec.tag}] ${s}`;
-  const { page, net, quotaSet, close } = await bookContext(spec.hosts, 600);
+  const quotaMB = spec.quotaMB || 600;
+  const { page, net, quotaSet, close } = await bookContext(spec.hosts, quotaMB);
   if (!quotaSet) {
     check(false, T('配额情境：这版 Chromium 不支持 CDP Storage.overrideQuotaForOrigin，这一段没验到'));
     await close();
@@ -320,9 +324,9 @@ async function checkQuota(spec) {
   const have = new Set(st.urls);
   const missing = firsts.filter(u => !have.has(u));
   check(st.pages.includes(spec.first),
-    T('配额 600MB 时手册本身仍要缓存得进去（这条红＝测试设的配额太小，不是 SW 的错）'));
+    T(`配额 ${quotaMB}MB 时手册本身仍要缓存得进去（这条红＝测试设的配额太小，不是 SW 的错）`));
   check(cachedImgs < total,
-    T(`配额 600MB 本该存不下全部 ${total} 张照片（实存 ${cachedImgs} 张）——存得下的话这一段测不到「满了怎么办」`));
+    T(`配额 ${quotaMB}MB 本该存不下全部 ${total} 张照片（实存 ${cachedImgs} 张）——存得下的话这一段测不到「满了怎么办」`));
   check(firsts.length > 50 && missing.length === 0,
     T(`配额不够时要先抓每张卡的第 1 张：${firsts.length} 张卡里 ${missing.length} 张卡的头一张没存到`));
   check(net.hits - cachedImgs <= 10,
@@ -358,6 +362,7 @@ const SEOUL = {
   fresh: 'index.html',
   hosts: [GOOGLE, NAVER],
   flaky: GOOGLE,
+  quotaMB: 900,
   leak: /open-meteo|butler-bot/,
 };
 await checkBook(SEOUL);
