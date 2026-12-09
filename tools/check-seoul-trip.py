@@ -404,6 +404,34 @@ LUNCH_WINDOW_BY_DAY = {4: (13.0, 15.5), 5: (13.0, 15.5)}
 # 午餐点名（D2／D3 时间轴那一条）比筛选更严：13:00–16:00 不进午休，最后点餐不早于 15:30
 NAMED_NO_BREAK_UNTIL = 16.0
 NAMED_LAST_ORDER_MIN = 15.5
+# 例外（2026-12-09，用户：把 Yangsando、Mike 两家日料放回 1/4 午餐）：名字后面紧跟「（15:00 前点餐）」／" (order before 15:00)" 标注的店，
+# 午休起点 ≥15:00（或不午休）、最后点餐 ≥15:00 就放行——读者看到标注就知道要在 15:00 前点；午休早于 15:00 的店仍然红，标了也没用。
+EARLY_ORDER_UNTIL = 15.0
+EARLY_CN = "（15:00 前点餐）"
+EARLY_EN = " (order before 15:00)"
+
+
+def early_order_ids(src):
+    """{日期(4／5): {餐厅卡 id}}：D2（1/4）、D3（1/5）午餐站点里，中英两边名字链接后面都紧跟「15:00 前点餐」标注的店。"""
+    res = {}
+    for n, dd in ((2, 4), (3, 5)):
+        m = re.search(rf'<div class="day" data-date="[^"]*" id="day0{n}">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S)
+        if not m:
+            continue
+        lunches = lunch_events(m.group(1))
+        if len(lunches) != 1:
+            continue
+        sp = re.search(r'<span class="cn">(.*?)</span><span class="en">(.*?)</span>', lunches[0].group(3), re.S)
+        if not sp:
+            continue
+        cn = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_CN), sp.group(1)))
+        en = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_EN), sp.group(2)))
+        res[dd] = cn & en
+    return res
+
+
+def early_days_of(early, cid):
+    return {dd for dd, ids in early.items() if cid in ids}
 
 
 def _hm(h, m):
@@ -443,11 +471,13 @@ def hours_by_day(hours):
     return res
 
 
-def lunch_days_from_hours(hours, legacy=False):
+def lunch_days_from_hours(hours, legacy=False, early_days=()):
     """把卡上的营业时间字串解析成 {日: True/False/None}；None = 解析不了。
     窗口按日期不同（见 LUNCH_WINDOW_BY_DAY）：1/4、1/5 用 13:00–15:30，其余日子 12:30–13:00。
     legacy=True 时所有日子都用旧窗口，只回答「这家店中午有没有营业」（check_lunch_only 的『午餐不营业』标注靠它，
-    那是店本身的属性，不该因为爱宝／乐天世界玩得久就把午休 15:00 的店标成『午餐不营业』）。"""
+    那是店本身的属性，不该因为爱宝／乐天世界玩得久就把午休 15:00 的店标成『午餐不营业』）。
+    early_days：这家店在 D2／D3 午餐站点里被标了「15:00 前点餐」的那些日子（见 early_order_ids），当天窗口放宽成 13:00–15:00
+    （午休不早于 15:00 就算数）；没标的店不沾光，照 13:00–15:30。"""
     res = {}
     for d, v in hours_by_day(hours).items():
         if v == "closed":
@@ -458,7 +488,10 @@ def lunch_days_from_hours(hours, legacy=False):
             end = v["brk"][0] if v["brk"] else v["close"]
             if not v["brk"] and v["lo"] is not None:
                 end = min(end, v["lo"])
-            res[d] = lunch_ok(v["open"], end, LUNCH_WINDOW_DEFAULT if legacy else LUNCH_WINDOW_BY_DAY.get(d, LUNCH_WINDOW_DEFAULT))
+            win = LUNCH_WINDOW_DEFAULT if legacy else LUNCH_WINDOW_BY_DAY.get(d, LUNCH_WINDOW_DEFAULT)
+            if not legacy and d in early_days:
+                win = (win[0], EARLY_ORDER_UNTIL)
+            res[d] = lunch_ok(v["open"], end, win)
     return res
 
 
@@ -631,11 +664,12 @@ def check_meals(page, src):
 
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = {}
+    early = early_order_ids(src)
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
         blk = m.group(2)
         g = re.search(r'class="btn-map" href="([^"]+)"', blk)
         h = re.search(r"<strong>营业时间：</strong>(.*?)<br>", blk)
-        cards[m.group(1)] = (snap.get(g.group(1)) if g else None, lunch_days_from_hours(h.group(1)) if h else {})
+        cards[m.group(1)] = (snap.get(g.group(1)) if g else None, lunch_days_from_hours(h.group(1), early_days=early_days_of(early, m.group(1))) if h else {})
     bad = []
     for d in range(0, 7):
         m = re.search(rf'<div class="day" data-date="[^"]*" id="day0{d}">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S)
@@ -994,6 +1028,7 @@ def check_overview_nav_filter(page, src):
     gj = src.find('<div class="grp" id="grp-jp">')
     gb = src.find('<div class="grp" id="grp-bbq">')
     by_title = {v.get("title"): v for v in snap.values()}
+    early_all = early_order_ids(src)
     trip_ref = {day_n: (ref_titles, lim) for (day_n, ref_titles, lim) in MEAL_REF.values()}   # 1/3–1/7 五天都有基准（1/4 是爱宝＋Starfield 水原两个，取较近的）
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"([^>]*)>(.*?)\n</div>\n</div>', src[fa:fb], re.S):
         n += 1
@@ -1010,7 +1045,7 @@ def check_overview_nav_filter(page, src):
         if not h:
             bad.append(f"{page}:{ln}  餐厅卡 {cid} 没有营业时间，算不出 data-lunch-days")
         else:
-            days = lunch_days_from_hours(h.group(1))
+            days = lunch_days_from_hours(h.group(1), early_days=early_days_of(early_all, cid))
             want = ",".join(str(d) for d in LUNCH_DAYS if days.get(d) is True)
             if ld.group(1) != want:
                 bad.append(f"{page}:{ln}  {cid} data-lunch-days={ld.group(1)!r}，从卡上营业时间重算应为 {want!r}")
@@ -1327,7 +1362,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 4, 2: 4, 3: 3, 4: 9, 5: 9}   # 2026-12-09 晚：用户说爱宝、乐天世界 13–14 点离园、最晚 15 点，午餐落在 13:00–16:00，D2 剔掉午休 15:00 的 Yangsando／Mike（6→4）、D3 剔掉午休 15:00／14:00 的 Migang／Pyohyeon（5→3），合计 27 → 23；以下是之前的沿革：2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 4, 2: 6, 3: 3, 4: 9, 5: 9}   # 2026-12-09 夜：用户把 Yangsando、Mike 放回 D2（标「15:00 前点餐」，午休正好 15:00），D2 4→6，合计 23 → 25；以下是之前的沿革：2026-12-09 晚：用户说爱宝、乐天世界 13–14 点离园、最晚 15 点，午餐落在 13:00–16:00，D2 剔掉午休 15:00 的 Yangsando／Mike（6→4）、D3 剔掉午休 15:00／14:00 的 Migang／Pyohyeon（5→3），合计 27 → 23；以下是之前的沿革：2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1345,8 +1380,8 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 23:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 23 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 25:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 25 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
     if "离园后在附近吃" not in d2 or "after you leave" not in d2 or "outside the park" not in d2 or "inside the park" not in d2:
         bad.append(f"{page}:{l2}  D2 午餐要写「离园后在附近吃（也可以在园内先吃）」，并点名园外的店（用户 2026-12-09：正常 1–2 点就走、最晚 3 点）")
@@ -2207,10 +2242,13 @@ def check_lotte_fun_picks(page, src):
             if need not in t:
                 bad.append(f"{page}:{ln}  #d3-lotte-guide（{lab}）缺身高「{need}」")
         for r in lj["recommended"]:
-            if f"{r['cn']}（{r['min_cm']} 厘米）" not in cn:
-                bad.append(f"{page}:{ln}  #d3-lotte-guide（中）缺「{r['cn']}（{r['min_cm']} 厘米）」")
-            if f"{r['en']} ({r['min_cm']} cm)" not in en:
-                bad.append(f"{page}:{ln}  #d3-lotte-guide（英）缺「{r['en']} ({r['min_cm']} cm)」")
+            # 可选 cn_note／en_note（如 Kong × Godzilla：不是过山车、要寄存手机和包、Magic Pass 不能用）接在身高后面，用 ；／; 分隔
+            want_cn = f"{r['cn']}（{r['min_cm']} 厘米" + (f"；{r['cn_note']}" if r.get("cn_note") else "") + "）"
+            want_en = f"{r['en']} ({r['min_cm']} cm" + (f"; {r['en_note']}" if r.get("en_note") else "") + ")"
+            if want_cn not in cn:
+                bad.append(f"{page}:{ln}  #d3-lotte-guide（中）缺「{want_cn}」")
+            if want_en not in en:
+                bad.append(f"{page}:{ln}  #d3-lotte-guide（英）缺「{want_en}」")
             if r["min_cm"] > min(lj["_meta"]["kids_cm"]):
                 bad.append(f"seoul-lotte.json 的 {r['id']} 下限 {r['min_cm']} 超过较矮孩子的身高，不该进推荐")
         ci = cn.find("户外")
@@ -2222,7 +2260,14 @@ def check_lotte_fun_picks(page, src):
             bad.append(f"{page}:{ln}  #d3-lotte-guide（英）缺冬天户外设施雨雪／−5 °C／大风停开那句")
         if "过山车类的设施不推荐" not in cn or "Roller coasters are not recommended" not in en:
             bad.append(f"{page}:{ln}  #d3-lotte-guide 要写「过山车类的设施不推荐」／Roller coasters are not recommended")
-        for key, why in (("coasters", "过山车（用户：小孩子不玩过山车）"), ("closed", "已关闭（以 itwiki 年表为准）"), ("conflicted", "来源互相矛盾的")):
+        # 西班牙海盗船 2026-11-22 起停运翻新、重开日未公布（用户 2026-12-09 要求撤下）：清单里不准出现「海盗船／Pirate Ship」。
+        # 这条直接写死、不靠 JSON，免得 JSON 里的条目被删了检查就一起静音。
+        for t, lab in ((cn, "中"), (en, "英")):
+            mm = re.search(r"海盗船|Pirate Ship", t, re.I)
+            if mm:
+                bad.append(f"{page}:{ln}  #d3-lotte-guide（{lab}）不准出现「{mm.group(0)}」（西班牙海盗船 2026-11-22 起停运翻新，重开日未公布）")
+        for key, why in (("coasters", "过山车（用户：小孩子不玩过山车）"), ("closed", "已关闭（以 itwiki 年表为准）"),
+                         ("suspended", "停运翻新（重开日未公布）的"), ("conflicted", "来源互相矛盾的")):
             for t in (cn, en):
                 mm = re.search(lj[key]["page_banned"], t)
                 if mm:
@@ -2637,11 +2682,13 @@ def check_lunch_window_d2d3(page, src):
     （用户 2026-12-09：「在园内也不会待那么久，正常 1–2 点就走了，最高 3 点」＋「那个餐厅推荐你也要看一下午休时间」）。
     ① D2、D3 时间轴写明 13:00–14:00 离园／离开、「最晚 15:00」（中英），D2 在园写「约 2–3 小时」，不再有旧的「约 17:30」「6 个半小时」；
     ② 午餐点名的每一家，用卡上当天营业时间核：开门 ≤13:00、13:00–16:00 不进午休（午休起点 ≥16:00）、收档 ≥16:00、最后点餐 ≥15:30；
-       条件放宽过的（一家都留不下时）才允许写「N 点前点餐」之类，本次没放宽，所以点名店一律要过这条；
+       例外（2026-12-09）：名字链接后面紧跟「（15:00 前点餐）」／" (order before 15:00)"（中英都要有）的店，午休起点 ≥15:00（或不午休）、
+       最后点餐 ≥15:00 即放行（Yangsando、Mike 下午 15:00 进午休）；午休早于 15:00 的店标了也照样红；没标的店一律照上面严格的线；
     ③ 点名店名后面若写了营业／午休时刻，要等于卡上写的（写成事实、不叫读者自己去看）。"""
     bad = []
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     food = src[fa:fb]
+    early = early_order_ids(src)
     for n, dd, name in ((2, 4, "爱宝"), (3, 5, "乐天世界")):
         m = re.search(rf'<div class="day" data-date="[^"]*" id="day0{n}">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S)
         if not m:
@@ -2662,8 +2709,15 @@ def check_lunch_window_d2d3(page, src):
         if len(lunches) != 1:
             continue   # 其他检查会报
         cn = re.search(r'<span class="cn">(.*?)</span>', lunches[0].group(3), re.S).group(1)
+        early_ids = early.get(dd, set())
+        sp_all = re.search(r'<span class="cn">(.*?)</span><span class="en">(.*?)</span>', lunches[0].group(3), re.S)
+        cn_tagged = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_CN), sp_all.group(1)))
+        en_tagged = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_EN), sp_all.group(2)))
+        if cn_tagged != en_tagged:
+            bad.append(f"{page}:{ln}  D{n} 「15:00 前点餐」标注中英两边要标同一批店，实际 中文 {sorted(cn_tagged)}／英文 {sorted(en_tagged)}")
         for mm in re.finditer(r'<a href="#(food-[a-z]+)">([^<]*)</a>', cn):
             cid = mm.group(1)
+            tagged = cid in early_ids
             i = food.find(f'<div class="evt" id="{cid}"')
             j = food.find('<div class="evt" id=', i + 10)
             blk = food[i:j if j > 0 else len(food)]
@@ -2674,12 +2728,14 @@ def check_lunch_window_d2d3(page, src):
                 continue
             if info["open"] > 13.0:
                 bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} {info['open']:g} 点才开门，13:00 吃不上（午餐在 13:00–16:00）")
-            if info["brk"] and info["brk"][0] < NAMED_NO_BREAK_UNTIL:
-                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} 午休 {info['brk'][0]:g}:00 起，落在 13:00–16:00 内（离园后才吃会撞上午休）")
+            no_break_until = EARLY_ORDER_UNTIL if tagged else NAMED_NO_BREAK_UNTIL
+            last_order_min = EARLY_ORDER_UNTIL if tagged else NAMED_LAST_ORDER_MIN
+            if info["brk"] and info["brk"][0] < no_break_until:
+                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} 午休 {int(info['brk'][0])}:{round(info['brk'][0] % 1 * 60):02d} 起，" + (f"早于 {EARLY_ORDER_UNTIL:g}:00，标了「15:00 前点餐」也来不及" if tagged else "落在 13:00–16:00 内（离园后才吃会撞上午休；要点这家须标「15:00 前点餐」且午休不早于 15:00）"))
             if info["close"] < NAMED_NO_BREAK_UNTIL:
                 bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} {info['close']:g} 点就收档")
-            if info["lo"] is not None and info["lo"] < NAMED_LAST_ORDER_MIN:
-                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} 最后点餐 {info['lo']:g} 点，早于 15:30")
+            if info["lo"] is not None and info["lo"] < last_order_min:
+                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} 最后点餐 {info['lo']:g} 点，早于 {last_order_min:g}:{'00' if tagged else '30'}")
     return bad
 
 
@@ -2825,7 +2881,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐＋可选草莓＋备用方案、D3 乐天世界＋午餐＋Seoul Sky（1/3 与 1/5 对调）、D4 无弘大、五天 23 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐→可选草莓）与 1/5（乐天世界→午餐→Seoul Sky）对调后的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐＋可选草莓＋备用方案、D3 乐天世界＋午餐＋Seoul Sky（1/3 与 1/5 对调）、D4 无弘大、五天 25 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐→可选草莓）与 1/5（乐天世界→午餐→Seoul Sky）对调后的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）")
     return 0
 
 
