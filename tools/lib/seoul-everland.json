@@ -9,7 +9,7 @@
    "twin_pandas_quarantine": "https://www.witheverland.com/427923",
    "zone_names": "https://en.wikipedia.org/wiki/Everland",
    "panda_world_indoor_outdoor": "https://www.seoultourism.org/everland-guide/",
-   "dream_tour": "旅行社 rv.1 PDF（Highlight of Everland）"
+   "fast_pass": "用户 2026-12-09 转述旅行社：爱宝改办游乐设施 Q-Pass（Everland App、每人一部手机、设施当天现场选）；原 Dream Tour 动物区优先入场已换掉"
   }
  },
  "counts": {
@@ -66,13 +66,7 @@
   "Game Adventure": "18:30",
   "Tiger Valley": "10:00–17:00"
  },
- "dream_tour": [
-  "Panda World",
-  "Tiger Valley",
-  "Lost Valley",
-  "Amazon Express",
-  "Safari World"
- ],
+ "fast_pass": {"everland": "Q-Pass（游乐设施，Everland App，每人一部手机，设施当天现场选）", "replaces": "原 Dream Tour 动物区优先入场，已不在手册里写"},
  "indoor": [
   "Panda World",
   "Panda 2nd House",

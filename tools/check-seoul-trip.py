@@ -149,6 +149,10 @@
      午餐筛选基准 MEAL_REF：1/3＝Galaxy Robot Park、1/5＝酒店（日期钮 data-ref-* 与每张卡 data-trip-km 由第 14 项对着快照坐标重算）；
      全页「周二有 Galaxy／周日去乐天世界」的旧说法（1/5 顺路、Fits 1/5、5 Jan backup 等）不准回来。详见 check_swap_d1_d3。
 
+ 33. 快速通道（2026-12-09，用户：「那些快速票的你要写进去哦，已经在安排了，动物的换去 pass 了」；旅行社回复：用在哪几项当天现场选）：
+     爱宝卡里（#d2-everland-guide 的「快速通道（Q-Pass）」一段）要写：旅行社安排的是游乐设施的 Q-Pass、在 Everland App 里、每人一部手机、要用在哪几项当天现场选；
+     乐天世界卡（#d3-lotte）要写：旅行社安排了 Magic Pass、每人可快速搭 5 项设施、5 项当天现场选（中英都要）。
+     D2 整天（含爱宝卡与时间轴）不准再有「优先入场／Priority entry／Dream Tour」——动物区优先入场已换掉；Q-Pass／Magic Pass 的句子里不准有待确认／请确认，也不准列具体设施或价格。详见 check_fast_pass。
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
 import json
@@ -1574,7 +1578,7 @@ def check_everland_guide(page, src):
     事实正本 tools/lib/seoul-everland.json（爱宝官网设施清单与 1/4 时间表，CI 读回，每条记来源）。
     ① #d2-everland 卡里有且只有一块 #d2-everland-guide，每个标题／段落／条目中英成对；
     ② 总览：各类设施数量、哪档身高最多，页面数字等于 JSON；
-    ③ 五个园区、室内清单、旅行社优先入场五项（Amazon Express 要写明官网列了冬季停运）、停运名单、1/4 时间表、
+    ③ 五个园区、室内清单、动物乐园一条带各动物区 1/4 时间（Tiger Valley／Lost Valley／Safari World）、停运名单（含 Amazon Express）、1/4 时间表、
        两个孩子的身高线与上限、双胞胎熊猫离开、Space Tour 周一放哪部片，全部对得上 JSON；
     ④ 来源网址齐全；整块不准有叫读者自己查／问的字样。"""
     bad = []
@@ -1669,15 +1673,8 @@ def check_everland_guide(page, src):
         for f in films.values():
             if f not in t:
                 bad.append(f"{page}:{ln}  Space Tour（{lang}）要写片名《{f}》")
-    # 旅行社优先入场
-    dt = sec("旅行社已含的优先入场")
-    for name in ej["dream_tour"]:
-        if not has_li(dt, "cn", name) or not has_li(dt, "en", name):
-            bad.append(f"{page}:{ln}  旅行社优先入场缺「{name}」")
-    for name in ej["dream_tour"]:
-        if name in ("Amazon Express",) and name in ej["closed_0104"]:
-            if not has_li(dt, "cn", name, "冬季停开") or not has_li(dt, "en", name, "closed for the winter"):
-                bad.append(f"{page}:{ln}  {name} 1/4 冬季停开，优先入场这一行要写明（中：冬季停开／英：closed for the winter）")
+    # 快速通道（2026-12-09：原 Dream Tour 动物区优先入场换成游乐设施 Q-Pass；这一段的内容由第 33 项守）
+    dt = sec("快速通道")
     # 停运＋时间
     wt = sec("冬季停运和时间")
     for name in ej["closed_0104"]:
@@ -1687,7 +1684,7 @@ def check_everland_guide(page, src):
         bad.append(f"{page}:{ln}  要写乐园开到 {ej['park_close']}")
     for name, hrs in ej["hours_0104"].items():
         for lg, lgname in (("cn", "中"), ("en", "英")):
-            rows = [l for t in (ind, dt) for l in lis(t, lg) if name in l]
+            rows = [l for t in (ind, zn) for l in lis(t, lg) if name in l and (t is ind or "Zootopia" in l or "动物乐园" in l)]   # 五个园区里只有动物乐园那条带时间
             if not rows:
                 bad.append(f"{page}:{ln}  {name} 的时间表（{lgname}）没写，应含 {hrs}")
             for l in rows:
@@ -2420,17 +2417,71 @@ def check_swap_d1_d3(page, src):
     return bad
 
 
+def check_fast_pass(page, src):
+    """第 33 项：快速通道（爱宝 Q-Pass、乐天世界 Magic Pass），见文件头第 33 条。"""
+    bad = []
+    def block(start_marker, end_marker):
+        a = src.find(start_marker)
+        if a < 0:
+            bad.append(f"{page}: 找不到 {start_marker}，第 33 项检查本身可能失效")
+            return "", 0
+        b = src.find(end_marker, a + 10)
+        return src[a:b if b > 0 else len(src)], a
+    def texts(blk, lang):
+        return re.sub(r"<[^>]+>", "", " ".join(re.findall(rf'<span class="{lang}">(.*?)</span>', blk, re.S)))
+    # 爱宝
+    ev, a = block('<div class="stop" id="d2-everland">', '<div class="stop" id="d2-suwon">')
+    ln = line_of(src, a)
+    m = re.search(r'<h5><span class="cn">快速通道（Q-Pass）</span><span class="en">[^<]*</span></h5>\s*<p>(.*?)</p>', ev, re.S)
+    if not m:
+        bad.append(f"{page}:{ln}  爱宝介绍要有「快速通道（Q-Pass）」一段（h5＋p）")
+    else:
+        cn, en = texts(m.group(1), "cn"), texts(m.group(1), "en")
+        for need in ("Q-Pass", "Everland App", "每人", "一部手机", "当天在现场选"):
+            if need not in cn:
+                bad.append(f"{page}:{ln}  爱宝 Q-Pass 那句（中）缺「{need}」")
+        for need in ("Q-Pass", "Everland App", "each person", "one phone", "chosen on the day"):
+            if need not in en:
+                bad.append(f"{page}:{ln}  爱宝 Q-Pass 那句（英）缺「{need}」")
+        for pat in (r"待确认|请确认|to be confirmed|TBC|\d+ ?(韩元|원|KRW|₩)|￦",):
+            for t in (cn, en):
+                if re.search(pat, t):
+                    bad.append(f"{page}:{ln}  爱宝 Q-Pass 那句不准写待确认／价格：{re.search(pat, t).group(0)}")
+    # 乐天世界
+    lt, a2 = block('<div class="stop" id="d3-lotte">', '<div class="stop" id="d3-seoulsky">')
+    ln2 = line_of(src, a2)
+    dm = re.search(r'<div class="desc">(.*?)</div>', lt, re.S)
+    dcn, den = (texts(dm.group(1), "cn"), texts(dm.group(1), "en")) if dm else ("", "")
+    for need in ("Magic Pass", "每人可快速搭 5 项设施", "当天在现场选"):
+        if need not in dcn:
+            bad.append(f"{page}:{ln2}  乐天世界卡（中）缺「{need}」")
+    for need in ("Magic Pass", "5 rides", "chosen on the day"):
+        if need not in den:
+            bad.append(f"{page}:{ln2}  乐天世界卡（英）缺「{need}」")
+    for pat in (r"待确认|请确认|to be confirmed|TBC|\d+ ?(韩元|원|KRW|₩)|￦",):
+        for t in (dcn, den):
+            mm = re.search(pat, t)
+            if mm and "Magic Pass" in t:
+                bad.append(f"{page}:{ln2}  乐天世界 Magic Pass 那句不准写待确认／价格：{mm.group(0)}")
+    # 动物区优先入场已换掉：D2 整天不准再有
+    d2, a3 = block('<div class="day" data-date="2027-01-04" id="day02">', '<div class="day" data-date="2027-01-05" id="day03">')
+    for pat in (r"优先入场", r"(?i)priority entry", r"Dream Tour"):
+        for mm in re.finditer(pat, d2):
+            bad.append(f"{page}:{line_of(src, a3 + mm.start())}  D2 不准再写「{mm.group(0)}」（动物区优先入场已换成游乐设施 Q-Pass，用户 2026-12-09）")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d1_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d1_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_fast_pass(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐＋可选草莓＋备用方案、D3 乐天世界＋午餐＋Seoul Sky（1/3 与 1/5 对调）、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐→可选草莓）与 1/5（乐天世界→午餐→Seoul Sky）对调后的骨架／标题／总览／徽章／筛选基准／营业日俱全")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐＋可选草莓＋备用方案、D3 乐天世界＋午餐＋Seoul Sky（1/3 与 1/5 对调）、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐→可选草莓）与 1/5（乐天世界→午餐→Seoul Sky）对调后的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场")
     return 0
 
 
