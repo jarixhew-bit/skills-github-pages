@@ -52,7 +52,7 @@
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
-   "id": "d1-seoulsky",
+   "id": "d3-seoulsky",
    "seconds": 128,
    "minutes": 5,
    "straight_km": 0.36,
@@ -73,7 +73,7 @@
    "title": "별마당 도서관 수원 스타필드"
   },
   "https://www.google.com/maps/place/Galaxy+Robot+Park/data=!3m1!4b1!4m4!3m3!1s0x357cb10ee1baaf69:0xc6f73e1cbd5ab7b4!16s%2Fg%2F11njcxm1yd!20s8Q99H48X%2B53M": {
-   "id": "d3-galaxy",
+   "id": "d1-galaxy",
    "seconds": 566,
    "minutes": 10,
    "straight_km": 6.81,
@@ -479,7 +479,7 @@
    "title": "LEGEND SPORTS HEROES"
   },
   "https://maps.google.com/?cid=4845295689137142680": {
-   "id": "d1-lotte",
+   "id": "d3-lotte",
    "seconds": 89,
    "minutes": 5,
    "straight_km": 0.77,
@@ -647,7 +647,7 @@
    "title": "Jjipbul Taebaek Dongtan Main"
   },
   "https://www.google.com/maps/place/%EA%BD%83%EB%B3%B4%EB%8B%A4%EB%94%B8%EA%B8%B0/data=!3m1!4b1!4m4!3m3!1s0x357c850f58b8121d:0x232957c7f8f9959a!16s%2Fg%2F11c6sm9nmm!20s8Q98JPXR%2B4PQ": {
-   "id": "d3-berry",
+   "id": "d1-berry",
    "seconds": 2644,
    "minutes": 55,
    "straight_km": 35.45,
