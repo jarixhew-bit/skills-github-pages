@@ -1,7 +1,7 @@
 {
   "_meta": {
     "note": "乐天世界探险（D3 · 1/5）按两个孩子身高（约 140、158 厘米）推荐设施的事实正本；check-seoul-trip.py 第 34 项对着它查页面 #d3-lotte-guide。",
-    "checked": "2026-12-09",
+    "checked": "2026-12-09（夜：海盗船停运撤下、加 Kong × Godzilla）",
     "sources": "官网 adventure.lotteworld.com 被 Imperva 挡住读不到；数字全部来自第三方：itwiki.kr（2026-11-22 编辑，含下限、上限与关闭年表）、carcarinfo（2024-10/11）、goodinfo.leedolife（2026-10）。页面上一律不写来源。",
     "rules": [
       "只写确定的：两个来源一致，或只有单一来源但没有冲突。来源互相矛盾的设施不写（conflicted）。",
@@ -15,11 +15,11 @@
     {"id": "4d", "where": "indoor", "min_cm": 120, "cn": "4D 射击影院", "en": "4D Shooting Theater"},
     {"id": "wildtour", "where": "indoor", "min_cm": 110, "cn": "Wild Tour", "en": "Wild Tour"},
     {"id": "flume", "where": "indoor", "min_cm": 110, "cn": "Flume Ride 激流勇进", "en": "Flume Ride (log flume)"},
-    {"id": "pirate", "where": "indoor", "min_cm": 110, "cn": "西班牙海盗船 Spanish Pirate Ship", "en": "Spanish Pirate Ship"},
     {"id": "sinbad", "where": "indoor", "min_cm": 100, "cn": "辛巴达历险 Sinbad’s Adventure", "en": "Sinbad’s Adventure"},
     {"id": "dragon", "where": "indoor", "min_cm": 110, "cn": "Dragon Wild Shooting", "en": "Dragon Wild Shooting"},
     {"id": "wildwest", "where": "indoor", "min_cm": 120, "cn": "荒野无法者 2 Wild West Showdown 2", "en": "Wild West Showdown 2"},
     {"id": "pharaoh", "where": "indoor", "min_cm": 110, "cn": "法老之怒 Pharaoh’s Fury", "en": "Pharaoh’s Fury"},
+    {"id": "kong", "where": "indoor", "min_cm": 110, "guardian_cm": 100, "cn": "Kong × Godzilla 3 层室内乘坐", "en": "Kong × Godzilla: The Ride, a three-floor indoor ride", "cn_note": "不是过山车，上车前要寄存手机和包，Magic Pass 不能用", "en_note": "not a roller coaster; phones and bags must go in lockers before boarding; Magic Pass can't be used for it"},
     {"id": "gyrodrop", "where": "outdoor", "min_cm": 130, "cn": "Gyro Drop 自由落体塔", "en": "Gyro Drop free-fall tower"},
     {"id": "gyroswing", "where": "outdoor", "min_cm": 130, "cn": "Gyro Swing 大摆锤", "en": "Gyro Swing"},
     {"id": "gyrospin", "where": "outdoor", "min_cm": 125, "cn": "Gyro Spin 旋转摆盘", "en": "Gyro Spin"},
@@ -33,6 +33,11 @@
   "closed": {
     "ko": ["번지드롭", "회전그네", "머킹의 회전목마", "5G 아트란티스", "언더씨킹덤"],
     "page_banned": "Bungee Drop|Rotating Swing|Murking|5G Atlantis|Under Sea Kingdom|Undersea Kingdom|蹦极塔|旋转飞椅|海底王国"
+  },
+  "suspended": {
+    "note": "西班牙海盗船 Spanish Pirate Ship：2026-11-22 起停运翻新，重开日未公布，清单里不准有；官方公布重开后再评估放回。",
+    "ko": ["스페인 해적선"],
+    "page_banned": "Pirate Ship|海盗船"
   },
   "conflicted": {
     "ko": ["범퍼카", "유레카", "햇님 달님", "키즈토리아", "어린이 범퍼카", "매직 붕붕카"],
