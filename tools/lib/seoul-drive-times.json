@@ -27,8 +27,9 @@
    },
    "d2_everland_leave": {
     "leg": "everland_starfield_suwon",
-    "from": "17:30",
-    "extra_min": 0
+    "from": "14:00",
+    "extra_min": 60,
+    "note": "用户 2026-12-09：爱宝 13:00–14:00 离园、最晚 15:00；按 14:00 离园、午餐约 1 小时（60 分钟）、再开车算到水原"
    },
    "d4_goyang": {
     "leg": "hotel_starfield_goyang",

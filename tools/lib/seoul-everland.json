@@ -43,6 +43,13 @@
   "Shooting Ghost": 110,
   "Space Tour": 110
  },
+ "kids": {
+  "heights_cm": [140, 158],
+  "note": "用户 2026-12-09 给的两个孩子身高（约数）；同日说「小孩子不玩过山车」。recommended 只收：下限 ≤140、1/4 没停运、不是过山车的设施；Space Tour 4D、Lenny’s Magic School、Shooting Ghost 与电玩厅另列在孩子段第四条。",
+  "recommended": ["Let’s Twist", "Double Rock Spin", "Hurricane", "Championship Rodeo", "Columbus Adventure", "Top Jet"],
+  "coasters_excluded": ["Rolling X-Train", "Dragon Coaster", "Racing Coaster", "monimo-RUSH"],
+  "unsure_type": "页面与官网数据都没写设施类型的：Hurricane、Championship Rodeo、Columbus Adventure、Top Jet、Let’s Twist、Double Rock Spin、Magic Swing（推荐清单里的前六个是用户 2026-12-09 点名的；Magic Swing 没进推荐）"
+ },
  "max_height_cm": {
   "Robot Car": 125,
   "Boong Boong Car": 125,

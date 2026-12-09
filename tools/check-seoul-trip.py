@@ -388,12 +388,27 @@ def plain(s):
     return re.sub(r"<[^>]+>", "", s)
 
 
-def lunch_ok(open_h, end_h):
-    return open_h <= 12.5 and end_h >= 13.5
+def lunch_ok(open_h, end_h, window=(12.5, 13.5)):
+    return open_h <= window[0] and end_h >= window[1]
 
 
-def lunch_days_from_hours(hours):
-    """把卡上的营业时间字串（；分段）解析成 {日: True/False/None}；None = 解析不了。"""
+# 「当天中午有开」要覆盖的时段（用户 2026-12-09：「那个餐厅推荐你也要看一下午休时间」——他说爱宝、乐天世界 13–14 点离园、最晚 15 点，
+# 所以 1/4（爱宝）、1/5（乐天世界）的午餐落在大约 13:00–16:00，很多店 14:30／15:00 就进午休、最后点餐更早）：
+#   1/4、1/5：13:00–15:30 都要能点餐（开门 ≤13:00，午休或收档 ≥15:30）；其余日子照旧 12:30–13:00（lunch_ok 的默认窗口）。
+LUNCH_WINDOW_DEFAULT = (12.5, 13.5)
+LUNCH_WINDOW_BY_DAY = {4: (13.0, 15.5), 5: (13.0, 15.5)}
+# 午餐点名（D2／D3 时间轴那一条）比筛选更严：13:00–16:00 不进午休，最后点餐不早于 15:30
+NAMED_NO_BREAK_UNTIL = 16.0
+NAMED_LAST_ORDER_MIN = 15.5
+
+
+def _hm(h, m):
+    return int(h) + int(m) / 60
+
+
+def hours_by_day(hours):
+    """把卡上的营业时间字串（；分段）解析成 {日: 信息}。信息 = 'closed'（公休）、None（解析不了）或
+    dict(open, close, brk（午休起止或 None）, lo（最后点餐，小数小时，跨午夜已 +24；没写是 None）)。"""
     res = {}
     for seg in hours.split("；"):
         seg = seg.strip()
@@ -403,19 +418,43 @@ def lunch_days_from_hours(hours):
         d1 = int(m.group(1))
         d2 = int(m.group(2) or m.group(1))
         if "公休" in seg:
-            val = False
+            val = "closed"
         else:
             t = re.search(r"(\d{1,2}):(\d{2})–(次日 )?(\d{1,2}):(\d{2})", seg)
             if not t:
                 val = None
             else:
-                o = int(t.group(1)) + int(t.group(2)) / 60
-                c = int(t.group(4)) + int(t.group(5)) / 60 + (24 if t.group(3) else 0)
-                b = re.search(r"午休 (\d{1,2}):(\d{2})–", seg)
-                end = int(b.group(1)) + int(b.group(2)) / 60 if b else c
-                val = lunch_ok(o, end)
+                o = _hm(t.group(1), t.group(2))
+                c = _hm(t.group(4), t.group(5)) + (24 if t.group(3) else 0)
+                b = re.search(r"午休 (\d{1,2}):(\d{2})–(\d{1,2}):(\d{2})", seg)
+                lo = re.search(r"最后点餐 (\d{1,2}):(\d{2})", seg)
+                lov = None
+                if lo:
+                    lov = _hm(lo.group(1), lo.group(2))
+                    if lov < o:
+                        lov += 24
+                val = {"open": o, "close": c, "brk": (_hm(b.group(1), b.group(2)), _hm(b.group(3), b.group(4))) if b else None, "lo": lov}
         for d in range(d1, d2 + 1):
             res[d] = val
+    return res
+
+
+def lunch_days_from_hours(hours, legacy=False):
+    """把卡上的营业时间字串解析成 {日: True/False/None}；None = 解析不了。
+    窗口按日期不同（见 LUNCH_WINDOW_BY_DAY）：1/4、1/5 用 13:00–15:30，其余日子 12:30–13:00。
+    legacy=True 时所有日子都用旧窗口，只回答「这家店中午有没有营业」（check_lunch_only 的『午餐不营业』标注靠它，
+    那是店本身的属性，不该因为爱宝／乐天世界玩得久就把午休 15:00 的店标成『午餐不营业』）。"""
+    res = {}
+    for d, v in hours_by_day(hours).items():
+        if v == "closed":
+            res[d] = False
+        elif v is None:
+            res[d] = None
+        else:
+            end = v["brk"][0] if v["brk"] else v["close"]
+            if not v["brk"] and v["lo"] is not None:
+                end = min(end, v["lo"])
+            res[d] = lunch_ok(v["open"], end, LUNCH_WINDOW_DEFAULT if legacy else LUNCH_WINDOW_BY_DAY.get(d, LUNCH_WINDOW_DEFAULT))
     return res
 
 
@@ -454,7 +493,7 @@ def check_lunch_only(page, src):
         if not h:
             bad.append(f"{page}:{ln}  {cid} 没有营业时间，无法确认有午餐")
             continue
-        days = lunch_days_from_hours(h.group(1))
+        days = lunch_days_from_hours(h.group(1), legacy=True)
         miss = [d for d in LUNCH_DAYS if d not in days or days[d] is None]
         if miss:
             bad.append(f"{page}:{ln}  {cid} 营业时间解析不出 1/{miss[0]} 等日子：{h.group(1)[:60]}")
@@ -1284,7 +1323,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 4, 2: 6, 3: 5, 4: 9, 5: 9}   # 2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 4, 2: 4, 3: 3, 4: 9, 5: 9}   # 2026-12-09 晚：用户说爱宝、乐天世界 13–14 点离园、最晚 15 点，午餐落在 13:00–16:00，D2 剔掉午休 15:00 的 Yangsando／Mike（6→4）、D3 剔掉午休 15:00／14:00 的 Migang／Pyohyeon（5→3），合计 27 → 23；以下是之前的沿革：2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1302,11 +1341,11 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 27:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 27 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 23:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 23 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
-    if "爱宝乐园园内" not in d2 or "outside the park" not in d2:
-        bad.append(f"{page}:{l2}  D2 午餐要写「爱宝乐园园内」，并提示园外的 6 家（outside the park）")
+    if "离园后在附近吃" not in d2 or "after you leave" not in d2 or "outside the park" not in d2 or "inside the park" not in d2:
+        bad.append(f"{page}:{l2}  D2 午餐要写「离园后在附近吃（也可以在园内先吃）」，并点名园外的店（用户 2026-12-09：正常 1–2 点就走、最晚 3 点）")
     if "更多午餐店见餐厅区" not in d2:
         bad.append(f"{page}:{l2}  D2 要指路「更多午餐店见餐厅区」（2026-12-06 读者视角：不写筛选操作、不写 12 公里外的店）")
     # ⑨ 快照
@@ -1690,23 +1729,73 @@ def check_everland_guide(page, src):
             for l in rows:
                 if hrs not in l:
                     bad.append(f"{page}:{ln}  {name} 的时间表（{lgname}）应写 {hrs}：{l[:40]}")
-    # 孩子
+    # 孩子（2026-12-09 用户给了身高：约 140、158 厘米；并说「小孩子不玩过山车」。改按身高讲，不按年龄讲）
     kd = sec("适合两个孩子")
-    for lang, unit, t in (("中", " 厘米", " ".join(lis(kd, "cn"))), ("英", " cm", " ".join(lis(kd, "en")))):
-        for name, h in ej["min_height_cm"].items():
-            if name == "Space Tour":
+    kids = ej["kids"]
+    kd_cn, kd_en = " ".join(lis(kd, "cn")), " ".join(lis(kd, "en"))
+    # 用户 2026-12-09「小孩子不玩过山车」：这一段不准出现过山车类设施名（含停开的 monimo-RUSH；名单以官网设施名与页面说明里的「过山车」「Coaster」为准）。
+    # 拿不准是不是过山车的（页面与官网数据都没写类型）不进这张表，也不进推荐清单，见 seoul-everland.json 的 kids.unsure_type。
+    COASTERS = ["Rolling X-Train", "Dragon Coaster", "Racing Coaster", "monimo-RUSH", "T Express"]   # 泛称「过山车／roller coasters」允许出现（说「不推荐过山车」），具体设施名不准
+    for name in COASTERS:
+        for lang, t in (("中", kd_cn), ("英", kd_en)):
+            if name.lower() in t.lower() or re.search(r"[A-Z][A-Za-z’']+ Coaster", t):
+                bad.append(f"{page}:{ln}  孩子段（{lang}）出现过山车类设施「{name}」（用户 2026-12-09：小孩子不玩过山车；推荐清单里不准有，连「不推荐某某」也不写名字）")
+    # 身高：两个数都要写，段里不准再按年龄讲
+    for h in kids["heights_cm"]:
+        for lang, t, unit in (("中", kd_cn, " 厘米"), ("英", kd_en, " cm")):
+            if str(h) not in t:
+                bad.append(f"{page}:{ln}  孩子段（{lang}）要写两个孩子的身高 {kids['heights_cm']}，缺 {h}")
+    for pat, lang, t in ((r"\d+ ?岁", "中", kd_cn), (r"\d+-year-old|aged \d+", "英", kd_en)):
+        m = re.search(pat, t)
+        if m:
+            bad.append(f"{page}:{ln}  孩子段（{lang}）还在按年龄讲：「{m.group(0)}」，要按身高讲（用户 2026-12-09 给了身高）")
+    hd = re.search(r'<h5><span class="cn">(适合两个孩子[^<]*)</span><span class="en">([^<]*)</span>', blk)
+    if not hd or "140" not in hd.group(1) or "158" not in hd.group(1) or "140" not in hd.group(2) or "158" not in hd.group(2):
+        bad.append(f"{page}:{ln}  孩子段标题要写身高 140、158（中英）")
+    # 下限：最高的下限不超过孩子里较矮的那个，才能写「所有设施都够」；否则这句话就是错的
+    top_min = max(ej["min_height_cm"].values())
+    if top_min > min(kids["heights_cm"]):
+        bad.append(f"{page}:{ln}  JSON 里有下限 {top_min} 厘米超过较矮孩子的 {min(kids['heights_cm'])}，孩子段「所有设施都够」那句要改写")
+    if f"{top_min} 厘米" not in kd_cn or f"{top_min} cm" not in kd_en:
+        bad.append(f"{page}:{ln}  孩子段要写「最高下限 {top_min} 厘米」（中英）")
+    for name, h in ej["min_height_cm"].items():
+        if h == min(kids["heights_cm"]) and name in kids["recommended"]:
+            for lang, t in (("中", kd_cn), ("英", kd_en)):
+                if not re.search(rf"{re.escape(name)}[^。;；]*?{h}[^。;；]*?(刚好够|just enough|just makes it)", t):
+                    bad.append(f"{page}:{ln}  {name} 下限 {h} 刚好等于较矮孩子的身高，孩子段（{lang}）要照实写「刚好够」")
+    # 推荐清单：名单正本在 JSON kids.recommended；每个都要有身高线、1/4 没停运、不是过山车；段里每个设施名对得上
+    for name in kids["recommended"]:
+        if name in ej["closed_0104"] or name in COASTERS:
+            bad.append(f"seoul-everland.json kids.recommended 里的 {name} 是停开或过山车，不准推荐")
+        for lang, t, unit in (("中", kd_cn, " 厘米"), ("英", kd_en, " cm")):
+            if name not in t:
+                bad.append(f"{page}:{ln}  孩子段（{lang}）推荐清单缺 {name}")
                 continue
-            gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
-            m = re.search(rf"{re.escape(name)}{gap}(\d+){re.escape(unit)}", t)
-            if not m or int(m.group(1)) != h:
-                bad.append(f"{page}:{ln}  孩子段（{lang}）{name} 身高线应是 {h}{unit}，页面写 {m.group(1) if m else '没写'}")
-        for name, h in ej["max_height_cm"].items():
+            if name in ej["min_height_cm"]:
+                gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
+                m = re.search(rf"{re.escape(name)}{gap}(\d+){re.escape(unit)}", t)
+                if not m or int(m.group(1)) != ej["min_height_cm"][name]:
+                    bad.append(f"{page}:{ln}  孩子段（{lang}）{name} 身高线应是 {ej['min_height_cm'][name]}{unit}，页面写 {m.group(1) if m else '没写'}")
+    for name in ej["closed_0104"]:
+        if name in kd_cn or name in kd_en:
+            bad.append(f"{page}:{ln}  孩子段不准出现 1/4 停运的 {name}（推荐清单只收当天有开的）")
+    # 上限：照 JSON 写，并按孩子身高讲「超过／还在范围内」
+    for name, h in ej["max_height_cm"].items():
+        for lang, t, unit in (("中", kd_cn, " 厘米"), ("英", kd_en, " cm")):
             gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
             m = re.search(rf"{re.escape(name)}{gap}[–-](\d+){re.escape(unit)}", t)
             if not m or int(m.group(1)) != h:
                 bad.append(f"{page}:{ln}  孩子段（{lang}）{name} 身高上限应是 {h}{unit}，页面写 {m.group(1) if m else '没写'}")
-    if "10 岁" not in " ".join(lis(kd, "cn")) or "13 岁" not in " ".join(lis(kd, "cn")) or "10-year-old" not in " ".join(lis(kd, "en")) or "13-year-old" not in " ".join(lis(kd, "en")):
-        bad.append(f"{page}:{ln}  孩子段要分别写 10 岁、13 岁（10-year-old／13-year-old）")
+    over_both = [n for n, h in ej["max_height_cm"].items() if h < min(kids["heights_cm"])]
+    over_one = [n for n, h in ej["max_height_cm"].items() if min(kids["heights_cm"]) <= h < max(kids["heights_cm"])]
+    for n in over_both:   # 两个孩子都超过上限 → 页面不能写「还在范围内」
+        seg_cn = re.search(rf"{re.escape(n)}[^；;。]*", kd_cn)
+        if seg_cn and "范围内" in seg_cn.group(0):
+            bad.append(f"{page}:{ln}  {n} 上限 {ej['max_height_cm'][n]} 低于两个孩子的身高，不能写「范围内」")
+    for n in over_one:    # 只有较高的孩子超过上限 → 要写成「较矮的还在范围内、较高的超过」，不能一概写成都不能玩
+        seg = re.search(rf"{re.escape(n)}.*?(?=。|</span>)", kd_cn)
+        if not seg or "范围内" not in seg.group(0) or str(max(kids['heights_cm'])) not in seg.group(0):
+            bad.append(f"{page}:{ln}  {n} 上限 {ej['max_height_cm'][n]} 介于两个孩子身高之间：要写「约 {min(kids['heights_cm'])} 厘米的还在范围内、{max(kids['heights_cm'])} 厘米的超过」，不能写成两个都超过")
     # ④ 来源网址不写在页面上（2026-12-06 读者视角：资料来源是给编辑看的，不是给读者看的；来源记在 seoul-everland.json 的 _meta）
     if '<div class="src">' in blk:
         bad.append(f"{page}:{ln}  爱宝介绍里不准有「资料来源」块（<div class=\"src\">）；来源只记在 tools/lib/seoul-everland.json")
@@ -2339,6 +2428,57 @@ def check_card_completeness(page, src):
     return bad
 
 
+def check_lunch_window_d2d3(page, src):
+    """第 38 项：爱宝（D2，1/4）、乐天世界（D3，1/5）离园时间与午餐点名的店不准进午休
+    （用户 2026-12-09：「在园内也不会待那么久，正常 1–2 点就走了，最高 3 点」＋「那个餐厅推荐你也要看一下午休时间」）。
+    ① D2、D3 时间轴写明 13:00–14:00 离园／离开、「最晚 15:00」（中英），D2 在园写「约 2–3 小时」，不再有旧的「约 17:30」「6 个半小时」；
+    ② 午餐点名的每一家，用卡上当天营业时间核：开门 ≤13:00、13:00–16:00 不进午休（午休起点 ≥16:00）、收档 ≥16:00、最后点餐 ≥15:30；
+       条件放宽过的（一家都留不下时）才允许写「N 点前点餐」之类，本次没放宽，所以点名店一律要过这条；
+    ③ 点名店名后面若写了营业／午休时刻，要等于卡上写的（写成事实、不叫读者自己去看）。"""
+    bad = []
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    food = src[fa:fb]
+    for n, dd, name in ((2, 4, "爱宝"), (3, 5, "乐天世界")):
+        m = re.search(rf'<div class="day" data-date="[^"]*" id="day0{n}">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S)
+        if not m:
+            bad.append(f"{page}: 找不到 #day0{n}，第 38 项失效")
+            continue
+        body, ln = m.group(1), line_of(src, m.start())
+        t = plain(body)
+        if "最晚 15:00" not in t or "15:00 at the latest" not in t.replace("by 15:00 at the latest", "15:00 at the latest"):
+            bad.append(f"{page}:{ln}  D{n}（{name}）要写明「最晚 15:00」离园／离开（中英；用户 2026-12-09：正常 1–2 点走、最高 3 点）")
+        if "13:00–14:00" not in t:
+            bad.append(f"{page}:{ln}  D{n}（{name}）要写 13:00–14:00 离开")
+        for old in ("约 17:30", "About 17:30", "6 个半小时", "6.5 hours"):
+            if old in t:
+                bad.append(f"{page}:{ln}  D{n} 还留着旧的离园安排「{old}」")
+        if n == 2 and not ("约 2–3 小时" in t and "2–3 hours" in t):
+            bad.append(f"{page}:{ln}  D2 要写在园约 2–3 小时（11:00 入园、13:00–14:00 离园，最晚 15:00）")
+        lunches = lunch_events(body)
+        if len(lunches) != 1:
+            continue   # 其他检查会报
+        cn = re.search(r'<span class="cn">(.*?)</span>', lunches[0].group(3), re.S).group(1)
+        for mm in re.finditer(r'<a href="#(food-[a-z]+)">([^<]*)</a>', cn):
+            cid = mm.group(1)
+            i = food.find(f'<div class="evt" id="{cid}"')
+            j = food.find('<div class="evt" id=', i + 10)
+            blk = food[i:j if j > 0 else len(food)]
+            h = re.search(r"<strong>营业时间：</strong>(.*?)<br>", blk)
+            info = hours_by_day(h.group(1)).get(dd) if h else None
+            if not isinstance(info, dict):
+                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 在 1/{dd} 没有可用的营业时间（公休或解析不了）")
+                continue
+            if info["open"] > 13.0:
+                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} {info['open']:g} 点才开门，13:00 吃不上（午餐在 13:00–16:00）")
+            if info["brk"] and info["brk"][0] < NAMED_NO_BREAK_UNTIL:
+                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} 午休 {info['brk'][0]:g}:00 起，落在 13:00–16:00 内（离园后才吃会撞上午休）")
+            if info["close"] < NAMED_NO_BREAK_UNTIL:
+                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} {info['close']:g} 点就收档")
+            if info["lo"] is not None and info["lo"] < NAMED_LAST_ORDER_MIN:
+                bad.append(f"{page}:{ln}  D{n} 点名的 {cid} 1/{dd} 最后点餐 {info['lo']:g} 点，早于 15:30")
+    return bad
+
+
 def check_swap_d1_d3(page, src):
     """第 32 项：1/3（D1）与 1/5（D3）对调后的行程骨架（见文件头第 32 项）。"""
     bad = []
@@ -2475,13 +2615,13 @@ def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d1_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_fast_pass(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d1_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_lunch_window_d2d3(page, src) + check_fast_pass(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐＋可选草莓＋备用方案、D3 乐天世界＋午餐＋Seoul Sky（1/3 与 1/5 对调）、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐→可选草莓）与 1/5（乐天世界→午餐→Seoul Sky）对调后的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、活动区齐全、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、活动区外链都在 CI 实测清单里、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐＋可选草莓＋备用方案、D3 乐天世界＋午餐＋Seoul Sky（1/3 与 1/5 对调）、D4 无弘大、五天 23 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐→可选草莓）与 1/5（乐天世界→午餐→Seoul Sky）对调后的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休")
     return 0
 
 
