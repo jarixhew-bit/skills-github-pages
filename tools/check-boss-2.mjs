@@ -2637,6 +2637,7 @@ async function viewerOn(day, opts = {}){
   const hinfo = page.locator('#tab-trips .hotel-info').first();
   ok('★行程页的酒店条目：地址可点、电话可拨、几号入住几号退房', await hinfo.locator('a.hotel-addr').count() === 1
      && await hinfo.locator('a.hotel-tel[href^="tel:"]').count() === 1 && /11月11日 入住 · 11月14日 退房 · 3 晚/.test(await hinfo.innerText()), await hinfo.innerText().catch(() => ''));
+  ok('★行程页的酒店条目有看得见的「🗺 地图」按钮（用户 2026-12-10：酒店地图只藏在地址里，看起来像没放）', await page.locator('#tab-trips .item-row-hotel a.item-map').count() >= 1, await page.locator('#tab-trips .item-row-hotel').first().innerText().catch(() => ''));
   ok('无 JS 报错', errs.length === 0, errs.slice(0, 3));
   await ctx.close();
 }
