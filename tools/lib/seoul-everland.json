@@ -73,7 +73,7 @@
   "Game Adventure": "18:30",
   "Tiger Valley": "10:00–17:00"
  },
- "fast_pass": {"everland": "Q-Pass（游乐设施，Everland App，每人一部手机，设施当天现场选）", "replaces": "原 Dream Tour 动物区优先入场，已不在手册里写"},
+ "fast_pass": {"everland": "Q-Pass（游乐设施，Everland App，每人一部手机，设施当天现场选）", "replaces": "原 Dream Tour 动物区优先入场，已不在手册里写", "tour_type": "2026-12-10 旅行社确认：Dream Tour 的 Select Tour（Q-Pass 5 项当天选；无全程陪同），不是 Private Tour"},
  "indoor": [
   "Panda World",
   "Panda 2nd House",

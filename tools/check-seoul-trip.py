@@ -152,7 +152,10 @@
  33. 快速通道（2026-12-09，用户：「那些快速票的你要写进去哦，已经在安排了，动物的换去 pass 了」；旅行社回复：用在哪几项当天现场选）：
      爱宝卡里（#d2-everland-guide 的「快速通道（Q-Pass）」一段）要写：旅行社安排的是游乐设施的 Q-Pass、在 Everland App 里、每人一部手机、要用在哪几项当天现场选；
      乐天世界卡（#d3-lotte）要写：旅行社安排了 Magic Pass、每人可快速搭 5 项设施、5 项当天现场选（中英都要）。
-     D2 整天（含爱宝卡与时间轴）不准再有「优先入场／Priority entry／Dream Tour」——动物区优先入场已换掉；Q-Pass／Magic Pass 的句子里不准有待确认／请确认，也不准列具体设施或价格。详见 check_fast_pass。
+     D2 整天（含爱宝卡与时间轴）不准再有「优先入场／Priority entry」——动物区优先入场已换掉；Q-Pass／Magic Pass 的句子里不准有待确认／请确认，也不准列具体设施或价格。详见 check_fast_pass。
+     2026-12-10 更正（旅行社 WhatsApp 核对）：1/4 是 Everland Dream Tour 的 Select Tour（不是 Private Tour）。爱宝卡的 h5 改为「Dream Tour 精选行程（Select Tour）」，要写：
+     停近正门、Dream Tour 专用入口、休息室有人说明流程但没有人全程陪同、Q-Pass 可优先玩 5 项（当天现场选）、Everland App 每人一部手机；10:00 出发那条也要提 Select Tour。
+     全页不准出现「全程陪同（除「没有人／不」后的否定句）／团体合照／冲印／Private Tour」（Private Tour 才有的服务）；不写价格、预约时段、旅行社人员名。
  34. 乐天世界按孩子身高推荐＋1/3、1/6、1/7 每天一个「推荐玩乐」框（2026-12-09，用户：「除了乐园的两天，每天你都给我放推荐的玩乐地点下去」）：
      #d3-lotte-guide（适合两个孩子（身高约 140、158 厘米））只写确定的室内设施与户外 Magic Island 几项（含身高下限，事实正本 tools/lib/seoul-lotte.json），
      不写过山车／已关闭／来源矛盾的设施，不写来源、不写「请确认」；D1／D4／D5 午餐之后、傍晚超市之前各一个 .note「推荐玩乐」框（放在两段 .tl 之间），
@@ -1754,8 +1757,8 @@ def check_everland_guide(page, src):
         for f in films.values():
             if f not in t:
                 bad.append(f"{page}:{ln}  Space Tour（{lang}）要写片名《{f}》")
-    # 快速通道（2026-12-09：原 Dream Tour 动物区优先入场换成游乐设施 Q-Pass；这一段的内容由第 33 项守）
-    dt = sec("快速通道")
+    # Dream Tour 精选行程（2026-12-10：Select Tour，含 Q-Pass；这一段的内容由第 33 项守）
+    dt = sec("Dream Tour 精选行程")
     # 停运＋时间
     wt = sec("冬季停运和时间")
     for name in ej["closed_0104"]:
@@ -2835,21 +2838,40 @@ def check_fast_pass(page, src):
     # 爱宝
     ev, a = block('<div class="stop" id="d2-everland">', '<div class="stop" id="d2-suwon">')
     ln = line_of(src, a)
-    m = re.search(r'<h5><span class="cn">快速通道（Q-Pass）</span><span class="en">[^<]*</span></h5>\s*<p>(.*?)</p>', ev, re.S)
+    m = re.search(r'<h5><span class="cn">Dream Tour 精选行程（Select Tour）</span><span class="en">Dream Tour · Select Tour</span></h5>\s*<p>(.*?)</p>', ev, re.S)
     if not m:
-        bad.append(f"{page}:{ln}  爱宝介绍要有「快速通道（Q-Pass）」一段（h5＋p）")
+        bad.append(f"{page}:{ln}  爱宝介绍要有「Dream Tour 精选行程（Select Tour）」一段（h5＋p，英文标题 Dream Tour · Select Tour）")
     else:
         cn, en = texts(m.group(1), "cn"), texts(m.group(1), "en")
-        for need in ("Q-Pass", "Everland App", "每人", "一部手机", "当天在现场选"):
+        for need in ("Q-Pass", "Everland App", "每人", "一部手机", "当天在现场选", "5 项", "休息室", "Dream Tour 专用入口", "没有人全程陪同"):
             if need not in cn:
-                bad.append(f"{page}:{ln}  爱宝 Q-Pass 那句（中）缺「{need}」")
-        for need in ("Q-Pass", "Everland App", "each person", "one phone", "chosen on the day"):
+                bad.append(f"{page}:{ln}  爱宝 Select Tour 那段（中）缺「{need}」")
+        for need in ("Q-Pass", "Everland App", "each person", "one phone", "chosen on the day", "5 rides", "lounge", "Dream Tour entrance", "no one stays with you"):
             if need not in en:
-                bad.append(f"{page}:{ln}  爱宝 Q-Pass 那句（英）缺「{need}」")
+                bad.append(f"{page}:{ln}  爱宝 Select Tour 那段（英）缺「{need}」")
         for pat in (r"待确认|请确认|to be confirmed|TBC|\d+ ?(韩元|원|KRW|₩)|￦",):
             for t in (cn, en):
                 if re.search(pat, t):
-                    bad.append(f"{page}:{ln}  爱宝 Q-Pass 那句不准写待确认／价格：{re.search(pat, t).group(0)}")
+                    bad.append(f"{page}:{ln}  爱宝 Select Tour 那段不准写待确认／价格：{re.search(pat, t).group(0)}")
+    # 爱宝卡整体与 10:00 出发那条都要点名 Select Tour（中英；1/4 是 Select Tour，不是 Private Tour）
+    for lang, lbl in (("cn", "中"), ("en", "英")):
+        if "Select Tour" not in texts(ev, lang):
+            bad.append(f"{page}:{ln}  爱宝卡（{lbl}）没写 Select Tour")
+    d2t, a4 = block('<div class="day" data-date="2027-01-04" id="day02">', '<div class="day" data-date="2027-01-05" id="day03">')
+    dm = re.search(r'<h4><span class="cn">出发 → 龙仁 Everland</span>.*?</div></div>', d2t, re.S)
+    if not dm:
+        bad.append(f"{page}:{line_of(src, a4)}  D2 找不到「出发 → 龙仁 Everland」那条时间轴")
+    else:
+        for lang, lbl, need in (("cn", "中", "Select Tour"), ("en", "英", "Select Tour")):
+            if need not in texts(dm.group(0), lang):
+                bad.append(f"{page}:{line_of(src, a4 + dm.start())}  D2 出发那条（{lbl}）要提 Dream Tour 精选行程（{need}）")
+    # 全页禁用：Private Tour 才有的服务（旅行社 2026-12-10：1/4 是 Select Tour，不是 Private Tour）。
+    # 「没有人全程陪同」是合法否定句，放行；其余的「全程陪同」不行。
+    body = re.sub(r"<script.*?</script>|<style.*?</style>", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    vis2 = re.sub(r"<[^>]+>", lambda m: " " * len(m.group(0)), body)
+    for pat in (r"(?<!没有人)(?<!没人)(?<!不)全程陪同", r"团体合照", r"冲印", r"(?i)private tour", r"(?i)group (photo|picture)"):
+        for mm in re.finditer(pat, vis2):
+            bad.append(f"{page}:{line_of(vis2, mm.start())}  整页不准写「{mm.group(0)}」（1/4 是 Dream Tour Select Tour，没有全程陪同／团体合照／冲印，旅行社 2026-12-10）")
     # 乐天世界
     lt, a2 = block('<div class="stop" id="d3-lotte">', '<div class="stop" id="d3-seoulsky">')
     ln2 = line_of(src, a2)
@@ -2868,9 +2890,9 @@ def check_fast_pass(page, src):
                 bad.append(f"{page}:{ln2}  乐天世界 Magic Pass 那句不准写待确认／价格：{mm.group(0)}")
     # 动物区优先入场已换掉：D2 整天不准再有
     d2, a3 = block('<div class="day" data-date="2027-01-04" id="day02">', '<div class="day" data-date="2027-01-05" id="day03">')
-    for pat in (r"优先入场", r"(?i)priority entry", r"Dream Tour"):
+    for pat in (r"优先入场", r"(?i)priority entry"):
         for mm in re.finditer(pat, d2):
-            bad.append(f"{page}:{line_of(src, a3 + mm.start())}  D2 不准再写「{mm.group(0)}」（动物区优先入场已换成游乐设施 Q-Pass，用户 2026-12-09）")
+            bad.append(f"{page}:{line_of(src, a3 + mm.start())}  D2 不准再写「{mm.group(0)}」（动物区优先入场已换成游乐设施 Q-Pass，用户 2026-12-09；Dream Tour 字样 2026-12-10 起允许，指 Select Tour）")
     return bad
 
 
