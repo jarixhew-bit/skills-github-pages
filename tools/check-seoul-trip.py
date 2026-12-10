@@ -2910,6 +2910,11 @@ def check_hotel_club(page, src):
                  "07:00–10:00", "12:00–17:00", "14:00–16:00", "17:30–19:30", "21:30", "1 小时", "12 岁以下", "12 岁及以上算大人"):
         if need not in plain:
             bad.append(f"{page}:{hl}  酒店一节缺「{need}」")
+    # 早餐地点（Sofitel 官网，2026-12-10）：Fait Maison 在 4 楼；中英都要写到「4 楼」／「4th floor」且和 Fait Maison 挨在一起
+    if not re.search(r"(?<!\d)4 楼[^。]{0,12}Fait Maison|Fait Maison[^。]{0,12}(?<!\d)4 楼", plain):
+        bad.append(f"{page}:{hl}  酒店一节要写明早餐在 4 楼 Fait Maison 餐厅（中文「4 楼」＋「Fait Maison」）")
+    if not re.search(r"Fait Maison[^.]{0,40}(?<!\d)4th floor", plain):
+        bad.append(f"{page}:{hl}  酒店一节要写明早餐在 4 楼 Fait Maison 餐厅（英文「Fait Maison」＋「4th floor」）")
     # 酒廊说明不写楼层（确认信没写酒廊在几楼）
     for m in re.finditer(r"<strong>Club Mill[^<]*</strong>(.*?)</span>", hot, re.S):
         if re.search(r"\d+\s*楼|\d+(st|nd|rd|th) floor", re.sub(r"<[^>]+>", "", m.group(1))):
