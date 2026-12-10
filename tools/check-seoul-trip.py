@@ -157,6 +157,9 @@
      #d3-lotte-guide（适合两个孩子（身高约 140、158 厘米））只写确定的室内设施与户外 Magic Island 几项（含身高下限，事实正本 tools/lib/seoul-lotte.json），
      不写过山车／已关闭／来源矛盾的设施，不写来源、不写「请确认」；D1／D4／D5 午餐之后、傍晚超市之前各一个 .note「推荐玩乐」框（放在两段 .tl 之间），
      只连现有 #fun-* 卡 3–5 家、电玩城排前面，距离对着快照坐标重算、营业时间对着卡片重算；D0／D2／D3／D6 不放。详见 check_lotte_fun_picks。
+ 35. 酒店一节（2026-12-10，用户上传三份酒店确认信）：③ 房型是 Luxury 不是 Deluxe（不准回退）、三间都在 29 楼；
+     ①② 两间套房含 Club Millésime 行政酒廊（早餐／点心／下午茶／傍晚酒水时段、办入住退房、会议室 1 小时、小孩 17:00 前后规则），③ 写明不含；
+     公开仓库里整页不准出现房号（29 开头的 4 位数）与确认号（52078 开头的 9 位数）——房号与确认号只放老板 App。详见 check_hotel_club。
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 """
 import json
@@ -1265,7 +1268,7 @@ def check_rv1(page, src):
     ① 封面旅行社是 VE Elite Travel（不再有 Alan Travel）；
     ② 酒店是 Sofitel Ambassador Seoul，全页没有「待确认」「Westin／威斯汀」；`.stay` 仍写「首尔 · 1月3–8日」（老板 App 靠这串字解析）、标签「6 晚」；
        写明凌晨提早入住、1/8 退房、含每日早餐；
-    ③ 分房三间都在同一层：Opera Suite＝Tan Kuan Ze＋Tan Yong Liang＋Chet Pov，Prestige Suite＝Tan Chin Hooi＋Thun Savry，Deluxe Room＝Hew Chern Yang（中英各一份，名字不串房）；
+    ③ 分房三间都在 29 楼：Opera Suite＝Tan Kuan Ze＋Tan Yong Liang＋Chet Pov，Prestige Suite＝Tan Chin Hooi＋Thun Savry，Luxury Room＝Hew Chern Yang（2026-12-10 确认信：③ 是 Luxury 不是 Deluxe；中英各一份，名字不串房）；
     ④ D3（1/5）：10:00 出发 → 乐天世界（#d3-lotte，一日自由券）→ 中午蚕室午餐 → Seoul Sky（#d3-seoulsky），顺序不能倒（2026-12-05 用户：早上直接去乐天世界；
        2026-12-09 老板同意 1/3、1/5 对调，这一天从 D1 搬到 D3）；
     ⑤ D1（1/3）：睡饱后出发 → Galaxy（#d1-galaxy）在午餐前、草莓站点（#d1-berry，可选）在午餐后；写明 Galaxy 周日 10:00 开门；
@@ -1307,7 +1310,7 @@ def check_rv1(page, src):
         rooms[lang] = [x.strip() for x in mm.group(1).split("<br>") if x.strip()] if mm else []
     ROOMS = (("Opera Suite", ["Tan Kuan Ze", "Tan Yong Liang", "Chet Pov"]),
              ("Prestige Suite", ["Tan Chin Hooi", "Thun Savry"]),
-             ("Deluxe Room", ["Hew Chern Yang"]))
+             ("Luxury Room", ["Hew Chern Yang"]))
     ALL = ["Tan Kuan Ze", "Tan Yong Liang", "Chet Pov", "Tan Chin Hooi", "Thun Savry", "Hew Chern Yang"]
     for lang, lines in rooms.items():
         if len(lines) != 3:
@@ -1319,7 +1322,7 @@ def check_rv1(page, src):
             for n in ALL:
                 if (n in ln_) != (n in names):
                     bad.append(f"{page}:{hl}  分房（{lang}）{room} 应住 {' + '.join(names)}，{'缺' if n in names else '多了'} {n}")
-    for need in ("同一层", "same floor", "一张 King 床，另给保姆加一张床", "extra bed for the nanny", "就在 Opera Suite 隔壁", "next door to the Opera Suite", "37 ㎡", "37 m²"):
+    for need in ("29 楼", "29th floor", "一张 King 床，另给保姆加一张床", "extra bed for the nanny", "就在 Opera Suite 隔壁", "next door to the Opera Suite", "37 ㎡", "37 m²"):
         if need not in hot:
             bad.append(f"{page}:{hl}  分房说明缺「{need}」")
     # ④–⑧ 逐日
@@ -2871,11 +2874,40 @@ def check_fast_pass(page, src):
     return bad
 
 
+def check_hotel_club(page, src):
+    """第 35 项：酒店一节的楼层、房型与 Club Millésime 行政酒廊说明（见文件头第 35 条）。"""
+    bad = []
+    ha = src.find('<section id="hotel">'); hb = src.find("</section>", ha) if ha >= 0 else -1
+    if ha < 0 or hb < 0:
+        return [f"{page}: 找不到 #hotel，第 35 项检查失效"]
+    hot = src[ha:hb]; hl = line_of(src, ha)
+    plain = re.sub(r"<[^>]+>", "", hot)
+    for m in re.finditer(r"Deluxe|one king bed\)|37 ㎡，一张 King", plain):
+        bad.append(f"{page}:{hl}  酒店一节不准出现「{m.group(0)}」（③ 是 Luxury Room，确认信 2026-12-10；Deluxe／King 床是旧版）")
+    for need in ("29 楼", "29th floor", "Luxury Room", "Club Millésime", "Fait Maison", "不含酒廊", "does not include the lounge",
+                 "07:00–10:00", "12:00–17:00", "14:00–16:00", "17:30–19:30", "21:30", "1 小时", "12 岁以下", "12 岁及以上算大人"):
+        if need not in plain:
+            bad.append(f"{page}:{hl}  酒店一节缺「{need}」")
+    # 酒廊说明不写楼层（确认信没写酒廊在几楼）
+    for m in re.finditer(r"<strong>Club Mill[^<]*</strong>(.*?)</span>", hot, re.S):
+        if re.search(r"\d+\s*楼|\d+(st|nd|rd|th) floor", re.sub(r"<[^>]+>", "", m.group(1))):
+            bad.append(f"{page}:{hl}  酒廊说明不准写楼层（确认信没写酒廊在几楼）")
+    # 公开仓库：整页不准有房号／确认号（它们只放老板 App）
+    body = re.sub(r"<script.*?</script>|<style.*?</style>", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    # 房号只在可见文字里找（去掉标签与属性，图片网址里的随机字母数字串里常有 29xx，会误伤）
+    vis = re.sub(r"<[^>]+>", lambda m: " " * len(m.group(0)), body)
+    for m in re.finditer(r"(?<![\w.,:/%-])29\d{2}(?![\w.,:/%-])", vis):
+        bad.append(f"{page}:{line_of(vis, m.start())}  疑似房号「{m.group(0)}」——房号不放公开手册，只写楼层")
+    for m in re.finditer(r"(?<!\d)52078\d{4}(?!\d)", body):
+        bad.append(f"{page}:{line_of(body, m.start())}  疑似确认号「{m.group(0)}」——确认号不放公开手册")
+    return bad
+
+
 def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d1_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_lunch_window_d2d3(page, src) + check_fast_pass(page, src) + check_lotte_fun_picks(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d1_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_lunch_window_d2d3(page, src) + check_fast_pass(page, src) + check_lotte_fun_picks(page, src) + check_hotel_club(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
