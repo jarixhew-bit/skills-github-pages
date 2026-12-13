@@ -4,6 +4,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { execFileSync } = require('child_process');
 const dir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+if (process.env.CLAUDE_CODE_REMOTE === 'true') process.exit(0); // graft 只在本机用（2026-12-13）
 if (!fs.existsSync(path.join(dir, 'graft'))) process.exit(0); // 没建索引（网页版容器）就不白跑（2026-11-18）
 const BAKED = "/opt/node22/lib/node_modules/@nanonets/graft/dist/claude";
 

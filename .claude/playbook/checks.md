@@ -8,6 +8,17 @@
 总跑器：`python3 tools/check-all.py`（`--list` 看项目、`--only 名字` 单跑、
 `--with-network` 连外链体检）。并发下浏览器类偶有超时，单独重跑能过就是偶发。
 
+## 用户定的检查规则（2026-12-13 从 CLAUDE.md 搬来，原意不变）
+- **被用户抓到的错一律变成一条自检**（2026-11-02）：修完补一条能抓住它的检查（加进现有 `check-*`；butler-bot
+  的 AI 认错加进 `tests/ai-eval.mjs`），确认修之前红、修之后绿；写不成脚本的（纯审美、纯判断）在回复里说明为什么没补。
+- **手册照片不要菜单照**（2026-09-19：「图片我要求店＋食物的，不要出现菜单的」）：抓图器取 Google「Food & drink」，
+  `photo-filter` 用 OCR 数字（满屏文字＋一排价格＝菜单），命中的排到候选最后而不是删掉。`check-photo-filter`
+  只能在 CI 跑（要 tesseract 与 pillow），自己画一张菜单当阳性样本。
+- **走完的行程不再体检也不再补图**（2026-09-19：「行程过了的就不用再跑了，只跑还没到的」）：正本是
+  `tools/lib/trips.py` 的日期表，新手册建好要加一行（漏登记会被自检点名）。
+- **改完 `expense-tracker.html` 跑全部自检**（2026-08-07 踩过：同一文件被两份浏览器自检覆盖）：`check-all.py`
+  约 3~4 分钟，默认不跑 `check-images`（CI 每周一跑）与 `check-live`（合并后单独跑）。
+
 ## 清单与各项来由（原文照搬，按加入时间流水记录）
 
 现有四十一个，全部挂 CI（2026-12-06 `check-allocation` 改成比特币累积期规则（目标 75/25；未满一个比特币只在比特币一边低于下限时提醒、超上限不提醒，满一个后不再提醒；比特币数＝IBIT 股数×每股比例，按年费递减；规则只放 `allocation-policy.json`），`check-drawdown` 顺带管补仓价位提醒（IBIT 收盘≤政策价位开 issue，回到以上自动关）——两者都在原脚本内加 `--selftest` 用例，不新增检查文件、计数不变；2026-11-22 首尔手册补进三项浏览器自检——`check-weather.mjs`、`check-flight-live.mjs`、`check-trip-offline.mjs` 原本只验新加坡／雅加达，`ci-decide.py` 的 weather／tripoffline／flightlive 组也登记了 `seoul-trip/`；离线那项抓到真问题：sw.js 只认 Google 图床，首尔 213 张 Naver 照片在韩国没网会整片空白；同日 `check-refresh-photos.py` 加首尔版型与 Naver 补图、`check-images.py` 失效清单有 Naver 图时提示 source=naver；2026-11-10 加 `check-home.mjs`：总入口首页的倒数天数用固定假日期对手算答案、每个链接的文件都在、行程最后一天与 `trips.py` 一致、还没走完的手册都上了首页；2026-11-08 加 `check-trip-hours`：雅加达手册五家店写「营业时间请订位时确认」等于没查，被用户抓到；2026-11-05 加 `check-flight-live`：新加坡／雅加达机票卡与老板 App 航班项的实时状态框，浏览器故意设成洛杉矶时区，验时刻按出发机场当地显示、没网退缓存、没缓存整框隐藏；同日加 `check-photo-dupes`：同一张卡里不准有重复照片——Jewel 卡 1、2 号网址不同却是同一张图，被用户看出来，所以要下载比感知哈希、只能在 CI 跑；同日加 `check-map-links`：还没走完的手册不准用 Google 地图搜索链接／短链，一律用地点页——搜索链接会落到停车场、私人飞机点；2026-11-04 加 `check-trip-offline`：新加坡／雅加达手册的离线缓存，断网后两本都要打得开；2026-11-03 退订删掉每日 Telegram 新闻摘要，连带删掉只服务它的 `check-morning-positions`——每日新闻对 80/20 二十年持有不可操作，用户原话「其实这个我也没啥看」，而且它挂了两次都没人发现；改由 butler-bot 的管线看门狗负责「停更就推你」；2026-10-30 加 `check-flight-probe`：查航班工具 `flight-probe.yml` 的解析器，fixture 是真实 Google Flights 页面文字，验航班号切分与跨时区全程；该 workflow 每周三实跑一次，抓不到就开 issue；2026-10-29 `check-allocation` 同脚本再管美国资产遗产税提醒（≥$5万，保守：非白名单代码与现金都算，不新增检查文件）；同日加 `check-drawdown`：VOO 大跌开枪提醒（≥20% 一级、≥30% 二级、<15% 才解除，上一状态取自「有没有开着的同名 issue」不提交状态文件），由 `drawdown-check.yml` 周一至五 UTC 22:30 实跑，`--selftest` 手算阈值／滞后／窗口／文案无持仓数字；同日 `check-allocation` 改成标普一边 = VOO+CSPX+VUAA 合计；2026-10-29 加 `check-allocation`：VOO/IBIT 占比偏离政策的纯函数＋`--selftest`，由 `allocation-check.yml` 每月 1、15 号实跑；2026-10-26 加 `check-flex-stale`，并把一直漏在 `check-all.py` 外面的 `check-decision-log` 收进去；2026-10-07 加 `check-board`；2026-09-30 同日再加 `check-fitness`；按 `tools/check-*` 实数重数：原写二十四个已与实际脱节，成对的 boss/boss-2、gamebot/gamebot-logic 各算一个、`check-all` 是总跑器不算；同日加了 `check-map-coords`）：

@@ -30,8 +30,8 @@
 （2026-07-07 依使用者指示加入）
 
 ## 硬規則
-- **驗證不自驗**：重要或複雜產出（新頁面、批次改動、制度修改）另派 `verifier` agent（定義在 `.claude/agents/verifier.md`），附上原始驗收條件。verifier 不可用時派 general-purpose/sonnet 並把 verifier.md 規則貼進 prompt。
-- subagent 回報「已完成、品質良好」不是驗證。主對話必須自己 read-back 或派 verifier。
+- **驗證要可檢查**：自己 read-back＋跑腳本。給人讀的頁面按 `.claude/skills/publish-pages/SKILL.md` 的小改／大改通道驗收（`.claude/agents/verifier.md`）；其他產出不另派 verifier（2026-12-13 起省用量）。
+- subagent 回報「已完成、品質良好」不是驗證。主對話必須自己 read-back。
 - 驗證發現問題 → 修完後**重新走完整驗證**，不是只驗修的那一處。
 
 ## 本專案實例

@@ -14,7 +14,7 @@
    a. 換工具（查 `.claude/playbook/diagnosis.md` 問題 #2 的工具路由表）
    b. 換寫法（換語法、換格式、換入口）
    c. 查文件（Context7 / claude-code-guide / WebSearch 官方文件）
-   d. 升級模型重派（規則見 dispatch.md 第 6 節：haiku 錯 1 次升 sonnet；sonnet 連錯 2 次升 opus 並附完整失敗軌跡）
+   d. 換更強的模型（附完整失敗軌跡，見 dispatch.md 第 5 節）
 3. **識別「假換路」**：加 header、加延遲、換 user-agent、調參數——這些是微調同一方案，不是換路。連續微調 = 重試。
 4. opus 也解不掉 → 停下來問使用者，附上已嘗試的每條路和錯誤訊息原文。
 

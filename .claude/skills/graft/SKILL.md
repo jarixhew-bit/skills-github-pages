@@ -1,10 +1,11 @@
 ---
 name: graft
-description: This repo is indexed by graft/. For ANY task here, whether
-  understanding how something works, finding where code lives, tracing what
-  calls a symbol or what a change breaks, or scoping an edit, get your context
-  from graft before grepping or reading source files.
+description: Local machine only. Use graft only when a graft/ index exists in
+  the repo (the user's Windows CLI clone). In the web container
+  (CLAUDE_CODE_REMOTE=true) there is no index, so skip this skill and use grep.
 ---
+
+> 只在本机用：网页版容器（`CLAUDE_CODE_REMOTE=true`）没有 `graft/` 索引，不要调用 graft，直接用 grep。（2026-12-13）
 
 # graft
 

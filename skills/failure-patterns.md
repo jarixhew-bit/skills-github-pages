@@ -16,12 +16,12 @@
 ### 2. 派工鏈轉包死鎖（2026-07-06，代價：大半個回合＋人工介入）
 - **情境**：派 subagent 做研究/大任務。
 - **發生了什麼**：subagent 又派了自己的 subagent，孫代理的完成通知只回主對話，父代理永遠等不到、卡死。
-- **規則**：委派 prompt 一律寫「禁止再派 subagent」。已發生時用 SendMessage 喚醒父代理並轉發孫代理結論。派工規則正本在 `.claude/playbook/dispatch.md`（第 7 節），此處只記事故。
+- **規則**：委派 prompt 一律寫「禁止再派 subagent」。已發生時用 SendMessage 喚醒父代理並轉發孫代理結論。派工規則正本在 `.claude/playbook/dispatch.md`（第 4 節），此處只記事故。
 
 ### 3. 主對話直接吞大輸出（反覆發生，代價：整段對話失焦）
 - **情境**：爬網頁、瀏覽器快照、整檔讀長文件。
 - **發生了什麼**：單次工具回傳上萬 token，塞爆 context 觸發自動摘要，早期指令被壓縮遺失，模型開始重複、忘記驗收條件。
-- **規則**：預期超過約 200 行的讀取一律派 subagent；長產物落檔傳路徑。詳見 `skills/delegation.md`。
+- **規則**：大檔用 `grep -n`／`sed -n` 只抽需要的行，不整份讀；真的大量（十幾個檔以上、大批網頁）才派 subagent。詳見 `.claude/playbook/dispatch.md`。
 
 ### 4. PowerShell 寫中文檔亂碼（本地限定，代價：多個回合反覆重試）
 - **情境**：本地 Windows 上用 shell 寫含中文的檔案。
