@@ -72,7 +72,7 @@ CLAUDE.md 每次都會載入，但只是路由表。它有用的前提是你**�
 2. **結構筆記**：`.claude/notes/` 每個專案一份——改頁面前先讀對應筆記，按錨點
    定位，不要重新通讀整個檔案。筆記過時了就順手更新它（這是筆記存活的唯一方式）。
 3. **專屬 agent**：`researcher` 與 `html-editor`（連同原有 `verifier`），方法論
-   與高 effort 已燒進定義檔。常設任務優先派它們，見 dispatch.md 第 0 節。
+   與高 effort 已燒進定義檔。真要派工時優先派它們；小事自己做，見 dispatch.md。
 4. **範例庫**：`.claude/playbook/examples.md`，委派 prompt 照範例改詞，重點看每個
    範例後的「為什麼這樣寫」。
 
