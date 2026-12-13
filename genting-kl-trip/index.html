@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>云顶 · 吉隆坡餐厅手册 / Genting · Kuala Lumpur Dining Handbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {--navy: #14213d; --navy2: #1d2c4f; --gold: #b89a5e; --gold2: #d8c49a; --ivory: #faf7f0; --paper: #f3eee3;
+  --ink: #1b1f2a; --ink2: #3d4150; --muted: #7a7466; --faint: #a69f90; --hair: #e3dccb;
+  --cover-ink: #efe6d2; --cover-h: #f6efdf;
+  
+  --alert: #a3271f; --warn: #8a6512;
+  
+  --l1: #36689c; --l2: #3f7d5c; --l3: #7a4f86; --l4: #b5793a;
+  --line: var(--gold);
+  --latin: "Cormorant Garamond", "Noto Serif SC", serif;
+  --serif: "Noto Serif SC", serif;}
+* {margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+body {font-variant-numeric: lining-nums; font-family: var(--serif); background: var(--ivory); color: var(--ink); font-size: 13.5px; line-height: 1.85; font-weight: 400;}
+img {display: block;}
+body.lang-en .cn {display: none !important;}
+body:not(.lang-en) .en {display: none !important;}
+strong {font-weight: 500; color: var(--ink);}
+a {color: inherit;}
+.topbar {position: sticky; top: 0; z-index: 300; background: var(--navy); color: var(--gold2); display: flex; align-items: center; height: 46px; border-bottom: 1px solid var(--gold);}
+.topbar .brand {flex: 1; padding: 0 18px; min-width: 0; text-align: left;}
+.topbar .brand .dot {display: none;}
+.topbar .brand .t {font-family: var(--latin); font-size: 13px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;}
+.topbar .brand .t .cn {font-family: var(--serif); font-size: 12px; letter-spacing: .16em;}
+.topbar button.lang, .topbar a.jump {display: flex; align-items: center; height: 100%; padding: 0 14px; background: none; border: none; border-left: 1px solid rgba(184,154,94,.35); color: var(--gold2); font-family: var(--latin); font-size: 13px; letter-spacing: .14em; text-decoration: none; cursor: pointer;}
+.daystrip {position: sticky; top: 46px; z-index: 290; background: var(--navy2); display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 6px; border-bottom: 1px solid rgba(184,154,94,.28);}
+.daystrip::-webkit-scrollbar {display: none;}
+.daystrip a {flex: none; position: relative; text-align: center; text-decoration: none; padding: 9px 11px 8px; line-height: 1.3;}
+.daystrip a .d {display: block; font-family: var(--latin); font-size: 12px; font-weight: 500; letter-spacing: .22em; margin-right: -.22em; text-transform: uppercase; color: rgba(239,230,210,.62);}
+.daystrip a .d .cn {font-family: var(--serif); font-size: 11.5px; letter-spacing: .2em;}
+.daystrip a .m {display: block; font-family: var(--latin); font-size: 10.5px; letter-spacing: .16em; color: rgba(216,196,154,.55);}
+.daystrip a::after {content: ""; position: absolute; left: 11px; right: 11px; bottom: 0; height: 1px; background: var(--gold); transform: scaleX(0); transition: transform .2s;}
+.daystrip a.active .d {color: #f6efdf;}
+.daystrip a.active .m {color: var(--gold2);}
+.daystrip a.active::after {transform: scaleX(1);}
+.daystrip a.today-chip .m {color: var(--gold); font-style: italic;}
+.daystrip a.today-chip .m::after {content: " · 今天"; font-family: var(--serif); font-style: normal;}
+body.lang-en .daystrip a.today-chip .m::after {content: " · TODAY"; font-family: var(--latin);}
+.wrap {max-width: 760px; margin: 0 auto; padding-bottom: 60px;}
+.cover {display: flex; flex-direction: column; background: var(--navy); color: var(--cover-ink); text-align: center;}
+.cover .inner {order: 1; padding: 40px 26px 28px;}
+.cover .kicker {font-family: var(--latin); font-size: 12px; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px;}
+.cover .kicker::before, .cover .kicker::after {content: ""; width: 36px; height: 1px; background: var(--gold);}
+.cover .kicker .cn {font-family: var(--serif); letter-spacing: .5em; font-size: 11.5px; margin-right: -.5em;}
+.cover h1 {font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: .12em; line-height: 1.5; color: var(--cover-h);}
+.cover h1 .en {font-family: var(--latin); font-size: 34px; font-weight: 500; letter-spacing: .04em;}
+.cover .dates {font-size: 12px; color: rgba(239,230,210,.75); margin-top: 12px; letter-spacing: .04em; line-height: 1.8;}
+.cover .meta-row {display: flex; justify-content: center; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(184,154,94,.45);}
+.cover .meta-chip {font-family: var(--latin); font-size: 12px; letter-spacing: .14em; color: var(--gold2); padding: 0 10px; text-transform: uppercase;}
+.cover .meta-chip .cn {font-family: var(--serif); letter-spacing: .08em; font-size: 11.5px;}
+.cover .meta-chip + .meta-chip {border-left: 1px solid rgba(184,154,94,.45);}
+section {padding: 50px 22px 6px;}
+.sec-head {text-align: center; margin-bottom: 28px;}
+.sec-head .no {display: block; font-family: var(--latin); font-size: 13px; letter-spacing: .4em; color: var(--gold); margin-bottom: 6px;}
+.sec-head .no::before {content: "— ";}
+.sec-head .no::after {content: " —";}
+.sec-head h2 {font-family: var(--serif); font-size: 21px; font-weight: 500; letter-spacing: .3em; margin-right: -.3em;}
+.sec-head h2 .en {font-family: var(--latin); font-size: 26px; font-weight: 500; letter-spacing: .08em;}
+.sec-head .rule {display: block; width: 40px; height: 1px; background: var(--gold); margin: 12px auto 0;}
+.note {font-size: 12.5px; color: var(--ink2); padding: 12px 0; margin-top: 0 !important; border-top: 1px solid var(--hair);}
+.note.amber, .note.red, .note.green {background: none;}
+.gal {display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 14px 0 6px;}
+.gal::-webkit-scrollbar {display: none;}
+.gal img {scroll-snap-align: start; width: 76%; max-width: 340px; aspect-ratio: 4/3; object-fit: cover; flex: none; background: var(--hair); cursor: zoom-in;}
+.gal-hint {text-align: center; font-family: var(--latin); font-size: 11px; letter-spacing: .2em; color: var(--faint); margin-bottom: 6px;}
+.gal-hint .cn {font-family: var(--serif); letter-spacing: .12em; font-size: 10.5px;}
+.lb {position: fixed; inset: 0; background: rgba(14,22,40,.96); display: none; align-items: center; justify-content: center; z-index: 900; flex-direction: column;}
+.lb.open {display: flex;}
+.lb img {max-width: 94%; max-height: 80vh; object-fit: contain;}
+.lb-counter {color: var(--gold2); font-family: var(--latin); margin-top: 10px;}
+.lb-close, .lb-arrow {position: absolute; background: none; color: var(--gold2); border: 1px solid rgba(184,154,94,.5); width: 38px; height: 38px; font-size: 18px; cursor: pointer;}
+.lb-close {top: 14px; right: 14px;}
+.lb-arrow {top: 50%; transform: translateY(-50%);}
+.lb-arrow.prev {left: 10px;}
+.lb-arrow.next {right: 10px;}
+#day00 {--line: var(--l1);}
+#day01 {--line: var(--l1);}
+#day02 {--line: var(--l2);}
+#day03 {--line: var(--l3);}
+#day04 {--line: var(--l4);}
+#day05 {--line: var(--l5);}
+#day06 {--line: var(--l6);}
+#food {counter-reset: evt;}
+#food > .note {text-align: center; border: none; padding: 0 8px 6px; font-size: 12px; color: var(--muted);}
+.evt {background: #fff; border: 1px solid var(--hair); padding: 20px 18px 18px; margin-bottom: 14px; counter-increment: evt;}
+.evt .eh {text-align: center;}
+.evt .eh .et {display: block; font-size: 10.5px; letter-spacing: .24em; color: var(--muted);}
+#food .evt .eh .et::before {content: counter(evt, upper-roman) "　"; font-family: var(--latin); font-size: 13px; color: var(--gold); letter-spacing: .1em;}
+.evt .eh .ed {display: block; font-family: var(--latin); font-size: 13px; letter-spacing: .2em; color: var(--gold); margin-top: 2px;}
+.evt .eb {padding-top: 6px;}
+.evt h3 {text-align: center; font-family: var(--serif); font-size: 18px; font-weight: 500; letter-spacing: .05em; line-height: 1.5; color: var(--navy);}
+.evt h3 .en {font-family: var(--latin); font-size: 21px;}
+.evt .desc {font-size: 12.5px; color: var(--ink2); margin-top: 10px;}
+footer {text-align: center; padding: 30px 20px;}
+footer p {font-size: 11.5px; color: var(--faint);}
+:root {--navy: #1b2a55; --navy2: #273a6c; --gold: #b39149; --gold2: #dcc89c; --ivory: #faf6ec; --paper: #f1ead8;
+  --ink: #191c2a; --ink2: #41434f; --muted: #706a5c; --faint: #a39c8c; --hair: #e4dcc9;
+  --cover-ink: #eee6d3; --cover-h: #f7f0de;
+  --alert: #a3271f; --warn: #8a5a12;
+  --jade: #4a8b78;
+  
+  --l1: #3a5f94; --l2: #3f7f57; --l3: #a9703a; --l4: #7a5790; --l5: #86702a; --l6: #3e84a8;
+  --gold-rgb: 179,145,73; --gold-ink: #755320;
+  
+  --changsal:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(90deg, var(--gold) 0 1.5px, transparent 1.5px) 0 0 / 14px 100% round,
+    radial-gradient(circle at 50% 50%, var(--gold) 0 1.6px, transparent 2.2px) 0 0 / 14px 100% round;
+  
+  
+  --dancheong:
+    linear-gradient(to bottom, var(--jade) 0 2px, var(--gold) 2px 3px, var(--navy) 3px 6px, var(--gold) 6px 7px, var(--jade) 7px 9px);}
+.lb {background: rgba(14,22,48,.96);}
+.cover {position: relative;}
+.cover::before, .cover::after {content: ""; display: block; height: 16px; background: var(--changsal); opacity: .55;}
+.cover::before {order: 0; margin: 14px 22px 0;}
+.cover::after {order: 3; margin: 0 22px 14px;}
+.cover .inner {padding-top: 26px;}
+.sec-head .rule {width: 84px; height: 14px; background: var(--changsal); opacity: .6; margin-top: 10px;}
+.rate {font-size: 12px; color: var(--navy); margin-top: 6px; letter-spacing: .02em; line-height: 1.5;}
+.evt .rate, .hotel .rate {text-align: center;}
+.links {display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 12px;}
+.btn-map {display: flex; align-items: center; justify-content: center; gap: 9px;
+  min-width: 0; min-height: 46px; padding: 10px 8px; text-align: center;
+  border: 1px solid var(--gold); border-radius: 0; background: transparent;
+  color: var(--navy); text-decoration: none; line-height: 1.35; cursor: pointer;
+  font-family: var(--serif); font-size: 13px; font-weight: 500; letter-spacing: .14em;
+  transition: background-color .15s, color .15s;}
+.btn-map .ico {width: 18px; height: 18px; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;}
+.btn-map .lbl .en {font-family: var(--latin); font-size: 14.5px; letter-spacing: .12em;}
+.btn-map .tag {font-family: var(--latin); font-size: 12px; font-weight: 500; letter-spacing: .2em; color: var(--gold); margin-left: .6em; white-space: nowrap;}
+.btn-map:active {background: var(--navy); color: var(--cover-h);}
+.btn-map:active .ico {stroke: var(--gold2);}
+@media (hover: hover) { .btn-map:hover {background: var(--paper);} }
+.btn-map:focus-visible {outline: 2px solid var(--gold); outline-offset: 2px;}
+.wrap a:not([class]) {color: var(--gold-ink); font-weight: 500; text-decoration: none; border-bottom: 0;
+  position: relative; z-index: 1; padding: 10px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left calc(100% - 9px) / 100% 2px no-repeat,
+    linear-gradient(rgba(var(--gold-rgb), .17), rgba(var(--gold-rgb), .17)) center / 100% calc(100% - 19px) no-repeat;
+  -webkit-tap-highlight-color: rgba(var(--gold-rgb), .35);
+  transition: background-size .12s, color .12s, filter .12s;}
+.wrap a:not([class])[href^="#"]::after, .wrap a:not([class])[href*=".html"]::after {content: "→"; margin-left: .25em; font-family: var(--serif); font-weight: 500;}
+.wrap a:not([class])[href^="http"]::after {content: "↗"; margin-left: .2em; font-family: var(--serif); font-weight: 500;}
+.wrap a:not([class])[href^="tel:"]::before {content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .25em; vertical-align: -.12em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3.5h3.2l1.6 4.3-2.2 1.4a12 12 0 0 0 7.2 7.2l1.4-2.2 4.3 1.6V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3.5h3.2l1.6 4.3-2.2 1.4a12 12 0 0 0 7.2 7.2l1.4-2.2 4.3 1.6V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z'/%3E%3C/svg%3E") center / contain no-repeat;}
+.wrap a:not([class]):active, .wrap a:not([class]):focus-visible, .wrap a:not([class])[data-tapped] {outline: none; color: var(--navy);
+  background-size: 100% 2px, 100% calc(100% - 15px);
+  background-image: linear-gradient(var(--gold), var(--gold)), linear-gradient(rgba(var(--gold-rgb), .6), rgba(var(--gold-rgb), .6));
+  filter: drop-shadow(0 0 5px rgba(var(--gold-rgb), .95)) drop-shadow(0 0 2px rgba(var(--gold-rgb), .8));}
+@media (hover: hover) { .wrap a:not([class]):hover {background-image: linear-gradient(var(--gold), var(--gold)), linear-gradient(rgba(var(--gold-rgb), .3), rgba(var(--gold-rgb), .3));} }
+.btn-map {-webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); transition: background-color .15s, color .15s, box-shadow .15s;}
+.btn-map:active, .btn-map:focus-visible, .btn-map[data-tapped] {background: var(--navy); color: var(--cover-h); outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--gold-rgb), .55), 0 0 18px 4px rgba(var(--gold-rgb), .6);}
+.btn-map:focus-visible .ico, .btn-map[data-tapped] .ico {stroke: var(--gold2);}
+.daystrip a, .topbar button.lang, .topbar a.jump, .lb-close, .lb-arrow {-webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); transition: background-color .12s, box-shadow .12s;}
+.daystrip a:active, .daystrip a:focus-visible, .daystrip a[data-tapped],
+.topbar button.lang:active, .topbar button.lang:focus-visible, .topbar button.lang[data-tapped],
+.topbar a.jump:active, .topbar a.jump:focus-visible, .topbar a.jump[data-tapped],
+.lb-close:active, .lb-arrow:active, .lb-close:focus-visible, .lb-arrow:focus-visible, .lb-close[data-tapped], .lb-arrow[data-tapped] {outline: none; background: rgba(var(--gold-rgb), .62); box-shadow: inset 0 -3px 0 var(--gold2), 0 0 18px 2px rgba(var(--gold-rgb), .7);}
+.daystrip a:active .d, .daystrip a:focus-visible .d, .daystrip a[data-tapped] .d, .daystrip a:active .m, .daystrip a:focus-visible .m, .daystrip a[data-tapped] .m {color: #fff;}
+.topbar button.lang:active, .topbar button.lang[data-tapped], .topbar a.jump:active, .topbar a.jump[data-tapped] {color: #fff;}
+.gal img {-webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); transition: box-shadow .12s, filter .12s;}
+.gal {padding: 4px; margin-left: -4px; margin-right: -4px;}
+.gal img:active, .gal img:focus-visible, .gal img[data-tapped] {outline: none; box-shadow: 0 0 0 3px var(--gold), 0 0 14px 2px rgba(var(--gold-rgb), .75); filter: brightness(1.1);}
+#overview {padding-bottom: 0;}
+.ov-btn:focus-visible, .ov-day:focus-visible, .ov-pend a:focus-visible, .botnav a:focus-visible, .lf-pill:focus-visible, .lf-chip:focus-visible {outline: 2px solid var(--gold); outline-offset: -2px;}
+@media (max-width: 899px) { body {padding-bottom: calc(54px + env(safe-area-inset-bottom));} }
+@media print { .botnav, .lf {display: none !important;}
+body {padding-bottom: 0 !important;} }
+.lf {margin: 4px 0 8px; padding: 14px 14px 12px; background: #fff; border: 1px solid var(--hair); border-top: 1px solid var(--gold);}
+.lf-h {font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: .24em; color: var(--navy); margin-bottom: 8px;}
+.lf-h .en {font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase;}
+.lf-row {display: grid; grid-template-columns: 3em 1fr; gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--hair);}
+.lf-k {padding-top: 9px; font-size: 11px; letter-spacing: .2em; color: var(--gold-ink);}
+body.lang-en .lf-k {font-family: var(--latin); font-size: 12px; letter-spacing: .08em;}
+.lf-days, .lf-chips {display: flex; flex-wrap: wrap; gap: 6px;}
+.lf-pill, .lf-chip {min-height: 40px; padding: 4px 11px; font: inherit; font-size: 12.5px; color: var(--navy); background: #fff; border: 1px solid var(--hair); border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3);}
+body.lang-en .lf-pill, body.lang-en .lf-chip {font-family: var(--latin); font-size: 14px; letter-spacing: .02em;}
+.lf-pill[aria-pressed="true"], .lf-chip[aria-pressed="true"] {background: var(--navy); color: var(--gold2); border-color: var(--navy); box-shadow: inset 0 -2px 0 var(--gold);}
+.lf-chip[aria-pressed="true"]::before {content: "✓ ";}
+.lf-count {margin-top: 4px; padding: 10px 0 2px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--ink2);}
+.lf-count .lf-n {font-family: var(--latin); font-size: 22px; font-weight: 600; color: var(--navy); margin-right: 2px;}
+.lf-note {margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.7;}
+.lf-off {display: none !important;}
+.lf-tn[hidden], .lf-empty[hidden], .lf-trip[hidden] {display: none !important;}
+.lf-empty {margin-top: 6px; padding: 8px 10px; font-size: 12.5px; color: var(--navy); background: rgba(var(--gold-rgb), .12); border-left: 2px solid var(--gold);}
+@media (max-width: 420px) { .lf {padding: 12px 10px 10px;}
+.lf-row {grid-template-columns: 2.6em 1fr; gap: 6px;}
+.lf-pill, .lf-chip {padding: 4px 9px;} }
+/* 云顶／吉隆坡：songket（宋吉锦）深梅红＋金。红只留给「留意」，主色用偏紫的梅红。
+   纹样全用 CSS：pucuk rebung（竹笋尖三角纹）用在封面上下与区块标题下，songket 横条用在分隔线。 */
+:root {
+  --navy: #4a1626; --navy2: #5e1f31; --gold: #c39a45; --gold2: #e6cf96; --ivory: #fbf6ee; --paper: #f3e8d4;
+  --ink: #23161a; --ink2: #4a3a3e; --muted: #75655c; --faint: #a79a8c; --hair: #e8dcc8;
+  --cover-ink: #f1e6d0; --cover-h: #f8efdc;
+  --alert: #b0301f; --warn: #8a5a12; --jade: #3f6e52;
+  --gold-rgb: 195,154,69; --gold-ink: #7a5620;
+  --changsal:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(135deg, transparent 0 50%, var(--gold) 50% 56%, transparent 56%) 0 0 / 16px 100% round,
+    linear-gradient(225deg, transparent 0 50%, var(--gold) 50% 56%, transparent 56%) 0 0 / 16px 100% round,
+    radial-gradient(circle at 50% 50%, var(--gold) 0 1.6px, transparent 2.2px) 0 0 / 16px 100% round;
+  --dancheong: linear-gradient(to bottom, var(--jade) 0 2px, var(--gold) 2px 3px, var(--navy) 3px 6px, var(--gold) 6px 7px, var(--jade) 7px 9px);
+}
+.lb { background: rgba(40,12,20,.96); }
+.cover { background: var(--navy) radial-gradient(120% 80% at 50% 0%, rgba(var(--gold-rgb),.16), transparent 60%); }
+.grp-band { height: 9px; background: var(--dancheong); opacity: .7; margin: 6px 0 18px; }
+.evt .eh { border-bottom-color: rgba(var(--gold-rgb),.45); }
+.wrap { overflow-x: clip; }
+.lf-pill:focus-visible, .lf-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="brand"><span class="dot"></span><span class="t"><span class="cn">云顶 · 吉隆坡 · 餐厅</span><span class="en">Genting · Kuala Lumpur · Dining</span></span></div>
+<button class="lang" id="langBtn" onclick="toggleLang()" aria-label="切换语言 / Switch language">EN</button>
+</div>
+<nav class="daystrip" id="daystrip">
+<a href="#eatFilter"><span class="d"><span class="cn">筛选</span><span class="en">Finder</span></span><span class="m">·</span></a>
+<a href="#gt"><span class="d"><span class="cn">云顶</span><span class="en">Genting</span></span><span class="m">I</span></a>
+<a href="#kl"><span class="d"><span class="cn">吉隆坡</span><span class="en">Kuala Lumpur</span></span><span class="m">II</span></a>
+</nav>
+<div class="wrap">
+<div class="cover">
+<div class="inner">
+<div class="kicker"><span class="cn">餐厅手册</span><span class="en">Dining Handbook</span></div>
+<h1><span class="cn">云顶 · 吉隆坡<br>吃什么</span><span class="en">Genting · Kuala Lumpur<br>Where to Eat</span></h1>
+<div class="dates"><span class="cn">云顶 12/17（四）– 12/18（五）· 吉隆坡 12/19（六）– 12/20（日）· 2026</span><span class="en">Genting Thu 17 – Fri 18 Dec · Kuala Lumpur Sat 19 – Sun 20 Dec 2026</span></div>
+<div class="meta-row">
+<span class="meta-chip"><span class="cn">Crockfords 酒店</span><span class="en">Crockfords Hotel</span></span>
+<span class="meta-chip"><span class="cn">柏威年酒店</span><span class="en">Pavilion Hotel KL</span></span>
+</div>
+</div>
+</div>
+<div class="lf" id="eatFilter">
+<div class="lf-h"><span class="cn">餐厅筛选</span><span class="en">Restaurant finder</span></div>
+<div class="lf-row"><span class="lf-k"><span class="cn">城市</span><span class="en">City</span></span><div class="lf-days"><button type="button" class="lf-pill" data-lf-city="all" aria-pressed="true"><span class="cn">全部</span><span class="en">All</span></button><button type="button" class="lf-pill" data-lf-city="gt" aria-pressed="false"><span class="cn">云顶 12/17–18</span><span class="en">Genting 17–18 Dec</span></button><button type="button" class="lf-pill" data-lf-city="kl" aria-pressed="false"><span class="cn">吉隆坡 12/19–20</span><span class="en">Kuala Lumpur 19–20 Dec</span></button></div></div>
+<div class="lf-row"><span class="lf-k"><span class="cn">菜式</span><span class="en">Type</span></span><div class="lf-days"><button type="button" class="lf-pill" data-lf-cat="all" aria-pressed="true"><span class="cn">全部</span><span class="en">All</span></button><button type="button" class="lf-pill" data-lf-cat="dim" aria-pressed="false"><span class="cn">小笼点心</span><span class="en">Dim sum</span></button><button type="button" class="lf-pill" data-lf-cat="roast" aria-pressed="false"><span class="cn">烤鸭烧腊</span><span class="en">Roast meats</span></button><button type="button" class="lf-pill" data-lf-cat="cn" aria-pressed="false"><span class="cn">中菜粤菜</span><span class="en">Chinese</span></button><button type="button" class="lf-pill" data-lf-cat="tw" aria-pressed="false"><span class="cn">台湾菜</span><span class="en">Taiwanese</span></button><button type="button" class="lf-pill" data-lf-cat="hot" aria-pressed="false"><span class="cn">火锅</span><span class="en">Hotpot</span></button><button type="button" class="lf-pill" data-lf-cat="sea" aria-pressed="false"><span class="cn">海鲜</span><span class="en">Seafood</span></button><button type="button" class="lf-pill" data-lf-cat="bkt" aria-pressed="false"><span class="cn">肉骨茶</span><span class="en">Bak kut teh</span></button><button type="button" class="lf-pill" data-lf-cat="local" aria-pressed="false"><span class="cn">马来西亚菜</span><span class="en">Malaysian</span></button><button type="button" class="lf-pill" data-lf-cat="jp" aria-pressed="false"><span class="cn">日本拉面</span><span class="en">Ramen</span></button></div></div>
+<div class="lf-row"><span class="lf-k"><span class="cn">筛选</span><span class="en">Filter</span></span><div class="lf-chips"><button type="button" class="lf-chip" data-lf-chip="late" aria-pressed="false"><span class="cn">夜宵（云顶开到 0 点后）</span><span class="en">Late night (Genting, open past midnight)</span></button><button type="button" class="lf-chip" data-lf-chip="high" aria-pressed="false"><span class="cn">高评分（Google 4.5 以上、评论 100 则以上）</span><span class="en">Top rated (Google 4.5+, 100+ reviews)</span></button><button type="button" class="lf-chip" data-lf-chip="rev" aria-pressed="false"><span class="cn">评论多的排前面</span><span class="en">Most reviewed first</span></button></div></div>
+<div class="lf-count" role="status" aria-live="polite"><span class="cn"><b class="lf-n">22</b> 家符合</span><span class="en"><b class="lf-n">22</b> matching</span></div>
+<div class="lf-empty" hidden><span class="cn">没有符合的餐厅，换个条件试试。</span><span class="en">Nothing matches. Try other choices.</span></div>
+<div class="lf-note"><span class="cn">每家在你们那两天都有开。阿森鲍鱼在市区，要坐车；其余都在酒店所在的商场或度假村里。</span><span class="en">Every place is open on both of your days in that city. Ah Sam Abalone is across town and needs a car; the rest are in the resort or the mall at your hotel.</span></div>
+</div>
+<section id="gt" class="lf-sec">
+<div class="sec-head"><span class="no">01</span><h2><span class="cn">云顶 · 12/17–12/18</span><span class="en">Genting · 17–18 Dec</span></h2><span class="rule"></span></div>
+<div class="grp-band"></div>
+<div class="note amber"><span class="cn">都在度假村里，走路就能到。挑的是小笼包、烤鸭、点心、台湾菜、海鲜、火锅这一类。标「夜宵」的几家开到午夜以后。营业时间读自 Google 地图（2026-12-11）。</span><span class="en">All inside the resort and walkable: xiao long bao, roast duck, dim sum, Taiwanese food, seafood and hotpot. The ones tagged “late night” stay open past midnight. Hours were read from Google Maps on 11 Dec 2026.</span></div>
+<div class="evt" id="food-dtf" data-city="gt" data-days="17,18" data-cat="dim tw" data-g="4.5" data-nrev="1473" data-late="1">
+<div class="eh"><span class="et"><span class="cn">SkyAvenue · 台式</span><span class="en">SkyAvenue · Taiwanese</span></span><span class="ed">4.5</span></div>
+<div class="eb">
+<h3><span class="cn">鼎泰丰</span><span class="en">Din Tai Fung</span></h3>
+<div class="rate"><span class="cn">Google 4.5（1,473 则）</span><span class="en">Google 4.5 (1,473)</span></div>
+<div class="desc"><span class="cn">招牌小笼包、虾仁蛋炒饭、人参鸡汤。晚上常排队。<br><strong>营业时间：</strong>12/17、12/18 每天 7:00–次日 00:30<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Signature xiao long bao, shrimp fried rice and ginseng chicken soup. Evenings often have a queue.<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 7:00 to 00:30 the next day<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Din+Tai+Fung+%E9%BC%8E%E6%B3%B0%E8%B1%90+at+SkyAvenue+Genting/@3.4240828,101.7954977,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc14008be4b5b9:0x8cd28c182a49167c!8m2!3d3.4240828!4d101.7954977!16s%2Fg%2F11dztdsq7n" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-pd" data-city="gt" data-days="17,18" data-cat="dim cn" data-g="4.8" data-nrev="3427" data-late="0">
+<div class="eh"><span class="et"><span class="cn">SkyAvenue 1 楼 · 中式</span><span class="en">SkyAvenue L1 · Chinese</span></span><span class="ed">4.8</span></div>
+<div class="eb">
+<h3><span class="cn">乐天皇朝</span><span class="en">Paradise Dynasty</span></h3>
+<div class="rate"><span class="cn">Google 4.8（3,427 则）</span><span class="en">Google 4.8 (3,427)</span></div>
+<div class="desc"><span class="cn">招牌八色小笼包、拉面、上海炒饭。美滋锅跟它是同一个集团。<br><strong>营业时间：</strong>12/17、12/18 每天 8:00–次日 00:30<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Known for eight-colour xiao long bao, hand-pulled noodles and Shanghai fried rice. Beauty in the Pot belongs to the same group.<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 8:00 to 00:30 the next day<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Paradise+Dynasty+@+SkyAvenue+Genting+Highlands/@3.4241581,101.7959948,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc15664abb6a27:0x68e1a871360d3ae9!8m2!3d3.4241581!4d101.7959948!16s%2Fg%2F11f9dg7v5k" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-dri" data-city="gt" data-days="17,18" data-cat="roast cn" data-g="4.9" data-nrev="22344" data-late="0">
+<div class="eh"><span class="et"><span class="cn">SkyAvenue · 中式</span><span class="en">SkyAvenue · Chinese</span></span><span class="ed">4.9</span></div>
+<div class="eb">
+<h3><span class="cn">Dragon-i 北京烤鸭</span><span class="en">Dragon-i Peking Duck</span></h3>
+<div class="rate"><span class="cn">Google 4.9（22,344 则）</span><span class="en">Google 4.9 (22,344)</span></div>
+<div class="desc"><span class="cn">招牌北京烤鸭、小笼包、拉面，也有川菜和沪菜。<br><strong>营业时间：</strong>12/17、12/18 每天 11:00–21:30<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Peking duck, xiao long bao and hand-pulled noodles, plus Sichuan and Shanghainese dishes.<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 11:00–21:30<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Dragon-i+Peking+Duck+Restaurant+%E2%80%A2+Sky+Avenue/@3.4244901,101.7946315,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc14010369d8af:0xee4351639a6554b7!8m2!3d3.4244901!4d101.7946315!16s%2Fg%2F11g5_4wgd7" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-ymq" data-city="gt" data-days="17,18" data-cat="dim" data-g="4.9" data-nrev="1231" data-late="0">
+<div class="eh"><span class="et"><span class="cn">RW Hotel 地面层 · 港式点心</span><span class="en">RW Hotel ground floor · Dim sum</span></span><span class="ed">4.9</span></div>
+<div class="eb">
+<h3><span class="cn">有米氣</span><span class="en">Youmiqi Palace</span></h3>
+<div class="rate"><span class="cn">Google 4.9（1,231 则）</span><span class="en">Google 4.9 (1,231)</span></div>
+<div class="desc"><span class="cn">港式点心和粤菜，单点点心价格实在。<br><strong>营业时间：</strong>12/17、12/18 每天 9:00–15:00、17:30–22:30<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Hong Kong dim sum and Cantonese dishes; dim sum by the piece is reasonably priced.<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 9:00–15:00 and 17:30–22:30<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Youmiqi+Palace+%E6%9C%89%E7%B1%B3%E6%B0%A3/@3.4240849,101.7907212,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc1504f4f2482f:0x636546d2a8f08af8!8m2!3d3.4240849!4d101.7907212!16s%2Fg%2F11tmzqxpxr" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-tb" data-city="gt" data-days="17,18" data-cat="tw" data-g="4.5" data-nrev="1448" data-late="0">
+<div class="eh"><span class="et"><span class="cn">SkyAvenue 1 楼 · 台湾菜</span><span class="en">SkyAvenue L1 · Taiwanese</span></span><span class="ed">4.5</span></div>
+<div class="eb">
+<h3><span class="cn">TaiBae</span><span class="en">TaiBae</span></h3>
+<div class="rate"><span class="cn">Google 4.5（1,448 则）</span><span class="en">Google 4.5 (1,448)</span></div>
+<div class="desc"><span class="cn">卤肉饭、刈包、牛肉面、葱油拌面。<br><strong>营业时间：</strong>12/17（四）9:00–23:00；12/18（五）9:00–24:00<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Braised pork rice, pork belly buns, beef noodle soup and scallion-oil noodles.<br><strong>Hours:</strong> Thu 17 Dec 9:00–23:00; Fri 18 Dec 9:00–24:00<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/TaiBae/@3.4240848,101.7949785,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc14011c1ef5c3:0xc98e697ac4b80f52!8m2!3d3.4240848!4d101.7949785!16s%2Fg%2F11dx8kpm8m" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-dcd" data-city="gt" data-days="17,18" data-cat="dim roast" data-g="3.9" data-nrev="129" data-late="0">
+<div class="eh"><span class="et"><span class="cn">SkyAvenue 地面层 · 港式茶餐厅</span><span class="en">SkyAvenue ground floor · HK café</span></span><span class="ed">3.9</span></div>
+<div class="eb">
+<h3><span class="cn">大茶店 Dai Cha Dim</span><span class="en">Dai Cha Dim</span></h3>
+<div class="rate"><span class="cn">Google 3.9（129 则）</span><span class="en">Google 3.9 (129)</span></div>
+<div class="desc"><span class="cn">叉烧云吞面、烧肉、虾饺、菠萝包。适合早午饭。<br><strong>营业时间：</strong>12/17（四）10:00–22:00；12/18（五）9:00–22:00<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Char siu wonton noodles, roast pork, shrimp dumplings and pineapple buns. Good for brunch.<br><strong>Hours:</strong> Thu 17 Dec 10:00–22:00; Fri 18 Dec 9:00–22:00<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Dai+Cha+Dim+(SkyAvenue,+Resorts+World+Genting)/@3.4237748,101.7959492,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc150000898c31:0x1295b7855bfa5430!8m2!3d3.4237748!4d101.7959492!16s%2Fg%2F11xl02dyr5" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-se" data-city="gt" data-days="17,18" data-cat="sea cn" data-g="4.9" data-nrev="3362" data-late="1">
+<div class="eh"><span class="et"><span class="cn">First World Hotel · 蒸海鲜</span><span class="en">First World Hotel · Steamed seafood</span></span><span class="ed">4.9</span></div>
+<div class="eb">
+<h3><span class="cn">蒸时代海鲜</span><span class="en">Steam Era Seafood</span></h3>
+<div class="rate"><span class="cn">Google 4.9（3,362 则）</span><span class="en">Google 4.9 (3,362)</span></div>
+<div class="desc"><span class="cn">招牌是蒸的吃法：活海鲜现蒸，蒸气锅一层层上桌。人均约 RM60–180（Google）。<br><strong>营业时间：</strong>12/17、12/18 每天 7:00–次日 01:00<br><strong>离酒店：</strong>度假村内，离 Crockfords 直线约 300 米（估算）</span><span class="en">Live seafood steamed at the table, course by course. About RM60–180 a head (Google).<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 7:00 to 01:00 the next day<br><strong>From the hotel:</strong> inside the resort, about 300 m from Crockfords in a straight line (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://maps.app.goo.gl/D3gEjuBrXyytdDax5" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-tf" data-city="gt" data-days="17,18" data-cat="cn sea" data-g="4.8" data-nrev="4402" data-late="1">
+<div class="eh"><span class="et"><span class="cn">Highlands Hotel 1 楼 · 港式大排档</span><span class="en">Highlands Hotel L1 · HK street-stall style</span></span><span class="ed">4.8</span></div>
+<div class="eb">
+<h3><span class="cn">大福香港大排档</span><span class="en">Tai Fook HK Dai Pai Dong</span></h3>
+<div class="rate"><span class="cn">Google 4.8（4,402 则）</span><span class="en">Google 4.8 (4,402)</span></div>
+<div class="desc"><span class="cn">港式大排档，招牌羊腩煲、猪油渣煲仔饭、走地鸡煲、麦片蟹，看得到缆车和云顶乐园。开到半夜。<br><strong>营业时间：</strong>12/17、12/18 每天 12:00–次日 02:00<br><strong>离酒店：</strong>度假村内，离 Crockfords 直线约 700 米（估算）</span><span class="en">Hong Kong street-stall style: lamb brisket pot, claypot rice with crispy lard, village chicken pot and cereal crab, with views of the cable car and SkyWorlds. Open late.<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 12:00 to 02:00 the next day<br><strong>From the hotel:</strong> inside the resort, about 700 m from Crockfords in a straight line (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://maps.app.goo.gl/hc5vowRtb1WcRPUP7" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-gp" data-city="gt" data-days="17,18" data-cat="cn" data-g="5.0" data-nrev="2" data-late="0">
+<div class="eh"><span class="et"><span class="cn">Crockfords Club 3 楼 · 新派粤菜</span><span class="en">Crockfords Club L3 · Modern Cantonese</span></span><span class="ed">5.0</span></div>
+<div class="eb">
+<h3><span class="cn">Genting Palace</span><span class="en">Genting Palace by Crockfords</span></h3>
+<div class="rate"><span class="cn">Google 5.0（2 则）</span><span class="en">Google 5.0 (2)</span></div>
+<div class="desc"><span class="cn">就在酒店里（Crockfords Club 3 楼），招牌波士顿龙虾面、辣蛋黄酱虎虾。比其他几家贵一些；Google 上评论很少。<br><strong>营业时间：</strong>12/17（四）11:00–次日 03:00；12/18（五）11:30–23:00<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Inside the hotel (Crockfords Club L3). Boston lobster noodles and spicy mayo tiger prawns. Pricier than the others; very few Google reviews.<br><strong>Hours:</strong> Thu 17 Dec 11:00 to 03:00 the next day; Fri 18 Dec 11:30–23:00<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Genting+Palace+by+Crockfords/@3.4242366,101.7970525,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc150a7e51ab99:0x80e3d8c14149cde2!8m2!3d3.4242366!4d101.7970525!16s%2Fg%2F11mlc71s5f" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-bitp" data-city="gt" data-days="17,18" data-cat="hot" data-g="4.9" data-nrev="21346" data-late="1">
+<div class="eh"><span class="et"><span class="cn">SkyAvenue 5 楼 · 火锅</span><span class="en">SkyAvenue L5 · Hotpot</span></span><span class="ed">4.9</span></div>
+<div class="eb">
+<h3><span class="cn">美滋锅</span><span class="en">Beauty in the Pot</span></h3>
+<div class="rate"><span class="cn">Google 4.9（21,346 则）</span><span class="en">Google 4.9 (21,346)</span></div>
+<div class="desc"><span class="cn">招牌胶原蛋白锅底和养生辣汤，在屋顶层。常要排队。<br><strong>营业时间：</strong>12/17、12/18 每天 11:30–次日 02:30<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Signature collagen broth and spicy herbal soup, on the rooftop level. Usually a queue.<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 11:30 to 02:30 the next day<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Beauty+In+The+Pot+@+SkyAvenue+Genting+Highlands/@3.4243178,101.7941779,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc15f5af1690cb:0x8daddb770fb22304!8m2!3d3.4243178!4d101.7941779!16s%2Fg%2F11gk69jw8v" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-mfs" data-city="gt" data-days="17,18" data-cat="local" data-g="4.1" data-nrev="1182" data-late="0">
+<div class="eh"><span class="et"><span class="cn">SkyAvenue · 室内美食街</span><span class="en">SkyAvenue · Indoor food street</span></span><span class="ed">4.1</span></div>
+<div class="eb">
+<h3><span class="cn">马来西亚美食街</span><span class="en">Malaysian Food Street</span></h3>
+<div class="rate"><span class="cn">Google 4.1（1,182 则）</span><span class="en">Google 4.1 (1,182)</span></div>
+<div class="desc"><span class="cn">老街风格，瓦煲鸡饭、肉骨茶、云吞面、咖椰吐司都有。<br><strong>营业时间：</strong>12/17、12/18 每天 8:00–22:00<br><strong>离酒店：</strong>度假村内，从 Crockfords 步行可到（估算）</span><span class="en">Old-street style hall with claypot chicken rice, bak kut teh, wonton noodles and kaya toast.<br><strong>Hours:</strong> Thu 17 &amp; Fri 18 Dec: 8:00–22:00<br><strong>From the hotel:</strong> inside the resort, walkable from Crockfords (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Malaysian+Food+Street/@3.4236527,101.7933859,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc14013884fe9d:0x866f3cac65a54217!8m2!3d3.4236527!4d101.7933859!16s%2Fg%2F1pzpkdljt" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+</section>
+<section id="kl" class="lf-sec">
+<div class="sec-head"><span class="no">02</span><h2><span class="cn">吉隆坡 · 12/19–12/20</span><span class="en">Kuala Lumpur · 19–20 Dec</span></h2><span class="rule"></span></div>
+<div class="grp-band"></div>
+<div class="note amber"><span class="cn">多数在酒店旁边的柏威年商场里，走路几分钟；客家餐厅在柏威年对面，阿森鲍鱼要坐车。周末晚上人多。营业时间读自 Google 地图（2026-12-11）。</span><span class="en">Most are in Pavilion mall next to the hotel, a few minutes on foot; Hakka Restaurant is across from Pavilion and Ah Sam needs a short car ride. Weekend evenings are busy. Hours were read from Google Maps on 11 Dec 2026.</span></div>
+<div class="evt" id="food-hk" data-city="kl" data-days="19,20" data-cat="cn" data-g="4.0" data-nrev="3466" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年对面 · 客家菜</span><span class="en">Across from Pavilion · Hakka</span></span><span class="ed">4.0</span></div>
+<div class="eb">
+<h3><span class="cn">客家餐厅</span><span class="en">Hakka Restaurant</span></h3>
+<div class="rate"><span class="cn">Google 4.0（3,466 则）</span><span class="en">Google 4.0 (3,466)</span></div>
+<div class="desc"><span class="cn">家常客家菜，招牌脆皮猪脚、客家酿豆腐、客家面、黄酒鸡。半露天，看得到柏威年。<br><strong>营业时间：</strong>12/19（六）、12/20（日）11:30–14:00、17:30–22:00（Google 显示 12/11–15 店休，19、20 号照常）<br><strong>离酒店：</strong>在 Jalan Raja Chulan，柏威年对面，步行约 5 分钟（估算）</span><span class="en">Homestyle Hakka food: crispy pork knuckle, stuffed tofu, Hakka noodles and rice-wine chicken. Semi open-air, facing Pavilion.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 11:30–14:00 and 17:30–22:00 (Google shows it closed 11–15 Dec; open as usual on your dates)<br><strong>From the hotel:</strong> on Jalan Raja Chulan across from Pavilion, about 5 minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Hakka+Restaurant/@3.150823,101.7128433,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc362cca2eab0b:0x87f391c73fb007a1!8m2!3d3.150823!4d101.7128433!16s%2Fg%2F11b61r6rc0" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-as" data-city="kl" data-days="19,20" data-cat="cn sea" data-g="4.7" data-nrev="24" data-late="0">
+<div class="eh"><span class="et"><span class="cn">Jalan Yap Kwan Seng · 粤菜海鲜（要坐车）</span><span class="en">Jalan Yap Kwan Seng · Cantonese seafood (by car)</span></span><span class="ed">4.7</span></div>
+<div class="eb">
+<h3><span class="cn">阿森鲍鱼</span><span class="en">Ah Sam Abalone</span></h3>
+<div class="rate"><span class="cn">Google 4.7（24 则）</span><span class="en">Google 4.7 (24)</span></div>
+<div class="desc"><span class="cn">高档粤菜海鲜，鲍鱼、燕窝、海参、花胶，也有波士顿龙虾面。人均 RM200 以上。Google 评论只有 24 则。<br><strong>营业时间：</strong>12/19（六）、12/20（日）10:30–22:30（Google 搜索结果）<br><strong>离酒店：</strong>约 1.5 公里，坐车约 5–10 分钟（估算）</span><span class="en">Upscale Cantonese seafood: abalone, bird’s nest, sea cucumber and fish maw, plus Boston lobster noodles. Over RM200 a head. Only 24 Google reviews.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 10:30–22:30 (Google search listing)<br><strong>From the hotel:</strong> about 1.5 km, roughly 5–10 minutes by car (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/%E9%98%BF%E6%A3%AE%E9%B2%8D%E9%B1%BC/@3.1626187,101.7144678,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc370b759bdac9:0x8c6276c01f9b711!8m2!3d3.1626187!4d101.7144678!16s%2Fg%2F11y_33hmnk" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-mk" data-city="kl" data-days="19,20" data-cat="local" data-g="4.4" data-nrev="6598" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 1 楼 · 马来西亚菜</span><span class="en">Pavilion L1 · Malaysian</span></span><span class="ed">4.4</span></div>
+<div class="eb">
+<h3><span class="cn">Madam Kwan’s</span><span class="en">Madam Kwan’s</span></h3>
+<div class="rate"><span class="cn">Google 4.4（6,598 则）</span><span class="en">Google 4.4 (6,598)</span></div>
+<div class="desc"><span class="cn">本地家常菜，招牌仁当牛肉、炒粿条、榴莲煎蕊（Nasi Bojari 是她家的特色拼盘饭）。<br><strong>营业时间：</strong>12/19（六）、12/20（日）10:00–22:30<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Malaysian home cooking: beef rendang, char kway teow and cendol with Musang King durian; the Nasi Bojari is their signature rice platter.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 10:00–22:30<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Madam+Kwan's/@3.1485312,101.7133177,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc362c647e5b6f:0xe334ab26adb1df79!8m2!3d3.1485312!4d101.7133177!16s%2Fg%2F1tk9n848" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-bm" data-city="kl" data-days="19,20" data-cat="bkt" data-g="4.8" data-nrev="194" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 1 楼 Food Merchant · 肉骨茶</span><span class="en">Pavilion L1 Food Merchant · Bak kut teh</span></span><span class="ed">4.8</span></div>
+<div class="eb">
+<h3><span class="cn">Black Market 黑猪肉骨茶</span><span class="en">Black Market Pavilion KL</span></h3>
+<div class="rate"><span class="cn">Google 4.8（194 则）</span><span class="en">Google 4.8 (194)</span></div>
+<div class="desc"><span class="cn">用伊比利亚黑猪做的肉骨茶，汤头浓、肉质好，跟传统肉骨茶不太一样。评论数还不多。<br><strong>营业时间：</strong>12/19（六）、12/20（日）10:00–21:00<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Bak kut teh made with Iberico black pork: rich broth and good meat, a little different from the classic style. Not many reviews yet.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 10:00–21:00<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Black+Market+Pavilion+KL/@3.1492135,101.7132735,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc37c9f2208191:0xdd5ea599fea8596b!8m2!3d3.1492135!4d101.7132735!16s%2Fg%2F11zcs0v4nh" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-px" data-city="kl" data-days="19,20" data-cat="bkt" data-g="3.9" data-nrev="1004" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 4 楼 Connection · 肉骨茶</span><span class="en">Pavilion L4 Connection · Bak kut teh</span></span><span class="ed">3.9</span></div>
+<div class="eb">
+<h3><span class="cn">宝香绑线肉骨茶</span><span class="en">Pao Xiang Bak Kut Teh</span></h3>
+<div class="rate"><span class="cn">Google 3.9（1,004 则）</span><span class="en">Google 3.9 (1,004)</span></div>
+<div class="desc"><span class="cn">招牌绑线肉骨茶，药材汤底，用蜡烛炉保温，汤可以续；也有干肉骨茶。<br><strong>营业时间：</strong>12/19（六）、12/20（日）10:00–22:00<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Signature tied-pork bak kut teh in herbal broth, kept hot over a candle burner, with free soup refills; dry bak kut teh too.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 10:00–22:00<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/PAO+XIANG+BAH+KUT+TEH+@PAVILION+KL/@3.1490658,101.712668,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc362c8fbd55b1:0x3aceaa4d080f9b20!8m2!3d3.1490658!4d101.712668!16s%2Fg%2F11ddxclxxy" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-kdtf" data-city="kl" data-days="19,20" data-cat="dim tw" data-g="4.4" data-nrev="3201" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 6 楼 · 台式</span><span class="en">Pavilion L6 · Taiwanese</span></span><span class="ed">4.4</span></div>
+<div class="eb">
+<h3><span class="cn">鼎泰丰</span><span class="en">Din Tai Fung</span></h3>
+<div class="rate"><span class="cn">Google 4.4（3,201 则）</span><span class="en">Google 4.4 (3,201)</span></div>
+<div class="desc"><span class="cn">小笼包、炒四季豆、炒豆苗、虾仁蛋炒饭。周末晚上常排队。<br><strong>营业时间：</strong>12/19（六）、12/20（日）10:30–21:30<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Xiao long bao, string beans, pea sprouts and shrimp fried rice. Weekend evenings often have a queue.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 10:30–21:30<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Din+Tai+Fung+%E9%BC%8E%E6%B3%B0%E8%B1%90+at+Pavilion+Kuala+Lumpur+(Bukit+Bintang)/@3.1498961,101.7127907,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc37c10c7681d7:0x7b5281d3f2eb91b0!8m2!3d3.1498961!4d101.7127907!16s%2Fg%2F11px4xtphq" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-kdri" data-city="kl" data-days="19,20" data-cat="roast cn" data-g="4.8" data-nrev="7549" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 1 楼 · 中式</span><span class="en">Pavilion L1 · Chinese</span></span><span class="ed">4.8</span></div>
+<div class="eb">
+<h3><span class="cn">Dragon-i 北京烤鸭</span><span class="en">Dragon-i Peking Duck</span></h3>
+<div class="rate"><span class="cn">Google 4.8（7,549 则）</span><span class="en">Google 4.8 (7,549)</span></div>
+<div class="desc"><span class="cn">北京烤鸭三吃，师傅在桌边片鸭；也有小笼包、皮蛋菠菜。<br><strong>营业时间：</strong>12/19（六）、12/20（日）11:00–21:30<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Peking duck three ways, carved at the table, plus xiao long bao and century egg spinach.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 11:00–21:30<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Dragon-i+Peking+Duck+Restaurant+%E2%80%A2+Pavilion+Kuala+Lumpur/@3.1489607,101.7134125,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc49c7cbc65247:0x45c216afe9be6f2a!8m2!3d3.1489607!4d101.7134125!16s%2Fg%2F1hc3gtqkv" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-cc" data-city="kl" data-days="19,20" data-cat="dim roast cn" data-g="4.4" data-nrev="98" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 2 楼 · 粤菜</span><span class="en">Pavilion L2 · Cantonese</span></span><span class="ed">4.4</span></div>
+<div class="eb">
+<h3><span class="cn">Canton Court</span><span class="en">Canton Court</span></h3>
+<div class="rate"><span class="cn">Google 4.4（98 则）</span><span class="en">Google 4.4 (98)</span></div>
+<div class="desc"><span class="cn">高档粤菜，烧鸭、带子饺、虾肠粉、杨枝甘露。人均 RM200 以上。<br><strong>营业时间：</strong>12/19（六）11:30–14:30、18:00–22:30；12/20（日）10:00–14:30、18:00–22:30<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Upscale Cantonese: roast duck, scallop dumplings, prawn rice rolls and mango sago. Over RM200 a head.<br><strong>Hours:</strong> Sat 19 Dec 11:30–14:30 and 18:00–22:30; Sun 20 Dec 10:00–14:30 and 18:00–22:30<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Canton+Court,+Pavilion+Kuala+Lumpur/@3.1487495,101.7149108,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc372c663438eb:0x3eadba7b469ed538!8m2!3d3.1487495!4d101.7149108!16s%2Fg%2F11lw7dwnj1" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-vrd" data-city="kl" data-days="19,20" data-cat="roast" data-g="4.3" data-nrev="986" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 7 楼 · 烧腊</span><span class="en">Pavilion L7 · Roast meats</span></span><span class="ed">4.3</span></div>
+<div class="eb">
+<h3><span class="cn">Village Roast Duck</span><span class="en">Village Roast Duck</span></h3>
+<div class="rate"><span class="cn">Google 4.3（986 则）</span><span class="en">Google 4.3 (986)</span></div>
+<div class="desc"><span class="cn">招牌广式烧鸭，皮脆肉嫩；也有烧肉。价格实惠。<br><strong>营业时间：</strong>12/19（六）、12/20（日）10:00–22:00<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Cantonese roast duck with crisp skin, plus roast pork. Good value.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 10:00–22:00<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Village+Roast+Duck/@3.1498716,101.713002,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc362c5fefc893:0xdaf921074d8cee32!8m2!3d3.1498716!4d101.713002!16s%2Fg%2F11c0zvrmxz" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-pt" data-city="kl" data-days="19,20" data-cat="cn" data-g="4.5" data-nrev="956" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 6 楼 · 福建菜</span><span class="en">Pavilion L6 · Hokkien</span></span><span class="ed">4.5</span></div>
+<div class="eb">
+<h3><span class="cn">莆田</span><span class="en">PUTIEN</span></h3>
+<div class="rate"><span class="cn">Google 4.5（956 则）</span><span class="en">Google 4.5 (956)</span></div>
+<div class="desc"><span class="cn">福建莆田菜，荔枝肉、竹筒虾、卤面。<br><strong>营业时间：</strong>12/19（六）、12/20（日）11:00–21:30<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Putian-style Hokkien food: lychee pork, bamboo herbal prawns and braised noodles.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 11:00–21:30<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/PUTIEN/@3.1498602,101.7126931,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc495004aa46c7:0xef458aeddb78348a!8m2!3d3.1498602!4d101.7126931!16s%2Fg%2F11g4jdrjrw" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+<div class="evt" id="food-st" data-city="kl" data-days="19,20" data-cat="jp" data-g="4.6" data-nrev="3334" data-late="0">
+<div class="eh"><span class="et"><span class="cn">柏威年 6 楼东京街 · 拉面</span><span class="en">Pavilion L6 Tokyo Street · Ramen</span></span><span class="ed">4.6</span></div>
+<div class="eb">
+<h3><span class="cn">山头火拉面</span><span class="en">Hokkaido Ramen Santouka</span></h3>
+<div class="rate"><span class="cn">Google 4.6（3,334 则）</span><span class="en">Google 4.6 (3,334)</span></div>
+<div class="desc"><span class="cn">北海道拉面，招牌盐味豚骨汤，适合简单吃一餐。<br><strong>营业时间：</strong>12/19（六）、12/20（日）11:00–22:00<br><strong>离酒店：</strong>就在酒店旁边的柏威年商场里，步行几分钟（估算）</span><span class="en">Hokkaido ramen with its signature shio pork broth. Good for a quick meal.<br><strong>Hours:</strong> Sat 19 &amp; Sun 20 Dec: 11:00–22:00<br><strong>From the hotel:</strong> in Pavilion mall next to the hotel, a few minutes on foot (estimate)</span></div>
+<div class="gal"></div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Hokkaido+Ramen+Santouka+@+Pavilion+Kuala+Lumpur/@3.1488201,101.7147244,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc362c592a3f35:0x5111f961e5931046!8m2!3d3.1488201!4d101.7147244!16s%2Fg%2F1tgtb_7c" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a></div>
+</div></div>
+</section>
+<div class="note" style="margin:24px 0 40px"><span class="cn">照片来自 Google 地图上的店家与食客照片。</span><span class="en">Photos are owner and diner photos from Google Maps.</span></div>
+</div>
+<div id="lb" class="lb">
+<button class="lb-close" onclick="lbClose()" aria-label="关闭 / Close">✕</button>
+<button class="lb-arrow prev" onclick="lbNav(-1)" aria-label="上一张 / Previous">‹</button>
+<img id="lbImg" alt="" src=""/>
+<button class="lb-arrow next" onclick="lbNav(1)" aria-label="下一张 / Next">›</button>
+<div class="lb-counter" id="lbCounter"></div>
+</div>
+<script>
+function applyLang(lang) {
+  document.body.classList.toggle('lang-en', lang === 'en');
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh';
+  document.getElementById('langBtn').textContent = lang === 'en' ? '中' : 'EN';
+}
+function toggleLang() {
+  const next = document.body.classList.contains('lang-en') ? 'cn' : 'en';
+  applyLang(next);
+  try { localStorage.setItem('siteLangUser', next); } catch (e) {}
+}
+(function initLang() {
+  let lang = null;
+  try { lang = localStorage.getItem('siteLangUser'); } catch (e) {}
+  if (!lang) lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'cn' : 'en';
+  applyLang(lang === 'en' ? 'en' : 'cn');
+})();
+window.addEventListener('storage', e => {
+  if (e.key === 'siteLangUser' && e.newValue) applyLang(e.newValue === 'en' ? 'en' : 'cn');
+});
+
+(function navSetup() {
+  const strip = document.getElementById('daystrip');
+  const links = Array.from(strip.querySelectorAll('a[href^="#"]'));
+  const offset = () => document.querySelector('.topbar').offsetHeight + strip.offsetHeight + 8;
+  links.forEach(a => {
+    a.addEventListener('click', function (e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - offset(), behavior: 'smooth' });
+    });
+  });
+  const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  function setActive() {
+    const pos = window.pageYOffset + offset() + 4;
+    let current = null;
+    targets.forEach(t => { if (t.offsetTop <= pos) current = t; });
+    links.forEach(a => {
+      const on = current && a.getAttribute('href') === '#' + current.id;
+      a.classList.toggle('active', !!on);
+      if (on) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
+  window.addEventListener('scroll', setActive, { passive: true });
+  setActive();
+})();
+
+let lbImgs = [], lbIdx = 0;
+function lbShow() {
+  document.getElementById('lbImg').src = lbImgs[lbIdx].src;
+  document.getElementById('lbCounter').textContent = (lbIdx + 1) + ' / ' + lbImgs.length;
+}
+function lbOpen(imgs, idx) { lbImgs = imgs; lbIdx = idx; lbShow(); document.getElementById('lb').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function lbClose() { document.getElementById('lb').classList.remove('open'); document.body.style.overflow = ''; }
+function lbNav(dir) { lbIdx = (lbIdx + dir + lbImgs.length) % lbImgs.length; lbShow(); }
+(function galLightbox() {
+  document.querySelectorAll('.gal').forEach(gal => {
+    const imgs = Array.from(gal.querySelectorAll('img'));
+    imgs.forEach((img, i) => img.addEventListener('click', () => lbOpen(imgs, i)));
+  });
+  const lb = document.getElementById('lb');
+  lb.addEventListener('click', e => { if (e.target === lb) lbClose(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') lbClose();
+    if (e.key === 'ArrowLeft') lbNav(-1);
+    if (e.key === 'ArrowRight') lbNav(1);
+  });
+})();
+
+(function tapGlow() {
+  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .lf-pill, .lf-chip, .topbar button.lang, .gal img, .lb-close, .lb-arrow';
+  document.addEventListener('touchstart', function () {}, { passive: true });
+  document.addEventListener('pointerdown', function (e) {
+    const el = e.target.closest && e.target.closest(SEL);
+    if (!el) return;
+    clearTimeout(el._tapT);
+    el.setAttribute('data-tapped', '');
+    const off = function () { el._tapT = setTimeout(function () { el.removeAttribute('data-tapped'); }, 450); };
+    document.addEventListener('pointerup', off, { once: true });
+    document.addEventListener('pointercancel', off, { once: true });
+  });
+})();
+
+(function eatFilter() {
+  const box = document.getElementById('eatFilter');
+  const cards = [...document.querySelectorAll('.evt[data-city]')];
+  cards.forEach((c, k) => c.dataset.ord = k);
+  const st = { city: 'all', cat: 'all', late: false, high: false, rev: false };
+  const q = s => [...box.querySelectorAll(s)];
+  function apply() {
+    q('[data-lf-city]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lfCity === st.city)));
+    q('[data-lf-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lfCat === st.cat)));
+    q('[data-lf-chip]').forEach(b => b.setAttribute('aria-pressed', String(!!st[b.dataset.lfChip])));
+    let n = 0;
+    cards.forEach(c => {
+      const ok = (st.city === 'all' || c.dataset.city === st.city)
+        && (st.cat === 'all' || c.dataset.cat.split(' ').includes(st.cat))
+        && (!st.late || c.dataset.late === '1')
+        && (!st.high || (parseFloat(c.dataset.g) >= 4.5 && +c.dataset.nrev >= 100));
+      c.classList.toggle('lf-off', !ok); if (ok) n++;
+    });
+    document.querySelectorAll('section.lf-sec').forEach(sec => {
+      const cs = [...sec.querySelectorAll('.evt[data-city]')];
+      cs.sort((a, b) => st.rev ? (b.dataset.nrev - a.dataset.nrev) : (a.dataset.ord - b.dataset.ord)).forEach(c => sec.appendChild(c));
+      sec.classList.toggle('lf-off', !cs.some(c => !c.classList.contains('lf-off')));
+    });
+    box.querySelectorAll('.lf-n').forEach(e => e.textContent = n);
+    box.querySelector('.lf-empty').hidden = n > 0;
+  }
+  q('[data-lf-city]').forEach(b => b.addEventListener('click', () => { st.city = b.dataset.lfCity; apply(); }));
+  q('[data-lf-cat]').forEach(b => b.addEventListener('click', () => { st.cat = b.dataset.lfCat; apply(); }));
+  q('[data-lf-chip]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.lfChip; st[k] = !st[k]; apply(); }));
+  apply();
+})();
+</script>
+</body>
+</html>
