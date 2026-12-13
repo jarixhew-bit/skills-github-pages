@@ -1736,7 +1736,8 @@ for (const [label, rows, want] of [
 {
   const html = fs.readFileSync('fitness/index.html', 'utf8');
   const xs = fs.readFileSync('xisui/index.html', 'utf8');
-  const notes = fs.readFileSync('.claude/notes/fitness-fatloss-research.md', 'utf8');
+  // 2026-12-13 瘦身：引句搬到历史档，主档＋历史档一起查
+  const notes = fs.readFileSync('.claude/notes/fitness-fatloss-research.md', 'utf8') + fs.readFileSync('.claude/notes/archive/fitness-fatloss-research-full.md', 'utf8');
   const BANNED = ['受试者偏年轻', '颈后被拉开', '没有研究证明它能改善脖子前倾', '所以小课里的收下巴是肌力练习', '健康人的研究里'];
   const hit = BANNED.filter(b => html.includes(b)).concat(xs.includes('打開健身 App 直接開始') ? ['打開健身 App 直接開始'] : [])
     .concat(notes.includes('有训练经验的年轻人') ? ['笔记：有训练经验的年轻人'] : []);
@@ -1998,7 +1999,7 @@ for (const [label, rows, want] of [
     const BANNED = ['显著增加', '证明', '一定会', '更快增肌', '明显更好'];
     const hit = BANNED.filter(b => (w4 + wa).includes(b));
     check(hit.length === 0, `加量开关文案：没有比原文强的说法${hit.length ? '（还在：' + hit.join('、') + '）' : ''}`);
-    const notes = fs.readFileSync('.claude/notes/fitness-fatloss-research.md', 'utf8');
+    const notes = fs.readFileSync('.claude/notes/fitness-fatloss-research.md', 'utf8') + fs.readFileSync('.claude/notes/archive/fitness-fatloss-research-full.md', 'utf8');
     check(['27433992', '30558493', '31268995', '30662699', '31072272', 'Each additional set was associated', 'P = 0.074', '11.06%', 'flexed arm', 'volume-equated'].every(x => notes.includes(x)), '研究笔记：四篇来源的原文引句＋撤稿那篇 PMID 都记下了');
     await ctx.close();
   });
