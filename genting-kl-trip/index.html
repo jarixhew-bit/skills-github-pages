@@ -609,6 +609,19 @@ function lbNav(dir) { lbIdx = (lbIdx + dir + lbImgs.length) % lbImgs.length; lbS
   q('[data-lf-chip]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.lfChip; st[k] = !st[k]; apply(); }));
   apply();
 })();
+
+// 没网也打得开：注册本文件夹的 service worker（sw.js），手册与照片会存一份在手机上；有网时照样先拿最新版。
+(function offlineReady() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      var saveData = !!(navigator.connection && navigator.connection.saveData);
+      if (reg.active) reg.active.postMessage({ type: 'warm', saveData: saveData });
+    }).catch(function () {});
+  });
+})();
 </script>
 </body>
 </html>

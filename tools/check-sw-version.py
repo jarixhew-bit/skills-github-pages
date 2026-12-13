@@ -29,6 +29,8 @@ PWAS = {
     "sg-jkt-trip/sw.js": ["sg-jkt-trip/singapore.html", "sg-jkt-trip/jakarta.html", "sg-jkt-trip/index.html"],
     # 首尔手册（2026-11-19 建，照上面那份做）
     "seoul-trip/sw.js": ["seoul-trip/index.html"],
+    # 云顶·吉隆坡餐厅手册（2026-12-13 建，照首尔那份做）
+    "genting-kl-trip/sw.js": ["genting-kl-trip/index.html"],
 }
 
 # SW 里那行版本号，形如 const CACHE = 'boss-app-v9';
