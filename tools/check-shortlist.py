@@ -7,6 +7,8 @@
   - 评分/地图链接漏印 → 你凭一张照片就要拍板
   - 低于门槛的悄悄混进来 → 你以为都过了筛
   - 没照片的卡片塌掉 → 看起来像坏页，你会以为是我漏做
+  - 评论太少的高分店排在前面 → 2 则评论的 5.0 骗过你（2026-12-14 加）
+  - 日料店菜单缺炸鸡块／白饭／生鱼片／牛肉饭套餐却没标 → 到店才发现（2026-12-14 加）
 
 跑法：python3 tools/check-shortlist.py
 退出码 0 = 全过，1 = 有没过的。
@@ -105,6 +107,92 @@ open(hp, "w", encoding="utf-8").write(page)
 r2 = subprocess.run([sys.executable, os.path.join(REPO, "tools", "check-html.py"), hp],
                     capture_output=True, text=True)
 check(r2.returncode == 0, f"产出的 HTML 要过 check-html（实得：{(r2.stdout + r2.stderr)[-200:]}）")
+
+# ---- 评论数门槛（2026-12-14 用户：「评论100以上吧」，城市、度假区一样）----
+# 少于 100 则要标红但不消失；用户点名的店（own）不受限；先按评论数排、再看分数
+D2 = {"city": "吉隆坡", "places": [
+    {"name": "Five Star Few", "cat": "餐厅", "rating": 5.0, "reviews": 2, "map": MAP1, "why": "x"},
+    {"name": "Big Crowd", "cat": "餐厅", "rating": 4.3, "reviews": 3000, "map": MAP2, "why": "x"},
+    {"name": "Mid Crowd", "cat": "餐厅", "rating": 4.8, "reviews": 450, "map": MAP3, "why": "x"},
+    {"name": "Own Pick", "cat": "餐厅", "rating": 4.6, "reviews": 24, "own": True, "why": "x"},
+    {"name": "Edge Hundred", "cat": "餐厅", "rating": 4.4, "reviews": 100, "why": "x"},
+    {"name": "No Count", "cat": "餐厅", "rating": 4.9, "why": "x"},
+]}
+p2 = bs.build(D2, {})
+order = re.findall(r'<h2>([^<·]+?)(?: · [^<]*)?</h2>', p2)
+check(order == ["Big Crowd", "Mid Crowd", "Edge Hundred", "Own Pick", "Five Star Few", "No Count"],
+      f"要先按评论数从多到少排，没写评论数的最后（实得 {order}）")
+cards2 = dict(zip(order, re.split(r'<section class="card', p2)[1:]))
+check(cards2["Five Star Few"].startswith(' low') and "低于 100 则门槛" in cards2["Five Star Few"],
+      "2 则评论的 5.0 分要标红，且写明评论数不够")
+check(not cards2["Edge Hundred"].startswith(' low'), "刚好 100 则算过关，不该标红")
+check(not cards2["Own Pick"].startswith(' low') and "你点名的店" in cards2["Own Pick"],
+      "用户自己点名的店不受评论数限制，不该标红")
+check("评论数未查证" in cards2["No Count"] and not cards2["No Count"].startswith(' low'),
+      "没写评论数要标「评论数未查证」，不当成不够")
+
+# ---- 日料菜单四样（2026-12-13 用户定：炸鸡块、白饭、生鱼片、牛肉饭套餐）----
+D3 = {"city": "吉隆坡", "places": [
+    {"name": "Full Jp", "cat": "日料", "rating": 4.5, "reviews": 900, "why": "x",
+     "jp_menu": {"炸鸡块": True, "白饭": True, "生鱼片": True, "牛肉饭套餐": True}},
+    {"name": "Miss Jp", "cat": "居酒屋", "rating": 4.5, "reviews": 800, "why": "x",
+     "jp_menu": {"炸鸡块": True, "白饭": True, "生鱼片": False, "牛肉饭套餐": None}},
+    {"name": "Blank Jp", "cat": "日料", "rating": 4.5, "reviews": 700, "why": "x"},
+    {"name": "Not Jp", "cat": "餐厅", "rating": 4.5, "reviews": 600, "why": "x"},
+]}
+p3 = bs.build(D3, {})
+cards3 = dict(zip(re.findall(r'<h2>([^<·]+?)(?: · [^<]*)?</h2>', p3),
+                  re.split(r'<section class="card', p3)[1:]))
+check(cards3["Full Jp"].count('class="jp yes"') == 4 and not cards3["Full Jp"].startswith(' low'),
+      "四样都有的日料店：四格都写「有」、不标红")
+check(cards3["Miss Jp"].startswith(' low') and "日料菜单缺：生鱼片" in cards3["Miss Jp"]
+      and "牛肉饭套餐：未查证" in cards3["Miss Jp"],
+      "缺一样要标红并点名缺什么；没查到的写「未查证」")
+check(cards3["Blank Jp"].count('class="jp unk"') == 4 and not cards3["Blank Jp"].startswith(' low'),
+      "日料店没交菜单资料：四格都是「未查证」，不能装作有")
+check("jpmenu" not in cards3["Not Jp"], "不是日料的店不显示菜单四格")
+for nm, pg in (("评论数", p2), ("日料", p3)):
+    hp2 = os.path.join(tmp, f"{nm}.html")
+    open(hp2, "w", encoding="utf-8").write(pg)
+    r4 = subprocess.run([sys.executable, os.path.join(REPO, "tools", "check-html.py"), hp2],
+                        capture_output=True, text=True)
+    check(r4.returncode == 0, f"{nm}那页的 HTML 也要过 check-html（{(r4.stdout + r4.stderr)[-150:]}）")
+
+# ---- 同行人 → 口味规则（tools/trip-taste.py，2026-12-14）----
+# 读老板 app 行程的航班乘客：有 Savry 套首尔整套；只有 Chin Hooi 套「不吃牛其他都行」；
+# 认不出就回「要问用户」，绝不猜
+spec2 = importlib.util.spec_from_file_location(
+    "trip_taste", os.path.join(REPO, "tools", "trip-taste.py"))
+tt = importlib.util.module_from_spec(spec2)
+spec2.loader.exec_module(tt)
+
+
+def fl(*names):
+    return {"flight": {"no": "XX1", "pax": [{"name": n} for n in names]}}
+
+
+TRIPS = {"trips": [
+    {"id": "t-a", "start": "2027-03-01", "end": "2027-03-05",
+     "location": {"zh": "大阪", "en": "Osaka"}, "items": [fl("Tan Chin Hooi", "Thun Savry"), fl("Thun Savry")]},
+    {"id": "t-b", "start": "2027-04-01", "end": "2027-04-03",
+     "location": {"zh": "槟城", "en": "Penang"}, "items": [fl("Tan Chin Hooi", "Hew Chern Yang")]},
+    {"id": "t-c", "start": "2027-05-01", "end": "2027-05-02",
+     "location": {"zh": "曼谷", "en": "Bangkok"}, "items": [{"title": {"zh": "酒店"}}]},
+    {"id": "t-d", "start": "2027-06-01", "end": "2027-06-02",
+     "location": {"zh": "胡志明", "en": "Ho Chi Minh"}, "items": [fl("Someone Else")]},
+    {"id": "t-e", "start": "2027-04-02", "end": "2027-04-09",
+     "location": {"zh": "新加坡", "en": "Singapore"}, "items": [fl("Tan Chin Hooi")]},
+]}
+r = tt.decide(TRIPS, city="osaka")
+check(r["rule"] == "savry" and r["travellers"] == ["Tan Chin Hooi", "Thun Savry"],
+      f"有 Savry 就套首尔整套规则，同行人去重（实得 {r}）")
+check(tt.decide(TRIPS, date="2027-03-03")["rule"] == "savry", "用行程中间任何一天也要认得出")
+check(tt.decide(TRIPS, city="槟城")["rule"] == "chinhooi", "只有 Chin Hooi（没 Savry）套「不吃牛其他都行」")
+for kw, why in (({"city": "东京"}, "找不到行程"), ({"city": "曼谷"}, "没有航班乘客名单"),
+                ({"city": "胡志明"}, "两人都不在"), ({"date": "2027-04-02"}, "同一天对上两趟"),
+                ({}, "什么都没给")):
+    r = tt.decide(TRIPS, **kw)
+    check(r["rule"] is None and r["ask"], f"{why}：要回「要问用户」，不能猜一套规则（实得 {r}）")
 
 # ---- 空候选：要干净报错，不要生出一张空页 ----
 epath = os.path.join(tmp, "empty.json")
