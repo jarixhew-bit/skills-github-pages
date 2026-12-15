@@ -354,7 +354,7 @@ const SEOUL = {
   tag: '首尔',
   folder: 'seoul-trip/',
   first: 'index.html',
-  books: ['index.html'],
+  books: ['index.html', 'agency.html'],
   offline: [
     ['index.html', '首尔手册（重新载入）', SEOUL_DAYS],
     ['', '/seoul-trip/ 文件夹网址（在线时没开过这个网址）', SEOUL_DAYS],

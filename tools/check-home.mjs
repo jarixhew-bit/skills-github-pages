@@ -197,11 +197,11 @@ const hero = (page) => page.evaluate(() => {
     if (p in TRIPS) eq(t.end, TRIPS[p], `C2 ${p} 的最后一天与 trips.py 一致`);
     check(t.start <= t.end, `C3 ${t.id} 开始不晚于结束`);
   }
-  // 还没走完的手册必须上首页（跳转页、同一趟的备用设计版 v2/v3/v4、选图页不算）
+  // 还没走完的手册必须上首页（跳转页、同一趟的备用设计版 v2/v3/v4、选图页、首尔手册的旅行社推荐餐厅专页 agency 不算）
   const today = new Date().toISOString().slice(0, 10);
   const listed = new Set(hrefs.map(rel));
   const missing = Object.entries(TRIPS).filter(([p, end]) => end >= today && fs.existsSync(path.join(ROOT, p))
-    && !/\/(v\d+|photo-picker|with-map)\.html$/.test(p)
+    && !/\/(v\d+|photo-picker|with-map|agency)\.html$/.test(p)
     && !/http-equiv="refresh"/i.test(fs.readFileSync(path.join(ROOT, p), 'utf8'))
     && !listed.has(p)).map(([p]) => p);
   eq(missing.join(','), '', 'C4 还没走完的手册都上了首页');

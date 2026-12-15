@@ -1,0 +1,140 @@
+{
+ "_note": "旅行社推荐的 7 家餐厅（seoul-trip/agency.html）的事实正本，tools/check-seoul-trip.py 的 check_agency 对着它查页面。2026-12-15 建：Google 评分／评论数取自用户给的 CI 核对结果，Naver 的 id、坐标、评分、评论数取自 fetch-photos.yml（source=naver）RESULT。坐标用来重算「适合哪天」里的直线距离。这 7 家不准出现在 index.html（用户：「我的跟他们的不要混」）。",
+ "stops": {
+  "galaxy": {
+   "label": "1/3 Galaxy Robot Park",
+   "lat": 37.5654458,
+   "lng": 127.147743
+  },
+  "everland": {
+   "label": "1/4 爱宝乐园",
+   "lat": 37.2933272,
+   "lng": 127.2013221
+  },
+  "starfield": {
+   "label": "1/4 Starfield 水原",
+   "lat": 37.2873823,
+   "lng": 126.991621
+  },
+  "lotte": {
+   "label": "1/5 乐天世界",
+   "lat": 37.511088,
+   "lng": 127.0982822
+  },
+  "smob": {
+   "label": "1/6 SMOB",
+   "lat": 37.6460425,
+   "lng": 126.8927294
+  },
+  "myeongdong": {
+   "label": "1/6 明洞",
+   "lat": 37.562948,
+   "lng": 126.9846769
+  },
+  "hyundai": {
+   "label": "1/7 The Hyundai Seoul",
+   "lat": 37.5259903,
+   "lng": 126.9283823
+  }
+ },
+ "shops": [
+  {
+   "id": "ag-samgang",
+   "naver_id": "2058944335",
+   "naver_title": "삼강장어",
+   "google_id": "0x357ca5103ccc11ad:0xfcbbe81c7a4d0c43",
+   "lat": 37.5101913,
+   "lng": 127.0552348,
+   "google_rating": "4.1",
+   "google_reviews": 17,
+   "naver_rating": null,
+   "naver_reviews": 92,
+   "near_stop": "lotte",
+   "near_km": 3.8
+  },
+  {
+   "id": "ag-marusim",
+   "naver_id": "1856636774",
+   "naver_title": "마루심 마포점",
+   "google_id": "0x357c99cda1ee0333:0x75e4deb634d9929b",
+   "lat": 37.5395446,
+   "lng": 126.9434392,
+   "google_rating": "4.4",
+   "google_reviews": 219,
+   "naver_rating": null,
+   "naver_reviews": 998,
+   "near_stop": "hyundai",
+   "near_km": 2.0
+  },
+  {
+   "id": "ag-muwol",
+   "naver_id": "2026619835",
+   "naver_title": "무월 서울시청점",
+   "google_id": "0x357ca32d87ee9101:0x2d454d898f0164da",
+   "lat": 37.564806,
+   "lng": 126.9788852,
+   "google_rating": "4.7",
+   "google_reviews": 158,
+   "naver_rating": "4.83",
+   "naver_reviews": 806,
+   "near_stop": "myeongdong",
+   "near_km": 0.6
+  },
+  {
+   "id": "ag-hwahongmun",
+   "naver_id": "1145575879",
+   "naver_title": "화홍문갈비",
+   "google_id": "0x357b5cbbe6503261:0x74d2bde65268216d",
+   "lat": 37.2943858,
+   "lng": 127.0247153,
+   "google_rating": "3.8",
+   "google_reviews": 299,
+   "naver_rating": null,
+   "naver_reviews": 1111,
+   "near_stop": "starfield",
+   "near_km": 3.0
+  },
+  {
+   "id": "ag-aseul",
+   "naver_id": "1174475425",
+   "naver_title": "어슬청담 수원스타필드",
+   "google_id": "0x357b5d00033bac2f:0x583c0d1957126128",
+   "lat": 37.2871519,
+   "lng": 126.9903351,
+   "google_rating": "3.8",
+   "google_reviews": 17,
+   "naver_rating": null,
+   "naver_reviews": 425,
+   "near_stop": "starfield",
+   "near_km": 0.1
+  },
+  {
+   "id": "ag-mowa",
+   "naver_id": "1449495927",
+   "naver_title": "모와 MOWa",
+   "google_id": "0x357ca322779c6321:0x20906d52bf4f07ed",
+   "lat": 37.5616253,
+   "lng": 126.982732,
+   "google_rating": "4.7",
+   "google_reviews": 42,
+   "naver_rating": "4.93",
+   "naver_reviews": 1289,
+   "near_stop": "myeongdong",
+   "near_km": 0.2
+  },
+  {
+   "id": "ag-piyangok",
+   "naver_id": "1655094810",
+   "naver_title": "피양옥 강남역점",
+   "google_id": "0x357ca1007ed0a367:0x782f468a45a68142",
+   "lat": 37.4958166,
+   "lng": 127.0275715,
+   "google_rating": "4.8",
+   "google_reviews": 8,
+   "naver_rating": "4.55",
+   "naver_reviews": 1262,
+   "near_stop": "lotte",
+   "near_km": 6.5
+  }
+ ]
+}

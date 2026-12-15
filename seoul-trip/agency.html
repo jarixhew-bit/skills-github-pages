@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>旅行社推荐餐厅 / Restaurants recommended by the agency · Seoul</title>
+<style>
+/* G · F（高端酒店礼宾风）整体 ＋ E 的站点竖线时间轴。城市主题靠 :root 变量切换（首尔：靛蓝＋金，窗棂与丹青纹，见文末覆盖段） */
+:root {
+  --navy: #14213d; --navy2: #1d2c4f; --gold: #b89a5e; --gold2: #d8c49a; --ivory: #faf7f0; --paper: #f3eee3;
+  --ink: #1b1f2a; --ink2: #3d4150; --muted: #7a7466; --faint: #a69f90; --hair: #e3dccb;
+  --cover-ink: #efe6d2; --cover-h: #f6efdf;
+  /* 只靠颜色传意的提示：压低饱和后仍然够醒目的一枚朱红 */
+  --alert: #a3271f; --warn: #8a6512;
+  /* 每日线路色：见文末首尔覆盖段（首尔地铁线色降饱和，禁红） */
+  --l1: #36689c; --l2: #3f7d5c; --l3: #7a4f86; --l4: #b5793a;
+  --line: var(--gold);
+  --latin: "Cormorant Garamond", "Noto Serif SC", serif;
+  --serif: "Noto Serif SC", serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-variant-numeric: lining-nums; font-family: var(--serif); background: var(--ivory); color: var(--ink); font-size: 13.5px; line-height: 1.85; font-weight: 400; }
+img { display: block; }
+body.lang-en .cn { display: none !important; }
+body:not(.lang-en) .en { display: none !important; }
+strong { font-weight: 500; color: var(--ink); }
+a { color: inherit; }
+
+.topbar { position: sticky; top: 0; z-index: 300; background: var(--navy); color: var(--gold2); display: flex; align-items: center; height: 46px; border-bottom: 1px solid var(--gold); }
+.topbar .brand { flex: 1; padding: 0 18px; min-width: 0; text-align: left; }
+.topbar .brand .dot { display: none; }
+.topbar .brand .t { font-family: var(--latin); font-size: 13px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.topbar .brand .t .cn { font-family: var(--serif); font-size: 12px; letter-spacing: .16em; }
+.topbar button.lang, .topbar a.jump { display: flex; align-items: center; height: 100%; padding: 0 14px; background: none; border: none; border-left: 1px solid rgba(184,154,94,.35); color: var(--gold2); font-family: var(--latin); font-size: 13px; letter-spacing: .14em; text-decoration: none; cursor: pointer; }
+.topbar a.jump .cn { font-family: var(--serif); font-size: 11.5px; letter-spacing: .1em; }
+
+/* nav：礼宾目录式。小号大写、字距拉开，当前位置用香槟金细下划线 */
+.daystrip { position: sticky; top: 46px; z-index: 290; background: var(--navy2); display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 6px; border-bottom: 1px solid rgba(184,154,94,.28); }
+.daystrip::-webkit-scrollbar { display: none; }
+.daystrip a { flex: none; position: relative; text-align: center; text-decoration: none; padding: 9px 11px 8px; line-height: 1.3; }
+.daystrip a .d { display: block; font-family: var(--latin); font-size: 12px; font-weight: 500; letter-spacing: .22em; margin-right: -.22em; text-transform: uppercase; color: rgba(239,230,210,.62); }
+.daystrip a .d .cn { font-family: var(--serif); font-size: 11.5px; letter-spacing: .2em; }
+.daystrip a .m { display: block; font-family: var(--latin); font-size: 10.5px; letter-spacing: .16em; color: rgba(216,196,154,.55); }
+.daystrip a::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 0; height: 1px; background: var(--gold); transform: scaleX(0); transition: transform .2s; }
+.daystrip a.active .d { color: #f6efdf; }
+.daystrip a.active .m { color: var(--gold2); }
+.daystrip a.active::after { transform: scaleX(1); }
+.daystrip a.today-chip .m { color: var(--gold); font-style: italic; }
+.daystrip a.today-chip .m::after { content: " · 今天"; font-family: var(--serif); font-style: normal; }
+body.lang-en .daystrip a.today-chip .m::after { content: " · TODAY"; font-family: var(--latin); }
+
+.wrap { max-width: 760px; margin: 0 auto; padding-bottom: 60px; }
+
+.cover { display: flex; flex-direction: column; background: var(--navy); color: var(--cover-ink); text-align: center; }
+.cover img.bg { width: calc(100% - 44px); height: 200px; object-fit: cover; order: 2; margin: 0 22px 30px; border: 1px solid var(--gold); padding: 4px; background: var(--navy); }
+.cover .inner { order: 1; padding: 40px 26px 28px; }
+.cover .kicker { font-family: var(--latin); font-size: 12px; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
+.cover .kicker::before, .cover .kicker::after { content: ""; width: 36px; height: 1px; background: var(--gold); }
+.cover .kicker .cn { font-family: var(--serif); letter-spacing: .5em; font-size: 11.5px; margin-right: -.5em; }
+.cover h1 { font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: .12em; line-height: 1.5; color: var(--cover-h); }
+.cover h1 .en { font-family: var(--latin); font-size: 34px; font-weight: 500; letter-spacing: .04em; }
+.cover .dates { font-size: 12px; color: rgba(239,230,210,.75); margin-top: 12px; letter-spacing: .04em; line-height: 1.8; }
+.cover .meta-row { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(184,154,94,.45); }
+.cover .meta-chip { font-family: var(--latin); font-size: 12px; letter-spacing: .14em; color: var(--gold2); padding: 0 10px; text-transform: uppercase; }
+.cover .meta-chip .cn { font-family: var(--serif); letter-spacing: .08em; font-size: 11.5px; }
+.cover .meta-chip + .meta-chip { border-left: 1px solid rgba(184,154,94,.45); }
+
+.tip { display: block; text-align: center; margin: 26px 34px 0; padding: 0 0 18px; border-bottom: 1px solid var(--hair); font-size: 11.5px; color: var(--muted); line-height: 1.9; }
+.tip .ico { display: none; }
+.tip strong { color: var(--ink2); }
+
+section { padding: 50px 22px 6px; }
+.sec-head { text-align: center; margin-bottom: 28px; }
+.sec-head .no { display: block; font-family: var(--latin); font-size: 13px; letter-spacing: .4em; color: var(--gold); margin-bottom: 6px; }
+.sec-head .no::before { content: "— "; } .sec-head .no::after { content: " —"; }
+.sec-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 500; letter-spacing: .3em; margin-right: -.3em; }
+.sec-head h2 .en { font-family: var(--latin); font-size: 26px; font-weight: 500; letter-spacing: .08em; }
+.sec-head .rule { display: block; width: 40px; height: 1px; background: var(--gold); margin: 12px auto 0; }
+
+.bp-group-label { text-align: center; font-family: var(--latin); font-size: 11.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.bp-group-label .cn { font-family: var(--serif); letter-spacing: .14em; font-size: 12px; }
+
+/* 登机牌：两站一线 */
+.bpass { background: #fff; border: 1px solid var(--hair); outline: 1px solid var(--hair); outline-offset: 3px; padding: 18px 18px 16px; margin: 4px 4px 22px; text-align: center; }
+.bpass .head { display: flex; flex-direction: column; align-items: center; }
+.bpass .head .airline { font-family: var(--latin); font-size: 20px; font-weight: 500; letter-spacing: .14em; }
+.bpass .head .airline .code { display: none; }
+.bpass .head .craft { font-family: var(--latin); font-style: italic; font-size: 14px; color: var(--muted); }
+.bpass .route { display: grid; grid-template-columns: 1fr 1fr; padding: 16px 0 14px; position: relative; }
+.bpass .apt { position: relative; padding-top: 22px; }
+.bpass .apt::before { content: ""; position: absolute; top: 3px; left: 50%; margin-left: -6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--navy); z-index: 1; }
+.bpass .apt:last-child::before { background: var(--navy); }
+.bpass .mid { position: absolute; left: 25%; right: 25%; top: 24px; }
+.bpass .mid .line { height: 0; border-top: 1px solid var(--gold); }
+.bpass .mid .dur { position: absolute; left: 0; right: 0; top: -22px; font-family: var(--latin); font-style: italic; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.bpass .apt .iata { font-family: var(--latin); font-size: 32px; font-weight: 500; letter-spacing: .08em; line-height: 1; color: var(--navy); }
+.bpass .apt .city { font-size: 10.5px; color: var(--muted); letter-spacing: .06em; }
+.bpass .apt .time { font-family: var(--latin); font-size: 22px; font-weight: 600; color: var(--gold); margin-top: 2px; }
+.bpass .perf { border-top: 1px solid var(--hair); margin: 0 20px; }
+.bpass .pax { display: grid; grid-template-columns: 1fr; padding-top: 10px; font-size: 12px; }
+.bpass .pax .cls { font-family: var(--latin); font-size: 11px; letter-spacing: .34em; color: var(--gold); margin-top: 4px; }
+.bpass .pax .seats { display: flex; flex-direction: column; }
+.bpass .pax .seat { font-family: var(--latin); font-size: 15px; font-weight: 500; letter-spacing: .06em; }
+/* ===== 机票卡上的实时状态框（2026-11-05；JS 在页尾 FLIGHT-LIVE 段）=====
+   插在 .route 与 .perf 之间。颜色只表状态：准点绿、延误琥珀、取消红、已起飞／已落地蓝。
+   还没到起飞前 48 小时只印一行淡色提示；抓不到又没缓存就整框 hidden。 */
+.bpass .flive { --fl: var(--gold); margin: 0 2px 14px; padding: 10px 14px 9px; background: var(--ivory); border: 1px solid var(--hair); border-left: 2px solid var(--fl); text-align: left; line-height: 1.6; }
+.flive .fl-k { font-family: var(--latin); font-size: 10.5px; font-weight: 500; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; }
+.flive .fl-k .cn { font-family: var(--serif); font-size: 10.5px; letter-spacing: .2em; }
+.flive .fl-st { margin-top: 3px; font-size: 15px; font-weight: 500; color: var(--fl); letter-spacing: .04em; }
+.flive .fl-st::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fl); margin-right: 8px; vertical-align: 2px; }
+.flive .fl-t { font-family: var(--latin); font-size: 15px; color: var(--ink); }
+.flive .fl-t .cn { font-family: var(--serif); font-size: 13px; }
+.flive .fl-was { margin-left: 12px; color: var(--muted); }
+.flive .fl-was s { color: var(--faint); }
+.flive .fl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.flive .fl-gate i { display: inline-block; width: 12px; }
+.flive .fl-up { font-style: italic; }
+.flive .fl-up.off { color: var(--warn); }
+.flive.fl-ok { --fl: #3f7d5c; } .flive.fl-late { --fl: #8a5a12; } .flive.fl-cxl { --fl: #a3271f; } .flive.fl-air { --fl: #36689c; }
+.flive.fl-wait { --fl: var(--hair); }
+.flive.fl-wait .fl-note { font-size: 12px; color: var(--faint); }
+
+.note { font-size: 12.5px; color: var(--ink2); padding: 12px 0; margin-top: 0 !important; border-top: 1px solid var(--hair); }
+.note.amber, .note.red, .note.green { background: none; }
+
+.gal { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 14px 0 6px; }
+.gal::-webkit-scrollbar { display: none; }
+.gal img { scroll-snap-align: start; width: 76%; max-width: 340px; aspect-ratio: 4/3; object-fit: cover; flex: none; background: var(--hair); cursor: zoom-in; }
+.gal-hint { text-align: center; font-family: var(--latin); font-size: 11px; letter-spacing: .2em; color: var(--faint); margin-bottom: 6px; }
+.gal-hint .cn { font-family: var(--serif); letter-spacing: .12em; font-size: 10.5px; }
+
+.lb { position: fixed; inset: 0; background: rgba(14,22,40,.96); display: none; align-items: center; justify-content: center; z-index: 900; flex-direction: column; }
+.lb.open { display: flex; } .lb img { max-width: 94%; max-height: 80vh; object-fit: contain; }
+.lb-counter { color: var(--gold2); font-family: var(--latin); margin-top: 10px; }
+.lb-close, .lb-arrow { position: absolute; background: none; color: var(--gold2); border: 1px solid rgba(184,154,94,.5); width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
+.lb-close { top: 14px; right: 14px; } .lb-arrow { top: 50%; transform: translateY(-50%); } .lb-arrow.prev { left: 10px; } .lb-arrow.next { right: 10px; }
+
+.hotel { background: #fff; border: 1px solid var(--hair); padding: 0 18px 18px; margin-bottom: 14px; }
+.hotel .stay { display: flex; justify-content: space-between; font-family: var(--latin); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); padding: 12px 0 10px; border-bottom: 1px solid var(--hair); }
+.hotel .stay .cn { font-family: var(--serif); letter-spacing: .12em; }
+.hotel .bd { padding-top: 18px; text-align: center; }
+.hotel h3 { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: .06em; line-height: 1.45; color: var(--navy); }
+.hotel h3 span[style] { display: block; font-family: var(--latin) !important; font-size: 13px !important; letter-spacing: .2em; color: var(--gold) !important; }
+.hotel .addr, .hotel .tel { font-family: var(--latin); font-size: 15px; color: var(--ink2); line-height: 1.5; letter-spacing: .03em; }
+.hotel .addr { margin-top: 8px; }
+.hotel .note { text-align: left; }
+
+
+/* ===== 逐日：标题仍是 F 的居中节目单，正文换成 E 的站点竖线 ===== */
+#day00 { --line: var(--l1); } #day01 { --line: var(--l1); } #day02 { --line: var(--l2); } #day03 { --line: var(--l3); } #day04 { --line: var(--l4); } #day05 { --line: var(--l5); } #day06 { --line: var(--l6); }
+.day { margin-bottom: 44px; }
+.day .dh { text-align: center; padding: 22px 0 20px; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--hair); position: relative; }
+.day .dh::after { content: ""; position: absolute; left: 50%; bottom: -1px; width: 44px; margin-left: -22px; height: 2px; background: var(--line); }
+.day .dh .dn { font-family: var(--latin); font-size: 13px; letter-spacing: .4em; color: var(--gold); text-transform: uppercase; display: flex; justify-content: center; flex-direction: row-reverse; gap: .6em; }
+.day .dh .dn small { font-size: 13px; }
+.day .dh .dt h3 { font-family: var(--serif); font-size: 18px; font-weight: 500; letter-spacing: .1em; line-height: 1.55; color: var(--navy); margin-top: 4px; }
+.day .dh .dt .dd { font-family: var(--latin); font-style: italic; font-size: 15px; color: var(--muted); }
+.day .dh .dt .dd .cn { font-family: var(--serif); font-style: normal; font-size: 12px; letter-spacing: .1em; }
+.day .dh .badge { font-size: 11px; letter-spacing: .2em; color: var(--line); margin-top: 6px; }
+.day .today-tag { display: none; }
+.day.today .today-tag { display: inline; font-family: var(--latin); font-size: 12px; letter-spacing: .3em; color: var(--gold); margin-left: 10px; vertical-align: 2px; }
+.day.today .today-tag .cn { font-family: var(--serif); font-size: 11px; }
+
+/* 竖线：细、降饱和；站点：空心圆，必去=实心，航班=双圈 */
+.day .db { position: relative; padding: 4px 0 0 30px; }
+.day .db::before { content: ""; position: absolute; left: 9px; top: 0; bottom: 8px; width: 2px; background: var(--line); opacity: .8; }
+.wxbox, .stop, .tl .ev, .day .db > .note, .day .db > .grp { position: relative; }
+.wxbox::before, .stop::before, .tl .ev::before { content: ""; position: absolute; left: -26px; width: 12px; height: 12px; border-radius: 50%; background: var(--ivory); border: 2px solid var(--line); z-index: 1; }
+.wxbox::before { top: 20px; width: 8px; height: 8px; left: -24px; border-width: 1.5px; }
+.stop::before { top: 27px; }
+.stop:has(.pin.must)::before { background: var(--line); }
+.day .db > .note::before { content: ""; position: absolute; left: -23px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+
+.wxbox { text-align: left; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.wx { font-family: var(--latin); font-size: 15px; letter-spacing: .03em; color: var(--ink); }
+.wx .cn { font-family: var(--serif); font-size: 12.5px; letter-spacing: .04em; }
+.rainplan { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.85; }
+.evg { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--ink2); line-height: 1.9; }
+.evg h5 { font-family: var(--serif); font-size: 13.5px; font-weight: 600; letter-spacing: .08em; color: var(--navy); margin: 14px 0 2px; }
+.evg h5:first-child { margin-top: 0; }
+.evg h5 .en { font-family: var(--latin); font-size: 15.5px; letter-spacing: .04em; }
+.evg ul { list-style: disc outside; padding-left: 1.3em; margin: 2px 0 0; }
+.evg li { margin: 3px 0; }
+.evg li::marker { color: var(--gold); }
+.evg .src { font-size: 11px; line-height: 1.8; color: var(--muted); margin-top: 14px; }
+.evg .src a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 2px; overflow-wrap: anywhere; }
+
+/* 只靠颜色的提示：改用朱红＋方框小字标签，不只换色 */
+.wx.wet { color: var(--alert); }
+.wx.wet::before { display: inline-block; font-family: var(--serif); font-size: 10.5px; letter-spacing: .3em; line-height: 1.5; padding: 0 3px 0 6px; margin-right: 8px; border: 1px solid var(--alert); color: var(--alert); vertical-align: 1px; }
+.wx.wet::before { content: "雨雪"; }
+body.lang-en .wx.wet::before { content: "SNOW / RAIN"; font-family: var(--latin); font-size: 11px; letter-spacing: .2em; }
+
+.stop { padding: 20px 0; border-bottom: 1px solid var(--hair); }
+.stop .pin { display: none; }
+.stop h4 { font-family: var(--serif); font-size: 16px; font-weight: 500; letter-spacing: .05em; line-height: 1.5; color: var(--navy); }
+.stop h4 .en { font-family: var(--latin); font-size: 19px; }
+.stop:has(.pin.must) h4::before { content: "必 去"; display: block; font-size: 10.5px; letter-spacing: .5em; color: var(--line); margin-bottom: 2px; }
+.stop:has(.pin.side) h4::before { content: "可 选"; display: block; font-size: 10.5px; letter-spacing: .5em; color: var(--faint); margin-bottom: 2px; }
+body.lang-en .stop:has(.pin.must) h4::before { content: "RECOMMENDED"; font-family: var(--latin); } body.lang-en .stop:has(.pin.side) h4::before { content: "OPTIONAL"; font-family: var(--latin); }
+.stop .desc { font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+
+/* D1 / D4 的 .tl 时刻表直接接进同一条竖线 */
+.tl { border: 0; margin: 6px 0 0; padding: 0; }
+.tl .ev { padding: 0 0 18px; }
+.tl .ev::before { top: 6px; }
+.tl .ev.fin::before { background: var(--line); }
+/* 航班：起飞站双圈，到下一站之间的竖线画成虚线＝在空中 */
+.tl .ev.hot::before { box-shadow: 0 0 0 2px var(--ivory), 0 0 0 3px var(--line); }
+.tl .ev.hot::after { content: ""; position: absolute; left: -21px; top: 18px; bottom: -6px; width: 2px; background: repeating-linear-gradient(to bottom, var(--ivory) 0 3px, transparent 3px 7px); z-index: 0; }
+.tl .ev .t { font-family: var(--latin); font-size: 15px; font-weight: 600; color: var(--line); letter-spacing: .04em; line-height: 1.4; }
+.tl .ev .t .cn { font-family: var(--serif); font-size: 12px; font-weight: 500; letter-spacing: .12em; }
+.tl .ev h4 { font-family: var(--serif); font-size: 14.5px; font-weight: 500; letter-spacing: .04em; color: var(--navy); margin-top: 1px; line-height: 1.55; }
+.tl .ev h4 .en { font-family: var(--latin); font-size: 17px; }
+.tl .ev .s { font-size: 12px; color: var(--ink2); margin-top: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+.chip { padding: 0 10px; } .chip:first-child { padding-left: 0; } .chip + .chip { border-left: 1px solid var(--hair); }
+.chip.hours { font-family: var(--latin); font-size: 15px; font-weight: 600; color: var(--navy); letter-spacing: .04em; }
+.chip.book, .chip.verify { color: var(--gold); }
+
+
+
+#food { counter-reset: evt; }
+#food > .note { text-align: center; border: none; padding: 0 8px 6px; font-size: 12px; color: var(--muted); }
+.grp { text-align: center; font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: .3em; color: var(--gold); margin: 30px 0 10px; display: flex; align-items: center; gap: 14px; }
+.grp::before, .grp::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
+.grp .en { font-family: var(--latin); letter-spacing: .2em; text-transform: uppercase; }
+.evt { background: #fff; border: 1px solid var(--hair); padding: 20px 18px 18px; margin-bottom: 14px; counter-increment: evt; }
+.evt .eh { text-align: center; }
+.evt .eh .et { display: block; font-size: 10.5px; letter-spacing: .24em; color: var(--muted); }
+#food .evt .eh .et::before { content: counter(evt, upper-roman) "　"; font-family: var(--latin); font-size: 13px; color: var(--gold); letter-spacing: .1em; }
+.evt .eh .ed { display: block; font-family: var(--latin); font-size: 13px; letter-spacing: .2em; color: var(--gold); margin-top: 2px; }
+.evt .eb { padding-top: 6px; }
+.evt h3 { text-align: center; font-family: var(--serif); font-size: 18px; font-weight: 500; letter-spacing: .05em; line-height: 1.5; color: var(--navy); }
+.evt h3 .en { font-family: var(--latin); font-size: 21px; }
+.evt .desc { font-size: 12.5px; color: var(--ink2); margin-top: 10px; }
+.evt .meta { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+footer { text-align: center; padding: 30px 20px; }
+footer .mark { font-family: var(--latin); font-size: 12px; letter-spacing: .4em; color: var(--gold); }
+footer p { font-size: 11.5px; color: var(--faint); }
+
+
+/* G · 首尔：쪽빛（靛蓝）＋金。纹样全用 CSS 画：창살（传统窗棂格纹）用在封面上下与区块标题下，
+   단청（丹青：石绿／金／靛蓝三色细带）用在每天标题上沿与餐厅分组线。丹青原有的红不用——红只留给「留意」警示。 */
+:root {
+  --navy: #1b2a55; --navy2: #273a6c; --gold: #b39149; --gold2: #dcc89c; --ivory: #faf6ec; --paper: #f1ead8;
+  --ink: #191c2a; --ink2: #41434f; --muted: #706a5c; --faint: #a39c8c; --hair: #e4dcc9;
+  --cover-ink: #eee6d3; --cover-h: #f7f0de;
+  --alert: #a3271f; --warn: #8a5a12;
+  --jade: #4a8b78;
+  /* 每日线路色＝首尔地铁线色压低饱和：D1 1号线深蓝、D2 2号线绿、D3 3号线橙、D4 5号线紫、D5 9号线金、D6 4号线天蓝。
+     刻意不用任何红：会跟警示朱红撞色 */
+  --l1: #3a5f94; --l2: #3f7f57; --l3: #a9703a; --l4: #7a5790; --l5: #86702a; --l6: #3e84a8;
+  --gold-rgb: 179,145,73; --gold-ink: #755320;
+  /* 창살 窗棂：上下两条横梁＋竖棂，格心一个小点，金色（每层尺寸写在各层里，用的地方不要再设 background-size） */
+  --changsal:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(90deg, var(--gold) 0 1.5px, transparent 1.5px) 0 0 / 14px 100% round,
+    radial-gradient(circle at 50% 50%, var(--gold) 0 1.6px, transparent 2.2px) 0 0 / 14px 100% round;
+  /* round：格子宽度自动微调成整数格，最后一格不会被切半；第一层补上最右边那根竖棂（2026-11-20 用户指出纹带右端不完整） */
+  /* 단청 丹青细带：石绿／金／靛蓝／金／石绿 */
+  --dancheong:
+    linear-gradient(to bottom, var(--jade) 0 2px, var(--gold) 2px 3px, var(--navy) 3px 6px, var(--gold) 6px 7px, var(--jade) 7px 9px);
+}
+.lb { background: rgba(14,22,48,.96); }
+
+/* 封面：上下各一条窗棂纹带 */
+.cover { position: relative; }
+.cover::before, .cover::after { content: ""; display: block; height: 16px; background: var(--changsal); opacity: .55; }
+.cover::before { order: 0; margin: 14px 22px 0; }
+.cover::after { order: 3; margin: 0 22px 14px; }
+.cover .inner { padding-top: 26px; }
+.cover .names { font-size: 11.5px; color: rgba(239,230,210,.82); margin-top: 10px; line-height: 1.8; }
+.cover .agency { font-size: 11px; color: var(--gold2); margin-top: 8px; letter-spacing: .04em; line-height: 1.8; }
+
+/* 区块标题下：一小段窗棂 */
+.sec-head .rule { width: 84px; height: 14px; background: var(--changsal); opacity: .6; margin-top: 10px; }
+
+/* 每天标题上沿：丹青细带 */
+.day .dh { border-top: 0; }
+.day .dh::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: var(--dancheong); opacity: .75; }
+.day .dh { padding-top: 30px; }
+
+/* 餐厅分组线两侧也用丹青细带（缩小版） */
+.grp::before, .grp::after { height: 9px; background: var(--dancheong); opacity: .6; }
+
+footer .mark::before { content: ""; display: block; width: 84px; height: 14px; margin: 0 auto 10px; background: var(--changsal); opacity: .6; }
+
+/* 红色 note：朱红左线＋「留意」方框小字，不只靠颜色 */
+.note.red { border-left: 2px solid var(--alert); padding-left: 12px; }
+.note.red::before { content: "留意"; display: inline-block; font-size: 10.5px; letter-spacing: .3em; line-height: 1.5; padding: 0 3px 0 6px; margin-right: 8px; border: 1px solid var(--alert); color: var(--alert); vertical-align: 1px; }
+body.lang-en .note.red::before { content: "ALERT"; font-family: var(--latin); font-size: 11px; letter-spacing: .24em; }
+.note.red strong { color: var(--alert); }
+
+
+/* 店名／地名原文（韩文）：小字，只为现场找店；放在 cn/en 之外，两种语言都显示 */
+.orig { font-size: 11.5px; color: var(--muted); letter-spacing: .04em; font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; line-height: 1.5; margin-top: 2px; }
+.evt .orig, .hotel .orig { text-align: center; }
+/* 评分行（2026-11-21 用户：Google 与 Naver 两种评分都要写，免得看了懵）：每张地点卡标题下一行 */
+.rate { font-size: 12px; color: var(--navy); margin-top: 6px; letter-spacing: .02em; line-height: 1.5; }
+.evt .rate, .hotel .rate { text-align: center; }
+
+/* 行李表、实用资讯 */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+.tbl th, .tbl td { text-align: left; padding: 9px 8px 9px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.tbl th { font-size: 11px; letter-spacing: .14em; color: var(--gold-ink); font-weight: 500; }
+.info { background: #fff; border: 1px solid var(--hair); padding: 4px 18px; }
+.info .row { display: grid; grid-template-columns: 5.2em 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--ink2); }
+.info .row:first-child { border-top: 0; }
+.info .row .k { font-size: 11px; letter-spacing: .24em; color: var(--gold-ink); padding-top: 2px; }
+body.lang-en .info .row .k { font-family: var(--latin); font-size: 13px; letter-spacing: .14em; }
+
+/* ===== 可点链接按钮（地图／官网／售票）=====
+   标记固定为：<div class="links"><a class="btn-map [web|tix]"><svg class="ico">…</svg><span class="lbl"><span class="cn">地图<span class="tag">MAP</span></span><span class="en">…</span></span></a> …</div>
+   连着的几颗包在 .links 里（两颗并排各占一半）。按钮外观只写在这一组规则里：
+   以后要换成「下划线文字前加图标」或「卡片底部整条横栏」，只改这一段 CSS，不动 HTML。 */
+/* 有路线编号的站（D3 的 1／2／3）：编号跟「必去」写在同一行 */
+.stop .pin.num { display: block; font-size: 10.5px; letter-spacing: .3em; color: var(--line); line-height: 1.6; }
+.stop .pin.num::before { content: "第 "; } .stop .pin.num::after { content: " 站 · 必 去"; }
+body.lang-en .stop .pin.num { font-family: var(--latin); font-size: 12px; letter-spacing: .24em; }
+body.lang-en .stop .pin.num::before { content: "STOP "; } body.lang-en .stop .pin.num::after { content: " · RECOMMENDED"; }
+.stop:has(.pin.num) h4::before { display: none !important; }
+
+.links { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 12px; }
+.btn-map {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  min-width: 0; min-height: 46px; padding: 10px 8px; text-align: center;
+  border: 1px solid var(--gold); border-radius: 0; background: transparent;
+  color: var(--navy); text-decoration: none; line-height: 1.35; cursor: pointer;
+  font-family: var(--serif); font-size: 13px; font-weight: 500; letter-spacing: .14em;
+  transition: background-color .15s, color .15s;
+}
+.btn-map .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.btn-map .lbl .en { font-family: var(--latin); font-size: 14.5px; letter-spacing: .12em; }
+/* 两颗都是地图（如苏丹回教堂＋哈芝巷）时带地名、字多，改成上下各占一整行 */
+.links:has(> a.btn-map:not(.web):not(.tix) + a.btn-map:not(.web):not(.tix)) { grid-auto-flow: row; }
+.btn-map .tag { font-family: var(--latin); font-size: 12px; font-weight: 500; letter-spacing: .2em; color: var(--gold); margin-left: .6em; white-space: nowrap; }
+.btn-map:active { background: var(--navy); color: var(--cover-h); }
+.btn-map:active .ico { stroke: var(--gold2); }
+@media (hover: hover) { .btn-map:hover { background: var(--paper); } }
+.btn-map:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Naver 地图按钮：同一套方角细框，只把图标与标签换成石绿，跟 Google 那颗一眼分得开 */
+.btn-map-naver .ico, .btn-map-naver .tag { stroke: var(--jade); color: var(--jade); }
+.btn-map-naver .tag { stroke: none; }
+.btn-map-naver:active .ico { stroke: var(--gold2); }
+/* 三颗一组：Google 整行，下面 Naver 导航＋中文菜单／介绍并排各占一半 */
+.links:has(> .btn-map-naver) { grid-template-columns: 1fr 1fr; }
+.links:has(> .btn-map-naver) > a:first-child { grid-column: 1 / -1; }
+.links:has(> .btn-map-naver) > a.web { grid-column: 1 / -1; }
+
+/* ===== 可点元素：平时一眼看得出、按下发亮（2026-11-03，两本手册同一段，颜色走 :root 的 --gold-rgb／--gold-ink）=====
+   ① 文内链接 = .wrap 里不带 class 的 <a>（正文「见餐厅列表」「住宿」「官方网站」之类）。不用加 class，新写的文内链接自动套用：
+      金褐色字＋淡金底色块＋2px 金下划线，后面自动带符号：#锚点／本站另一本手册 →，外部网址 ↗，tel: 前面一个电话线描图标。
+      上下 padding 只撑大点击区（行内元素的上下 padding 不改行距），底色块用 background-size 收在字的高度里，不会盖到上下行。
+   ② 按下发亮：:active、:focus-visible，以及 JS 在 pointerdown 时挂的 data-tapped 属性（不能用 class：文内链接靠「没有 class」认出来）（留 0.45 秒，手指一点就放也看得到）。
+      覆盖：文内链接、.btn-map 方角按钮、顶部 .daystrip 目录、.gal img 照片、.topbar 的 .lang／.jump、灯箱按钮。 */
+.wrap a:not([class]) {
+  color: var(--gold-ink); font-weight: 500; text-decoration: none; border-bottom: 0;
+  position: relative; z-index: 1; padding: 10px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left calc(100% - 9px) / 100% 2px no-repeat,
+    linear-gradient(rgba(var(--gold-rgb), .17), rgba(var(--gold-rgb), .17)) center / 100% calc(100% - 19px) no-repeat;
+  -webkit-tap-highlight-color: rgba(var(--gold-rgb), .35);
+  transition: background-size .12s, color .12s, filter .12s;
+}
+.wrap a:not([class])[href^="#"]::after, .wrap a:not([class])[href*=".html"]::after { content: "→"; margin-left: .25em; font-family: var(--serif); font-weight: 500; }
+.wrap a:not([class])[href^="http"]::after { content: "↗"; margin-left: .2em; font-family: var(--serif); font-weight: 500; }
+.wrap a:not([class])[href^="tel:"]::before {
+  content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .25em; vertical-align: -.12em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3.5h3.2l1.6 4.3-2.2 1.4a12 12 0 0 0 7.2 7.2l1.4-2.2 4.3 1.6V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3.5h3.2l1.6 4.3-2.2 1.4a12 12 0 0 0 7.2 7.2l1.4-2.2 4.3 1.6V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.wrap a:not([class]):active, .wrap a:not([class]):focus-visible, .wrap a:not([class])[data-tapped] {
+  outline: none; color: var(--navy);
+  background-size: 100% 2px, 100% calc(100% - 15px);
+  background-image: linear-gradient(var(--gold), var(--gold)), linear-gradient(rgba(var(--gold-rgb), .6), rgba(var(--gold-rgb), .6));
+  filter: drop-shadow(0 0 5px rgba(var(--gold-rgb), .95)) drop-shadow(0 0 2px rgba(var(--gold-rgb), .8));
+}
+@media (hover: hover) { .wrap a:not([class]):hover { background-image: linear-gradient(var(--gold), var(--gold)), linear-gradient(rgba(var(--gold-rgb), .3), rgba(var(--gold-rgb), .3)); } }
+
+/* 方角按钮：原本按下反底色，再加一圈金色光晕 */
+.btn-map { -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); transition: background-color .15s, color .15s, box-shadow .15s; }
+.btn-map:active, .btn-map:focus-visible, .btn-map[data-tapped] {
+  background: var(--navy); color: var(--cover-h); outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--gold-rgb), .55), 0 0 18px 4px rgba(var(--gold-rgb), .6);
+}
+.btn-map:focus-visible .ico, .btn-map[data-tapped] .ico { stroke: var(--gold2); }
+
+/* 顶部目录、语言切换、跳另一本：深色底上按下＝金色底亮起 */
+.daystrip a, .topbar button.lang, .topbar a.jump, .lb-close, .lb-arrow { -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); transition: background-color .12s, box-shadow .12s; }
+.daystrip a:active, .daystrip a:focus-visible, .daystrip a[data-tapped],
+.topbar button.lang:active, .topbar button.lang:focus-visible, .topbar button.lang[data-tapped],
+.topbar a.jump:active, .topbar a.jump:focus-visible, .topbar a.jump[data-tapped],
+.lb-close:active, .lb-arrow:active, .lb-close:focus-visible, .lb-arrow:focus-visible, .lb-close[data-tapped], .lb-arrow[data-tapped] {
+  outline: none; background: rgba(var(--gold-rgb), .62); box-shadow: inset 0 -3px 0 var(--gold2), 0 0 18px 2px rgba(var(--gold-rgb), .7);
+}
+.daystrip a:active .d, .daystrip a:focus-visible .d, .daystrip a[data-tapped] .d, .daystrip a:active .m, .daystrip a:focus-visible .m, .daystrip a[data-tapped] .m { color: #fff; }
+.topbar button.lang:active, .topbar button.lang[data-tapped], .topbar a.jump:active, .topbar a.jump[data-tapped] { color: #fff; }
+
+/* 照片：按下金框发亮 */
+.gal img { -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); transition: box-shadow .12s, filter .12s; }
+.gal { padding: 4px; margin-left: -4px; margin-right: -4px; }
+.gal img:active, .gal img:focus-visible, .gal img[data-tapped] { outline: none; box-shadow: 0 0 0 3px var(--gold), 0 0 14px 2px rgba(var(--gold-rgb), .75); filter: brightness(1.1); }
+/* ===== 机票卡座位图（2026-11-20 用户选 B 款：名字直接写在格子里）=====
+   排法依国泰官网座位图：A330-300 商务 A C|D G|H K、经济 A C|D E F G|H K；A321neo 商务 A C|H K、经济 A B C|H J K。
+   只画本团坐的那几排；改座位要同时改上面 .seats 的文字和这里的格子。 */
+.bpass .seatmap { margin: 14px 2px 0; padding: 12px 8px 10px; background: var(--ivory); border: 1px solid var(--hair); text-align: left; }
+.seatmap .sm-k { font-family: var(--latin); font-size: 10.5px; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; text-align: center; margin-bottom: 8px; }
+.seatmap .sm-k .cn { font-family: var(--serif); letter-spacing: .2em; }
+.seatmap .sm-row + .sm-row { margin-top: 10px; }
+.seatmap .sm-lab { font-size: 11px; color: var(--muted); letter-spacing: .08em; margin-bottom: 4px; text-align: center; }
+.seatmap .sm-cab { display: flex; align-items: stretch; justify-content: center; gap: 2px; }
+.seatmap .win { font-size: 9px; color: var(--faint); align-self: center; padding: 0 2px; }
+.seatmap .aisle { width: 8px; flex: none; border-left: 1px dashed var(--hair); border-right: 1px dashed var(--hair); margin: 0 1px; }
+.seatmap .st { flex: 1 1 0; min-width: 0; max-width: 54px; min-height: 46px; border: 1px solid var(--hair); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 400; }
+.seatmap .st .no { font-family: var(--latin); font-size: 12px; color: var(--faint); letter-spacing: .04em; }
+.seatmap .st.on { background: var(--navy); border-color: var(--navy); }
+.seatmap .st.on .no { color: var(--gold2); font-size: 11px; }
+.seatmap .st.on .who { color: #fff; font-size: 9.5px; line-height: 1.15; text-align: center; padding: 0 1px 2px; }
+
+/* ===== 韩文出示卡（样本）＋餐厅卡「给店员看／电话」按钮 ===== */
+.kc-intro { font-size: 12.5px; color: var(--ink2); margin: 2px 0 12px; }
+.kc-list { display: grid; gap: 10px; margin-bottom: 18px; }
+.kc { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--gold); border-radius: 0; padding: 14px 16px 12px; cursor: pointer; position: relative; }
+.kc:active { background: var(--paper); }
+.kc:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.kc .kc-no { display: block; font-family: var(--latin); font-size: 12px; letter-spacing: .24em; color: var(--gold-ink); margin-bottom: 4px; }
+.kc .kc-ko { display: block; font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 19px; font-weight: 700; line-height: 1.5; color: var(--navy); word-break: keep-all; }
+.kc .kc-ko .s { display: block; }
+.kc .kc-ko .s2 { display: block; font-size: 14px; font-weight: 500; color: var(--ink2); margin-top: 4px; }
+.kc .kc-mean { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hair); font-size: 12px; color: var(--muted); line-height: 1.6; }
+.kc .kc-zoom { display: block; margin-top: 6px; font-size: 10.5px; letter-spacing: .2em; color: var(--gold-ink); text-align: right; }
+body.lang-en .kc .kc-zoom { font-family: var(--latin); font-size: 12px; letter-spacing: .14em; }
+.kc .kc-flag { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid var(--warn); color: var(--warn); font-size: 10.5px; letter-spacing: .12em; vertical-align: 1px; }
+.kc-emg { cursor: default; border-color: var(--hair); }
+.kc-emg:active { background: #fff; }
+.kc-emg .row { display: grid; grid-template-columns: 4.4em 1fr; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--ink2); }
+.kc-emg .row:first-of-type { border-top: 0; }
+.kc-emg .row b { font-family: var(--latin); font-size: 24px; font-weight: 600; color: var(--navy); letter-spacing: .04em; }
+.kcfull { position: fixed; inset: 0; z-index: 1000; background: var(--navy); color: var(--ivory); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 28px 22px; text-align: center; cursor: pointer; }
+.kcfull[hidden] { display: none; }
+.kcfull .kcf-ko { font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-weight: 700; font-size: clamp(34px, 11vw, 72px); line-height: 1.4; word-break: keep-all; }
+.kcfull .kcf-ko .s { display: block; }
+.kcfull .kcf-ko .s2 { display: block; font-size: .5em; font-weight: 500; margin-top: .6em; color: var(--gold2); }
+.kcfull .kcf-mean { margin-top: 26px; font-size: 13px; color: var(--gold2); line-height: 1.7; max-width: 30em; }
+.kcfull .kcf-close { position: absolute; left: 0; right: 0; bottom: 22px; font-size: 11px; letter-spacing: .24em; color: rgba(239,230,210,.6); }
+body.lang-en .kcfull .kcf-close { font-family: var(--latin); font-size: 12px; letter-spacing: .18em; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.acts > :only-child { grid-column: 1 / -1; }
+.acts .btn-map { font-family: var(--serif); }
+.acts .btn-map { gap: 7px; padding: 10px 6px; }
+.acts .btn-map .lbl .cn { font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
+.acts .btn-map .lbl .en { font-size: 13px; letter-spacing: .04em; }
+.btn-act .tag { margin-left: .4em; }
+/* 插座示意图 */
+.info .row.plug-row { display: block; }
+.plugfig { display: grid; grid-template-columns: 3.4em repeat(3, 1fr); gap: 4px 6px; align-items: center; }
+.plugfig .ch { font-size: 10.5px; line-height: 1.45; text-align: center; color: var(--ink2); }
+.plugfig .rl { font-size: 10.5px; line-height: 1.4; color: var(--gold-ink); letter-spacing: .08em; }
+body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin); font-size: 11.5px; letter-spacing: .04em; }
+.plugfig svg { display: block; width: 100%; height: auto; }
+.pg-ln { fill: none; stroke: var(--navy); stroke-width: 1.4; stroke-linejoin: round; }
+.pg-pin { fill: var(--navy); stroke: none; }
+.pg-clip { fill: var(--gold); stroke: var(--navy); stroke-width: 1; }
+.pg-plate { fill: var(--paper); stroke: var(--navy); stroke-width: 1.4; stroke-linejoin: round; }
+.plugnote { margin-top: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+/* 分享后的提示 */
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 1100; max-width: 86vw; padding: 9px 18px; background: var(--navy); color: var(--gold2); border: 1px solid var(--gold); font-size: 12.5px; letter-spacing: .06em; text-align: center; }
+.toast[hidden] { display: none; }
+#food .chip.book { background: var(--navy); color: var(--gold2); padding: 1px 10px; margin-right: 8px; letter-spacing: .12em; font-weight: 500; }
+#food .chip + .chip.book { border-left: 0; }
+#food .chip.book + .chip { border-left: 0; padding-left: 2px; }
+
+/* ===== 总览块＋手机底部导航＋餐厅午餐筛选（2026-12-04 用户选方案 A：保留现有韩式风格，只加这三个功能）===== */
+/* 总览：方角、金线、与页面其他区块同宽；不用红色（红只给真正的提醒） */
+#overview { padding-bottom: 0; }
+.ov-box { margin-bottom: 18px; padding: 14px 16px 6px; background: #fff; border: 1px solid var(--hair); border-top: 1px solid var(--gold); }
+.ov-k { display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: .24em; color: var(--navy); }
+.ov-k .en { font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+.ov-k .ov-n { margin-left: auto; min-width: 22px; padding: 0 6px; border: 1px solid var(--gold); text-align: center; font-family: var(--latin); font-size: 13px; letter-spacing: 0; line-height: 20px; color: var(--gold-ink); }
+.ov-pend { list-style: none; counter-reset: ov; }
+.ov-pend li { counter-increment: ov; border-top: 1px solid var(--hair); }
+.ov-pend a { position: relative; display: block; padding: 10px 24px 10px 26px; font-size: 12.5px; line-height: 1.6; color: var(--ink2); text-decoration: none; }
+.ov-pend a::before { content: counter(ov); position: absolute; left: 0; top: 10px; width: 18px; height: 18px; line-height: 16px; text-align: center; border: 1px solid var(--gold); color: var(--gold-ink); font-family: var(--latin); font-size: 12px; font-weight: 600; }
+.ov-pend a::after, .ov-day::after { content: "›"; position: absolute; right: 4px; top: 50%; transform: translateY(-52%); font-family: var(--latin); font-size: 20px; color: var(--gold); }
+.ov-days { display: block; }
+.ov-day { position: relative; display: grid; grid-template-columns: 2.2em 5.4em 1fr; gap: 0 8px; align-items: baseline; padding: 9px 22px 9px 10px; border-top: 1px solid var(--hair); border-left: 3px solid var(--line, var(--gold)); text-decoration: none; color: var(--ink2); font-size: 12.5px; line-height: 1.55; }
+.ov-day:first-child { margin-top: 0; }
+.ov-day:nth-child(1), .ov-day:nth-child(2) { --line: var(--l1); } .ov-day:nth-child(3) { --line: var(--l2); } .ov-day:nth-child(4) { --line: var(--l3); }
+.ov-day:nth-child(5) { --line: var(--l4); } .ov-day:nth-child(6) { --line: var(--l5); } .ov-day:nth-child(7) { --line: var(--l6); }
+.ov-day .ov-dn { font-family: var(--latin); font-size: 14px; font-weight: 600; letter-spacing: .06em; color: var(--line); }
+.ov-day .ov-dd { color: var(--muted); font-size: 12px; white-space: nowrap; }
+body.lang-en .ov-day .ov-dd { font-family: var(--latin); font-size: 13px; }
+.ov-day .ov-dt { color: var(--navy); font-weight: 500; }
+.ov-day.today { background: var(--paper); }
+.ov-day.today .ov-dn::after { content: " ·今天"; font-family: var(--serif); font-size: 10.5px; letter-spacing: 0; color: var(--gold-ink); }
+body.lang-en .ov-day.today .ov-dn::after { content: " · TODAY"; font-family: var(--latin); }
+.ov-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 2px; }
+.ov-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; background: var(--navy); color: var(--gold2); border: 1px solid var(--gold); border-radius: 0; text-decoration: none; font-family: var(--serif); font-size: 13px; letter-spacing: .24em; }
+.ov-btn .en { font-family: var(--latin); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+.ov-btn:active, .ov-btn[data-tapped], .ov-day:active, .ov-day[data-tapped], .ov-pend a:active, .ov-pend a[data-tapped] { background: rgba(var(--gold-rgb), .35); outline: none; }
+.ov-btn:focus-visible, .ov-day:focus-visible, .ov-pend a:focus-visible, .botnav a:focus-visible, .lf-pill:focus-visible, .lf-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+/* 手机底部固定导航：靛蓝底、金字、顶上一道金线；留出 iPhone 底部横条的安全区 */
+.botnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 280; display: flex; background: var(--navy); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
+.botnav a { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: 6px 2px 5px; color: rgba(216,196,154,.72); text-decoration: none; -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); }
+.botnav a svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.botnav a .bn-l { font-family: var(--serif); font-size: 11px; letter-spacing: .14em; line-height: 1.2; margin-right: -.14em; white-space: nowrap; }
+body.lang-en .botnav a .bn-l { font-family: var(--latin); font-size: 10px; letter-spacing: .01em; margin-right: 0; text-transform: uppercase; }
+@media (max-width: 359px) { .botnav a .bn-l { letter-spacing: .06em; margin-right: -.06em; } body.lang-en .botnav a .bn-l { font-size: 9px; letter-spacing: 0; margin-right: 0; } }
+.botnav a::before { content: ""; position: absolute; left: 22%; right: 22%; top: -1px; height: 2px; background: var(--gold2); transform: scaleX(0); transition: transform .2s; }
+.botnav a.active { color: #f6efdf; }
+.botnav a.active::before { transform: scaleX(1); }
+.botnav a:active, .botnav a[data-tapped] { background: rgba(var(--gold-rgb), .45); color: #fff; }
+@media (max-width: 899px) {
+  body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) { .botnav { display: none; } }
+@media print { .botnav, .lf { display: none !important; } body { padding-bottom: 0 !important; } }
+
+/* 餐厅午餐筛选：方角卡片，选中＝靛蓝底金字 */
+.lf { margin: 4px 0 8px; padding: 14px 14px 12px; background: #fff; border: 1px solid var(--hair); border-top: 1px solid var(--gold); }
+.lf-h { font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: .24em; color: var(--navy); margin-bottom: 8px; }
+.lf-h .en { font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+.lf-row { display: grid; grid-template-columns: 3em 1fr; gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--hair); }
+.lf-k { padding-top: 9px; font-size: 11px; letter-spacing: .2em; color: var(--gold-ink); }
+body.lang-en .lf-k { font-family: var(--latin); font-size: 12px; letter-spacing: .08em; }
+.lf-days, .lf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lf-pill, .lf-chip { min-height: 40px; padding: 4px 11px; font: inherit; font-size: 12.5px; color: var(--navy); background: #fff; border: 1px solid var(--hair); border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); }
+body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-size: 14px; letter-spacing: .02em; }
+.lf-pill[aria-pressed="true"], .lf-chip[aria-pressed="true"] { background: var(--navy); color: var(--gold2); border-color: var(--navy); box-shadow: inset 0 -2px 0 var(--gold); }
+.lf-chip[aria-pressed="true"]::before { content: "✓ "; }
+.lf-count { margin-top: 4px; padding: 10px 0 2px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--ink2); }
+.lf-count .lf-n { font-family: var(--latin); font-size: 22px; font-weight: 600; color: var(--navy); margin-right: 2px; }
+.lf-note { margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.7; }
+.lf-off { display: none !important; }
+.lf-tn[hidden], .lf-empty[hidden], .lf-trip[hidden] { display: none !important; }
+.lf-empty { margin-top: 6px; padding: 8px 10px; font-size: 12.5px; color: var(--navy); background: rgba(var(--gold-rgb), .12); border-left: 2px solid var(--gold); }
+.lf-trip { margin-top: 4px; font-size: 12px; color: var(--gold-ink); text-align: center; letter-spacing: .02em; line-height: 1.5; }
+@media (max-width: 420px) { .lf { padding: 12px 10px 10px; } .lf-row { grid-template-columns: 2.6em 1fr; gap: 6px; } .lf-pill, .lf-chip { padding: 4px 9px; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="brand"><span class="dot"></span><span class="t"><span class="cn">首尔 · 旅行社推荐餐厅</span><span class="en">Seoul · Agency picks</span></span></div>
+<a class="jump" href="index.html#food" aria-label="回手册 / Back to the handbook"><span class="cn">← 回手册</span><span class="en">← Handbook</span></a>
+<button class="lang" id="langBtn" onclick="toggleLang()" aria-label="切换语言 / Switch language">EN</button>
+</div>
+<div class="wrap">
+<div class="cover">
+<div class="inner">
+<div class="kicker"><span class="cn">首尔行程 · 2027 年 1 月</span><span class="en">Seoul Trip · Jan 2027</span></div>
+<h1><span class="cn">旅行社推荐餐厅</span><span class="en">Restaurants recommended by the agency</span></h1>
+<div class="dates"><span class="cn">共 7 家</span><span class="en">7 restaurants</span></div>
+</div>
+</div>
+<section id="agency">
+<div class="sec-head"><span class="no">01</span><h2><span class="cn">7 家餐厅</span><span class="en">7 restaurants</span></h2><span class="rule"></span></div>
+<div class="evt" id="ag-samgang">
+<div class="eh"><span class="et"><span class="cn">江南 · 烤鳗鱼</span><span class="en">Gangnam · Grilled eel</span></span><span class="ed">4.1</span></div>
+<div class="eb">
+<h3><span class="cn">Samgang（三江鳗鱼）</span><span class="en">Samgang Eel</span></h3>
+<div class="orig">삼강장어</div>
+<div class="rate"><span class="cn">Google 4.1（17 则）· Naver 未显示星级（92 则评论）</span><span class="en">Google 4.1 (17) · Naver rating not shown (92 reviews)</span></div>
+<div class="desc"><span class="cn">地址：542 Samseong-ro, Gangnam-gu, Seoul (B1, 1F)。烤鳗鱼专门店，菜单上也有鳗鱼汤，另有韩牛、牛排骨汤等牛肉菜。不含牛肉的熟饭类：招牌鳗鱼釜饭、鲷鱼釜饭、鲍鱼粥。<br><strong>营业时间：</strong>每天 11:00–22:00（午休 15:00–17:00，最后点餐 21:00）<br><strong>适合哪天：</strong>离 1/5 乐天世界最近，直线约 3.8 公里</span><span class="en">542 Samseong-ro, Gangnam-gu, Seoul (B1, 1F). A grilled-eel specialist; the menu also has eel soup and beef dishes such as Korean beef and beef rib soup. Beef-free cooked rice: the signature eel pot rice, sea bream pot rice and abalone porridge.<br><strong>Hours:</strong> Daily 11:00–22:00 (break 15:00–17:00, last order 21:00)<br><strong>Best day:</strong> Closest to Lotte World on 5 Jan, about 3.8 km in a straight line</span></div>
+<div class="gal">
+<img loading="lazy" decoding="async" alt="Samgang（三江鳗鱼） 照片 1 · Samgang Eel photo 1" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20251224_35%2F1766562857045czsQy_JPEG%2F_DSC0022.jpg"/>
+<img loading="lazy" decoding="async" alt="Samgang（三江鳗鱼） 照片 2 · Samgang Eel photo 2" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20251224_145%2F17665628570902kujR_JPEG%2F_DSC0306.jpg"/>
+<img loading="lazy" decoding="async" alt="Samgang（三江鳗鱼） 照片 3 · Samgang Eel photo 3" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjExMTBfODgg%2FMDAxNzk0MjcyMzQwMjU2.fn_QV2EQjRAD7ErsiExOuwkx4jzM8yU5_Qxt2F2JuXsg.6TzkWFQhKrkJet8-BHil8tARoggOMA_rOGu4nx5YfgMg.JPEG%2F5177F144-ABB2-440E-B902-BE2812D06390.jpeg"/>
+<img loading="lazy" decoding="async" alt="Samgang（三江鳗鱼） 照片 4 · Samgang Eel photo 4" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjEwMDRfMTA0%2FMDAxNzkxMTAwNjY5ODkw.lT-BaDYfolUCIj8Wb7a24wgoLrEZK3wA0yjlN8Y_mqEg.37GOf7TQ-NqoEGLaUD_AXjHB_DEK3izQf854zosMhy4g.JPEG%2FB084CAF8-6E41-43C0-A8BB-A9C462334714.jpeg"/>
+</div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/%EC%82%BC%EA%B0%95%EC%9E%A5%EC%96%B4+%2F+Samgang+Eel+(Grilled+Eel+Specialty+Restaurant)%2F+%E4%B8%89%E6%B1%9F%E9%B3%97%E9%B1%BC%EF%BC%88%E7%83%A4%E9%B3%97%E9%B1%BC%E4%B8%93%E9%97%A8%E5%BA%97%EF%BC%89%2F+%E4%B8%89%E6%B1%9F%E3%82%A6%E3%83%8A%E3%82%AE%EF%BC%88%E3%81%86%E3%81%AA%E3%81%8E%E5%B0%82%E9%96%80%E5%BA%97%EF%BC%89/data=!3m1!4b1!4m4!3m3!1s0x357ca5103ccc11ad:0xfcbbe81c7a4d0c43!16s%2Fg%2F11yk61sytk!20s8Q99G364%2B34J" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.5101913&amp;dlng=127.0552348&amp;did=2058944335&amp;dname=%EC%82%BC%EA%B0%95%EC%9E%A5%EC%96%B4&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/restaurant/2058944335/menu/list?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13v17h-13z"/><path d="M8.7 8.5h6.6M8.7 12h6.6M8.7 15.5h3.8"/></svg><span class="lbl"><span class="cn">中文菜单<span class="tag">MENU</span></span><span class="en">English menu</span></span></a></div>
+<div class="acts"><button type="button" class="btn-map btn-act" data-share onclick="shareCard(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span class="lbl"><span class="cn">分享<span class="tag">SHARE</span></span><span class="en">Share</span></span></button></div>
+</div>
+</div>
+
+<div class="evt" id="ag-marusim">
+<div class="eh"><span class="et"><span class="cn">麻浦 · 日式鳗鱼饭</span><span class="en">Mapo · Japanese-style eel rice</span></span><span class="ed">4.4</span></div>
+<div class="eb">
+<h3><span class="cn">Marusim 麻浦店</span><span class="en">Marusim Mapo</span></h3>
+<div class="orig">마루심 마포점</div>
+<div class="rate"><span class="cn">Google 4.4（219 则）· Naver 未显示星级（998 则评论）</span><span class="en">Google 4.4 (219) · Naver rating not shown (998 reviews)</span></div>
+<div class="desc"><span class="cn">地址：316 Tojeong-ro, Mapo-gu, Seoul (Seongjin Building)。日式鳗鱼饭专门店。不含牛肉的熟饭类：鳗鱼三吃饭（有普通、特大、迷你三种份量）、鳗鱼盖饭、整条鳗鱼套餐、炸虾套餐。<br><strong>营业时间：</strong>11:00–22:00，最后点餐 21:20；周一至周五午休 15:00–17:00，周六、周日不午休（旅行社资料写 11:00~22:00，午休 15:00~17:00）<br><strong>适合哪天：</strong>离 1/7 The Hyundai Seoul 最近，直线约 2.0 公里</span><span class="en">316 Tojeong-ro, Mapo-gu, Seoul (Seongjin Building). A Japanese-style eel rice specialist. Beef-free cooked rice: eel rice served three ways (regular, large and mini), eel rice bowl, whole-eel set meal and fried-shrimp set meal.<br><strong>Hours:</strong> 11:00–22:00, last order 21:20; break 15:00–17:00 on Mon–Fri, no break on Sat–Sun (agency notes: 11:00–22:00, break 15:00–17:00)<br><strong>Best day:</strong> Closest to The Hyundai Seoul on 7 Jan, about 2.0 km in a straight line</span></div>
+<div class="gal">
+<img loading="lazy" decoding="async" alt="Marusim 麻浦店 照片 1 · Marusim Mapo photo 1" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20181001_224%2F15383612136955iSAH_JPEG%2FxAQoU3CuABPbeW_pLm2ByWOl.jpg%26quot%3B%7D"/>
+<img loading="lazy" decoding="async" alt="Marusim 麻浦店 照片 2 · Marusim Mapo photo 2" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjAyMThfNzAg%2FMDAxNzcxMzk2MTkwNjc1._eTcPBhmpYuN79qv1MWItvHQI3En1HMGsDQnGnhrUPgg.1ndZ5p8VAO9zMZaJ7r7weOm2a6ZPLIfw8xqwtYH9J9cg.JPEG%2F1000103565.jpg.jpg"/>
+<img loading="lazy" decoding="async" alt="Marusim 麻浦店 照片 3 · Marusim Mapo photo 3" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyMjA3MDFfMTMx%2FMDAxNjU2NjU1NzU0ODI3.Mjc4ZtZAisBJsnyBHoAqpg_1rHfoPX6ZIcTU2V6d9agg.7OIvfLexDGXil6mNYwxGDhoNP0KGoCHRorF-dwF_EbUg.JPEG%2Fupload_1842da6a625541fcb1f5ac85972a5be1.jpg"/>
+<img loading="lazy" decoding="async" alt="Marusim 麻浦店 照片 4 · Marusim Mapo photo 4" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyMzEwMjBfNzcg%2FMDAxNjk3NzM4MzAwNTI1.4k-MstlefenorIJsusKAYyjve6phQvnsbWch0-rOP5wg.jOnbsCuAIahTBWZIGOhnn4aWy0hLsIzUcgLKSyHoFWsg.JPEG%2Fupload_ef780c6c47e1f86589d56b8fb86785f1.jpg"/>
+</div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/Maru+Sim/data=!3m1!4b1!4m4!3m3!1s0x357c99cda1ee0333:0x75e4deb634d9929b!16s%2Fg%2F11t30zd52y!20s8Q98GWQV%2BQ9W" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.5395446&amp;dlng=126.9434392&amp;did=1856636774&amp;dname=%EB%A7%88%EB%A3%A8%EC%8B%AC%20%EB%A7%88%ED%8F%AC%EC%A0%90&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/restaurant/1856636774/menu/list?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13v17h-13z"/><path d="M8.7 8.5h6.6M8.7 12h6.6M8.7 15.5h3.8"/></svg><span class="lbl"><span class="cn">中文菜单<span class="tag">MENU</span></span><span class="en">English menu</span></span></a></div>
+<div class="acts"><button type="button" class="btn-map btn-act" data-share onclick="shareCard(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span class="lbl"><span class="cn">分享<span class="tag">SHARE</span></span><span class="en">Share</span></span></button></div>
+</div>
+</div>
+
+<div class="evt" id="ag-muwol">
+<div class="eh"><span class="et"><span class="cn">市厅 · 韩国料理</span><span class="en">City Hall · Korean</span></span><span class="ed">4.7</span></div>
+<div class="eb">
+<h3><span class="cn">Muwol 市厅店</span><span class="en">Muwol City Hall</span></h3>
+<div class="orig">무월 서울시청점</div>
+<div class="rate"><span class="cn">Google 4.7（158 则）· Naver 4.83（806 则评论）</span><span class="en">Google 4.7 (158) · Naver 4.83 (806 reviews)</span></div>
+<div class="desc"><span class="cn">地址：116 Sogong-ro, Jung-gu, Seoul (UH Continental Hotel, 1F)。韩国料理，卖水煮猪肉配菜叶、烤猪排骨、炸鸡、烤鲭鱼和生鱼片，也有牛排骨和生牛肉。不含牛肉的饭类：酱油腌虾芝麻拌饭。<br><strong>营业时间：</strong>每天 08:00–23:00（午休 14:30–17:00，最后点餐 22:30）<br><strong>适合哪天：</strong>离 1/6 明洞最近，直线约 0.6 公里</span><span class="en">116 Sogong-ro, Jung-gu, Seoul (UH Continental Hotel, 1F). Korean restaurant serving boiled pork with leaf wraps, grilled pork ribs, fried chicken, grilled mackerel and sashimi, plus beef ribs and raw beef. Beef-free rice dish: bibimbap with soy-marinated shrimp and sesame.<br><strong>Hours:</strong> Daily 08:00–23:00 (break 14:30–17:00, last order 22:30)<br><strong>Best day:</strong> Closest to Myeongdong on 6 Jan, about 0.6 km in a straight line</span></div>
+<div class="gal">
+<img loading="lazy" decoding="async" alt="Muwol 市厅店 照片 1 · Muwol City Hall photo 1" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjEwMjZfMTk4%2FMDAxNzkyOTgzMDgyNjE0.URBmpPK65VwEZ7iDu_ERqER1NNc9jCgsjVuqVz9vbiYg.9V_5MW56NUnmi0rLz_B5nlcY3PUYYEMl7ooQiJKOKDYg.JPEG%2F05CA2693-512F-46EE-A5B0-4B1690A30565.jpeg"/>
+<img loading="lazy" decoding="async" alt="Muwol 市厅店 照片 2 · Muwol City Hall photo 2" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjA5MjJfMTQz%2FMDAxNzkwMDgxOTU0NTM3.XFR1I0PC4zUXO-e8Z8r2mOKCeTDc-KfLmZNniFD43X0g.bq1wBg_fDy_cXf17HyJEtM4LZggnq2iSOFS0hglAw2Qg.JPEG%2F545F417A-1BEE-4D11-A245-867BA93ACE7D.jpeg"/>
+<img loading="lazy" decoding="async" alt="Muwol 市厅店 照片 3 · Muwol City Hall photo 3" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjExMDdfOTIg%2FMDAxNzk0MDI0MDQ0NzI0.yX21tOoC-psLFPF8J-HzC0I1bUKw33YOvrKfgdqF5yYg.UPrQgI6zcEwVw_s5MUqig8khrGfYwXqloTpgCMqFpIog.JPEG%2FC6E06AC8-029D-43F6-8DD0-651DC2E8156B.jpeg"/>
+<img loading="lazy" decoding="async" alt="Muwol 市厅店 照片 4 · Muwol City Hall photo 4" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjExMjNfMTk1%2FMDAxNzk1NDAxNjE3NjY0.Dwlj9Duu_cwnLcCuOUx1Pk5gDLVwh60ftyBkoxQSN_Ug.y3mdV9LplizU-ZSgU2bXCrJtIw4ioR4Rb5qcJIz2_jIg.JPEG%2F20261123_113101.heic.jpg%26quot%3B%7D"/>
+</div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/MUWOL+Seoul+City+Hall/data=!3m1!4b1!4m4!3m3!1s0x357ca32d87ee9101:0x2d454d898f0164da!16s%2Fg%2F11zh3v5hx9!20s8Q98HX7H%2BWHP" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.564806&amp;dlng=126.9788852&amp;did=2026619835&amp;dname=%EB%AC%B4%EC%9B%94%20%EC%84%9C%EC%9A%B8%EC%8B%9C%EC%B2%AD%EC%A0%90&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/restaurant/2026619835/menu/list?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13v17h-13z"/><path d="M8.7 8.5h6.6M8.7 12h6.6M8.7 15.5h3.8"/></svg><span class="lbl"><span class="cn">中文菜单<span class="tag">MENU</span></span><span class="en">English menu</span></span></a></div>
+<div class="acts"><button type="button" class="btn-map btn-act" data-share onclick="shareCard(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span class="lbl"><span class="cn">分享<span class="tag">SHARE</span></span><span class="en">Share</span></span></button></div>
+</div>
+</div>
+
+<div class="evt" id="ag-hwahongmun">
+<div class="eh"><span class="et"><span class="cn">水原 · 韩式排骨</span><span class="en">Suwon · Korean ribs</span></span><span class="ed">3.8</span></div>
+<div class="eb">
+<h3><span class="cn">Hwahongmun Galbi</span><span class="en">Hwahongmun Galbi</span></h3>
+<div class="orig">화홍문갈비</div>
+<div class="rate"><span class="cn">Google 3.8（299 则）· Naver 未显示星级（1,111 则评论）</span><span class="en">Google 3.8 (299) · Naver rating not shown (1,111 reviews)</span></div>
+<div class="desc"><span class="cn">地址：438 World Cup-ro, Jangan-gu, Suwon-si, Gyeonggi-do。水原的排骨店，有生排骨和调味排骨套餐、韩国国产猪排骨、排骨汤、韩牛各部位、咸兴冷面和大酱汤。菜单上列出的饭类只有韩牛生拌饭，含牛肉。<br><strong>营业时间：</strong>每天 11:00–21:30（最后点餐 21:00）<br><strong>适合哪天：</strong>离 1/4 Starfield 水原最近，直线约 3.0 公里</span><span class="en">438 World Cup-ro, Jangan-gu, Suwon-si, Gyeonggi-do. A rib restaurant in Suwon with fresh and marinated rib set meals, Korean pork ribs, rib soup, several cuts of Korean beef, Hamhung cold noodles and soybean paste stew. The only rice dish listed is raw-beef bibimbap, which contains beef.<br><strong>Hours:</strong> Daily 11:00–21:30 (last order 21:00)<br><strong>Best day:</strong> Closest to Starfield Suwon on 4 Jan, about 3.0 km in a straight line</span></div>
+<div class="gal">
+<img loading="lazy" decoding="async" alt="Hwahongmun Galbi 照片 1 · Hwahongmun Galbi photo 1" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20261005_70%2F1791209119652LRQWr_JPEG%2F1000099179.jpg"/>
+<img loading="lazy" decoding="async" alt="Hwahongmun Galbi 照片 2 · Hwahongmun Galbi photo 2" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20201018_174%2F1602954782734HW4ml_JPEG%2FO-8zD3ClTuiZRFNDSo9BKOYS.jpg"/>
+<img loading="lazy" decoding="async" alt="Hwahongmun Galbi 照片 3 · Hwahongmun Galbi photo 3" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20261102_35%2F1793619716901ahK6B_JPEG%2F1000005256.jpg"/>
+<img loading="lazy" decoding="async" alt="Hwahongmun Galbi 照片 4 · Hwahongmun Galbi photo 4" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20261102_174%2F1793619717306sLj2J_JPEG%2F1000005326.jpg"/>
+</div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/%ED%99%94%ED%99%8D%EB%AC%B8%EA%B0%88%EB%B9%84/data=!3m1!4b1!4m4!3m3!1s0x357b5cbbe6503261:0x74d2bde65268216d!16s%2Fg%2F1vp6y373!20s8Q9972VF%2BPVH" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.2943858&amp;dlng=127.0247153&amp;did=1145575879&amp;dname=%ED%99%94%ED%99%8D%EB%AC%B8%EA%B0%88%EB%B9%84&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/restaurant/1145575879/menu/list?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13v17h-13z"/><path d="M8.7 8.5h6.6M8.7 12h6.6M8.7 15.5h3.8"/></svg><span class="lbl"><span class="cn">中文菜单<span class="tag">MENU</span></span><span class="en">English menu</span></span></a></div>
+<div class="acts"><button type="button" class="btn-map btn-act" data-share onclick="shareCard(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span class="lbl"><span class="cn">分享<span class="tag">SHARE</span></span><span class="en">Share</span></span></button></div>
+</div>
+</div>
+
+<div class="evt" id="ag-aseul">
+<div class="eh"><span class="et"><span class="cn">水原 · 韩式融合料理</span><span class="en">Suwon · Korean fusion</span></span><span class="ed">3.8</span></div>
+<div class="eb">
+<h3><span class="cn">Aseul Cheongdam Starfield 水原店</span><span class="en">Aseul Cheongdam Starfield Suwon</span></h3>
+<div class="orig">어슬청담 수원스타필드</div>
+<div class="rate"><span class="cn">Google 3.8（17 则）· Naver 未显示星级（425 则评论）</span><span class="en">Google 3.8 (17) · Naver rating not shown (425 reviews)</span></div>
+<div class="desc"><span class="cn">地址：175 Suseong-ro, Jangan-gu, Suwon-si, Gyeonggi-do (Starfield Suwon, 2F, Unit 2328)。Starfield 里的韩式融合餐厅，卖意面、烩饭、拌饭，也有水煮猪肉和伊比利亚带骨猪排。不含牛肉的熟饭：田螺大酱奶油烩饭、嫩豆腐奶油烩饭（生牛肉拌饭、牛排骨盖饭含牛肉）。<br><strong>营业时间：</strong>10:00–21:30，最后点餐 20:30；周一至周五午休 15:00–17:00，周六、周日不午休（旅行社资料写 10:00~21:30，午休 15:00~17:00）<br><strong>适合哪天：</strong>就在 1/4 Starfield 水原里，直线约 0.1 公里</span><span class="en">175 Suseong-ro, Jangan-gu, Suwon-si, Gyeonggi-do (Starfield Suwon, 2F, Unit 2328). A Korean fusion restaurant inside Starfield, serving pasta, risotto and rice bowls, plus boiled pork and Iberico pork chop on the bone. Beef-free cooked rice: snail and soybean paste cream risotto, soft tofu cream risotto (the raw-beef bibimbap and beef short rib rice bowl contain beef).<br><strong>Hours:</strong> 10:00–21:30, last order 20:30; break 15:00–17:00 on Mon–Fri, no break on Sat–Sun (agency notes: 10:00–21:30, break 15:00–17:00)<br><strong>Best day:</strong> Inside Starfield Suwon on 4 Jan, about 0.1 km in a straight line</span></div>
+<div class="gal">
+<img loading="lazy" decoding="async" alt="Aseul Cheongdam Starfield 水原店 照片 1 · Aseul Cheongdam Starfield Suwon photo 1" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjEyMTRfNzAg%2FMDAxNzk3MjM5NTMwNTQ1.PAnFGN39xVV-IdNst42ai67WXK509DbMHlJ7r6jq5k4g.BwVRBzUaoaV5DuVJ2zKzpvnt3QweUawgM0LCOq5SnzUg.JPEG%2F1000121886.jpg.jpg"/>
+<img loading="lazy" decoding="async" alt="Aseul Cheongdam Starfield 水原店 照片 2 · Aseul Cheongdam Starfield Suwon photo 2" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjEyMTRfMjUw%2FMDAxNzk3MjM5NTMwNTc0.D1XEStgcgSsJlmY2iaNOqyQvPz18dnS9QVuUhtRoeZEg.KRDlOrobuLyCW1x1MBe0RePVzYLwC9Ak0jSDm0qh_kQg.JPEG%2F1000121884.jpg.jpg"/>
+<img loading="lazy" decoding="async" alt="Aseul Cheongdam Starfield 水原店 照片 3 · Aseul Cheongdam Starfield Suwon photo 3" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjA4MTVfMjg5%2FMDAxNzg2NzY5NzUxOTY5.HM4H_AuDAIoP3RZQuYJSbqiOiReV-Zvb3RJwbGBmAx4g.2U4ljaoFnN_jd-Xy0l-1GTIp0W6cty-FpoXdvcUtpyYg.JPEG%2F14762.jpg.jpg"/>
+<img loading="lazy" decoding="async" alt="Aseul Cheongdam Starfield 水原店 照片 4 · Aseul Cheongdam Starfield Suwon photo 4" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjExMDVfMTIz%2FMDAxNzkzODY2MDM4NTA5.koqJvQ9ySzhm_qUDGr8gbbpTOzwlpBqHSRlW5kx8luUg.g10OhgPBTAiBFv5QyBxT6Nb0wPrNg-u-_gST2gQNXBQg.JPEG%2F20261105_124723.jpg.jpg"/>
+</div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/%EC%96%B4%EC%8A%AC%EC%B2%AD%EB%8B%B4+%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C%EC%88%98%EC%9B%90/data=!3m1!4b1!4m4!3m3!1s0x357b5d00033bac2f:0x583c0d1957126128!16s%2Fg%2F11vsymqk06!20s8Q987XPR%2BWHW" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.2871519&amp;dlng=126.9903351&amp;did=1174475425&amp;dname=%EC%96%B4%EC%8A%AC%EC%B2%AD%EB%8B%B4%20%EC%88%98%EC%9B%90%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/restaurant/1174475425/menu/list?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13v17h-13z"/><path d="M8.7 8.5h6.6M8.7 12h6.6M8.7 15.5h3.8"/></svg><span class="lbl"><span class="cn">中文菜单<span class="tag">MENU</span></span><span class="en">English menu</span></span></a></div>
+<div class="acts"><button type="button" class="btn-map btn-act" data-share onclick="shareCard(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span class="lbl"><span class="cn">分享<span class="tag">SHARE</span></span><span class="en">Share</span></span></button></div>
+</div>
+</div>
+
+<div class="evt" id="ag-mowa">
+<div class="eh"><span class="et"><span class="cn">明洞 · 韩国料理</span><span class="en">Myeongdong · Korean</span></span><span class="ed">4.7</span></div>
+<div class="eb">
+<h3><span class="cn">MOWa</span><span class="en">MOWa</span></h3>
+<div class="orig">모와 MOWa</div>
+<div class="rate"><span class="cn">Google 4.7（42 则）· Naver 4.93（1,289 则评论）</span><span class="en">Google 4.7 (42) · Naver 4.93 (1,289 reviews)</span></div>
+<div class="desc"><span class="cn">地址：38 Myeongdong 8na-gil, Jung-gu, Seoul (B1)。韩国料理，卖猪颈肉水煮肉、烤韩国猪颈肉、烤鸡参鸡锅、海鲜嫩豆腐汤、意面和煎饼，也有生牛肉。不含牛肉的饭类：应季野菜马鲛鱼烩饭；牛五花大酱烩饭含牛肉。<br><strong>营业时间：</strong>周二至周五 11:30–22:00（午休 15:00–17:00，最后点餐 20:30）；周一只列了 12/21 当天 17:00–22:00；周六、周日公休（旅行社资料写 11:30~22:00，午休 15:00~17:00；Google 写只开 17:00–22:00，周六、周日休息）<br><strong>适合哪天：</strong>离 1/6 明洞最近，直线约 0.2 公里</span><span class="en">38 Myeongdong 8na-gil, Jung-gu, Seoul (B1). Korean restaurant serving boiled pork jowl, grilled Korean pork neck, grilled chicken ginseng hot pot, seafood soft tofu stew, pasta and savoury pancakes, plus raw beef. Beef-free rice dish: seasonal greens and Spanish mackerel risotto; the soybean paste risotto is made with beef belly.<br><strong>Hours:</strong> Tue–Fri 11:30–22:00 (break 15:00–17:00, last order 20:30); Mon: only 21 Dec listed, 17:00–22:00; closed Sat–Sun (agency notes: 11:30–22:00, break 15:00–17:00; Google shows 17:00–22:00 only, closed Sat–Sun)<br><strong>Best day:</strong> Closest to Myeongdong on 6 Jan, about 0.2 km in a straight line</span></div>
+<div class="gal">
+<img loading="lazy" decoding="async" alt="MOWa 照片 1 · MOWa photo 1" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20221204_296%2F1670145816337ndbKi_JPEG%2F1670144357990.jpg"/>
+<img loading="lazy" decoding="async" alt="MOWa 照片 2 · MOWa photo 2" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20221204_113%2F1670145876997rNJMc_JPEG%2F1670144956283.jpg"/>
+<img loading="lazy" decoding="async" alt="MOWa 照片 3 · MOWa photo 3" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20250930_139%2F1759205108052uTNkY_PNG%2F%25B8%25F0%25BF%25CD_%25C4%25B3%25C4%25A1_%25B8%25DE%25C0%25CE.png%26quot%3B%7D"/>
+<img loading="lazy" decoding="async" alt="MOWa 照片 4 · MOWa photo 4" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20250930_93%2F1759205112570u5Ye7_JPEG%2F%25B8%25F0%25BF%25CD_%25C4%25B3%25C4%25A1_%25B8%25DE%25C0%25CE2.jpg"/>
+</div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://maps.google.com/?cid=2346495608024401901" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.5616253&amp;dlng=126.982732&amp;did=1449495927&amp;dname=%EB%AA%A8%EC%99%80%20MOWa&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/restaurant/1449495927/menu/list?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13v17h-13z"/><path d="M8.7 8.5h6.6M8.7 12h6.6M8.7 15.5h3.8"/></svg><span class="lbl"><span class="cn">中文菜单<span class="tag">MENU</span></span><span class="en">English menu</span></span></a></div>
+<div class="acts"><button type="button" class="btn-map btn-act" data-share onclick="shareCard(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span class="lbl"><span class="cn">分享<span class="tag">SHARE</span></span><span class="en">Share</span></span></button></div>
+</div>
+</div>
+
+<div class="evt" id="ag-piyangok">
+<div class="eh"><span class="et"><span class="cn">瑞草 · 平壤冷面</span><span class="en">Seocho · Pyongyang cold noodles</span></span><span class="ed">4.8</span></div>
+<div class="eb">
+<h3><span class="cn">Piyangok 江南站店</span><span class="en">Piyangok Gangnam Station</span></h3>
+<div class="orig">피양옥 강남역점</div>
+<div class="rate"><span class="cn">Google 4.8（8 则）· Naver 4.55（1,262 则评论）</span><span class="en">Google 4.8 (8) · Naver 4.55 (1,262 reviews)</span></div>
+<div class="desc"><span class="cn">地址：22 Seochodaero 78-gil, Seocho-gu, Seoul (Hongwoo Building, 2F)。平壤冷面店，卖平壤冷面和拌冷面，冷、热白切猪肉，也有牛排骨汤、牛腩汤饭、牛尾汤、饺子汤、年糕汤、牛肉烧肉和牛肉火锅拼盘。菜单上列出的饭类只有牛腩汤饭，含牛肉。<br><strong>营业时间：</strong>每天 11:00–22:00（最后点餐 20:50）<br><strong>适合哪天：</strong>离 1/5 乐天世界最近，直线约 6.5 公里</span><span class="en">22 Seochodaero 78-gil, Seocho-gu, Seoul (Hongwoo Building, 2F). A Pyongyang cold noodle restaurant with Pyongyang and spicy cold noodles, sliced boiled pork served cold or hot, plus beef rib soup, beef brisket rice soup, oxtail soup, dumpling soup, rice cake soup, marinated beef and a beef hot pot platter. The only rice dish listed is the beef brisket rice soup, which contains beef.<br><strong>Hours:</strong> Daily 11:00–22:00 (last order 20:50)<br><strong>Best day:</strong> Closest to Lotte World on 5 Jan, about 6.5 km in a straight line</span></div>
+<div class="gal">
+<img loading="lazy" decoding="async" alt="Piyangok 江南站店 照片 1 · Piyangok Gangnam Station photo 1" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20260910_55%2F1789026703872zlYFG_JPEG%2F%25C4%25B8%25C3%25B3.jpg%26quot%3B%7D"/>
+<img loading="lazy" decoding="async" alt="Piyangok 江南站店 照片 2 · Piyangok Gangnam Station photo 2" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20260910_83%2F17890266953360gwr5_JPEG%2F1.jpg%26quot%3B%7D"/>
+<img loading="lazy" decoding="async" alt="Piyangok 江南站店 照片 3 · Piyangok Gangnam Station photo 3" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjExMjNfNjcg%2FMDAxNzk1NDM1ODk0MjA5.NDiUZ2HXXua3fERMdT9BcuXMRuMF9R9_ZUOEy10L7HEg.pYfHiMAUGKIFPK2JOVaeIBG14LjG9JoCb7xhVqlGRrog.JPEG%2F6E40692E-ADCD-4BFE-8881-D61CF5CA317E.jpeg"/>
+<img loading="lazy" decoding="async" alt="Piyangok 江南站店 照片 4 · Piyangok Gangnam Station photo 4" src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjExMTJfMTAz%2FMDAxNzk0NDU3MjU4NDY0.z8xCU9av1vhCEYKVF5zlYKo_mUZ_BUXF-MGtsVIaOqcg.NGOrETth8d4n5N5XGd9vwWWPOm0prSefYWCSS2oYpWQg.JPEG%2F6F35F2AA-AEAA-416F-AF5F-2AE4824E2011.jpeg"/>
+</div>
+<div class="gal-hint"><span class="cn">← 左右滑动 · 点图放大 →</span><span class="en">← swipe · tap to zoom →</span></div>
+<div class="links"><a class="btn-map" href="https://www.google.com/maps/place/%ED%94%BC%EC%96%91%EC%98%A5+%EA%B0%95%EB%82%A8%EC%97%AD%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357ca1007ed0a367:0x782f468a45a68142!16s%2Fg%2F11zf0_z29_!20s8Q99F2WG%2B8WQ" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5s-6.6-6.3-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 4.9-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg><span class="lbl"><span class="cn">Google 地图<span class="tag">GOOGLE</span></span><span class="en">Google Maps</span></span></a><a class="btn-map btn-map-naver" href="https://nmap.place.naver.com/launchApp/route?path=route&amp;type=place&amp;dlat=37.4958166&amp;dlng=127.0275715&amp;did=1655094810&amp;dname=%ED%94%BC%EC%96%91%EC%98%A5%20%EA%B0%95%EB%82%A8%EC%97%AD%EC%A0%90&amp;appname=https%3A%2F%2Fjarixhew-bit.github.io%2Fskills-github-pages%2Fseoul-trip%2F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18.2" r="2.2"/><circle cx="18" cy="5.8" r="2.2"/><path d="M8.2 18.2h6.6a3.2 3.2 0 0 0 0-6.4H9.2a3.2 3.2 0 0 1 0-6.4h6.6"/></svg><span class="lbl"><span class="cn">导航<span class="tag">NAVI</span></span><span class="en">Navigate</span></span></a><a class="btn-map btn-map-naver" href="https://m.place.naver.com/restaurant/1655094810/menu/list?locale=zh_CN" data-naver-locale target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 3.5h13v17h-13z"/><path d="M8.7 8.5h6.6M8.7 12h6.6M8.7 15.5h3.8"/></svg><span class="lbl"><span class="cn">中文菜单<span class="tag">MENU</span></span><span class="en">English menu</span></span></a></div>
+<div class="acts"><button type="button" class="btn-map btn-act" data-share onclick="shareCard(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span class="lbl"><span class="cn">分享<span class="tag">SHARE</span></span><span class="en">Share</span></span></button></div>
+</div>
+</div>
+</section>
+<footer>
+<div class="mark">SEOUL · JAN 2027</div>
+</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span class="cn">已复制，可贴给导游</span><span class="en">Copied. You can paste it to your guide</span></div>
+<div id="lb" class="lb">
+<button class="lb-close" onclick="lbClose()" aria-label="关闭 / Close">✕</button>
+<button class="lb-arrow prev" onclick="lbNav(-1)" aria-label="上一张 / Previous">‹</button>
+<img id="lbImg" alt="" src=""/>
+<button class="lb-arrow next" onclick="lbNav(1)" aria-label="下一张 / Next">›</button>
+<div class="lb-counter" id="lbCounter"></div>
+</div>
+
+<script>
+<script>
+var toastTimer = null;
+function showToast() {
+  var t = document.getElementById('toast'); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise(function (ok, no) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    var done = false; try { done = document.execCommand('copy'); } catch (e) { done = false; }
+    document.body.removeChild(ta); done ? ok() : no();
+  });
+}
+// 餐厅卡「分享」：标题＝店名中英＋韩文原名，文字＝地址＋Google 地图链接＋Naver 导航链接，用来转发给导游
+function shareCard(btn) {
+  var card = btn.closest('.evt'); if (!card) return;
+  var en = document.body.classList.contains('lang-en');
+  var h = card.querySelector('h3');
+  var nameCn = h.querySelector('.cn').textContent.trim(), nameEn = h.querySelector('.en').textContent.trim();
+  var orig = card.querySelector('.orig'); var ko = orig ? orig.textContent.trim() : '';
+  var title = (nameCn === nameEn ? nameCn : nameCn + ' / ' + nameEn) + (ko ? '（' + ko + '）' : '');
+  var d = card.querySelector('.desc .cn'); var am = d ? d.textContent.match(/^地址：(.*?)。/) : null;
+  var addr = am ? am[1] : '';
+  var g = card.querySelector('.links a.btn-map:not(.btn-map-naver)'), n = card.querySelector('.links a.btn-map-naver');
+  var lines = [title];
+  if (addr) lines.push((en ? 'Address: ' : '地址：') + addr);
+  if (g) lines.push((en ? 'Google Maps: ' : 'Google 地图：') + g.href);
+  if (n) lines.push((en ? 'Naver navigation: ' : 'Naver 导航：') + n.href);
+  var text = lines.join('\n');  // 很多应用只取 text，所以店名也放进去
+  var fallback = function () { copyText(lines.join('\n')).then(showToast, function () { window.prompt(en ? 'Copy this and send it to your guide' : '复制后发给导游', lines.join('\n')); }); };
+  if (navigator.share) {
+    navigator.share({ title: title, text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); });
+  } else { fallback(); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.getElementById('kcFull').hidden) kcClose(); });
+function applyLang(lang) {
+  document.body.classList.toggle('lang-en', lang === 'en');
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh';
+  document.getElementById('langBtn').textContent = lang === 'en' ? '中' : 'EN';
+  // Naver 菜单／介绍页的语言跟着手册走：中文 locale=zh_CN，英文 locale=en
+  document.querySelectorAll('a[data-naver-locale]').forEach(a => {
+    a.href = a.href.replace(/locale=[A-Za-z_]+/, 'locale=' + (lang === 'en' ? 'en' : 'zh_CN'));
+  });
+}
+function toggleLang() {
+  const next = document.body.classList.contains('lang-en') ? 'cn' : 'en';
+  applyLang(next);
+  try { localStorage.setItem('siteLangUser', next); } catch (e) {}
+}
+(function initLang() {
+  let lang = null;
+  try {
+    lang = localStorage.getItem('siteLangUser');
+  } catch (e) {}
+  if (!lang) lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'cn' : 'en';
+  applyLang(lang);
+})();
+window.addEventListener('storage', e => {
+  // 首页与同事页存的是 'zh'，其它手册存 'cn'——两种都要认，不然开着的分页不会跟着换回中文
+  if (e.key === 'siteLangUser' && e.newValue) applyLang(e.newValue === 'en' ? 'en' : 'cn');
+
+
+let lbImgs = [], lbIdx = 0;
+function lbOpen(imgs, idx) {
+  lbImgs = imgs; lbIdx = idx;
+  document.getElementById('lbImg').src = lbImgs[lbIdx].src;
+  document.getElementById('lbCounter').textContent = (lbIdx + 1) + ' / ' + lbImgs.length;
+  document.getElementById('lb').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function lbClose() {
+  document.getElementById('lb').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function lbNav(dir) {
+  lbIdx = (lbIdx + dir + lbImgs.length) % lbImgs.length;
+  document.getElementById('lbImg').src = lbImgs[lbIdx].src;
+  document.getElementById('lbCounter').textContent = (lbIdx + 1) + ' / ' + lbImgs.length;
+}
+(function galLightbox() {
+  document.querySelectorAll('.gal').forEach(gal => {
+    const imgs = Array.from(gal.querySelectorAll('img'));
+    imgs.forEach((img, i) => {
+      img.addEventListener('click', () => lbOpen(imgs, i));
+    });
+  });
+  const lb = document.getElementById('lb');
+  lb.addEventListener('click', e => { if (e.target === lb) lbClose(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') lbClose();
+    if (e.key === 'ArrowLeft') lbNav(-1);
+    if (e.key === 'ArrowRight') lbNav(1);
+  });
+
+})();
+// 按下发亮：pointerdown 挂 data-tapped、放开后再留 0.45 秒（光靠 :active，手指一点就放几乎看不到；iOS 也要有 touch 监听 :active 才生效）
+(function tapGlow() {
+  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-day, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
+  document.addEventListener('touchstart', function () {}, { passive: true });
+  document.addEventListener('pointerdown', function (e) {
+    const el = e.target.closest && e.target.closest(SEL);
+    if (!el) return;
+    clearTimeout(el._tapT);
+    el.setAttribute('data-tapped', '');
+    const off = function () { el._tapT = setTimeout(function () { el.removeAttribute('data-tapped'); }, 450); };
+    document.addEventListener('pointerup', off, { once: true });
+    document.addEventListener('pointercancel', off, { once: true });
+  });
+})();
+/* ===== FLIGHT-LIVE END ===== */
+// 没网也打得开：注册本文件夹的 service worker（sw.js），手册与照片都会存一份在手机上。
+// 有网时照样先拿最新版；载入完再叫它在背景把照片预抓下来（开了省流量就不抓）。
+(function offlineReady() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      var saveData = !!(navigator.connection && navigator.connection.saveData);
+      if (reg.active) reg.active.postMessage({ type: 'warm', saveData: saveData });
+    }).catch(function () {});
+  });
+</script>
+</body>
+</html>
