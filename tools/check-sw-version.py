@@ -28,7 +28,7 @@ PWAS = {
     # 已装的 SW 重新预缓存两本、补抓新照片（2026-11-04 建）
     "sg-jkt-trip/sw.js": ["sg-jkt-trip/singapore.html", "sg-jkt-trip/jakarta.html", "sg-jkt-trip/index.html"],
     # 首尔手册（2026-11-19 建，照上面那份做）
-    "seoul-trip/sw.js": ["seoul-trip/index.html"],
+    "seoul-trip/sw.js": ["seoul-trip/index.html", "seoul-trip/agency.html"],
     # 云顶·吉隆坡餐厅手册（2026-12-13 建，照首尔那份做）
     "genting-kl-trip/sw.js": ["genting-kl-trip/index.html"],
 }
