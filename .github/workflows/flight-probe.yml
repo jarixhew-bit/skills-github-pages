@@ -12,6 +12,11 @@
 #
 # 每周三还会自己实跑一次 SIN→KUL（日期取当天＋30 天，--smoke：至少 3 个选项且拿得到航班号），
 # 防 Google 改版后工具静默坏掉；坏了用 tools/ci-notify.py 开 issue＋Telegram，恢复了自动关。
+#
+# 实跑失败先不吵（2026-12-16 改）：第一次没过，等 3 小时后换一台新 runner（换出口 IP）再跑一次
+# （job retry），两次都失败才开 issue／发 Telegram。起因：GitHub 机房 IP 偶尔被 Google 当机器人
+# 拦下（12-16 "unusual traffic"），隔几小时重跑常常就好，不值得一次就吵人。
+# 失败原因分两类写进通知：被 Google 拦截（退出码 3，页面认得出）／其他（多半页面改版，要修解析器）。
 name: 查航班
 
 on:
@@ -51,6 +56,9 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      failed: ${{ steps.q.outputs.failed }}
+      kind: ${{ steps.q.outputs.kind }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,7 +89,6 @@ jobs:
           IN_ADULTS: ${{ inputs.adults }}
           IN_AIRLINE: ${{ inputs.airline }}
         run: |
-          set -o pipefail
           OUT="$RUNNER_TEMP/flight"
           if [ "$EVENT" = "schedule" ]; then
             set -- --from SIN --to KUL --date "$(date -u -d '+30 days' +%F)" --smoke
@@ -89,10 +96,16 @@ jobs:
             set -- --from "$IN_FROM" --to "$IN_TO" --date "$IN_DATE" --adults "${IN_ADULTS:-1}"
             if [ -n "$IN_AIRLINE" ]; then set -- "$@" --airline "$IN_AIRLINE"; fi
           fi
-          if node tools/flight-probe.mjs "$@" --out "$OUT" 2>&1 | tee "$RUNNER_TEMP/probe.log"; then
+          set +e
+          node tools/flight-probe.mjs "$@" --out "$OUT" 2>&1 | tee "$RUNNER_TEMP/probe.log"
+          RC=${PIPESTATUS[0]}
+          set -e
+          if [ "$RC" = "0" ]; then
             echo "failed=false" >> "$GITHUB_OUTPUT"
           else
             echo "failed=true" >> "$GITHUB_OUTPUT"
+            # 退出码 3 = 被 Google 反机器人拦截；其他 = 没抓到／日期不符／smoke 不过
+            if [ "$RC" = "3" ]; then echo "kind=blocked" >> "$GITHUB_OUTPUT"; else echo "kind=other" >> "$GITHUB_OUTPUT"; fi
           fi
 
       - name: 存 JSON
@@ -104,32 +117,113 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: 每周实跑的结果通知（坏了开 issue，好了关掉）
-        if: always() && github.event_name == 'schedule' && steps.q.outputs.failed != ''
+      - name: 每周实跑过了（若之前报过警就关掉）
+        if: github.event_name == 'schedule' && steps.q.outputs.failed == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 tools/ci-notify.py --title "查航班工具失效（每周实跑）" --state ok \
+            --tg-ok "查航班工具恢复正常了。" || true
+
+      # 第一次没过：这里不通知，交给下面 retry job 隔几小时再跑一次，两次都没过才吵
+      - name: 没抓到就让这次 run 显示红灯
+        if: steps.q.outputs.failed == 'true'
+        run: exit 1
+
+  retry:
+    # 只有每周实跑第一次没过才会跑；手动查询失败不重跑（人在等结果，直接看日志）
+    needs: probe
+    if: always() && github.event_name == 'schedule' && needs.probe.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: 等 3 小时再重跑（新 runner，出口 IP 也会换）
+        run: sleep 10800
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 缓存 Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
+      - name: 装 playwright
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: 先跑解析器自检
+        run: node tools/check-flight-probe.mjs
+
+      - name: 重跑查询
+        id: q
+        run: |
+          OUT="$RUNNER_TEMP/flight"
+          set +e
+          node tools/flight-probe.mjs --from SIN --to KUL --date "$(date -u -d '+30 days' +%F)" --smoke --out "$OUT" 2>&1 | tee "$RUNNER_TEMP/probe.log"
+          RC=${PIPESTATUS[0]}
+          set -e
+          if [ "$RC" = "0" ]; then
+            echo "failed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "failed=true" >> "$GITHUB_OUTPUT"
+            if [ "$RC" = "3" ]; then echo "kind=blocked" >> "$GITHUB_OUTPUT"; else echo "kind=other" >> "$GITHUB_OUTPUT"; fi
+          fi
+
+      - name: 存 JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flight-probe-result-retry
+          path: ${{ runner.temp }}/flight/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: 重跑的结果通知（两次都坏才开 issue，好了关掉）
+        if: always() && steps.q.outputs.failed != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FAILED: ${{ steps.q.outputs.failed }}
+          KIND: ${{ steps.q.outputs.kind }}
+          FIRST_KIND: ${{ needs.probe.outputs.kind }}
         run: |
           STATE=ok; [ "$FAILED" = "true" ] && STATE=bad
+          if [ "$KIND" = "blocked" ]; then
+            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍被 Google 拦截（unusual traffic，不是改版），详情见 GitHub issue。"
+          else
+            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍没抓到结果（多半 Google Flights 改版），详情见 GitHub issue。"
+          fi
           {
-            echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）没抓到正常结果，多半是 Google Flights 改版了。"
-            echo "以后让 Claude 查航班会拿不到东西，先修这个。"
+            if [ "$KIND" = "blocked" ]; then
+              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，**都被 Google 拦截了**（页面写 \"unusual traffic\"）。"
+              echo "这是 Google 对 GitHub 机房 IP 的反机器人限制，**不是页面改版，解析器多半没坏**。"
+              echo "先别动解析器：过几天再手动跑一次看看；若连续几周都被拦，才考虑换出口（代理／自托管 runner）。"
+            else
+              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，都没抓到正常结果，多半是 Google Flights 改版了。"
+              echo "以后让 Claude 查航班会拿不到东西，先修这个。"
+            fi
             echo
+            echo "第一次失败类型：${FIRST_KIND:-未知}（blocked = 被拦截，other = 其他）；重跑失败类型：${KIND:-未知}。"
+            echo "下面是重跑的日志："
             echo '```'
             tail -c 6000 "$RUNNER_TEMP/probe.log" 2>/dev/null
             echo '```'
             echo
-            echo "怎么修：跟 Claude 说「修一下查航班工具」。它会对照这段页面文字改 tools/flight-probe.mjs 的解析器，"
-            echo "并把新页面文字补进 tools/check-flight-probe.mjs 的 fixture。"
+            if [ "$KIND" != "blocked" ]; then
+              echo "怎么修：跟 Claude 说「修一下查航班工具」。它会对照这段页面文字改 tools/flight-probe.mjs 的解析器，"
+              echo "并把新页面文字补进 tools/check-flight-probe.mjs 的 fixture。"
+            fi
             echo "自己重跑：https://github.com/jarixhew-bit/skills-github-pages/actions/workflows/flight-probe.yml"
           } > "$RUNNER_TEMP/body.md"
           python3 tools/ci-notify.py --title "查航班工具失效（每周实跑）" --state "$STATE" \
             --body-file "$RUNNER_TEMP/body.md" \
-            --tg-bad "查航班工具这周实跑没抓到结果（多半 Google Flights 改版），详情见 GitHub issue。" \
+            --tg-bad "$TG_BAD" \
             --tg-ok "查航班工具恢复正常了。" || true
 
-      - name: 没抓到就让这次 run 显示红灯
+      - name: 重跑也没抓到就让这次 run 显示红灯
         if: steps.q.outputs.failed == 'true'
         run: exit 1

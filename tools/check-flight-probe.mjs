@@ -16,7 +16,7 @@
 // 跑法：node tools/check-flight-probe.mjs      退出码 0 = 全过；1 = 有不符
 import {
   parseDetail, parseSummary, collectItineraries, toMarkdown, toText, smokeProblems,
-  parseDuration, parseClock, dateLabel, buildUrl, fmtDur,
+  parseDuration, parseClock, dateLabel, buildUrl, fmtDur, isBlockedPage,
 } from './flight-probe.mjs';
 
 let pass = 0;
@@ -168,6 +168,17 @@ ok('2 人时网址带人数', buildUrl({ from: 'CGK', to: 'KTI', date: '2026-11-
   eq('只剩收合列（展开坏了）smoke 会红', smokeProblems(collectItineraries(SUMMARY_ROWS), meta).length, 1);
   eq('空结果 smoke 会红', smokeProblems([], meta).length, 2);
   eq('日期对不上 smoke 会红', smokeProblems(its, { dateMismatch: 'x' }).length, 1);
+}
+
+// 8. Google 拦截页识别（2026-12-16 实跑页面文字，run 49819055368）
+{
+  const BLOCK = "\n\nAbout this page\n\nOur systems have detected unusual traffic from your computer network. This page checks to see if it's really you sending the requests, and not a robot. Why did this happen?\n\nIP address: 20.189.191.246\nURL: https://www.google.com/sgsync?url=x";
+  ok('拦截页文字认得出', isBlockedPage(BLOCK));
+  ok('只看网址 /sgsync 也认得出', isBlockedPage('', 'https://www.google.com/sgsync?url=x'));
+  ok('google.com/sorry 网址也认得出', isBlockedPage('', 'https://www.google.com/sorry/index?continue=x'));
+  ok('2026-12-03 的「No results returned / Oops」不是拦截（那是页面没出结果）', !isBlockedPage('Search results\nNo results returned.\n\nOops, something went wrong.\n\nReload', 'https://www.google.com/travel/flights?q=x'));
+  ok('正常航班页不是拦截', !isBlockedPage(MH762, 'https://www.google.com/travel/flights?q=x'));
+  ok('空字串不是拦截', !isBlockedPage());
 }
 
 const total = pass + fails.length;

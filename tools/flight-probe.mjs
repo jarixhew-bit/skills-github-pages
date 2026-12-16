@@ -12,7 +12,8 @@
 //        [--adults 2] [--airline MH] [--out 目录] [--smoke]
 // 结果：stdout 印一份纯文字表（get_job_logs 读得到）；$GITHUB_STEP_SUMMARY 写 markdown 表；
 //       --out 目录里放 result.json 与 summary.md。
-// 退出码：0 = 抓到至少一个选项；1 = 一个都没抓到／页面日期对不上（--smoke 时门槛更高）。
+// 退出码：0 = 抓到至少一个选项；1 = 一个都没抓到／页面日期对不上（--smoke 时门槛更高）；
+//         3 = 被 Google 反机器人拦截（页面是 "unusual traffic"，不是改版，换个时间／出口 IP 再试）。
 //
 // 解析逻辑全部是下面导出的纯函数，自检 tools/check-flight-probe.mjs 拿真实页面文字
 // （2026-10-30 那次 CI 日志摘下来的）去验，不开浏览器。
@@ -324,6 +325,12 @@ export function toText(itins, meta) {
   return L.join('\n');
 }
 
+/** 页面是不是 Google 的反机器人拦截页（"Our systems have detected unusual traffic…"，网址跳到 /sgsync）。
+ *  2026-12-16 实跑被拦：GitHub 机房 IP 偶尔会被限制，这不是页面改版，解析器没坏。 */
+export function isBlockedPage(text = '', url = '') {
+  return /unusual traffic/i.test(text) || /\/sgsync\b/.test(url) || /google\.com\/sorry\//.test(url);
+}
+
 /** 结果像不像正常（--smoke 用）：回传问题清单，空 = 正常 */
 export function smokeProblems(itins, meta) {
   const p = [];
@@ -438,6 +445,8 @@ async function main() {
     } catch (e) {
       console.log(`attempt ${attempt} 出错：${e.message.split('\n')[0]}`);
       body = await page.innerText('body').catch(() => '');
+      // 被 Google 拦了：再 reload 只会白等 90 秒，直接收工
+      if (isBlockedPage(body, page.url())) { meta.blocked = true; break; }
     }
   }
   await browser.close();
@@ -453,8 +462,11 @@ async function main() {
   if (pax && +pax[1] !== args.adults) meta.warnings.push(`页面乘客数是 ${pax[1]}，要的是 ${args.adults}（价格按页面人数）`);
   if (args.airline) meta.warnings.push(`只列航司含「${args.airline}」的选项`);
 
+  const blocked = !itins.length && (meta.blocked || isBlockedPage(body));
+  if (blocked) meta.warnings.push('被 Google 拦截（unusual traffic，反机器人检查）：不是没有航班，也不是页面改版，是 Google 不让这个 IP 查。换个时间再试');
   const md = toMarkdown(itins, meta);
   console.log(toText(itins, meta));
+  if (blocked) console.log('BLOCKED: 被 Google 拦截（unusual traffic），不是页面改版');
   if (!itins.length) console.log('PAGE TEXT (前 2000 字):\n' + body.slice(0, 2000));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   if (args.out) {
@@ -462,6 +474,7 @@ async function main() {
     fs.writeFileSync(path.join(args.out, 'result.json'), JSON.stringify({ meta, itineraries: itins }, null, 2));
     fs.writeFileSync(path.join(args.out, 'summary.md'), md);
   }
+  if (blocked) process.exit(3);
   if (!itins.length || meta.dateMismatch) process.exit(1);
   if (args.smoke) {
     const p = smokeProblems(itins, meta);
