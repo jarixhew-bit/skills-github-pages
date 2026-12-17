@@ -94,6 +94,7 @@
 - **新增「03 卡牌店」`#cards`**（2026-12-13 用户要「吉隆坡卖 pokemon 卡的地方、类似的足球卡」）：5 家（TCG Malaysia、KAADOYA、Ace Cards Mid Valley、Impulse Gaming、Cards & Hobbies［八打灵再也，唯一的球星卡店］），卡片不带 `data-city`，餐厅筛选器管不到它；评分 ≥4.2 的才收（除了用户放行的餐厅）。库存、Panini/Topps 品牌、Impulse 是否卖宝可梦卡、Ace Cards 的 Plaza Low Yat 分店都**未查证**；吉隆坡市内没找到专门卖球星卡的店。距离是到柏威年的直线估算。
 - **新增「04 商场」`#malls`**（2026-12-13 用户：「再找几家 shopping mall，最新的，只要吉隆坡」「塑料 KLCC 也放下去」）：118 Mall（2026-11-01 开业，4.2／330）、Ombak KLCC（2026-08-21 开业，Google 4.0／804，**低于 4.2 但用户点名要放，属放行**）、The Exchange TRX（4.5／8,134；Apple 首店 2024-06-22 来自 Apple 官网；Seibu 与商场开业日期**未查证**，页面没写）、Suria KLCC（4.6／76,175）。Ombak 里的宝可梦中心＋任天堂快闪开到 12/31，9 月开幕周末要领票排队，12 月入场规则未查证；各商场现在开了多少店未查证。卡片不带 `data-city`。
 - **Eonyang 韩式鸡汤面（Ombak KLCC 3 楼，4.8／923 则，11:00–21:30）是用户自己点名要的**（2026-12-13），所以不受「不要韩餐」「评论数」规则限制；餐厅筛选器因此多了「韩式」一项。紫菜包饭等馅料可能含牛肉、清真与否未查证。PUTIEN 莆田（柏威年）手册里本来就有（`food-pt`）。
+- **云顶住的酒店改成 Genting Grand**（2026-12-17 用户：「云顶酒店麻烦改成 genting grand」，原来写 Crockfords）：封面标签＋云顶 4 家带数字的距离（蒸时代约 400 米、大福与 Seasons 约 200 米、老上海约 300 米）按 Genting Grand 大堂（Google 地图 The Bakery 的位置）重算，直线估算。
 
 ## 已走完的手册（在历史档里，按需查）
 
