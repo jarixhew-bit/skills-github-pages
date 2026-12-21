@@ -108,69 +108,6 @@
    "straight_km": 16.28,
    "title": "SEOULDAL"
   },
-  "https://maps.google.com/?cid=6639054745590107100": {
-   "id": "ev-ddp",
-   "seconds": 775,
-   "minutes": 15,
-   "straight_km": 10.4,
-   "title": "Dongdaemun Design Plaza (DDP)"
-  },
-  "https://maps.google.com/?cid=16813526255109441016": {
-   "id": "ev-gwangmarket",
-   "seconds": 1046,
-   "minutes": 25,
-   "straight_km": 13.24,
-   "title": "Gwanghwamun Square"
-  },
-  "https://maps.google.com/?cid=11078085661269842013": {
-   "id": "ev-lantern",
-   "seconds": 987,
-   "minutes": 20,
-   "straight_km": 12.91,
-   "title": "Cheonggye Plaza"
-  },
-  "https://maps.google.com/?cid=12388013674260724962": {
-   "id": "ev-lotte",
-   "seconds": 40,
-   "minutes": 5,
-   "straight_km": 0.21,
-   "title": "Lotte World Tower"
-  },
-  "https://maps.google.com/?cid=18118236120373634053": {
-   "id": "ev-mmca",
-   "seconds": 1046,
-   "minutes": 25,
-   "straight_km": 13.28,
-   "title": "National Museum of Modern & Contemporary Art | Seoul"
-  },
-  "https://maps.google.com/?cid=12195782186001824878": {
-   "id": "ev-seokchon",
-   "seconds": 75,
-   "minutes": 5,
-   "straight_km": 0.6,
-   "title": "Seokchon Lake"
-  },
-  "https://maps.google.com/?cid=15514116798790100068": {
-   "id": "ev-shinsegae",
-   "seconds": 907,
-   "minutes": 20,
-   "straight_km": 12.23,
-   "title": "Shinsegae Department Store Main Store"
-  },
-  "https://maps.google.com/?cid=9968758647177928202": {
-   "id": "ev-skate",
-   "seconds": 937,
-   "minutes": 20,
-   "straight_km": 12.7,
-   "title": "Seoul Plaza Skating Park"
-  },
-  "https://maps.google.com/?cid=810020976584264516": {
-   "id": "ev-skydeck",
-   "seconds": 959,
-   "minutes": 20,
-   "straight_km": 12.73,
-   "title": "하늘전망대"
-  },
   "https://www.google.com/maps/place/%EC%95%84%EB%82%B4%EC%9D%98%ED%9C%B4%EC%9D%BC/data=!3m1!4b1!4m4!3m3!1s0x357c97004da2ebe1:0x4794212c5362c371!16s%2Fg%2F11yr2dc57b!20s8Q98JWW2%2B4HP": {
    "id": "food-anae",
    "seconds": 1945,
