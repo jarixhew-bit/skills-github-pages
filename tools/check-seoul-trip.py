@@ -3161,7 +3161,8 @@ def check_upgrade_1222(page, src):
                       ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("daySummary", "今日摘要"),
                       ('data-lf-chip="cold"', "餐厅「有冷面」筛选"),
                       ('id="lsh"', "逐日餐厅名点了弹出当天候选卡（用户 2026-12-22：「要点第二家的话又要滑上去 这样会很麻烦」）"),
-                      ("lunchSheet", "午餐候选弹出卡脚本")):
+                      ("lunchSheet", "午餐候选弹出卡脚本"),
+                      ("data-lsh-more", "今日摘要午餐写「附近还有 N 家（共 M 家）」，跟餐厅区筛选家数对得上（用户 2026-12-22：「上面跟下面数目不一样」）")):
         if need not in src:
             bad.append(f"{page}: 缺 {why}（{need}）")
     for m in re.finditer(r"diorama-3d\.html|samples(?:-[a-z]+)?\.html", src):
