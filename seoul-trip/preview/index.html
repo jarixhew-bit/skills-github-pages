@@ -681,7 +681,8 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 @media (max-width: 600px) {
   .dm-dot { width: 8px; height: 8px; border-width: 1.4px; }
   .dm-tag { font-size: 7.5px; padding: 1px 3.5px; }
-  .dm-badge { display: none; }
+  .dm-badge { font-size: 8.5px; padding: 2px 4px; border-width: 1px; }
+  .dm-badge.dim, .dm-card:has(.dm-dbtn[data-dm-day="all"][aria-pressed="true"]) .dm-badge { display: none; }
   .dm-hud-l strong { font-size: 11.5px; }
   .dm-tbtn { padding: 3px 7px; font-size: 10px; }
 }
@@ -696,7 +697,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 </style>
 </head>
 <body>
-<div style="position:sticky;top:0;z-index:9999;background:#b3261e;color:#fff;text-align:center;font:600 13px/1.4 sans-serif;padding:6px 10px">预览版（还没上线）· Preview — not live <a href="../index.html" style="color:#fff;text-decoration:underline">看现行手册</a></div>
+<div style="position:relative;z-index:9999;background:#b3261e;color:#fff;text-align:center;font:600 13px/1.4 sans-serif;padding:6px 10px">预览版（还没上线）· Preview — not live <a href="../index.html" style="color:#fff;text-decoration:underline">看现行手册</a></div>
 <div class="topbar">
 <div class="brand"><span class="dot"></span><span class="t"><span class="cn">首尔 · 7天6夜 · Jan 2027</span><span class="en">Seoul · 7D6N · Jan 2027</span></span></div>
 <button class="search-btn" type="button" onclick="focusGlobalSearch()" aria-label="搜索手册 / Search handbook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
@@ -777,7 +778,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 <div class="dm-hud-l"><strong><span class="cn">冬日首尔 · 全景沙盘（11 处）</span><span class="en">Winter Seoul · Full Map (11)</span></strong></div>
 <div class="dm-hud-r">
 <button type="button" class="dm-tbtn" id="dmCleanBtn"><span class="cn">纯净</span><span class="en">Clean</span></button>
-<a class="dm-tbtn" href="diorama-3d.html"><span class="cn">3D 旋转</span><span class="en">3D View</span></a>
+
 </div>
 </div>
 <div class="dm-ctrl">
@@ -3828,7 +3829,7 @@ window.focusGlobalSearch = function () {
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var NODES = [
     { id: 'hotel', day: 0, x: 44.3, y: 45.2, c: '#e0b960', pos: 'left', badge: '★', jump: '#hotel',
-      cn: '索菲特酒店', en: 'Sofitel Jamsil', mCn: 'G 4.6 · 行程大本营（仁川 T1 → 酒店约 1h25m）', mEn: 'G 4.6 · Trip base (ICN T1 → hotel ~1h25m)',
+      cn: '索菲特酒店', en: 'Sofitel Jamsil', mCn: 'G 4.6 · 行程大本营（仁川 T1 → 酒店车程约 1 小时 25 分钟）', mEn: 'G 4.6 · Trip base (ICN T1 → hotel ~1h25m)',
       n: 'https://map.naver.com/p/search/소피텔%20앰배서더%20서울', g: 'https://www.google.com/maps/search/?api=1&query=Sofitel+Ambassador+Seoul' },
     { id: 'tower', day: 3, x: 49.4, y: 50.8, c: '#ffa147', pos: 'bottom', badge: 'D3', jump: '#day03',
       cn: '乐天世界塔', en: 'Lotte Tower', mCn: 'G 4.6 / N 4.4 · 酒店步行约 5 分钟', mEn: 'G 4.6 / N 4.4 · ~5 min walk from hotel',
@@ -3862,24 +3863,24 @@ window.focusGlobalSearch = function () {
       n: 'https://map.naver.com/p/search/서울달', g: 'https://www.google.com/maps/search/?api=1&query=SEOULDAL+Yeouido' }
   ];
   var ROUTES = [
-    { d: 1, f: 'hotel', t: 'galaxy', c: '#5ca2ff', lift: -85, lblCn: 'D1·15m', lblEn: 'D1·15m', dur: '3.4s' },
-    { d: 2, f: 'hotel', t: 'everland', c: '#4ce08a', lift: 44, lblCn: 'D2·45m', lblEn: 'D2·45m', dur: '3.7s' },
-    { d: 2, f: 'everland', t: 'suwon', c: '#4ce08a', lift: 36, lblCn: '35m', lblEn: '35m', dur: '4.0s' },
-    { d: 3, f: 'hotel', t: 'tower', c: '#ffa147', lift: -26, lblCn: '5m', lblEn: '5m', dur: '2.2s' },
+    { d: 1, f: 'hotel', t: 'galaxy', c: '#5ca2ff', lift: -85, lblCn: 'D1 · 约 10 分钟', lblEn: 'D1 · ~10 min', dur: '3.4s' },
+    { d: 2, f: 'hotel', t: 'everland', c: '#4ce08a', lift: 44, lblCn: 'D2 · 约 45 分钟', lblEn: 'D2 · ~45 min', dur: '3.7s' },
+    { d: 2, f: 'everland', t: 'suwon', c: '#4ce08a', lift: 36, lblCn: '约 35 分钟', lblEn: '~35 min', dur: '4.0s' },
+    { d: 3, f: 'hotel', t: 'tower', c: '#ffa147', lift: -26, lblCn: '步行', lblEn: 'Walk', dur: '2.2s' },
     { d: 3, f: 'tower', t: 'lotte', c: '#ffa147', lift: -46, lblCn: '步行', lblEn: 'Walk', dur: '2.6s' },
-    { d: 3, f: 'hotel', t: 'namsan', c: '#ffa147', lift: -56, lblCn: 'D3·20m', lblEn: 'D3·20m', dur: '3.1s' },
-    { d: 4, f: 'hotel', t: 'smob', c: '#cf8aff', lift: -58, lblCn: 'D4·45m', lblEn: 'D4·45m', dur: '3.5s' },
-    { d: 4, f: 'smob', t: 'berry', c: '#cf8aff', lift: -44, lblCn: '30m', lblEn: '30m', dur: '2.8s' },
-    { d: 5, f: 'hotel', t: 'hyundai', c: '#ffe159', lift: 66, lblCn: 'D5·25m', lblEn: 'D5·25m', dur: '3.4s' },
-    { d: 5, f: 'hyundai', t: 'seouldal', c: '#ffe159', lift: -44, lblCn: '15m', lblEn: '15m', dur: '2.5s' }
+    { d: 3, f: 'hotel', t: 'namsan', c: '#ffa147', lift: -56, lblCn: 'D3 · 约 20 分钟', lblEn: 'D3 · ~20 min', dur: '3.1s' },
+    { d: 4, f: 'hotel', t: 'smob', c: '#cf8aff', lift: -58, lblCn: 'D4 · 约 45 分钟', lblEn: 'D4 · ~45 min', dur: '3.5s' },
+    { d: 4, f: 'smob', t: 'berry', c: '#cf8aff', lift: -44, lblCn: '约 30 分钟', lblEn: '~30 min', dur: '2.8s' },
+    { d: 5, f: 'hotel', t: 'hyundai', c: '#ffe159', lift: 66, lblCn: 'D5 · 约 25 分钟', lblEn: 'D5 · ~25 min', dur: '3.4s' },
+    { d: 5, f: 'hyundai', t: 'seouldal', c: '#ffe159', lift: -44, lblCn: '步行约 0.5 公里', lblEn: 'Walk ~0.5 km', dur: '2.5s' }
   ];
   var DM_META = {
-    all: { tCn: '11 处地标全入盘', tEn: 'All 11 stops inside', mCn: '点选地标或 D1–D5 高亮路线并查看详情', mEn: 'Tap a pin or day to highlight its route' },
-    1: { tCn: 'D1 · Galaxy 机器人', tEn: 'D1 · Galaxy Robot Park', mCn: '酒店出发约 10–20 分钟', mEn: '~10–20 min from hotel', jump: '#day01' },
-    2: { tCn: 'D2 · 爱宝 → 水原', tEn: 'D2 · Everland → Suwon', mCn: '45m + 35m 车程', mEn: '45m + 35m drive', jump: '#day02' },
-    3: { tCn: 'D3 · 乐天 · 明洞', tEn: 'D3 · Lotte · Myeongdong', mCn: '乐天步行可达 · 明洞约 20 分钟', mEn: 'Lotte walkable · Myeongdong ~20 min', jump: '#day03' },
-    4: { tCn: 'D4 · 高阳 · 草莓园', tEn: 'D4 · Goyang · Ara Farm', mCn: '45m + 30m 车程', mEn: '45m + 30m drive', jump: '#day04' },
-    5: { tCn: 'D5 · 汝矣岛', tEn: 'D5 · Yeouido', mCn: '现代百货 · 首尔之月热气球', mEn: 'The Hyundai · SEOULDAL', jump: '#day05' }
+    all: { tCn: '11 处地标全入盘', tEn: 'All 11 stops inside', mCn: '点 D1–D5 看当天路线和车程，点地标看详情', mEn: 'Tap a day for its route and drive times, or a pin for details' },
+    1: { tCn: 'D1 · Galaxy 机器人', tEn: 'D1 · Galaxy Robot Park', mCn: '酒店出发车程约 10 分钟', mEn: '~10 min drive from the hotel', jump: '#day01' },
+    2: { tCn: 'D2 · 爱宝 → 水原', tEn: 'D2 · Everland → Suwon', mCn: '酒店到爱宝约 45 分钟，爱宝到水原约 35 分钟', mEn: 'Hotel → Everland ~45 min, Everland → Suwon ~35 min', jump: '#day02' },
+    3: { tCn: 'D3 · 乐天 · 明洞', tEn: 'D3 · Lotte · Myeongdong', mCn: '乐天世界走路就到，蚕室到明洞车程约 20 分钟', mEn: 'Lotte World is a short walk; Jamsil → Myeongdong ~20 min drive', jump: '#day03' },
+    4: { tCn: 'D4 · 高阳 · 草莓园', tEn: 'D4 · Goyang · Ara Farm', mCn: '酒店到 SMOB 约 45 分钟，SMOB 到草莓园约 30 分钟', mEn: 'Hotel → SMOB ~45 min, SMOB → strawberry farm ~30 min', jump: '#day04' },
+    5: { tCn: 'D5 · 汝矣岛', tEn: 'D5 · Yeouido', mCn: '酒店到 The Hyundai Seoul 约 25 分钟，走到 SEOULDAL 约 0.5 公里', mEn: 'Hotel → The Hyundai Seoul ~25 min, then ~0.5 km on foot to SEOULDAL', jump: '#day05' }
   };
   var byId = function (id) { return NODES.filter(function (n) { return n.id === id; })[0]; };
   var rGroups = [], bEls = [], pEls = [];
