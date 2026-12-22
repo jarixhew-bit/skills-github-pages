@@ -48,10 +48,10 @@
    }
   },
   "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟",
-  "added_berry": "2026-12-07 用户指定 1/5 草莓农场改为 Naver 博客 flowerberry2015 的「꽃보다딸기」（高阳一山，Naver 37842586）；同一次 OSRM table 请求（酒店→Galaxy→农场，fetch-url.yml，坐标取 Naver 37.6481149,126.7416276），酒店→农场 2644 秒、Galaxy→农场 3060 秒，同乘 1.3 取整到 5 分钟：55 分钟与 1 小时 5 分钟。注意：Galaxy→农场这段（65 分钟）页面写「约 65 分钟」，不写「1 小时 5 分钟」——后者已登记在 stale_unscaled_phrases（仁川 T1 旧车程）里，检查会判红",
   "added_mart": "2026-12-08 超市独立成 #mart 一节（用户：只要独立一栋的大型超市、买完开回酒店 ≤30 分钟）：mart-songpa／mart-hanaro／mart-myeongil 三家。酒店→各店 OSRM table 驾车秒数（272／653／517），来源 GitHub Actions（fetch-url.yml，以 Sofitel Ambassador Seoul 为终点），坐标取快照 naver_lat／naver_lng；乘 factor 后四舍五入到整分钟（5.9→6、14.1→14、11.2→11；用户 2026-12-08 指定超市卡写整分钟，places 里带 rounding:\"minute\" 的条目按整分钟核对，其余仍取整到 5 分钟）。卡上不用「离酒店」标签，写「开回酒店：车程约 N 分钟」，由第 28 项 check_dinner_mart 对着这里的 minutes 核对；旧 4 家（世界塔／百货食品馆／Zettaplex／Godeok）已删。",
   "added_pokemon": "2026-12-21 玩乐区加宝可梦卡 8 家（fun-pkyongsan 等），同一次 OSRM table 请求（酒店 sources=0，坐标取 Naver 抓取器 RESULT 的 coord，fetch-url.yml 取回 router.project-osrm.org/table/v1/driving），seconds 为 OSRM 原值取整、minutes＝seconds×factor 取整到 5 分钟；Toys\"R\"Us 蚕室直线 0.91 公里（<1），页面写直线不写车程。",
-  "added_agency_1218": "2026-12-22 按旅行社 12-18 确认版：明洞搬到 1/5、草莓搬到 1/6。jamsil_myeongdong＝酒店（蚕室）→明洞街，沿用明洞街卡的 OSRM 秒数 926；smob_berry＝Sports Monster 高阳 → 꽃보다딸기，OSRM table 驾车 1552.4 秒（fetch-url.yml run 50967659441，坐标取快照 naver_lat／naver_lng），×factor 取整到 5 分钟＝35 分钟。旧 galaxy_berry（Galaxy → 农场）已删。"
+  "added_agency_1218": "2026-12-22 按旅行社 12-18 确认版：明洞搬到 1/5、草莓搬到 1/6。jamsil_myeongdong＝酒店（蚕室）→明洞街，沿用明洞街卡的 OSRM 秒数 926。旧 galaxy_berry（Galaxy → 农场）已删。",
+  "added_0106_lunch": "2026-12-22 用户指定草莓农场改为 아라딸기 체험농장（Naver 2060225922），并在 1/6 午餐加 4 家往草莓园方向的日料（Una、幸州万里、一品、食事）。同一次 OSRM table（fetch-url.yml run 50985887525，sources＝酒店与 Sports Monster 高阳，坐标取 Naver）：酒店→各点与 smob_berry（SMOB→农场 1440 秒），×factor 取整到 5 分钟。"
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
@@ -586,13 +586,6 @@
    "straight_km": 34.25,
    "title": "Jjipbul Taebaek Dongtan Main"
   },
-  "https://www.google.com/maps/place/%EA%BD%83%EB%B3%B4%EB%8B%A4%EB%94%B8%EA%B8%B0/data=!3m1!4b1!4m4!3m3!1s0x357c850f58b8121d:0x232957c7f8f9959a!16s%2Fg%2F11c6sm9nmm!20s8Q98JPXR%2B4PQ": {
-   "id": "d4-berry",
-   "seconds": 2644,
-   "minutes": 55,
-   "straight_km": 35.45,
-   "title": "꽃보다딸기"
-  },
   "https://www.google.com/maps/place/LOTTE+MART+Songpa/data=!3m1!4b1!4m4!3m3!1s0x357ca58dcc5a39c1:0x4b416ce878870b74!16s%2Fg%2F1tgw_zh7!20s8Q99F4R9%2BM5V": {
    "id": "mart-songpa",
    "seconds": 272,
@@ -672,6 +665,41 @@
    "minutes": 5,
    "straight_km": 3.39,
    "title": "카드타운"
+  },
+  "https://www.google.com/maps/place/%EC%9A%B0%EB%82%98+%EB%A7%88%EA%B3%A1/data=!3m1!4b1!4m4!3m3!1s0x357c9da231fe548d:0x5018a07ca44a3b3d!16s%2Fg%2F11z105q7b2!20s8Q98HR7G%2B3GC": {
+   "id": "food-una",
+   "seconds": 1767,
+   "minutes": 40,
+   "straight_km": 25.31,
+   "title": "우나 마곡"
+  },
+  "https://www.google.com/maps/place/%ED%96%89%EC%A3%BC%EB%A7%8C%EB%A6%AC/data=!3m1!4b1!4m4!3m3!1s0x357c9b25ad86e3fd:0x1fc9399075c0e6c5!16s%2Fg%2F11vf5kj_gw!20s8Q98JR29%2B94G": {
+   "id": "food-haengju",
+   "seconds": 2031,
+   "minutes": 45,
+   "straight_km": 27.24,
+   "title": "행주만리"
+  },
+  "https://www.google.com/maps/place/%EC%9D%BC%ED%92%88+%EB%A7%88%EA%B3%A1%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357c9dda2eba8bd9:0xd4f5862b5b1f0b1c!16s%2Fg%2F11vcmd1lw7!20s8Q98HR5M%2BF34": {
+   "id": "food-ilpum",
+   "seconds": 1695,
+   "minutes": 35,
+   "straight_km": 24.63,
+   "title": "일품 마곡점"
+  },
+  "https://www.google.com/maps/place/%EC%87%BC%EC%BF%A0%EC%A7%80+%EA%B2%80%EB%8B%A8%EC%8B%A0%EB%8F%84%EC%8B%9C%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357c830052dd6cd5:0x1fe8608cf46aa46a!16s%2Fg%2F11z04yh7xt!20s8Q98HPP8%2B72V": {
+   "id": "food-shokuji",
+   "seconds": 2580,
+   "minutes": 55,
+   "straight_km": 35.42,
+   "title": "쇼쿠지 검단신도시점"
+  },
+  "https://www.google.com/maps/place/171-13+Hwangeo-ro,+Gyeyang-gu,+Incheon,+South+Korea/data=!3m1!4b1!4m4!3m3!1s0x357c83a76270dff3:0xef02b21ceda9bfaa!16s%2Fg%2F11bzk1nv0g!20s8Q98HPJQ%2BRJF": {
+   "id": "d4-berry",
+   "seconds": 2281,
+   "minutes": 50,
+   "straight_km": 33.25,
+   "title": "아라딸기 체험농장"
   }
  },
  "legs": {
@@ -700,8 +728,8 @@
    "minutes": 20
   },
   "smob_berry": {
-   "seconds": 1552,
-   "minutes": 35
+   "seconds": 1440,
+   "minutes": 30
   }
  },
  "stale_westin_phrases": [
