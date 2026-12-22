@@ -701,6 +701,17 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
   .dm-flow, .dm-dot::after, .search-flash { animation: none !important; }
   .cover-stage:hover .cover .cover-sheen { opacity: 0; }
 }
+
+/* 今日摘要（2026-12-22 预览）：每天开头一条，出发、去哪、午餐候选、保暖 */
+.dsum { margin: 0 0 14px; padding: 11px 13px 12px; background: var(--navy); color: #f4ecdc; border-left: 3px solid var(--gold); display: grid; gap: 6px; font-size: 13.5px; line-height: 1.55; }
+.dsum .dsum-h { font-size: 11px; letter-spacing: .16em; color: var(--gold2); }
+.dsum .dsum-r { display: grid; grid-template-columns: 3.4em 1fr; gap: 8px; }
+body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
+.dsum .dsum-k { color: var(--gold2); }
+.wrap .dsum a:not([class]) { color: #fff; background: none; border: 0; padding: 0; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(224,185,96,.8); text-underline-offset: 3px; box-shadow: none; }
+.wrap .dsum a:not([class])::after { color: var(--gold2); }
+.wrap .dsum a:not([class])[data-tapped], .wrap .dsum a:not([class]):active { background: rgba(224,185,96,.25); color: #fff; }
+@media print { .dsum { display: none; } }
 </style>
 </head>
 <body>
@@ -1381,6 +1392,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 <button type="button" class="lf-chip" data-lf-chip="open" aria-pressed="true"><span class="cn">当天中午有开</span><span class="en">Open at midday that day</span></button>
 <button type="button" class="lf-chip" data-lf-chip="near" aria-pressed="false"><span class="cn">离酒店 1 公里内</span><span class="en">Within 1 km of the hotel</span></button>
 <button type="button" class="lf-chip" data-lf-chip="trip" aria-pressed="true"><span class="cn">离当天行程近</span><span class="en">Near that day’s plan</span></button>
+<button type="button" class="lf-chip" data-lf-chip="cold" aria-pressed="false"><span class="cn">有冷面</span><span class="en">Has cold noodles</span></button>
 <button type="button" class="lf-chip" data-lf-chip="high" aria-pressed="false"><span class="cn">高评分（Google 4.5 以上）</span><span class="en">Top rated (Google 4.5+)</span></button>
 <button type="button" class="lf-chip" data-lf-chip="rev" aria-pressed="false"><span class="cn">评论多的排前面</span><span class="en">Most reviewed first</span></button>
 </div></div>
@@ -3394,7 +3406,9 @@ function lbNav(dir) {
   var chips = Array.prototype.slice.call(box.querySelectorAll('[data-lf-chip]'));
   var nums = box.querySelectorAll('.lf-n');
   var tn = box.querySelector('.lf-tn');
-  var day = 3, cat = 'all', st = { open: true, near: false, trip: true, high: false, rev: false };
+  var day = 3, cat = 'all', st = { open: true, near: false, trip: true, high: false, rev: false, cold: false };
+  // 「有冷面」：卡片说明里写了冷面的店（说明是照 Naver 菜单写的，自检第 25 项守着）
+  cards.forEach(function (c) { var d = c.querySelector('.desc .cn'); c._cold = !!(d && d.textContent.indexOf('冷面') >= 0); });
   var now = new Date();   // 行程期间按当天日期（手机在金边就是金边时间、到首尔就是首尔时间），否则 1/3
   if (now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() >= 3 && now.getDate() <= 7) day = now.getDate();
   var order = {}; cards.forEach(function (c, i) { order[c.id] = i; });
@@ -3432,6 +3446,7 @@ function lbNav(dir) {
                (!st.near || parseFloat(c.getAttribute('data-km')) <= 1) &&
                (!st.trip || tk <= lim) &&
                (!st.high || parseFloat(c.getAttribute('data-g')) >= 4.5) &&
+               (!st.cold || c._cold) &&
                (cat === 'all' || c.getAttribute('data-cat') === cat);
       c.classList.toggle('lf-off', !ok);
       var t = c._trip, show = st.trip && !isNaN(tk);
@@ -3975,6 +3990,42 @@ window.focusGlobalSearch = function () {
   if (typeof orig === 'function') {
     window.applyLang = function (lang) { orig(lang); if (window._refreshSearchLang) window._refreshSearchLang(); };
   }
+})();
+</script>
+<script>
+/* 今日摘要：从当天时间轴现读（出发时刻与车程、当天去的地方、午餐点名的店），手册改了它自己跟着变，不另存一份 */
+(function daySummary() {
+  function txt(el, lang) { var x = el && el.querySelector('.' + lang); return x ? x.textContent.trim() : ''; }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  document.querySelectorAll('.day[data-date]').forEach(function (day) {
+    var d = day.getAttribute('data-date');
+    if (d < '2027-01-03' || d > '2027-01-07') return;   // 只给首尔玩的 5 天；1/2 出发、1/8 回程看时间轴就够
+    var db = day.querySelector('.db'); if (!db) return;
+    var evs = Array.prototype.slice.call(day.querySelectorAll('.tl .ev'));
+    var dep = evs.filter(function (e) { return /出发 →/.test(txt(e.querySelector('h4'), 'cn')); })[0];
+    var depT = dep ? [txt(dep.querySelector('.t'), 'cn') || dep.querySelector('.t').textContent.trim(), txt(dep.querySelector('.t'), 'en') || dep.querySelector('.t').textContent.trim()] : null;
+    var drive = dep ? (txt(dep.querySelector('.s'), 'cn').match(/车程约 ?[^，。；]*?分钟/) || [''])[0] : '';
+    var driveEn = dep ? (txt(dep.querySelector('.s'), 'en').match(/(?:takes|drive of|about) [^,.;]*?min(?:utes)?/i) || [''])[0] : '';
+    var stops = Array.prototype.slice.call(day.querySelectorAll('.stop > h4')).map(function (h) { return [txt(h, 'cn'), txt(h, 'en')]; });
+    var lunch = evs.filter(function (e) { return /^午餐/.test(txt(e.querySelector('h4'), 'cn')); })[0];
+    var food = { cn: [], en: [] };
+    if (lunch) ['cn', 'en'].forEach(function (lg) {
+      var seen = {};
+      Array.prototype.forEach.call(lunch.querySelectorAll('.s .' + lg + ' a[href^="#food-"]'), function (a) {
+        var h = a.getAttribute('href'); if (seen[h]) return; seen[h] = 1;
+        food[lg].push('<a href="' + esc(h) + '">' + esc(a.textContent.trim()) + '</a>');
+      });
+    });
+    var rows = [];
+    if (depT) rows.push(['出发', 'Leave', esc(depT[0]) + (drive ? '，' + esc(drive) : ''), esc(depT[1]) + (driveEn ? ', ' + esc(driveEn) : '')]);
+    if (stops.length) rows.push(['去哪', 'Where', stops.map(function (x) { return esc(x[0]); }).join('、'), stops.map(function (x) { return esc(x[1]); }).join(', ')]);
+    if (food.cn.length) rows.push(['午餐', 'Lunch', food.cn.join('、'), food.en.join(', ')]);
+    rows.push(['保暖', 'Warmth', '一月首尔常在 −6～2°C，户外风大：厚外套、手套、帽子', 'Seoul in January is often −6 to 2 °C and windy outdoors: warm coat, gloves, hat']);
+    var box = document.createElement('div'); box.className = 'dsum';
+    box.innerHTML = '<div class="dsum-h"><span class="cn">今日摘要</span><span class="en">TODAY AT A GLANCE</span></div>' +
+      rows.map(function (r) { return '<div class="dsum-r"><span class="dsum-k"><span class="cn">' + r[0] + '</span><span class="en">' + r[1] + '</span></span><span><span class="cn">' + r[2] + '</span><span class="en">' + r[3] + '</span></span></div>'; }).join('');
+    db.insertBefore(box, db.firstChild);
+  });
 })();
 </script>
 </body>
