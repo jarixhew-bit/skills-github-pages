@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta name="robots" content="noindex"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#111b38"/>
+<title>首尔手册 · 冬日沙盘 / Photorealistic Diorama Sample</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1b2a55;
+  --navy-deep: #0e162e;
+  --gold: #c6a154;
+  --gold2: #e6d2a4;
+  --gold-ink: #7a5822;
+  --ivory: #faf6ec;
+  --paper: #f1ead8;
+  --ink: #191c2a;
+  --ink2: #41434f;
+  --muted: #6f685a;
+  --hair: #e2d9c5;
+  --l1: #4d7ec4; --l2: #4fa16e; --l3: #c98645; --l4: #9a6fb6; --l5: #c9a84a;
+  --latin: "Cormorant Garamond", "Noto Serif SC", serif;
+  --serif: "Noto Serif SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --changsal:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(90deg, var(--gold) 0 1.5px, transparent 1.5px) 0 0 / 14px 100% round,
+    radial-gradient(circle at 50% 50%, var(--gold) 0 1.6px, transparent 2.2px) 0 0 / 14px 100% round;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--serif);
+  background: var(--navy-deep);
+  color: #f4ecdc;
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+body.lang-en .cn { display: none !important; }
+body:not(.lang-en) .en { display: none !important; }
+
+/* Topbar */
+.topbar {
+  position: sticky; top: 0; z-index: 120;
+  height: 48px;
+  background: rgba(14,22,46,.92);
+  backdrop-filter: blur(10px);
+  color: var(--gold2);
+  border-bottom: 1px solid rgba(198,161,84,.48);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+}
+.topbar-brand {
+  font-size: 12.5px; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar-actions { display: flex; align-items: center; height: 100%; }
+.topbar a, .topbar button {
+  height: 100%; display: flex; align-items: center; padding: 0 11px;
+  background: none; border: 0; border-left: 1px solid rgba(198,161,84,.28);
+  color: var(--gold2); font: inherit; font-size: 12px; letter-spacing: .08em;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.topbar a:hover, .topbar button:hover { background: rgba(198,161,84,.18); color: #fff; }
+
+/* Full-bleed Hero Diorama Stage */
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(540px, 78vh, 760px);
+  background: radial-gradient(circle at 50% 42%, #223563 0%, #111b38 58%, #0a1024 100%);
+  overflow: hidden;
+  border-bottom: 1px solid rgba(198,161,84,.45);
+}
+body.mood-day .stage-wrap {
+  background: radial-gradient(circle at 50% 35%, #eef4fa 0%, #d4e0ee 58%, #bacade 100%);
+}
+#diorama {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: none; cursor: grab;
+}
+#diorama:active { cursor: grabbing; }
+
+/* Soft cinematic vignette */
+.vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(6,10,24,.46) 100%);
+}
+body.mood-day .vignette {
+  background: radial-gradient(ellipse at 50% 48%, transparent 62%, rgba(27,42,85,.18) 100%);
+}
+
+/* Title badge */
+.hud-head {
+  position: absolute; left: 18px; top: 18px; z-index: 10;
+  pointer-events: none;
+  max-width: 310px;
+}
+.hud-kicker {
+  font-size: 10.5px; letter-spacing: .24em; color: var(--gold2);
+  text-transform: uppercase; opacity: .9;
+}
+.hud-title {
+  font-size: clamp(20px, 3vw, 27px); font-weight: 500; letter-spacing: .09em;
+  color: #faf6ec; line-height: 1.3; margin-top: 2px;
+  text-shadow: 0 2px 16px rgba(0,0,0,.45);
+}
+.hud-sub {
+  font-size: 12px; color: rgba(244,236,220,.78); margin-top: 4px;
+  text-shadow: 0 1px 10px rgba(0,0,0,.45);
+}
+body.mood-day .hud-kicker { color: var(--gold-ink); }
+body.mood-day .hud-title { color: var(--navy); text-shadow: none; }
+body.mood-day .hud-sub { color: #3f4f6e; text-shadow: none; }
+
+/* Top-right mood / snow / reset controls */
+.hud-tools {
+  position: absolute; right: 16px; top: 16px; z-index: 12;
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 50%;
+}
+.tool-btn {
+  appearance: none;
+  border: 1px solid rgba(230,210,164,.45);
+  background: rgba(14,22,46,.68);
+  backdrop-filter: blur(10px);
+  color: #f6efdf;
+  padding: 6px 12px;
+  font: inherit; font-size: 11.8px; letter-spacing: .05em;
+  cursor: pointer;
+  transition: background-color .16s, border-color .16s, color .16s;
+}
+.tool-btn:hover { background: rgba(198,161,84,.28); border-color: var(--gold2); }
+.tool-btn.active { background: var(--gold); color: #111b38; border-color: var(--gold); font-weight: 600; }
+body.mood-day .tool-btn {
+  background: rgba(250,246,236,.86); color: var(--navy); border-color: rgba(27,42,85,.24);
+}
+body.mood-day .tool-btn.active { background: var(--navy); color: var(--gold2); border-color: var(--navy); }
+
+/* HTML Labels */
+.lbl-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+.pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: rgba(14,22,46,.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(230,210,164,.42);
+  border-left: 3px solid var(--gold);
+  padding: 3px 8px;
+  font: inherit; font-size: 11.2px; line-height: 1.3;
+  color: #faf6ec;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform .14s, background-color .14s, border-color .14s;
+}
+.pin:hover, .pin.active {
+  background: var(--gold); color: #101936; border-color: #fff; z-index: 12; transform: translate(-50%, -108%) scale(1.04);
+}
+.pin.hotel { border-color: var(--gold); font-weight: 600; }
+.pin em { font-style: normal; font-size: 10px; opacity: .75; margin-left: 5px; }
+body.mood-day .pin {
+  background: rgba(250,246,236,.92); color: var(--navy); border-color: rgba(27,42,85,.2);
+  box-shadow: 0 4px 14px rgba(27,42,85,.14);
+}
+body.mood-day .pin:hover, body.mood-day .pin.active {
+  background: var(--navy); color: var(--gold2); border-color: var(--gold);
+}
+
+/* Floating bottom control dock */
+.dock-wrap {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  z-index: 14;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: min(94vw, 760px);
+}
+.dock-card {
+  width: 100%;
+  background: rgba(14,22,46,.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(198,161,84,.48);
+  padding: 10px 14px;
+  display: grid; gap: 8px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.4);
+}
+body.mood-day .dock-card {
+  background: rgba(250,246,236,.9);
+  border-color: rgba(198,161,84,.65);
+  box-shadow: 0 10px 26px rgba(27,42,85,.14);
+}
+.day-strip {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
+}
+.d-btn {
+  appearance: none;
+  border: 1px solid rgba(230,210,164,.3);
+  background: rgba(255,255,255,.06);
+  color: #f4ecdc;
+  padding: 5px 11px;
+  font: inherit; font-size: 12px; letter-spacing: .04em;
+  display: inline-flex; align-items: center; gap: 6px;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.d-btn:hover { background: rgba(198,161,84,.24); border-color: var(--gold2); }
+.d-btn[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #101936; font-weight: 600; }
+.d-btn .sw { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+body.mood-day .d-btn { color: var(--navy); border-color: rgba(27,42,85,.22); background: rgba(255,255,255,.6); }
+body.mood-day .d-btn[aria-pressed="true"] { background: var(--navy); color: var(--gold2); border-color: var(--navy); }
+
+.info-strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  border-top: 1px solid rgba(198,161,84,.26);
+  padding-top: 8px;
+  font-size: 12.2px;
+}
+.info-text strong { color: var(--gold2); margin-right: 8px; font-weight: 600; }
+.info-text span { color: rgba(244,236,220,.82); }
+body.mood-day .info-text strong { color: var(--navy); }
+body.mood-day .info-text span { color: var(--ink2); }
+.info-links { display: flex; gap: 6px; }
+.info-links a {
+  padding: 3px 9px; border: 1px solid rgba(198,161,84,.58);
+  color: var(--gold2); text-decoration: none; font-size: 11.4px;
+}
+.info-links a:hover { background: var(--gold); color: #101936; }
+body.mood-day .info-links a { color: var(--navy); border-color: var(--gold); background: #fff; }
+
+/* WebGL fallback */
+.no-gl-msg {
+  display: none; position: absolute; inset: 0; z-index: 30;
+  align-items: center; justify-content: center; text-align: center;
+  padding: 24px; background: var(--navy-deep); color: var(--gold2);
+}
+.stage-wrap.no-gl .no-gl-msg { display: flex; }
+
+/* Below-the-fold craft notes */
+.notes {
+  max-width: 960px; margin: 0 auto; padding: 36px 18px 64px;
+}
+.notes-head { text-align: center; margin-bottom: 22px; }
+.notes-rail { width: 88px; height: 11px; margin: 8px auto 0; background: var(--changsal); opacity: .65; }
+.notes-head h2 { font-size: 20px; font-weight: 500; letter-spacing: .12em; color: var(--gold2); }
+.notes-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+@media (max-width: 720px) { .notes-grid { grid-template-columns: 1fr; } }
+.note-card {
+  background: rgba(27,42,85,.38);
+  border: 1px solid rgba(198,161,84,.32);
+  border-top: 2px solid var(--gold);
+  padding: 16px 17px;
+}
+.note-card h3 { font-size: 14.5px; color: var(--gold2); font-weight: 600; margin-bottom: 6px; letter-spacing: .04em; }
+.note-card p { font-size: 12.6px; color: rgba(244,236,220,.8); line-height: 1.75; }
+
+.alt-banner {
+  margin-top: 22px;
+  padding: 15px 18px;
+  border: 1px solid rgba(198,161,84,.42);
+  background: rgba(198,161,84,.08);
+  font-size: 12.8px;
+  color: rgba(244,236,220,.88);
+  line-height: 1.78;
+}
+.alt-banner strong { color: var(--gold2); }
+.alt-banner a { color: var(--gold2); }
+
+@media (max-width: 680px) {
+  .stage-wrap { height: 560px; }
+  .hud-head { left: 12px; top: 12px; max-width: 210px; }
+  .hud-sub { display: none; }
+  .hud-tools { right: 10px; top: 12px; max-width: 46%; gap: 4px; }
+  .tool-btn { padding: 5px 8px; font-size: 11px; }
+  .dock-wrap { bottom: 10px; width: 96vw; }
+  .dock-card { padding: 8px 10px; }
+  .d-btn { padding: 4px 8px; font-size: 11.2px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand"><span class="cn">首尔手册 · 冬日沙盘</span><span class="en">Seoul Handbook · Sculpted Diorama</span></div>
+  <div class="topbar-actions">
+    <a href="index.html"><span class="cn">回手册</span><span class="en">Handbook</span></a>
+    <button type="button" id="langBtn" onclick="toggleLang()">EN</button>
+  </div>
+</div>
+
+<div class="stage-wrap" id="stageWrap">
+  <div id="diorama"></div>
+  <div class="vignette"></div>
+  <div class="lbl-layer" id="lblLayer"></div>
+
+  <div class="hud-head">
+    <div class="hud-kicker"><span class="cn">2027.01.02 — 01.08 · 离线微缩工艺版</span><span class="en">2027.01.02 — 01.08 · Offline Crafted Edition</span></div>
+    <h1 class="hud-title"><span class="cn">冬日首尔 · 写实沙盘</span><span class="en">Winter Seoul Diorama</span></h1>
+    <div class="hud-sub"><span class="cn">六天行程一盘看完 · 点地标直达地图</span><span class="en">All six days on one board · Tap a landmark for its map</span></div>
+  </div>
+
+  <div class="hud-tools">
+    <button type="button" class="tool-btn active" id="moodNightBtn" onclick="setMood('night')"><span class="cn">夜雪华灯</span><span class="en">Night Glow</span></button>
+    <button type="button" class="tool-btn" id="moodDayBtn" onclick="setMood('day')"><span class="cn">冬日暖阳</span><span class="en">Soft Day</span></button>
+    <button type="button" class="tool-btn active" id="snowToggleBtn" onclick="toggleSnow()"><span class="cn">柔雪</span><span class="en">Snow</span></button>
+    <button type="button" class="tool-btn" onclick="resetCam()"><span class="cn">重置视角</span><span class="en">Reset</span></button>
+  </div>
+
+  <div class="dock-wrap">
+    <div class="dock-card">
+      <div class="day-strip" id="dayStrip">
+        <button type="button" class="d-btn" data-day="all" aria-pressed="true"><span class="cn">全部</span><span class="en">All</span></button>
+        <button type="button" class="d-btn" data-day="1" aria-pressed="false"><i class="sw" style="background:var(--l1)"></i><span class="cn">D1 机器人</span><span class="en">D1 Galaxy</span></button>
+        <button type="button" class="d-btn" data-day="2" aria-pressed="false"><i class="sw" style="background:var(--l2)"></i><span class="cn">D2 爱宝·水原</span><span class="en">D2 Everland</span></button>
+        <button type="button" class="d-btn" data-day="3" aria-pressed="false"><i class="sw" style="background:var(--l3)"></i><span class="cn">D3 乐天·明洞</span><span class="en">D3 Lotte</span></button>
+        <button type="button" class="d-btn" data-day="4" aria-pressed="false"><i class="sw" style="background:var(--l4)"></i><span class="cn">D4 高阳·草莓</span><span class="en">D4 Goyang</span></button>
+        <button type="button" class="d-btn" data-day="5" aria-pressed="false"><i class="sw" style="background:var(--l5)"></i><span class="cn">D5 汝矣岛</span><span class="en">D5 Yeouido</span></button>
+      </div>
+      <div class="info-strip">
+        <div class="info-text">
+          <strong id="infoTitle"><span class="cn">全部行程 · 蚕室索菲特为中心</span><span class="en">All Days · Centered on Sofitel Jamsil</span></strong>
+          <span id="infoMeta"><span class="cn">拖拽 360° 旋转 · 滚轮/双指拉近欣赏地标材质 · 点击地标直达地图</span><span class="en">Drag to orbit 360° · Zoom in for PBR craft details · Tap pins for maps</span></span>
+        </div>
+        <div class="info-links" id="infoLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-gl-msg">
+    <div><span class="cn">当前设备暂不支持 WebGL 3D 渲染。</span><span class="en">WebGL 3D is unavailable on this device.</span></div>
+  </div>
+</div>
+
+
+<script>
+window.toggleLang = function () {
+  const next = !document.body.classList.contains('lang-en');
+  document.body.classList.toggle('lang-en', next);
+  document.getElementById('langBtn').textContent = next ? '中' : 'EN';
+  document.documentElement.lang = next ? 'en' : 'zh';
+  if (window._refreshInfo) window._refreshInfo();
+};
+window.setMood = () => {};
+window.toggleSnow = () => {};
+window.resetCam = () => {};
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/three.module.min.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '../../vendor/three/addons/loaders/GLTFLoader.js';
+
+const stageWrap = document.getElementById('stageWrap');
+const mount = document.getElementById('diorama');
+const lblLayer = document.getElementById('lblLayer');
+
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const isSoftGl = (() => {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return true;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const r = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software/i.test(r);
+  } catch { return true; }
+})();
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: !isSoftGl, powerPreference: 'high-performance', alpha: true });
+} catch (err) {
+  stageWrap.classList.add('no-gl');
+  throw err;
+}
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.16;
+renderer.setPixelRatio(isSoftGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = !isSoftGl;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setSize(mount.clientWidth, mount.clientHeight);
+mount.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+// Transparent renderer background lets CSS radial backdrop shine smoothly behind the circular diorama
+scene.fog = new THREE.FogExp2(0x111b38, 0.0115);
+
+const camera = new THREE.PerspectiveCamera(36, mount.clientWidth / Math.max(1, mount.clientHeight), 0.1, 160);
+
+// === Procedural Studio Macro Environment Map (for realistic glass, brass & water) ===
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0x1e2e58);
+[
+  { p: [14, 10, 10], c: 0xffe8bf, s: [20, 10] },
+  { p: [-14, 8, -10], c: 0x8bb8f0, s: [20, 10] },
+  { p: [0, 16, -2], c: 0xdce8fa, s: [18, 18] },
+  { p: [0, -6, 0], c: 0x2d3c64, s: [30, 30] }
+].forEach(panel => {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(panel.s[0], panel.s[1]),
+    new THREE.MeshBasicMaterial({ color: panel.c, side: THREE.DoubleSide })
+  );
+  m.position.set(...panel.p);
+  m.lookAt(0, 0, 0);
+  envScene.add(m);
+});
+scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+pmrem.dispose();
+
+// === Macro Photography 3-Point Lighting Rig ===
+const hemi = new THREE.HemisphereLight(0xbcd3f5, 0x3a3245, 0.92);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xffe6bd, 2.25);
+keyLight.position.set(16, 24, 13);
+keyLight.castShadow = !isSoftGl;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 4;
+keyLight.shadow.camera.far = 65;
+const dCam = 18;
+keyLight.shadow.camera.left = -dCam;
+keyLight.shadow.camera.right = dCam;
+keyLight.shadow.camera.top = dCam;
+keyLight.shadow.camera.bottom = -dCam;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.035;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x7fb0f0, 0.95);
+rimLight.position.set(-16, 11, -14);
+scene.add(rimLight);
+
+const warmBaseLight = new THREE.PointLight(0xffcf82, 16, 16, 1.8);
+warmBaseLight.position.set(0.6, 4.2, 0.4);
+scene.add(warmBaseLight);
+
+// === Real Coordinate Projection (same beloved circular ratio as original Sample A) ===
+const CENTER_LAT = 37.515;
+const CENTER_LNG = 127.015;
+const DISK_R = 13.4;
+
+function project(lat, lng) {
+  const dxKm = (lng - CENTER_LNG) * 88.2;
+  const dzKm = -(lat - CENTER_LAT) * 111.0;
+  const rKm = Math.hypot(dxKm, dzKm);
+  if (rKm < 0.001) return { x: 0, z: 0 };
+  const rScaled = Math.pow(rKm, 0.68) * 1.15;
+  return { x: (dxKm / rKm) * rScaled, z: (dzKm / rKm) * rScaled };
+}
+
+// Han River curve in circular diorama coordinates
+const riverWaypoints = [
+  [37.585, 126.74], [37.568, 126.82], [37.548, 126.88], [37.534, 126.92],
+  [37.520, 126.945], [37.514, 126.985], [37.528, 127.022], [37.522, 127.068],
+  [37.526, 127.102], [37.544, 127.132], [37.570, 127.175], [37.590, 127.235]
+].map(([lat, lng]) => {
+  const p = project(lat, lng);
+  return new THREE.Vector3(p.x, 0, p.z);
+});
+const riverCurve = new THREE.CatmullRomCurve3(riverWaypoints);
+const riverSamples = riverCurve.getPoints(140);
+
+function distToRiver(x, z) {
+  let minD = Infinity;
+  let bestI = 0;
+  for (let i = 0; i < riverSamples.length; i++) {
+    const d = Math.hypot(x - riverSamples[i].x, z - riverSamples[i].z);
+    if (d < minD) { minD = d; bestI = i; }
+  }
+  const t = bestI / (riverSamples.length - 1);
+  const halfW = 0.56 + 0.24 * Math.sin(t * Math.PI);
+  return { d: minD, halfW, t };
+}
+
+// Smooth organic sculpted peaks (Bukhansan, Namsan, Gwanaksan, Yongin hills, Achasan)
+const HILLS = [
+  { lat: 37.658, lng: 126.975, r: 3.8, h: 1.55 },
+  { lat: 37.685, lng: 127.025, r: 3.1, h: 1.25 },
+  { lat: 37.551, lng: 126.988, r: 1.65, h: 0.72 }, // Namsan
+  { lat: 37.445, lng: 126.960, r: 3.4, h: 1.05 },  // Gwanaksan
+  { lat: 37.285, lng: 127.235, r: 3.6, h: 1.15 },  // Yongin ridge behind Everland
+  { lat: 37.575, lng: 127.225, r: 3.4, h: 1.10 }   // East mountains
+];
+
+function terrainHeight(x, z) {
+  const rad = Math.hypot(x, z);
+  if (rad > DISK_R - 0.1) return -0.04;
+  let h = 0.12;
+  // Soft rolling snow base undulations
+  h += (Math.sin(x * 0.42 + 0.4) * Math.cos(z * 0.36 - 0.2) * 0.06 +
+        Math.sin(x * 0.9 - z * 0.6) * 0.025);
+  for (const hl of HILLS) {
+    const p = project(hl.lat, hl.lng);
+    const d = Math.hypot(x - p.x, z - p.z);
+    if (d < hl.r * 1.45) {
+      const q = d / hl.r;
+      h += hl.h * Math.exp(-q * q * 1.55);
+    }
+  }
+  // Organic ridge taper near disk edge so rim stays impeccably crisp
+  const edgeFade = THREE.MathUtils.clamp((DISK_R - 0.5 - rad) / 2.2, 0, 1);
+  h = 0.1 + (h - 0.1) * edgeFade * edgeFade;
+
+  // Smoothly carve sculpted Han River basin
+  const rv = distToRiver(x, z);
+  if (rv.d < rv.halfW + 0.95) {
+    const k = THREE.MathUtils.clamp((rv.d - rv.halfW) / 0.95, 0, 1);
+    const smoothK = k * k * (3 - 2 * k);
+    h = THREE.MathUtils.lerp(-0.12, h, smoothK);
+  }
+  return h;
+}
+
+// === High-Res Procedural PBR Textures ===
+function makeSnowTerrainTextures() {
+  const S = 1024;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const ctx = colC.getContext('2d');
+  const bmpC = document.createElement('canvas'); bmpC.width = S; bmpC.height = S;
+  const bCtx = bmpC.getContext('2d');
+
+  // Rich warm parchment-snow base
+  const g = ctx.createRadialGradient(S * 0.48, S * 0.46, S * 0.04, S / 2, S / 2, S * 0.52);
+  g.addColorStop(0, '#f5f0e6');
+  g.addColorStop(0.65, '#eae2d2');
+  g.addColorStop(1, '#d8d0be');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, S, S);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, S, S);
+
+  const toPx = (x, z) => [((x / (DISK_R * 2)) + 0.5) * S, ((z / (DISK_R * 2)) + 0.5) * S];
+
+  // Organic painted hill snow-vs-pine slope shading + soft fine micro-grain
+  const img = ctx.getImageData(0, 0, S, S);
+  const bImg = bCtx.getImageData(0, 0, S, S);
+  for (let py = 0; py < S; py += 2) {
+    const z = ((py / S) - 0.5) * DISK_R * 2;
+    for (let px = 0; px < S; px += 2) {
+      const x = ((px / S) - 0.5) * DISK_R * 2;
+      const h = terrainHeight(x, z);
+      const grain = (Math.sin(px * 12.9898 + py * 78.233) * 43758.5453) % 1;
+      const n = Math.abs(grain) * 10 - 5;
+      let rAdd = n * 0.55, gAdd = n * 0.55, bAdd = n * 0.65;
+      let bump = 128 + n * 4;
+
+      if (h > 0.34) {
+        // Warm pine-slate lower slopes -> crisp sunlit snow summits
+        const t = THREE.MathUtils.clamp((h - 0.34) / 0.95, 0, 1);
+        const slopeTint = Math.sin(t * Math.PI); // strongest on flanks
+        rAdd += -slopeTint * 24 + t * 24;
+        gAdd += -slopeTint * 16 + t * 26;
+        bAdd += -slopeTint * 12 + t * 34;
+        bump += t * 28;
+      }
+      // Shoreline frosty blue tint
+      const rv = distToRiver(x, z);
+      if (rv.d < rv.halfW + 0.48 && rv.d > rv.halfW - 0.1) {
+        const s = 1 - (rv.d - rv.halfW) / 0.48;
+        if (s > 0 && s < 1) {
+          rAdd -= s * 36; gAdd -= s * 22; bAdd += s * 4;
+        }
+      }
+
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const i = ((py + dy) * S + (px + dx)) * 4;
+          img.data[i] = Math.max(0, Math.min(255, img.data[i] + rAdd));
+          img.data[i + 1] = Math.max(0, Math.min(255, img.data[i + 1] + gAdd));
+          img.data[i + 2] = Math.max(0, Math.min(255, img.data[i + 2] + bAdd));
+          const bv = Math.max(0, Math.min(255, bump));
+          bImg.data[i] = bImg.data[i + 1] = bImg.data[i + 2] = bv;
+        }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  bCtx.putImageData(bImg, 0, 0);
+
+  // Delicate compass rings + warm golden riverside road hairlines (real aesthetic without blocks!)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(182,146,72,0.28)';
+  ctx.lineWidth = 1.6;
+  for (const r of [4.2, 8.4, 12.1]) {
+    ctx.beginPath();
+    ctx.arc(S / 2, S / 2, (r / (DISK_R * 2)) * S, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // Cardinal hairlines + delicate N/S/E/W engraving
+  ctx.strokeStyle = 'rgba(182,146,72,0.18)';
+  ctx.beginPath(); ctx.moveTo(S / 2, 24); ctx.lineTo(S / 2, S - 24); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(24, S / 2); ctx.lineTo(S - 24, S / 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(130,96,36,0.58)';
+  ctx.font = '600 22px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('N', S / 2, 48);
+  ctx.fillText('S', S / 2, S - 32);
+  ctx.fillText('E', S - 36, S / 2 + 8);
+  ctx.fillText('W', 36, S / 2 + 8);
+
+  // Soft warm glowing arterial threads along riverbanks (evokes real Seoul road beauty)
+  const drawRoad = (pts, w, col) => {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath();
+    pts.forEach(([lat, lng], idx) => {
+      const p = project(lat, lng);
+      const [px, py] = toPx(p.x, p.z);
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  };
+  const sBank = [[37.555,126.82],[37.532,126.89],[37.516,126.93],[37.508,126.98],[37.515,127.04],[37.515,127.09],[37.528,127.13]];
+  const nBank = [[37.575,126.82],[37.552,126.89],[37.536,126.94],[37.522,126.99],[37.536,127.04],[37.534,127.09],[37.552,127.14]];
+  drawRoad(sBank, 3.6, 'rgba(255,214,142,0.34)');
+  drawRoad(sBank, 1.4, 'rgba(255,244,210,0.68)');
+  drawRoad(nBank, 3.6, 'rgba(255,214,142,0.34)');
+  drawRoad(nBank, 1.4, 'rgba(255,244,210,0.68)');
+  ctx.restore();
+
+  const map = new THREE.CanvasTexture(colC);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const bumpMap = new THREE.CanvasTexture(bmpC);
+  bumpMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return { map, bumpMap };
+}
+
+function makeGlassFacadeTexture(diagrid = false) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+  const ctx = c.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 0, 512);
+  bg.addColorStop(0, '#eef5fc');
+  bg.addColorStop(0.55, '#6a8cb5');
+  bg.addColorStop(1, '#2a4168');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 512);
+
+  // Subtle warm glowing interior window bands
+  let seed = 42;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let y = 8; y < 504; y += 16) {
+    for (let x = 6; x < 250; x += 20) {
+      if (rnd() > 0.56) {
+        const a = 0.25 + rnd() * 0.55;
+        ctx.fillStyle = `rgba(255, 224, 152, ${a.toFixed(2)})`;
+        ctx.fillRect(x, y, 14, 7);
+      }
+    }
+  }
+  ctx.strokeStyle = 'rgba(235,244,255,0.42)';
+  ctx.lineWidth = diagrid ? 1.5 : 1.0;
+  if (diagrid) {
+    for (let i = -512; i < 512; i += 24) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 256, 512); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i + 256, 0); ctx.lineTo(i, 512); ctx.stroke();
+    }
+  } else {
+    for (let y = 0; y < 512; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }
+    for (let x = 0; x < 256; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makeWaterBumpTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, 256, 256);
+  const img = ctx.getImageData(0, 0, 256, 256);
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x++) {
+      const w = Math.sin(x * 0.14 + Math.sin(y * 0.08) * 1.4) * 0.45 +
+                Math.cos(y * 0.22 - x * 0.06) * 0.35 +
+                Math.sin((x + y) * 0.42) * 0.2;
+      const v = Math.round(128 + w * 70);
+      const i = (y * 256 + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 2);
+  return t;
+}
+
+function makeSoftSnowSprite() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+  g.addColorStop(0, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.42, 'rgba(240,247,255,0.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeLibraryGlowTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#3a2a19'; ctx.fillRect(0, 0, 256, 128);
+  const bookCols = ['#f6d48a', '#e8b668', '#d48d52', '#fff0be', '#b8d3c8'];
+  for (let y = 10; y < 120; y += 16) {
+    ctx.fillStyle = '#5c4124'; ctx.fillRect(0, y + 12, 256, 3);
+    for (let x = 2; x < 252; x += 6) {
+      ctx.fillStyle = bookCols[(x * 7 + y) % bookCols.length];
+      ctx.globalAlpha = 0.72 + ((x + y) % 3) * 0.1;
+      ctx.fillRect(x, y + (x % 3), 4, 12 - (x % 3));
+    }
+  }
+  ctx.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// === Shared PBR Materials ===
+const matPlinth = new THREE.MeshPhysicalMaterial({
+  color: 0x16244a, roughness: 0.34, metalness: 0.18, clearcoat: 0.65, clearcoatRoughness: 0.22
+});
+const matBrass = new THREE.MeshStandardMaterial({ color: 0xcfa958, roughness: 0.24, metalness: 0.9 });
+const matBronze = new THREE.MeshStandardMaterial({ color: 0x8f6c32, roughness: 0.38, metalness: 0.78 });
+const matMarble = new THREE.MeshStandardMaterial({ color: 0xf4eee2, roughness: 0.48, metalness: 0.06 });
+const matWarmGlow = new THREE.MeshBasicMaterial({ color: 0xffe4a3 });
+const glassDiagTex = makeGlassFacadeTexture(true);
+const glassGridTex = makeGlassFacadeTexture(false);
+const matTowerGlass = new THREE.MeshPhysicalMaterial({
+  map: glassDiagTex, emissiveMap: glassDiagTex, emissive: new THREE.Color(0xffe1a6), emissiveIntensity: 0.28,
+  roughness: 0.14, metalness: 0.55, clearcoat: 1.0, clearcoatRoughness: 0.06
+});
+const matHotelGlass = new THREE.MeshPhysicalMaterial({
+  map: glassGridTex, emissiveMap: glassGridTex, emissive: new THREE.Color(0xffdfa0), emissiveIntensity: 0.35,
+  roughness: 0.18, metalness: 0.42, clearcoat: 0.9
+});
+const matFrostGlass = new THREE.MeshPhysicalMaterial({
+  color: 0xeaf2fb, roughness: 0.14, metalness: 0.22, transparent: true, opacity: 0.48, clearcoat: 1.0, clearcoatRoughness: 0.08, depthWrite: false
+});
+
+// === Sculpted Royal Museum Circular Plinth ===
+const plinthGroup = new THREE.Group();
+// Lower stepped lacquered base
+const lowerStep = new THREE.Mesh(new THREE.CylinderGeometry(14.35, 14.75, 0.38, 96), matPlinth);
+lowerStep.position.y = -0.96; lowerStep.receiveShadow = true;
+plinthGroup.add(lowerStep);
+
+const mainDrum = new THREE.Mesh(new THREE.CylinderGeometry(13.65, 14.1, 0.88, 96), matPlinth);
+mainDrum.position.y = -0.44; mainDrum.receiveShadow = true;
+plinthGroup.add(mainDrum);
+
+// Double brushed-brass museum rim rings
+const topBrass = new THREE.Mesh(new THREE.TorusGeometry(13.52, 0.11, 16, 128), matBrass);
+topBrass.rotation.x = Math.PI / 2; topBrass.position.y = 0.08;
+plinthGroup.add(topBrass);
+
+const botBrass = new THREE.Mesh(new THREE.TorusGeometry(14.14, 0.055, 12, 128), matBrass);
+botBrass.rotation.x = Math.PI / 2; botBrass.position.y = -0.76;
+plinthGroup.add(botBrass);
+
+// Soft circular studio shadow halo beneath plinth
+const shadowCanvas = document.createElement('canvas'); shadowCanvas.width = 256; shadowCanvas.height = 256;
+const sCtx = shadowCanvas.getContext('2d');
+const sg = sCtx.createRadialGradient(128, 128, 30, 128, 128, 124);
+sg.addColorStop(0, 'rgba(0,0,0,0.52)');
+sg.addColorStop(0.68, 'rgba(0,0,0,0.18)');
+sg.addColorStop(1, 'rgba(0,0,0,0)');
+sCtx.fillStyle = sg; sCtx.fillRect(0, 0, 256, 256);
+const shadowDisc = new THREE.Mesh(
+  new THREE.PlaneGeometry(36, 36),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+);
+shadowDisc.rotation.x = -Math.PI / 2; shadowDisc.position.y = -1.2;
+plinthGroup.add(shadowDisc);
+
+scene.add(plinthGroup);
+
+// === Smooth Sculpted Circular Snow Terrain ===
+const { map: terrMap, bumpMap: terrBump } = makeSnowTerrainTextures();
+const terrainMat = new THREE.MeshStandardMaterial({
+  map: terrMap, bumpMap: terrBump, bumpScale: 0.05, roughness: 0.86, metalness: 0.02
+});
+
+// High-res polar disc mesh for razor-sharp circular edge + velvety mountain curves!
+const terrainGeo = new THREE.PlaneGeometry(DISK_R * 2, DISK_R * 2, 132, 132);
+terrainGeo.rotateX(-Math.PI / 2);
+const tPos = terrainGeo.attributes.position;
+for (let i = 0; i < tPos.count; i++) {
+  let x = tPos.getX(i), z = tPos.getZ(i);
+  const r = Math.hypot(x, z);
+  if (r > DISK_R) {
+    const s = DISK_R / r;
+    x *= s; z *= s;
+    tPos.setX(i, x); tPos.setZ(i, z);
+  }
+  tPos.setY(i, terrainHeight(x, z));
+}
+terrainGeo.computeVertexNormals();
+const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+terrainMesh.receiveShadow = true;
+terrainMesh.castShadow = !isSoftGl;
+scene.add(terrainMesh);
+
+// === Photorealistic Animated Han River ===
+const waterBump = makeWaterBumpTexture();
+const matRiver = new THREE.MeshPhysicalMaterial({
+  color: 0x2d5888, roughness: 0.12, metalness: 0.25,
+  clearcoat: 1.0, clearcoatRoughness: 0.06,
+  bumpMap: waterBump, bumpScale: 0.032,
+  envMapIntensity: 1.45
+});
+
+function buildSmoothRiverMesh() {
+  const segs = 120;
+  const verts = [], uvs = [], indices = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const p = riverCurve.getPoint(t);
+    const tan = riverCurve.getTangent(t);
+    const norm = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+    const hw = 0.56 + 0.24 * Math.sin(t * Math.PI);
+    verts.push(p.x - norm.x * hw, 0.045, p.z - norm.z * hw);
+    verts.push(p.x + norm.x * hw, 0.045, p.z + norm.z * hw);
+    uvs.push(t * 6, 0, t * 6, 1);
+    if (i < segs) {
+      const a = i * 2;
+      indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, matRiver);
+  m.receiveShadow = true;
+  return m;
+}
+scene.add(buildSmoothRiverMesh());
+
+// Warm sparkling riverside streetlamps along both Han River embankments
+const bankLampCount = 68;
+const bankLamps = new THREE.InstancedMesh(
+  new THREE.SphereGeometry(0.055, 8, 8),
+  matWarmGlow,
+  bankLampCount
+);
+const _dum = new THREE.Object3D();
+let bli = 0;
+for (let i = 4; i <= 136 && bli < bankLampCount - 1; i += 4) {
+  const p = riverSamples[i];
+  const a = riverSamples[Math.max(0, i - 1)], b = riverSamples[Math.min(140, i + 1)];
+  const tx = b.x - a.x, tz = b.z - a.z;
+  const len = Math.hypot(tx, tz) || 1;
+  const nx = -tz / len, nz = tx / len;
+  const hw = (0.56 + 0.24 * Math.sin((i / 140) * Math.PI)) + 0.26;
+  for (const sgn of [-1, 1]) {
+    if (Math.hypot(p.x + nx * hw * sgn, p.z + nz * hw * sgn) > DISK_R - 0.8) continue;
+    const lx = p.x + nx * hw * sgn, lz = p.z + nz * hw * sgn;
+    _dum.position.set(lx, terrainHeight(lx, lz) + 0.08, lz);
+    _dum.scale.setScalar(0.85 + Math.sin(i) * 0.2);
+    _dum.updateMatrix();
+    bankLamps.setMatrixAt(bli++, _dum.matrix);
+  }
+}
+bankLamps.count = bli; bankLamps.instanceMatrix.needsUpdate = true;
+scene.add(bankLamps);
+
+// 5 Delicate Miniature Han River Bridges (smooth arches + Olympic cable-stayed pylon!)
+[
+  { t: 0.26, type: 'arch' },   // Mapo / Seogang
+  { t: 0.41, type: 'flat' },   // Hangang / Dongjak
+  { t: 0.54, type: 'arch' },   // Banpo / Hannam
+  { t: 0.68, type: 'flat' },   // Seongsu / Yeongdong
+  { t: 0.80, type: 'cable' }   // Olympic Bridge
+].forEach(br => {
+  const p = riverCurve.getPoint(br.t);
+  const tan = riverCurve.getTangent(br.t);
+  const hw = (0.56 + 0.24 * Math.sin(br.t * Math.PI)) * 2.15;
+  const g = new THREE.Group();
+  g.position.set(p.x, 0.14, p.z);
+  g.rotation.y = Math.atan2(tan.x, tan.z);
+
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.075, hw), matMarble);
+  deck.castShadow = !isSoftGl; g.add(deck);
+  if (br.type === 'arch') {
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(hw * 0.26, 0.032, 8, 28, Math.PI),
+      matBrass
+    );
+    arch.rotation.y = Math.PI / 2; arch.position.y = 0.03; g.add(arch);
+  }
+  if (br.type === 'cable') {
+    const pylon = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.075, 0.95, 10), matMarble);
+    pylon.position.y = 0.47; g.add(pylon);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), matWarmGlow);
+    orb.position.y = 0.98; g.add(orb);
+    for (const sgn of [-1, 1]) {
+      const cableGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0.88, 0),
+        new THREE.Vector3(0, 0.04, sgn * hw * 0.38)
+      ]);
+      g.add(new THREE.Line(cableGeo, new THREE.LineBasicMaterial({ color: 0xe6d2a4, transparent: true, opacity: 0.7 })));
+    }
+  }
+  scene.add(g);
+});
+
+// Seokchon Lake oval right beside Lotte World Tower
+const hotelAnchor = project(37.513717, 127.1064138);
+const lakeMesh = new THREE.Mesh(new THREE.CircleGeometry(0.95, 36), matRiver);
+lakeMesh.rotation.x = -Math.PI / 2;
+lakeMesh.scale.set(1.25, 0.56, 1);
+lakeMesh.position.set(hotelAnchor.x - 0.1, terrainHeight(hotelAnchor.x, hotelAnchor.z) + 0.035, hotelAnchor.z + 0.72);
+scene.add(lakeMesh);
+
+// === Organic Multi-Tier Snow-Dusted Pine Trees (Zero harsh single cones!) ===
+const matPineDark = new THREE.MeshStandardMaterial({ color: 0x2d544c, roughness: 0.88 });
+const matPineSnow = new THREE.MeshStandardMaterial({ color: 0xebe6db, roughness: 0.9 });
+const pineZones = [
+  ...HILLS.map(h => ({ ...project(h.lat, h.lng), r: h.r * 0.65, n: 10 })),
+  { x: -3.2, z: -2.8, r: 1.8, n: 6 },
+  { x: 5.8, z: 3.2, r: 1.6, n: 5 }
+];
+let seedP = 8081;
+const rndP = () => { seedP = (seedP * 16807) % 2147483647; return (seedP - 1) / 2147483646; };
+pineZones.forEach(zone => {
+  for (let i = 0; i < zone.n; i++) {
+    const a = rndP() * Math.PI * 2;
+    const d = Math.sqrt(rndP()) * zone.r;
+    const tx = zone.x + Math.cos(a) * d, tz = zone.z + Math.sin(a) * d;
+    if (Math.hypot(tx, tz) > DISK_R - 1.2) continue;
+    const rv = distToRiver(tx, tz);
+    if (rv.d < rv.halfW + 0.45) continue;
+    const ty = terrainHeight(tx, tz);
+    const sc = 0.62 + rndP() * 0.5;
+    const tg = new THREE.Group();
+    tg.position.set(tx, ty - 0.03, tz);
+    tg.scale.setScalar(sc);
+    // 3 scalloped bough tiers with soft snow caps
+    [
+      { y: 0.22, r: 0.28, h: 0.30 },
+      { y: 0.42, r: 0.22, h: 0.28 },
+      { y: 0.60, r: 0.14, h: 0.26 }
+    ].forEach(tier => {
+      const bough = new THREE.Mesh(new THREE.ConeGeometry(tier.r, tier.h, 10), matPineDark);
+      bough.position.y = tier.y; bough.castShadow = !isSoftGl; tg.add(bough);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(tier.r * 0.72, tier.h * 0.48, 10), matPineSnow);
+      cap.position.y = tier.y + tier.h * 0.24; tg.add(cap);
+    });
+    scene.add(tg);
+  }
+});
+
+// === Sculpted Miniature Landmarks (ZERO Boxy Primitives!) ===
+let balloonGroup = null;
+let ferrisWheelGroup = null;
+const pulsingLights = [];
+
+function createMedallionBase(radius, accentColor) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.09, 0.16, 40), matPlinth);
+  base.position.y = 0.08; base.receiveShadow = true; base.castShadow = !isSoftGl;
+  g.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.02, 0.032, 10, 48), matBrass);
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.16; g.add(ring);
+  const glow = new THREE.Mesh(
+    new THREE.TorusGeometry(radius * 0.92, 0.018, 8, 40),
+    new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.8 })
+  );
+  glow.rotation.x = Math.PI / 2; glow.position.y = 0.17; g.add(glow);
+  return g;
+}
+
+// 1) Lotte World Tower (123F curved diagrid obelisk + lobby podium + sky observation bands + twin crown fins) & Sofitel Jamsil
+function buildHotelTower() {
+  const g = createMedallionBase(1.18, 0xe6c173);
+
+  // Illuminated curved base podium (Lotte World Mall apron)
+  const podGeo = new THREE.CylinderGeometry(0.68, 0.74, 0.24, 32);
+  const podium = new THREE.Mesh(podGeo, matMarble);
+  podium.position.set(-0.22, 0.26, -0.08); podium.castShadow = !isSoftGl; g.add(podium);
+  const podGlow = new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.022, 8, 36), matWarmGlow);
+  podGlow.rotation.x = Math.PI / 2; podGlow.position.set(-0.22, 0.31, -0.08); g.add(podGlow);
+
+  // Iconic smoothly tapered convex curved Lotte World Tower shaft
+  const profile = [
+    new THREE.Vector2(0, 0), new THREE.Vector2(0.47, 0), new THREE.Vector2(0.45, 0.6),
+    new THREE.Vector2(0.40, 1.45), new THREE.Vector2(0.32, 2.45), new THREE.Vector2(0.22, 3.35),
+    new THREE.Vector2(0.13, 4.02), new THREE.Vector2(0.085, 4.38), new THREE.Vector2(0, 4.38)
+  ];
+  const tower = new THREE.Mesh(new THREE.LatheGeometry(profile, 28), matTowerGlass);
+  tower.position.set(-0.22, 0.32, -0.08);
+  tower.castShadow = !isSoftGl; g.add(tower);
+
+  // Signature architectural waist & Seoul Sky 117F–123F glowing glass collar rings
+  [1.62, 2.96, 3.92].forEach((ry, idx) => {
+    const r = [0.39, 0.26, 0.145][idx];
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 8, 28), idx === 2 ? matWarmGlow : matBrass);
+    collar.rotation.x = Math.PI / 2; collar.position.set(-0.22, ry, -0.08); g.add(collar);
+  });
+
+  // Iconic split diagonal crown twin fins framing warm vertical light core
+  [-0.065, 0.065].forEach(xOff => {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.92, 0.14), matTowerGlass);
+    fin.position.set(-0.22 + xOff, 4.46, -0.08); g.add(fin);
+  });
+  const seam = new THREE.Mesh(new THREE.BoxGeometry(0.036, 1.02, 0.10), matWarmGlow);
+  seam.position.set(-0.22, 4.32, -0.08); g.add(seam);
+  const apex = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), matWarmGlow);
+  apex.position.set(-0.22, 4.94, -0.08); g.add(apex);
+  pulsingLights.push(apex);
+
+  // Sofitel Ambassador Seoul: stepped twin rounded glass slab + warm brass roof terrace
+  const sShape = new THREE.Shape();
+  sShape.absarc(-0.22, 0, 0.20, Math.PI / 2, Math.PI * 1.5, false);
+  sShape.absarc(0.22, 0, 0.20, -Math.PI / 2, Math.PI / 2, false);
+  const sofitelGeo = new THREE.ExtrudeGeometry(sShape, { depth: 1.38, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.02, bevelSegments: 4 });
+  sofitelGeo.rotateX(-Math.PI / 2);
+  const sofitel = new THREE.Mesh(sofitelGeo, matHotelGlass);
+  sofitel.position.set(0.58, 0.16, 0.26);
+  sofitel.castShadow = !isSoftGl; g.add(sofitel);
+  [0.62, 1.08, 1.54].forEach(fy => {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.014, 8, 24), matBrass);
+    band.rotation.x = Math.PI / 2; band.scale.set(1.52, 0.94, 1);
+    band.position.set(0.58, fy, 0.26); g.add(band);
+  });
+  const lounge = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.22), matWarmGlow);
+  lounge.position.set(0.58, 1.58, 0.26); g.add(lounge);
+  return g;
+}
+
+// Standalone iconic N Seoul Tower perched atop sculpted Namsan peak
+(function buildNamsanTower() {
+  const np = project(37.5512, 126.9882);
+  const ny = terrainHeight(np.x, np.z);
+  const nt = new THREE.Group();
+  nt.position.set(np.x, ny - 0.04, np.z);
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.18, 20), matMarble);
+  plaza.position.y = 0.09; nt.add(plaza);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.095, 1.55, 16), matMarble);
+  shaft.position.y = 0.92; shaft.castShadow = !isSoftGl; nt.add(shaft);
+  const deckLower = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.15, 0.16, 20), new THREE.MeshPhysicalMaterial({ color: 0x3b4d70, roughness: 0.25, metalness: 0.5 }));
+  deckLower.position.y = 1.62; nt.add(deckLower);
+  const deckRing = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.022, 8, 24), matWarmGlow);
+  deckRing.rotation.x = Math.PI / 2; deckRing.position.y = 1.66; nt.add(deckRing);
+  const deckTop = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.19, 0.16, 20), matMarble);
+  deckTop.position.y = 1.78; nt.add(deckTop);
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.04, 0.85, 10), matMarble);
+  spire.position.y = 2.26; nt.add(spire);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff6e62 }));
+  tip.position.y = 2.7; nt.add(tip);
+  pulsingLights.push(tip);
+  scene.add(nt);
+})();
+
+// 2) Galaxy Robot Park (sleek sculpted sci-fi dome + orbital brass ring)
+function buildGalaxy() {
+  const g = createMedallionBase(0.82, 0x6298ea);
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.56, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.56),
+    new THREE.MeshPhysicalMaterial({ color: 0xc8daf0, roughness: 0.16, metalness: 0.65, clearcoat: 1.0 })
+  );
+  dome.position.y = 0.14; dome.castShadow = !isSoftGl; g.add(dome);
+  const band = new THREE.Mesh(
+    new THREE.TorusGeometry(0.53, 0.036, 12, 40),
+    new THREE.MeshBasicMaterial({ color: 0x7cb0ff })
+  );
+  band.rotation.x = Math.PI / 2; band.position.y = 0.34; g.add(band);
+  const orbit = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.028, 10, 48), matBrass);
+  orbit.rotation.set(Math.PI / 2 - 0.38, 0.2, 0); orbit.position.y = 0.44; g.add(orbit);
+  const fin = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), matWarmGlow);
+  fin.position.y = 0.72; g.add(fin);
+  return g;
+}
+
+// 3) Everland (European fairytale spires + curved coaster spline + rotating spoked Ferris wheel!)
+function buildEverland() {
+  const g = createMedallionBase(1.02, 0x5ab87e);
+  // Central domed conservatory + twin spires
+  const keep = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.58, 16), matMarble);
+  keep.position.set(-0.22, 0.45, -0.06); keep.castShadow = !isSoftGl; g.add(keep);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.62, 16), new THREE.MeshStandardMaterial({ color: 0x3b7c5a, roughness: 0.42 }));
+  roof.position.set(-0.22, 1.02, -0.06); g.add(roof);
+  [[-0.5, 0.12], [0.06, -0.22]].forEach(([x, z]) => {
+    const tur = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.62, 12), matMarble);
+    tur.position.set(x, 0.46, z); g.add(tur);
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 12), matBrass);
+    sp.position.set(x, 0.96, z); g.add(sp);
+  });
+
+  // Rotating intricately spoked Ferris Wheel with glowing gondolas
+  const fwStand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.58, 8), matBrass);
+  fwStand.position.set(0.46, 0.42, 0.24); fwStand.rotation.z = 0.22; g.add(fwStand);
+  const fwStand2 = fwStand.clone(); fwStand2.position.x = 0.60; fwStand2.rotation.z = -0.22; g.add(fwStand2);
+  const wheel = new THREE.Group();
+  wheel.position.set(0.53, 0.78, 0.24);
+  wheel.rotation.y = 0.45;
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.024, 10, 32), matMarble));
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.015, 8, 28), matBrass));
+  for (let i = 0; i < 10; i++) {
+    const ang = (i / 10) * Math.PI * 2;
+    const spGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(Math.cos(ang) * 0.38, Math.sin(ang) * 0.38, 0)
+    ]);
+    wheel.add(new THREE.Line(spGeo, new THREE.LineBasicMaterial({ color: 0xe6d2a4 })));
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), i % 2 === 0 ? matWarmGlow : matBrass);
+    pod.position.set(Math.cos(ang) * 0.38, Math.sin(ang) * 0.38, 0);
+    wheel.add(pod);
+  }
+  g.add(wheel);
+  ferrisWheelGroup = wheel;
+
+  // Curved T-Express wooden coaster track ribbon + timber truss pillars behind castle
+  const coCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.75, 0.24, -0.35),
+    new THREE.Vector3(-0.42, 0.78, -0.62),
+    new THREE.Vector3(0.05, 0.36, -0.52),
+    new THREE.Vector3(0.45, 0.62, -0.36)
+  ]);
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0xb0753c, roughness: 0.72 });
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(coCurve, 32, 0.028, 8, false), woodMat));
+  for (let u = 0.12; u <= 0.92; u += 0.16) {
+    const pt = coCurve.getPoint(u);
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.022, pt.y - 0.14, 6), woodMat);
+    strut.position.set(pt.x, (pt.y + 0.14) / 2, pt.z);
+    g.add(strut);
+  }
+  return g;
+}
+
+// 4) Starfield Suwon (Byeolmadang curved glass atrium glowing with warm golden bookshelves!)
+function buildSuwon() {
+  const g = createMedallionBase(0.88, 0xe8c474);
+  const libTex = makeLibraryGlowTexture();
+  const shelfCore = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.46, 0.46, 0.74, 28),
+    new THREE.MeshBasicMaterial({ map: libTex })
+  );
+  shelfCore.position.y = 0.54; g.add(shelfCore);
+  const outerGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.60, 0.84, 32), matFrostGlass);
+  outerGlass.position.y = 0.56; outerGlass.castShadow = !isSoftGl; g.add(outerGlass);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.12, 32), matMarble);
+  roof.position.y = 1.02; g.add(roof);
+  const skylight = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.48), matWarmGlow);
+  skylight.scale.y = 0.38; skylight.position.y = 1.06; g.add(skylight);
+  return g;
+}
+
+// 5) Lotte World Magic Island Castle (curved stone island base + multi-turret blue-slate spires + warm moat glow)
+function buildLotteCastle() {
+  const g = createMedallionBase(0.82, 0xc98645);
+  const moat = new THREE.Mesh(new THREE.CircleGeometry(0.72, 32), matRiver);
+  moat.rotation.x = -Math.PI / 2; moat.position.y = 0.175; g.add(moat);
+  const island = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.56, 0.16, 28), matMarble);
+  island.position.y = 0.24; island.receiveShadow = true; g.add(island);
+  const baseKeep = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.42, 24), matMarble);
+  baseKeep.position.y = 0.50; baseKeep.castShadow = !isSoftGl; g.add(baseKeep);
+  const blueSlate = new THREE.MeshPhysicalMaterial({ color: 0x355f9e, roughness: 0.24, metalness: 0.15, clearcoat: 0.72 });
+  const mainSpire = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.96, 18), blueSlate);
+  mainSpire.position.set(0, 1.18, 0); mainSpire.castShadow = !isSoftGl; g.add(mainSpire);
+  const mainTip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), matBrass);
+  mainTip.position.set(0, 1.67, 0); g.add(mainTip);
+  [[0.28, 0.14, 0.58], [-0.27, -0.14, 0.54], [0.06, -0.30, 0.46]].forEach(([x, z, sh]) => {
+    const tur = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.46, 14), matMarble);
+    tur.position.set(x, 0.52, z); g.add(tur);
+    const mini = new THREE.Mesh(new THREE.ConeGeometry(0.135, sh, 14), blueSlate);
+    mini.position.set(x, 0.75 + sh / 2, z); g.add(mini);
+  });
+  const archGlow = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 8, 18, Math.PI), matWarmGlow);
+  archGlow.position.set(0, 0.36, 0.40); g.add(archGlow);
+  return g;
+}
+
+// 6) Myeongdong (curved traditional slate eaves + warm paper-lantern promenade glow!)
+function buildMyeongdong() {
+  const g = createMedallionBase(0.84, 0xd49553);
+  // Gently curved pavilion roof inspired by Seoul Hanok eaves
+  const roofCurve = new THREE.Mesh(
+    new THREE.ConeGeometry(0.68, 0.36, 4),
+    new THREE.MeshStandardMaterial({ color: 0x2c3c5c, roughness: 0.42, metalness: 0.2 })
+  );
+  roofCurve.scale.set(1.25, 0.9, 0.92); roofCurve.rotation.y = Math.PI / 4; roofCurve.position.y = 0.86;
+  roofCurve.castShadow = !isSoftGl; g.add(roofCurve);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.56, 20), matHotelGlass);
+  body.position.y = 0.44; g.add(body);
+  // Warm golden street lanterns orbiting the pavilion
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const lan = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), matWarmGlow);
+    lan.position.set(Math.cos(a) * 0.62, 0.32, Math.sin(a) * 0.62);
+    g.add(lan);
+  }
+  return g;
+}
+
+// 7) Sports Monster Goyang (sculpted white-and-violet tensioned stadium dome)
+function buildGoyang() {
+  const g = createMedallionBase(0.84, 0x9f72c4);
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.58, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    new THREE.MeshPhysicalMaterial({ color: 0xf0ebf8, roughness: 0.25, clearcoat: 0.8 })
+  );
+  dome.scale.set(1.12, 0.88, 0.96); dome.position.y = 0.2; dome.castShadow = !isSoftGl; g.add(dome);
+  const violetBand = new THREE.Mesh(new THREE.TorusGeometry(0.59, 0.04, 10, 40), new THREE.MeshStandardMaterial({ color: 0x825aa6, roughness: 0.32 }));
+  violetBand.rotation.x = Math.PI / 2; violetBand.scale.set(1.08, 0.94, 1); violetBand.position.y = 0.26; g.add(violetBand);
+  return g;
+}
+
+// 8) Ara Strawberry Farm (3 silky translucent glass greenhouses revealing red berries inside!)
+function buildBerry() {
+  const g = createMedallionBase(0.86, 0xd85560);
+  const berryMat = new THREE.MeshStandardMaterial({ color: 0xc83948, roughness: 0.35 });
+  [-0.32, 0, 0.32].forEach(zOff => {
+    const house = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.16, 0.88, 16, 1, false, 0, Math.PI),
+      matFrostGlass
+    );
+    house.rotation.z = Math.PI / 2;
+    house.position.set(0, 0.17, zOff);
+    g.add(house);
+    // Warm inner grow-light + strawberry rows visible inside glass
+    for (let x = -0.28; x <= 0.28; x += 0.18) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), berryMat);
+      b.position.set(x, 0.22, zOff); g.add(b);
+    }
+  });
+  const pin = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), berryMat);
+  pin.position.set(0, 0.62, 0); g.add(pin);
+  return g;
+}
+
+// 9) The Hyundai Seoul (curved skylight glass conservatory) + SEOULDAL rigged glowing balloon!
+function buildHyundaiBalloon() {
+  const g = createMedallionBase(1.02, 0xe8c468);
+  // Sculpted elliptical glass mall with glowing warm interior roof skylight
+  const mall = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.62, 0.50, 32), matFrostGlass);
+  mall.scale.set(1.22, 1, 0.88); mall.position.set(0.16, 0.40, 0.08);
+  mall.castShadow = !isSoftGl; g.add(mall);
+  const skyLight = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 28), matWarmGlow);
+  skyLight.scale.set(1.18, 1, 0.82); skyLight.position.set(0.16, 0.66, 0.08); g.add(skyLight);
+  const roofLip = new THREE.Mesh(new THREE.TorusGeometry(0.60, 0.036, 10, 40), matBrass);
+  roofLip.rotation.x = Math.PI / 2; roofLip.scale.set(1.22, 0.88, 1); roofLip.position.set(0.16, 0.66, 0.08); g.add(roofLip);
+
+  // SEOULDAL pearlescent tethered balloon + woven gondola + fine rigging cables!
+  const bGroup = new THREE.Group();
+  bGroup.position.set(-0.52, 1.85, -0.05);
+  const orb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 32, 24),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xfff8e8, emissive: 0xffd780, emissiveIntensity: 0.72,
+      roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.14
+    })
+  );
+  bGroup.add(orb);
+  const eqRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.014, 8, 36), matBrass);
+  eqRing.rotation.x = Math.PI / 2; bGroup.add(eqRing);
+  const gondola = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.11, 14), matBronze);
+  gondola.position.y = -0.46; bGroup.add(gondola);
+  // Rigging ropes + central tether
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const ropeGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(Math.cos(a) * 0.15, -0.32, Math.sin(a) * 0.15),
+      new THREE.Vector3(Math.cos(a) * 0.11, -0.42, Math.sin(a) * 0.11)
+    ]);
+    bGroup.add(new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0xe6d2a4, transparent: true, opacity: 0.7 })));
+  }
+  const tether = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.5, 0), new THREE.Vector3(0, -1.7, 0)]),
+    new THREE.LineBasicMaterial({ color: 0xe6d2a4, transparent: true, opacity: 0.55 })
+  );
+  bGroup.add(tether);
+  const bLight = new THREE.PointLight(0xffcf78, 6.5, 6.5, 2);
+  bGroup.add(bLight);
+  g.add(bGroup);
+  balloonGroup = bGroup;
+  return g;
+}
+
+// === Real Verified Stops ===
+const STOPS = [
+  { id: 'hotel', day: 0, lat: 37.513717, lng: 127.1064138, cn: '索菲特 / 乐天塔', en: 'Sofitel / Lotte Tower', h: 4.5, build: buildHotelTower, hotel: true,
+    metaCn: 'G 4.6 · 大本营 · 仁川 T1 → 酒店约 1h25m', metaEn: 'G 4.6 · Base · ICN T1 → Hotel ~1h25m',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=Sofitel+Ambassador+Seoul', nUrl: 'https://map.naver.com/p/search/소피텔%20앰배서더%20서울' },
+  { id: 'galaxy', day: 1, lat: 37.5654458, lng: 127.147743, cn: 'Galaxy 机器人公园', en: 'Galaxy Robot Park', h: 1.05, build: buildGalaxy,
+    metaCn: 'G 4.6 · D1 · 酒店出发约 10–20 分钟', metaEn: 'G 4.6 · D1 · ~10–20 min from hotel',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=Galaxy+Robot+Park+Seoul', nUrl: 'https://map.naver.com/p/search/갤럭시%20로봇파크' },
+  { id: 'everland', day: 2, lat: 37.2933272, lng: 127.2013221, cn: '爱宝乐园', en: 'Everland', h: 1.5, build: buildEverland,
+    metaCn: 'G 4.5 · D2 · 酒店 → 爱宝约 45 分钟', metaEn: 'G 4.5 · D2 · Hotel → Everland ~45 min',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=Everland+Yongin', nUrl: 'https://map.naver.com/p/search/에버랜드' },
+  { id: 'suwon', day: 2, lat: 37.2873823, lng: 126.991621, cn: 'Starfield 水原', en: 'Starfield Suwon', h: 1.35, build: buildSuwon,
+    metaCn: 'G 4.6 · D2 · 爱宝 → 水原约 35 分钟', metaEn: 'G 4.6 · D2 · Everland → Suwon ~35 min',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=Starfield+Suwon', nUrl: 'https://map.naver.com/p/search/별마당도서관%20스타필드수원점' },
+  { id: 'lotte', day: 3, lat: 37.511088, lng: 127.0982822, cn: '乐天世界', en: 'Lotte World', h: 1.55, build: buildLotteCastle, offset: [-1.12, 0.55],
+    metaCn: 'G 4.3 · D3 · 酒店步行可达', metaEn: 'G 4.3 · D3 · Walkable from hotel',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=Lotte+World+Adventure+Seoul', nUrl: 'https://map.naver.com/p/search/롯데월드%20어드벤처' },
+  { id: 'myeongdong', day: 3, lat: 37.562948, lng: 126.9846769, cn: '明洞街', en: 'Myeongdong', h: 1.35, build: buildMyeongdong,
+    metaCn: 'G 4.3 · D3 · 酒店 → 明洞约 20 分钟', metaEn: 'G 4.3 · D3 · Hotel → Myeongdong ~20 min',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=Myeongdong+Shopping+Street+Seoul', nUrl: 'https://map.naver.com/p/search/명동거리' },
+  { id: 'smob', day: 4, lat: 37.6460425, lng: 126.8927294, cn: '高阳 SMOB', en: 'Goyang SMOB', h: 1.15, build: buildGoyang,
+    metaCn: 'G 4.2 · D4 · 酒店 → 高阳约 45 分钟', metaEn: 'G 4.2 · D4 · Hotel → Goyang ~45 min',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=Sports+Monster+Goyang', nUrl: 'https://map.naver.com/p/search/스몹%20고양' },
+  { id: 'berry', day: 4, lat: 37.5817384, lng: 126.7391119, cn: '阿罗草莓园', en: 'Ara Farm', h: 1.0, build: buildBerry,
+    metaCn: 'D4 金浦温室草莓体验 · 高阳 → 草莓园约 30 分钟', metaEn: 'D4 Gimpo strawberries · ~30 min from SMOB',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=37.5817384,126.7391119', nUrl: 'https://map.naver.com/p/search/아라딸기%20체험농장' },
+  { id: 'hyundai', day: 5, lat: 37.5259903, lng: 126.9283823, cn: '汝矣岛 · 首尔之月', en: 'Hyundai · SEOULDAL', h: 2.35, build: buildHyundaiBalloon,
+    metaCn: 'G 4.6 / 4.5 · D5 · 酒店 → 汝矣岛约 25 分钟', metaEn: 'G 4.6 / 4.5 · D5 · ~25 min from hotel',
+    gUrl: 'https://www.google.com/maps/search/?api=1&query=The+Hyundai+Seoul', nUrl: 'https://map.naver.com/p/search/더현대%20서울' }
+];
+
+// Opt-in external .glb real-building model slot (drop files in seoul-trip/models/ and register path + targetHeight)
+const GLB_MODELS = {
+  // hotel: { url: 'models/lotte-tower.glb', height: 4.5 },
+  // lotte: { url: 'models/lotte-castle.glb', height: 1.55 },
+};
+const gltfLoader = new GLTFLoader();
+
+const posMap = {};
+const labelEls = [];
+STOPS.forEach(s => {
+  const p = project(s.lat, s.lng);
+  const wx = p.x + (s.offset ? s.offset[0] : 0);
+  const wz = p.z + (s.offset ? s.offset[1] : 0);
+  const wy = Math.max(0.08, terrainHeight(wx, wz));
+  posMap[s.id] = new THREE.Vector3(wx, wy, wz);
+
+  const g = s.build();
+  g.position.set(wx, wy - 0.02, wz);
+  scene.add(g);
+
+  // If a real .glb file is registered for this stop, auto-scale and swap seamlessly
+  const glbSpec = GLB_MODELS[s.id];
+  if (glbSpec && glbSpec.url) {
+    gltfLoader.load(glbSpec.url, gltf => {
+      const m = gltf.scene;
+      const box = new THREE.Box3().setFromObject(m);
+      const size = new THREE.Vector3(); box.getSize(size);
+      const center = new THREE.Vector3(); box.getCenter(center);
+      const sc = (glbSpec.height || s.h) / Math.max(0.001, size.y);
+      m.scale.setScalar(sc);
+      m.position.set(-center.x * sc, -box.min.y * sc + 0.16, -center.z * sc);
+      m.traverse(o => { if (o.isMesh) { o.castShadow = !isSoftGl; o.receiveShadow = true; } });
+      g.clear();
+      g.add(createMedallionBase(s.hotel ? 1.15 : 0.85, 0xe6c173));
+      g.add(m);
+    }, undefined, () => { /* keep procedural fallback silently */ });
+  }
+
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'pin' + (s.hotel ? ' hotel' : '');
+  el.style.borderLeftColor = s.day === 0 ? '#c6a154' : ['', '#4d7ec4', '#4fa16e', '#c98645', '#9a6fb6', '#c9a84a'][s.day];
+  el.innerHTML = `<span class="cn">${s.cn}</span><span class="en">${s.en}</span><em>${s.day === 0 ? '★' : 'D' + s.day}</em>`;
+  el.onclick = () => selectStop(s);
+  lblLayer.appendChild(el);
+  labelEls.push({ el, s, pos: new THREE.Vector3(wx, wy + s.h + 0.3, wz) });
+});
+
+// === Glowing Silk-Ribbon Route Arcs + Traveling Light Pearls ===
+const ROUTES = [
+  { day: 1, from: 'hotel', to: 'galaxy', color: 0x4d7ec4, arcH: 1.55 },
+  { day: 2, from: 'hotel', to: 'everland', color: 0x4fa16e, arcH: 2.5 },
+  { day: 2, from: 'everland', to: 'suwon', color: 0x4fa16e, arcH: 1.8 },
+  { day: 3, from: 'hotel', to: 'lotte', color: 0xc98645, arcH: 0.9 },
+  { day: 3, from: 'hotel', to: 'myeongdong', color: 0xc98645, arcH: 2.1 },
+  { day: 4, from: 'hotel', to: 'smob', color: 0x9a6fb6, arcH: 2.55 },
+  { day: 4, from: 'smob', to: 'berry', color: 0x9a6fb6, arcH: 1.65 },
+  { day: 5, from: 'hotel', to: 'hyundai', color: 0xc9a84a, arcH: 2.25 }
+];
+
+const routeItems = [];
+ROUTES.forEach((r, idx) => {
+  const a = posMap[r.from].clone(); a.y += 0.25;
+  const b = posMap[r.to].clone(); b.y += 0.25;
+  const mid = a.clone().add(b).multiplyScalar(0.5);
+  mid.y = r.arcH;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const mesh = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 44, 0.068, 10, false),
+    new THREE.MeshStandardMaterial({
+      color: r.color, emissive: r.color, emissiveIntensity: 0.48,
+      roughness: 0.28, metalness: 0.35, transparent: true, opacity: 0.94
+    })
+  );
+  scene.add(mesh);
+  const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 12), matWarmGlow);
+  scene.add(pearl);
+  routeItems.push({ day: r.day, mesh, curve, pearl, offset: idx * 0.19 });
+});
+
+// === Soft Bokeh Snow Particles (Zero square dots!) ===
+const SNOW_N = isSoftGl ? 100 : 260;
+const snowPos = new Float32Array(SNOW_N * 3);
+for (let i = 0; i < SNOW_N; i++) {
+  const ang = Math.random() * Math.PI * 2;
+  const rad = Math.sqrt(Math.random()) * 14.5;
+  snowPos[i * 3] = Math.cos(ang) * rad;
+  snowPos[i * 3 + 1] = Math.random() * 14 + 0.5;
+  snowPos[i * 3 + 2] = Math.sin(ang) * rad;
+}
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowPts = new THREE.Points(
+  snowGeo,
+  new THREE.PointsMaterial({
+    map: makeSoftSnowSprite(), size: 0.42, transparent: true, opacity: 0.72, depthWrite: false
+  })
+);
+snowPts.visible = !reduceMotion;
+scene.add(snowPts);
+let snowOn = !reduceMotion;
+
+// === Smooth Touch / Mouse / Pinch Orbit Controls ===
+const cam = {
+  theta: 0.38, phi: 0.92, radius: 27.5,
+  tTheta: 0.38, tPhi: 0.92, tRadius: 27.5,
+  look: new THREE.Vector3(0.2, 0.35, 0.2),
+  tLook: new THREE.Vector3(0.2, 0.35, 0.2)
+};
+const DAY_CAM = {
+  all: { theta: 0.38, phi: 0.92, radius: 27.5, look: new THREE.Vector3(0.2, 0.35, 0.2) },
+  1: { theta: 0.85, phi: 0.84, radius: 14.5, look: posMap.galaxy.clone().lerp(posMap.hotel, 0.42) },
+  2: { theta: 0.20, phi: 0.88, radius: 18.0, look: posMap.everland.clone().lerp(posMap.suwon, 0.42) },
+  3: { theta: -0.22, phi: 0.90, radius: 16.0, look: posMap.myeongdong.clone().lerp(posMap.hotel, 0.45) },
+  4: { theta: -0.64, phi: 0.88, radius: 18.5, look: posMap.smob.clone().lerp(posMap.berry, 0.42) },
+  5: { theta: -0.45, phi: 0.90, radius: 14.2, look: posMap.hyundai.clone().lerp(posMap.hotel, 0.3) }
+};
+
+let dragging = false, lx = 0, ly = 0, pinchD = 0;
+const dom = renderer.domElement;
+dom.addEventListener('pointerdown', e => {
+  if (e.isPrimary) { dragging = true; lx = e.clientX; ly = e.clientY; dom.setPointerCapture(e.pointerId); }
+});
+dom.addEventListener('pointermove', e => {
+  if (!dragging || !e.isPrimary) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+  cam.tTheta -= dx * 0.0068;
+  cam.tPhi = THREE.MathUtils.clamp(cam.tPhi - dy * 0.0058, 0.32, 1.38);
+});
+dom.addEventListener('pointerup', () => { dragging = false; });
+dom.addEventListener('pointercancel', () => { dragging = false; });
+dom.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.tRadius = THREE.MathUtils.clamp(cam.tRadius + e.deltaY * 0.016, 7.5, 42);
+}, { passive: false });
+dom.addEventListener('touchmove', e => {
+  if (e.touches.length === 2) {
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (pinchD > 0) cam.tRadius = THREE.MathUtils.clamp(cam.tRadius - (d - pinchD) * 0.08, 7.5, 42);
+    pinchD = d;
+  }
+}, { passive: true });
+dom.addEventListener('touchend', () => { pinchD = 0; });
+
+let activeStop = null;
+function setInfo(titleCn, titleEn, metaCn, metaEn, stopObj) {
+  document.getElementById('infoTitle').innerHTML = `<span class="cn">${titleCn}</span><span class="en">${titleEn}</span>`;
+  document.getElementById('infoMeta').innerHTML = `<span class="cn">${metaCn}</span><span class="en">${metaEn}</span>`;
+  const linksEl = document.getElementById('infoLinks');
+  if (stopObj) {
+    linksEl.innerHTML =
+      `<a href="${stopObj.nUrl}" target="_blank" rel="noopener noreferrer"><span class="cn">Naver 地图</span><span class="en">Naver</span></a>` +
+      `<a href="${stopObj.gUrl}" target="_blank" rel="noopener noreferrer"><span class="cn">Google 地图</span><span class="en">Google</span></a>`;
+  } else {
+    linksEl.innerHTML = '';
+  }
+}
+window._refreshInfo = () => {
+  if (activeStop) setInfo(activeStop.cn, activeStop.en, activeStop.metaCn, activeStop.metaEn, activeStop);
+};
+
+function selectStop(s) {
+  activeStop = s;
+  const p = posMap[s.id];
+  cam.tLook.set(p.x, p.y + (s.id === 'hotel' ? 1.5 : 0.6), p.z);
+  cam.tRadius = s.id === 'hotel' ? 11.2 : 10.2;
+  cam.tPhi = 0.96;
+  labelEls.forEach(item => item.el.classList.toggle('active', item.s.id === s.id));
+  setInfo(s.cn, s.en, s.metaCn, s.metaEn, s);
+}
+
+function selectDay(dayStr) {
+  activeStop = null;
+  document.querySelectorAll('#dayStrip .d-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.day === dayStr)));
+  const preset = DAY_CAM[dayStr] || DAY_CAM.all;
+  cam.tTheta = preset.theta; cam.tPhi = preset.phi; cam.tRadius = preset.radius; cam.tLook.copy(preset.look);
+  const dNum = dayStr === 'all' ? 0 : Number(dayStr);
+  routeItems.forEach(it => {
+    const on = dNum === 0 || it.day === dNum;
+    it.mesh.material.opacity = on ? 0.95 : 0.14;
+    it.pearl.visible = on;
+  });
+  labelEls.forEach(it => {
+    it.el.classList.remove('active');
+    it.el.style.opacity = (dNum === 0 || it.s.day === 0 || it.s.day === dNum) ? '1' : '0.32';
+  });
+  const DAY_TEXT = {
+    all: ['全部行程 · 蚕室索菲特为中心', 'All Days · Centered on Sofitel Jamsil', '拖拽 360° 旋转 · 滚轮/双指拉近欣赏地标材质 · 点击地标直达地图', 'Drag to orbit 360° · Zoom in for PBR details · Tap pins for maps'],
+    1: ['D1 · Galaxy 机器人公园', 'D1 · Galaxy Robot Park', '仁川 T1 → 酒店约 1h25m · 酒店 → Galaxy 约 10–20 分钟', 'ICN → Hotel ~1h25m · Hotel → Galaxy ~10–20 min'],
+    2: ['D2 · 爱宝乐园 → Starfield 水原', 'D2 · Everland → Starfield Suwon', '酒店 → 爱宝约 45 分钟 · 爱宝 → 水原约 35 分钟', 'Hotel → Everland ~45 min · Everland → Suwon ~35 min'],
+    3: ['D3 · 乐天世界 · 明洞街', 'D3 · Lotte World · Myeongdong', '乐天世界步行可达 · 酒店 → 明洞约 20 分钟', 'Lotte World walkable · Hotel → Myeongdong ~20 min'],
+    4: ['D4 · 高阳 SMOB · 阿罗草莓园', 'D4 · Goyang SMOB · Ara Farm', '酒店 → 高阳约 45 分钟 · 高阳 → 草莓园约 30 分钟', 'Hotel → Goyang ~45 min · Goyang → Farm ~30 min'],
+    5: ['D5 · The Hyundai Seoul · SEOULDAL', 'D5 · Hyundai Seoul · SEOULDAL', '酒店 → 汝矣岛约 25 分钟 · 热气球空中约 15 分钟', 'Hotel → Yeouido ~25 min · ~15-min tethered flight']
+  };
+  const info = DAY_TEXT[dayStr] || DAY_TEXT.all;
+  setInfo(...info, null);
+}
+
+document.querySelectorAll('#dayStrip .d-btn').forEach(b => {
+  b.addEventListener('click', () => selectDay(b.dataset.day));
+});
+
+window.resetCam = () => selectDay('all');
+window.toggleSnow = () => {
+  snowOn = !snowOn;
+  snowPts.visible = snowOn;
+  document.getElementById('snowToggleBtn').classList.toggle('active', snowOn);
+};
+window.setMood = mood => {
+  const isDay = mood === 'day';
+  document.body.classList.toggle('mood-day', isDay);
+  document.getElementById('moodNightBtn').classList.toggle('active', !isDay);
+  document.getElementById('moodDayBtn').classList.toggle('active', isDay);
+  scene.fog.color.setHex(isDay ? 0xd8e4f0 : 0x111b38);
+  scene.fog.density = isDay ? 0.008 : 0.0115;
+  keyLight.intensity = isDay ? 2.55 : 2.25;
+  keyLight.color.setHex(isDay ? 0xfff7e6 : 0xffe6bd);
+  hemi.intensity = isDay ? 1.35 : 0.92;
+  hemi.color.setHex(isDay ? 0xf2f7ff : 0xbcd3f5);
+  matRiver.color.setHex(isDay ? 0x4b7fae : 0x2d5888);
+  matTowerGlass.emissiveIntensity = isDay ? 0.06 : 0.28;
+  matHotelGlass.emissiveIntensity = isDay ? 0.08 : 0.35;
+  renderer.toneMappingExposure = isDay ? 1.12 : 1.16;
+};
+
+// Resize observer
+new ResizeObserver(() => {
+  const w = mount.clientWidth, h = Math.max(1, mount.clientHeight);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}).observe(stageWrap);
+
+// Main animation loop
+const proj = new THREE.Vector3();
+let t = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  t += 0.016;
+
+  // Gentle camera damping
+  cam.theta += (cam.tTheta - cam.theta) * 0.09;
+  cam.phi += (cam.tPhi - cam.phi) * 0.09;
+  cam.radius += (cam.tRadius - cam.radius) * 0.09;
+  cam.look.lerp(cam.tLook, 0.09);
+  const sinPhi = Math.sin(cam.phi);
+  camera.position.set(
+    cam.look.x + cam.radius * sinPhi * Math.sin(cam.theta),
+    cam.look.y + cam.radius * Math.cos(cam.phi),
+    cam.look.z + cam.radius * sinPhi * Math.cos(cam.theta)
+  );
+  camera.lookAt(cam.look);
+
+  // Subtle living motion
+  if (!reduceMotion) {
+    waterBump.offset.x += 0.0009;
+    waterBump.offset.y += 0.0003;
+    if (balloonGroup) balloonGroup.position.y = 1.85 + Math.sin(t * 1.25) * 0.14;
+    if (ferrisWheelGroup) ferrisWheelGroup.rotation.z += 0.0045;
+    pulsingLights.forEach(p => { p.scale.setScalar(1 + Math.sin(t * 2.8) * 0.18); });
+    routeItems.forEach(it => {
+      if (!it.pearl.visible) return;
+      const u = (t * 0.18 + it.offset) % 1;
+      it.curve.getPoint(u, it.pearl.position);
+    });
+  }
+  if (snowOn && snowPts.visible) {
+    const arr = snowGeo.attributes.position.array;
+    for (let i = 0; i < SNOW_N; i++) {
+      arr[i * 3 + 1] -= 0.018;
+      arr[i * 3] += Math.sin(t * 0.6 + i) * 0.003;
+      if (arr[i * 3 + 1] < 0.2) arr[i * 3 + 1] = 14.2;
+    }
+    snowGeo.attributes.position.needsUpdate = true;
+  }
+
+  // Project HTML pin labels
+  const cw = mount.clientWidth, ch = mount.clientHeight;
+  for (let i = 0; i < labelEls.length; i++) {
+    const it = labelEls[i];
+    proj.copy(it.pos).project(camera);
+    if (proj.z > 1 || proj.x < -1.04 || proj.x > 1.04 || proj.y < -1.04 || proj.y > 1.04) {
+      it.el.style.visibility = 'hidden';
+    } else {
+      it.el.style.visibility = 'visible';
+      it.el.style.left = ((proj.x * 0.5 + 0.5) * cw) + 'px';
+      it.el.style.top = ((-proj.y * 0.5 + 0.5) * ch) + 'px';
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
