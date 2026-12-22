@@ -685,13 +685,14 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 .dm-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .dm-link { padding: 3px 9px; border: 1px solid rgba(224,185,96,.62); color: #f3e4be; text-decoration: none; font-size: 11px; }
 .dm-link:hover, .dm-link:active { background: #e0b960; color: #10172d; }
-@media (max-width: 600px) {
-  .dm-dot { width: 8px; height: 8px; border-width: 1.4px; }
-  .dm-tag { font-size: 7.5px; padding: 1px 3.5px; }
-  .dm-badge { font-size: 8.5px; padding: 2px 4px; border-width: 1px; }
+/* 手机：沙盘放大到 820px 宽、左右滑动看，字才不挤（2026-12-22 用户：「太小了 字会挤在一起看不清楚」） */
+.dm-scroll { position: relative; }
+.dm-hint { display: none; }
+@media (max-width: 760px) {
+  .dm-scroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .dm-scroll .dm-frame { width: 820px; max-width: none; }
+  .dm-hint { display: block; text-align: center; font-size: 11.5px; color: rgba(246,239,223,.8); padding: 5px 0 0; background: #0d1424; }
   .dm-badge.dim, .dm-card:has(.dm-dbtn[data-dm-day="all"][aria-pressed="true"]) .dm-badge { display: none; }
-  .dm-hud-l strong { font-size: 11.5px; }
-  .dm-tbtn { padding: 3px 7px; font-size: 10px; }
 }
 @media print { .dm-card, .gsearch, .topbar button.search-btn { display: none !important; } }
 
@@ -4026,6 +4027,26 @@ window.focusGlobalSearch = function () {
       rows.map(function (r) { return '<div class="dsum-r"><span class="dsum-k"><span class="cn">' + r[0] + '</span><span class="en">' + r[1] + '</span></span><span><span class="cn">' + r[2] + '</span><span class="en">' + r[3] + '</span></span></div>'; }).join('');
     db.insertBefore(box, db.firstChild);
   });
+})();
+</script>
+<script>
+/* 沙盘手机版：把画框包进可左右滑动的容器；打开时停在酒店附近，点 D1–D5 时滑到当天那几个点的中间 */
+(function dmScroll() {
+  var f = document.getElementById('dmFrame'); if (!f) return;
+  var w = document.createElement('div'); w.className = 'dm-scroll'; w.id = 'dmScroll';
+  f.parentNode.insertBefore(w, f); w.appendChild(f);
+  var hint = document.createElement('div'); hint.className = 'dm-hint';
+  hint.innerHTML = '<span class="cn">← 左右滑动看全图 →</span><span class="en">← Swipe sideways to see the whole map →</span>';
+  w.parentNode.insertBefore(hint, w.nextSibling);
+  function centerOn(pct) { if (w.scrollWidth <= w.clientWidth) return; w.scrollTo({ left: Math.max(0, f.offsetWidth * pct / 100 - w.clientWidth / 2), behavior: 'smooth' }); }
+  function visiblePct() {
+    var pins = Array.prototype.filter.call(f.querySelectorAll('.dm-pin'), function (p) { return !p.classList.contains('dim'); });
+    if (!pins.length) return 50;
+    var xs = pins.map(function (p) { return parseFloat(p.style.left) || 50; });
+    return (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+  }
+  setTimeout(function () { centerOn(visiblePct()); }, 400);
+  document.querySelectorAll('.dm-dbtn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { centerOn(visiblePct()); }, 60); }); });
 })();
 </script>
 </body>
