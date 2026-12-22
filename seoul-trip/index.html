@@ -712,6 +712,26 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 .wrap .dsum a:not([class])::after { color: var(--gold2); }
 .wrap .dsum a:not([class])[data-tapped], .wrap .dsum a:not([class]):active { background: rgba(224,185,96,.25); color: #fff; }
 @media print { .dsum { display: none; } }
+
+/* 午餐候选弹出卡（2026-12-22 用户：「点下去导航到那个餐厅 但是要点第二家的话又要滑上去 这样会很麻烦」）：
+   点每天行程里的餐厅名，不跳走，从下面弹出当天候选，左右滑看下一家，关掉还在原处 */
+.lsh { position: fixed; inset: 0; z-index: 950; display: none; }
+.lsh.open { display: block; }
+.lsh-bg { position: absolute; inset: 0; background: rgba(10,16,32,.55); }
+.lsh-box { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; background: var(--paper, #faf6ee); display: flex; flex-direction: column; border-top: 3px solid var(--gold); box-shadow: 0 -10px 30px rgba(0,0,0,.25); }
+.lsh-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--navy); color: #f4ecdc; }
+.lsh-top b { flex: 1; font-weight: 500; font-size: 14px; letter-spacing: .04em; }
+.lsh-top button { appearance: none; border: 1px solid rgba(224,185,96,.6); background: transparent; color: #f4ecdc; min-width: 44px; min-height: 40px; font: inherit; font-size: 15px; cursor: pointer; }
+.lsh-n { font-size: 12.5px; color: var(--gold2); min-width: 3.5em; text-align: center; }
+.lsh-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.lsh-row > .lsh-card { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow-y: auto; max-height: calc(88vh - 62px); padding: 10px 10px 18px; box-sizing: border-box; }
+.lsh-row > .lsh-card > .evt { margin: 0; display: block !important; }
+body.lsh-on { overflow: hidden; }
+.lsh-card .lf-trip { display: none !important; }   /* 那行跟着餐厅区筛选的日期走，弹出卡里会对不上当天 */
+.links:has(> .btn-map-naver) .btn-map .lbl { white-space: nowrap; }
+@media (min-width: 761px) { .lsh-box { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .lsh-row { scroll-behavior: auto; } }
+@media print { .lsh { display: none !important; } }
 </style>
 </head>
 <body>
@@ -4064,6 +4084,65 @@ window.focusGlobalSearch = function () {
   }
   setTimeout(function () { centerOn(visiblePct()); }, 400);
   document.querySelectorAll('.dm-dbtn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { centerOn(visiblePct()); }, 60); }); });
+})();
+</script>
+<div class="lsh" id="lsh" role="dialog" aria-modal="true" aria-label="午餐候选 Lunch picks"><div class="lsh-bg"></div><div class="lsh-box"><div class="lsh-top"><button type="button" class="lsh-prev" aria-label="上一家 Previous">‹</button><b class="lsh-t"></b><span class="lsh-n"></span><button type="button" class="lsh-next" aria-label="下一家 Next">›</button><button type="button" class="lsh-x" aria-label="关闭 Close">✕</button></div><div class="lsh-row"></div></div></div>
+<script>
+/* 午餐候选弹出卡：每天时间轴（今日摘要、午餐那一条）里连到 #food-* 的店名，点了在底部弹出当天全部候选的卡片，
+   左右滑或按 ‹ › 看下一家；✕、点背景、手机返回键都关掉，页面停在原处。卡片是复制品（去掉 id），原卡不动。 */
+(function lunchSheet() {
+  var sh = document.getElementById('lsh'); if (!sh) return;
+  var row = sh.querySelector('.lsh-row'), tEl = sh.querySelector('.lsh-t'), nEl = sh.querySelector('.lsh-n');
+  var list = [], cur = 0, pushed = false;
+  function en() { return document.body.classList.contains('lang-en'); }
+  function count() { nEl.textContent = (cur + 1) + ' / ' + list.length; }
+  function go(i, smooth) { cur = Math.max(0, Math.min(list.length - 1, i)); row.scrollTo({ left: row.clientWidth * cur, behavior: smooth ? 'smooth' : 'auto' }); count(); }
+  function open(links, start, day) {
+    list = links; row.innerHTML = '';
+    links.forEach(function (h) {
+      var src = document.getElementById(h.slice(1)); if (!src) return;
+      var c = src.cloneNode(true); c.removeAttribute('id'); c.classList.remove('lf-off');
+      Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+      var imgs = Array.prototype.slice.call(c.querySelectorAll('.gal img'));
+      imgs.forEach(function (im, k) { im.addEventListener('click', function () { if (typeof lbOpen === 'function') lbOpen(imgs, k); }); });
+      var w = document.createElement('div'); w.className = 'lsh-card'; w.appendChild(c); row.appendChild(w);
+    });
+    tEl.textContent = (en() ? 'Lunch picks · ' : '午餐候选 · ') + day;
+    sh.classList.add('open'); document.body.classList.add('lsh-on');
+    requestAnimationFrame(function () { go(start, false); });
+    if (!pushed) { try { history.pushState({ lsh: 1 }, ''); pushed = true; } catch (e) {} }
+  }
+  function close(fromPop) {
+    if (!sh.classList.contains('open')) return;
+    sh.classList.remove('open'); document.body.classList.remove('lsh-on'); row.innerHTML = '';
+    if (pushed && !fromPop) { pushed = false; try { history.back(); } catch (e) {} } else pushed = false;
+  }
+  row.addEventListener('scroll', function () { var i = Math.round(row.scrollLeft / Math.max(1, row.clientWidth)); if (i !== cur && i < list.length) { cur = i; count(); } }, { passive: true });
+  sh.querySelector('.lsh-prev').addEventListener('click', function () { go(cur - 1, true); });
+  sh.querySelector('.lsh-next').addEventListener('click', function () { go(cur + 1, true); });
+  sh.querySelector('.lsh-x').addEventListener('click', function () { close(false); });
+  sh.querySelector('.lsh-bg').addEventListener('click', function () { close(false); });
+  window.addEventListener('popstate', function () { close(true); });
+  document.addEventListener('keydown', function (e) {
+    if (!sh.classList.contains('open')) return;
+    if (e.key === 'Escape') close(false); else if (e.key === 'ArrowRight') go(cur + 1, true); else if (e.key === 'ArrowLeft') go(cur - 1, true);
+  });
+  // 先于「页内链接平滑滚动」接手（捕获阶段）：只管逐日里的餐厅链接，餐厅区、搜索结果等其他链接照旧跳
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#food-"]');
+    if (!a) return;
+    var day = a.closest('.day[data-date]'); if (!day) return;
+    var box = a.closest('.dsum, .ev') || day;
+    var lang = a.closest('.en') ? '.en' : '.cn';
+    var seen = {}, links = [];
+    Array.prototype.forEach.call(box.querySelectorAll(lang + ' a[href^="#food-"], a[href^="#food-"]'), function (x) {
+      var h = x.getAttribute('href'); if (!seen[h] && document.getElementById(h.slice(1))) { seen[h] = 1; links.push(h); }
+    });
+    if (!links.length) return;
+    e.preventDefault(); e.stopPropagation();
+    var d = day.getAttribute('data-date').slice(5).replace(/^0/, '').replace('-0', '-').replace('-', '/');
+    open(links, Math.max(0, links.indexOf(a.getAttribute('href'))), d);
+  }, true);
 })();
 </script>
 </body>
