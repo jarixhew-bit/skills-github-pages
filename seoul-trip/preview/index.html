@@ -793,9 +793,9 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 </svg>
 <div id="dmBadges"></div>
 <div class="dm-pins" id="dmPins"></div>
-<div class="dm-hud-l"><strong><span class="cn">冬日首尔 · 全景沙盘（11 处）</span><span class="en">Winter Seoul · Full Map (11)</span></strong></div>
+<div class="dm-hud-l"><strong><span class="cn">冬日首尔 · 全景沙盘（11 处）</span><span class="en">Winter Seoul · Trip Map (11 stops)</span></strong></div>
 <div class="dm-hud-r">
-<button type="button" class="dm-tbtn" id="dmCleanBtn"><span class="cn">纯净</span><span class="en">Clean</span></button>
+<button type="button" class="dm-tbtn" id="dmCleanBtn"><span class="cn">纯净</span><span class="en">Hide routes</span></button>
 
 </div>
 </div>
@@ -804,7 +804,7 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 <button type="button" class="dm-dbtn" data-dm-day="all" aria-pressed="true"><span class="cn">全部</span><span class="en">All</span></button>
 <button type="button" class="dm-dbtn" data-dm-day="1" aria-pressed="false"><i style="background:#5ca2ff"></i><span class="cn">D1 机器人</span><span class="en">D1 Galaxy</span></button>
 <button type="button" class="dm-dbtn" data-dm-day="2" aria-pressed="false"><i style="background:#4ce08a"></i><span class="cn">D2 爱宝·水原</span><span class="en">D2 Everland</span></button>
-<button type="button" class="dm-dbtn" data-dm-day="3" aria-pressed="false"><i style="background:#ffa147"></i><span class="cn">D3 乐天·明洞</span><span class="en">D3 Lotte</span></button>
+<button type="button" class="dm-dbtn" data-dm-day="3" aria-pressed="false"><i style="background:#ffa147"></i><span class="cn">D3 乐天·明洞</span><span class="en">D3 Lotte World</span></button>
 <button type="button" class="dm-dbtn" data-dm-day="4" aria-pressed="false"><i style="background:#cf8aff"></i><span class="cn">D4 高阳·草莓</span><span class="en">D4 Goyang</span></button>
 <button type="button" class="dm-dbtn" data-dm-day="5" aria-pressed="false"><i style="background:#ffe159"></i><span class="cn">D5 汝矣岛</span><span class="en">D5 Yeouido</span></button>
 </div>
@@ -1392,7 +1392,7 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 <button type="button" class="lf-chip" data-lf-chip="open" aria-pressed="true"><span class="cn">当天中午有开</span><span class="en">Open at midday that day</span></button>
 <button type="button" class="lf-chip" data-lf-chip="near" aria-pressed="false"><span class="cn">离酒店 1 公里内</span><span class="en">Within 1 km of the hotel</span></button>
 <button type="button" class="lf-chip" data-lf-chip="trip" aria-pressed="true"><span class="cn">离当天行程近</span><span class="en">Near that day’s plan</span></button>
-<button type="button" class="lf-chip" data-lf-chip="cold" aria-pressed="false"><span class="cn">有冷面</span><span class="en">Has cold noodles</span></button>
+<button type="button" class="lf-chip" data-lf-chip="cold" aria-pressed="false"><span class="cn">有冷面</span><span class="en">Serves cold noodles</span></button>
 <button type="button" class="lf-chip" data-lf-chip="high" aria-pressed="false"><span class="cn">高评分（Google 4.5 以上）</span><span class="en">Top rated (Google 4.5+)</span></button>
 <button type="button" class="lf-chip" data-lf-chip="rev" aria-pressed="false"><span class="cn">评论多的排前面</span><span class="en">Most reviewed first</span></button>
 </div></div>
@@ -3732,7 +3732,7 @@ function lbNav(dir) {
     var ctaF = document.createElement('div'); ctaF.className = 'bp-flip-cta bp-cta-front';
     ctaF.innerHTML = '<strong><span class="cn">↻ 点机票翻面，看 6 人座位</span><span class="en">↻ Tap the ticket to see all 6 seats</span></strong>';
     var tab = document.createElement('div'); tab.className = 'bp-flip-tab';
-    tab.innerHTML = '<span class="cn">可翻面 ↻</span><span class="en">Flip ↻</span>';
+    tab.innerHTML = '<span class="cn">可翻面 ↻</span><span class="en">Tap to flip ↻</span>';
     front.appendChild(tab);
     front.appendChild(ctaF);
     var bHead = document.createElement('div'); bHead.className = 'bp-back-head';
@@ -3740,7 +3740,7 @@ function lbNav(dir) {
     back.appendChild(bHead);
     back.appendChild(pax);
     var ctaB = document.createElement('div'); ctaB.className = 'bp-flip-cta';
-    ctaB.innerHTML = '<span><span class="cn">国泰航空座位分配</span><span class="en">Cathay Pacific seating</span></span><strong><span class="cn">翻回航线 ↺</span><span class="en">Back ↺</span></strong>';
+    ctaB.innerHTML = '<span><span class="cn">国泰航空座位分配</span><span class="en">Cathay Pacific seat assignments</span></span><strong><span class="cn">翻回航线 ↺</span><span class="en">Flip back ↺</span></strong>';
     back.appendChild(ctaB);
     card.innerHTML = '';
     inner.appendChild(front);
@@ -3871,37 +3871,37 @@ window.focusGlobalSearch = function () {
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var NODES = [
     { id: 'hotel', day: 0, x: 44.3, y: 45.2, c: '#e0b960', pos: 'left', badge: '★', jump: '#hotel',
-      cn: '索菲特酒店', en: 'Sofitel Jamsil', mCn: 'G 4.6 · 行程大本营（仁川 T1 → 酒店车程约 1 小时 25 分钟）', mEn: 'G 4.6 · Trip base (ICN T1 → hotel ~1h25m)',
+      cn: '索菲特酒店', en: 'Sofitel Ambassador Seoul', mCn: 'Google 4.6 · 行程大本营（仁川 T1 → 酒店车程约 1 小时 25 分钟）', mEn: 'Google 4.6 · Your hotel · about 1 h 25 min from Incheon T1',
       n: 'https://map.naver.com/p/search/소피텔%20앰배서더%20서울', g: 'https://www.google.com/maps/search/?api=1&query=Sofitel+Ambassador+Seoul' },
     { id: 'tower', day: 3, x: 49.4, y: 50.8, c: '#ffa147', pos: 'bottom', badge: 'D3', jump: '#day03',
-      cn: '乐天世界塔', en: 'Lotte Tower', mCn: 'G 4.6 / N 4.4 · 酒店步行约 5 分钟', mEn: 'G 4.6 / N 4.4 · ~5 min walk from hotel',
+      cn: '乐天世界塔', en: 'Lotte World Tower', mCn: 'Google 4.6 · Naver 4.4 · 酒店步行约 5 分钟', mEn: 'Google 4.6 · Naver 4.4 · ~5 min walk from hotel',
       n: 'https://map.naver.com/p/search/서울스카이', g: 'https://www.google.com/maps/search/?api=1&query=Seoul+Sky+Lotte+World+Tower' },
     { id: 'lotte', day: 3, x: 61.5, y: 41.2, c: '#ffa147', pos: 'top', badge: 'D3', jump: '#day03',
-      cn: '乐天世界', en: 'Lotte World', mCn: 'G 4.3 / N 4.48 · 石村湖畔主题乐园', mEn: 'G 4.3 / N 4.48 · Magic Island & theme park',
+      cn: '乐天世界', en: 'Lotte World', mCn: 'Google 4.3 · Naver 4.48 · 石村湖畔主题乐园', mEn: 'Google 4.3 · Naver 4.48 · Magic Island & theme park',
       n: 'https://map.naver.com/p/search/롯데월드%20어드벤처', g: 'https://www.google.com/maps/search/?api=1&query=Lotte+World+Adventure+Seoul' },
     { id: 'namsan', day: 3, x: 57.3, y: 21.8, c: '#ffa147', pos: 'right', badge: 'D3', jump: '#day03',
-      cn: '南山·明洞', en: 'Myeongdong', mCn: '明洞 G 4.3 / N 4.96 · 蚕室出发约 20 分钟', mEn: 'G 4.3 / N 4.96 · ~20 min drive from Jamsil',
+      cn: '南山·明洞', en: 'Myeongdong', mCn: '明洞 G 4.3 / N 4.96 · 蚕室出发约 20 分钟', mEn: 'Google 4.3 · Naver 4.96 · ~20 min drive from Jamsil',
       n: 'https://map.naver.com/p/search/명동거리', g: 'https://www.google.com/maps/search/?api=1&query=Myeongdong+Shopping+Street+Seoul' },
     { id: 'galaxy', day: 1, x: 78.8, y: 31.6, c: '#5ca2ff', pos: 'top', badge: 'D1', jump: '#day01',
-      cn: 'Galaxy 机器人', en: 'Galaxy Robot', mCn: 'G 4.6 / N 4.64 · 车程约 10–20 分钟', mEn: 'G 4.6 / N 4.64 · ~10–20 min drive',
+      cn: 'Galaxy 机器人', en: 'Galaxy Robot', mCn: 'Google 4.6 · Naver 4.64 · 车程约 10 分钟', mEn: 'Google 4.6 · Naver 4.64 · ~10 min drive from the hotel',
       n: 'https://map.naver.com/p/search/갤럭시%20로봇파크', g: 'https://www.google.com/maps/search/?api=1&query=Galaxy+Robot+Park+Seoul' },
     { id: 'everland', day: 2, x: 76.6, y: 58.6, c: '#4ce08a', pos: 'right', badge: 'D2', jump: '#day02',
-      cn: '爱宝乐园', en: 'Everland', mCn: 'G 4.5 / N 4.56 · 酒店 → 爱宝约 45 分钟', mEn: 'G 4.5 / N 4.56 · Hotel → Everland ~45 min',
+      cn: '爱宝乐园', en: 'Everland', mCn: 'Google 4.5 · Naver 4.56 · 酒店 → 爱宝约 45 分钟', mEn: 'Google 4.5 · Naver 4.56 · Hotel → Everland ~45 min',
       n: 'https://map.naver.com/p/search/에버랜드', g: 'https://www.google.com/maps/search/?api=1&query=Everland+Yongin' },
     { id: 'suwon', day: 2, x: 40.6, y: 72.8, c: '#4ce08a', pos: 'bottom', badge: 'D2', jump: '#day02',
-      cn: '水原星空', en: 'Starfield Suwon', mCn: 'G 4.6 · 爱宝 → 水原约 35 分钟', mEn: 'G 4.6 · Everland → Suwon ~35 min',
+      cn: '水原星空', en: 'Starfield Suwon', mCn: 'Google 4.6 · 爱宝 → 水原约 35 分钟', mEn: 'Google 4.6 · Everland → Suwon ~35 min',
       n: 'https://map.naver.com/p/search/별마당도서관%20스타필드수원점', g: 'https://www.google.com/maps/search/?api=1&query=Starfield+Suwon' },
     { id: 'smob', day: 4, x: 33.4, y: 26.8, c: '#cf8aff', pos: 'top', badge: 'D4', jump: '#day04',
-      cn: '高阳 SMOB', en: 'Goyang SMOB', mCn: 'G 4.2 · 酒店 → 高阳约 45 分钟', mEn: 'G 4.2 · Hotel → Goyang ~45 min',
+      cn: '高阳 SMOB', en: 'Goyang SMOB', mCn: 'Google 4.2 · 酒店 → 高阳约 45 分钟', mEn: 'Google 4.2 · Hotel → Goyang ~45 min',
       n: 'https://map.naver.com/p/search/스몹%20고양', g: 'https://www.google.com/maps/search/?api=1&query=Sports+Monster+Goyang' },
     { id: 'berry', day: 4, x: 18.8, y: 31.8, c: '#cf8aff', pos: 'top', badge: 'D4', jump: '#day04',
       cn: '阿罗草莓园', en: 'Ara Farm', mCn: 'D4 温室草莓采摘 · 高阳 → 草莓园约 30 分钟', mEn: 'D4 strawberry picking · ~30 min from SMOB',
       n: 'https://map.naver.com/p/search/아라딸기%20체험농장', g: 'https://www.google.com/maps/search/?api=1&query=37.5817384,126.7391119' },
     { id: 'hyundai', day: 5, x: 24.4, y: 59.8, c: '#ffe159', pos: 'bottom', badge: 'D5', jump: '#day05',
-      cn: '现代百货', en: 'Hyundai Seoul', mCn: 'G 4.6 · 酒店 → 汝矣岛约 25 分钟', mEn: 'G 4.6 · Hotel → Yeouido ~25 min',
+      cn: '现代百货', en: 'The Hyundai Seoul', mCn: 'Google 4.6 · 酒店 → 汝矣岛约 25 分钟', mEn: 'Google 4.6 · Hotel → Yeouido ~25 min',
       n: 'https://map.naver.com/p/search/더현대%20서울', g: 'https://www.google.com/maps/search/?api=1&query=The+Hyundai+Seoul' },
     { id: 'seouldal', day: 5, x: 20.6, y: 40.2, c: '#ffe159', pos: 'left', badge: 'D5', jump: '#day05',
-      cn: 'SEOULDAL', en: 'SEOULDAL', mCn: 'G 4.5 · 汝矣岛系留热气球（空中约 15 分钟）', mEn: 'G 4.5 · Tethered balloon (~15 min flight)',
+      cn: 'SEOULDAL', en: 'SEOULDAL', mCn: 'Google 4.5 · 汝矣岛系留热气球（空中约 15 分钟）', mEn: 'Google 4.5 · Tethered balloon (~15 min flight)',
       n: 'https://map.naver.com/p/search/서울달', g: 'https://www.google.com/maps/search/?api=1&query=SEOULDAL+Yeouido' }
   ];
   var ROUTES = [
@@ -3917,10 +3917,10 @@ window.focusGlobalSearch = function () {
     { d: 5, f: 'hyundai', t: 'seouldal', c: '#ffe159', lift: -44, lblCn: '步行约 0.5 公里', lblEn: 'Walk ~0.5 km', dur: '2.5s' }
   ];
   var DM_META = {
-    all: { tCn: '11 处地标全入盘', tEn: 'All 11 stops inside', mCn: '点 D1–D5 看当天路线和车程，点地标看详情', mEn: 'Tap a day for its route and drive times, or a pin for details' },
+    all: { tCn: '11 处地标全入盘', tEn: 'All 11 stops on the map', mCn: '点 D1–D5 看当天路线和车程，点地标看详情', mEn: 'Tap a day for its route and drive times, or a pin for details' },
     1: { tCn: 'D1 · Galaxy 机器人', tEn: 'D1 · Galaxy Robot Park', mCn: '酒店出发车程约 10 分钟', mEn: '~10 min drive from the hotel', jump: '#day01' },
     2: { tCn: 'D2 · 爱宝 → 水原', tEn: 'D2 · Everland → Suwon', mCn: '酒店到爱宝约 45 分钟，爱宝到水原约 35 分钟', mEn: 'Hotel → Everland ~45 min, Everland → Suwon ~35 min', jump: '#day02' },
-    3: { tCn: 'D3 · 乐天 · 明洞', tEn: 'D3 · Lotte · Myeongdong', mCn: '乐天世界走路就到，蚕室到明洞车程约 20 分钟', mEn: 'Lotte World is a short walk; Jamsil → Myeongdong ~20 min drive', jump: '#day03' },
+    3: { tCn: 'D3 · 乐天 · 明洞', tEn: 'D3 · Lotte World · Myeongdong', mCn: '乐天世界走路就到，蚕室到明洞车程约 20 分钟', mEn: 'Lotte World is a short walk; Jamsil → Myeongdong ~20 min drive', jump: '#day03' },
     4: { tCn: 'D4 · 高阳 · 草莓园', tEn: 'D4 · Goyang · Ara Farm', mCn: '酒店到 SMOB 约 45 分钟，SMOB 到草莓园约 30 分钟', mEn: 'Hotel → SMOB ~45 min, SMOB → strawberry farm ~30 min', jump: '#day04' },
     5: { tCn: 'D5 · 汝矣岛', tEn: 'D5 · Yeouido', mCn: '酒店到 The Hyundai Seoul 约 25 分钟，走到 SEOULDAL 约 0.5 公里', mEn: 'Hotel → The Hyundai Seoul ~25 min, then ~0.5 km on foot to SEOULDAL', jump: '#day05' }
   };
@@ -3951,7 +3951,7 @@ window.focusGlobalSearch = function () {
     document.getElementById('dmTitle').innerHTML = '<span class="cn">' + tCn + '</span><span class="en">' + tEn + '</span>';
     document.getElementById('dmMeta').innerHTML = '<span class="cn">' + mCn + '</span><span class="en">' + mEn + '</span>';
     var h = '';
-    if (jump) h += '<a class="dm-link" href="' + jump + '"><span class="cn">跳到当天</span><span class="en">Jump</span></a>';
+    if (jump) h += '<a class="dm-link" href="' + jump + '"><span class="cn">跳到当天</span><span class="en">Go to this day</span></a>';
     if (nUrl) h += '<a class="dm-link" href="' + nUrl + '" target="_blank" rel="noopener noreferrer">Naver</a>';
     if (gUrl) h += '<a class="dm-link" href="' + gUrl + '" target="_blank" rel="noopener noreferrer">Google</a>';
     document.getElementById('dmLinks').innerHTML = h;
@@ -4020,7 +4020,7 @@ window.focusGlobalSearch = function () {
     if (depT) rows.push(['出发', 'Leave', esc(depT[0]) + (drive ? '，' + esc(drive) : ''), esc(depT[1]) + (driveEn ? ', ' + esc(driveEn) : '')]);
     if (stops.length) rows.push(['去哪', 'Where', stops.map(function (x) { return esc(x[0]); }).join('、'), stops.map(function (x) { return esc(x[1]); }).join(', ')]);
     if (food.cn.length) rows.push(['午餐', 'Lunch', food.cn.join('、'), food.en.join(', ')]);
-    rows.push(['保暖', 'Warmth', '一月首尔常在 −6～2°C，户外风大：厚外套、手套、帽子', 'Seoul in January is often −6 to 2 °C and windy outdoors: warm coat, gloves, hat']);
+    rows.push(['保暖', 'Dress warmly', '一月首尔常在 −6～2°C，户外风大：厚外套、手套、帽子', 'Seoul in January is often −6 to 2 °C and windy outdoors: warm coat, gloves, hat']);
     var box = document.createElement('div'); box.className = 'dsum';
     box.innerHTML = '<div class="dsum-h"><span class="cn">今日摘要</span><span class="en">TODAY AT A GLANCE</span></div>' +
       rows.map(function (r) { return '<div class="dsum-r"><span class="dsum-k"><span class="cn">' + r[0] + '</span><span class="en">' + r[1] + '</span></span><span><span class="cn">' + r[2] + '</span><span class="en">' + r[3] + '</span></span></div>'; }).join('');
