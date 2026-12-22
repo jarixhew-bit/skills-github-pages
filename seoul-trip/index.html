@@ -4078,6 +4078,17 @@ window.focusGlobalSearch = function () {
       }
       rows.push(['午餐', 'Lunch', cn, enx]);
     }
+    var eve = evs.filter(function (e) { return /超市/.test(txt(e.querySelector('h4'), 'cn')); })[0];
+    if (eve) {
+      var mk = { cn: [], en: [] }, mseen = {};
+      ['cn', 'en'].forEach(function (lg) { var sn = {}; Array.prototype.forEach.call(eve.querySelectorAll('.s .' + lg + ' a[href^="#mart-"]'), function (a) { var h = a.getAttribute('href'); if (sn[h]) return; sn[h] = 1; mseen[h] = 1; mk[lg].push('<a href="' + esc(h) + '">' + esc(a.textContent.trim()) + '</a>'); }); });
+      var mo = Array.prototype.filter.call(document.querySelectorAll('#mart .evt[id^="mart-"]'), function (c) { return !mseen['#' + c.id]; });
+      if (mk.cn.length) {
+        var mcn = mk.cn.join('、'), men = mk.en.join(', ');
+        if (mo.length) { mcn += '；<a href="#' + esc(mo[0].id) + '" data-lsh-more="">其他 ' + mo.length + ' 家</a>（共 ' + (mk.cn.length + mo.length) + ' 家）'; men += '; <a href="#' + esc(mo[0].id) + '" data-lsh-more="">' + mo.length + ' more</a> (' + (mk.cn.length + mo.length) + ' in all)'; }
+        rows.push(['超市', 'Groceries', mcn, men]);
+      }
+    }
     rows.push(['保暖', 'Dress warmly', '一月首尔常在 −6～2°C，户外风大：厚外套、手套、帽子', 'Seoul in January is often −6 to 2 °C and windy outdoors: warm coat, gloves, hat']);
     var box = document.createElement('div'); box.className = 'dsum';
     box.innerHTML = '<div class="dsum-h"><span class="cn">今日摘要</span><span class="en">TODAY AT A GLANCE</span></div>' +
@@ -4108,7 +4119,7 @@ window.focusGlobalSearch = function () {
 </script>
 <div class="lsh" id="lsh" role="dialog" aria-modal="true" aria-label="午餐候选 Lunch picks"><div class="lsh-bg"></div><div class="lsh-box"><div class="lsh-top"><button type="button" class="lsh-prev" aria-label="上一家 Previous">‹</button><b class="lsh-t"></b><span class="lsh-n"></span><button type="button" class="lsh-next" aria-label="下一家 Next">›</button><button type="button" class="lsh-x" aria-label="关闭 Close">✕</button></div><div class="lsh-row"></div></div></div>
 <script>
-/* 午餐候选弹出卡：每天时间轴（今日摘要、午餐那一条）里连到 #food-* 的店名，点了在底部弹出当天全部候选的卡片，
+/* 午餐候选／超市弹出卡：每天时间轴（今日摘要、午餐那一条）里连到 #food-* 的店名，点了在底部弹出当天全部候选的卡片，
    左右滑或按 ‹ › 看下一家；✕、点背景、手机返回键都关掉，页面停在原处。卡片是复制品（去掉 id），原卡不动。 */
 (function lunchSheet() {
   var sh = document.getElementById('lsh'); if (!sh) return;
@@ -4118,7 +4129,9 @@ window.focusGlobalSearch = function () {
   function count() { nEl.textContent = (cur + 1) + ' / ' + list.length; }
   function go(i, smooth) { cur = Math.max(0, Math.min(list.length - 1, i)); row.scrollTo({ left: row.clientWidth * cur, behavior: smooth ? 'smooth' : 'auto' }); count(); }
   var keepY = 0;
-  function open(links, start, day, named) {
+  var kind = 'food';
+  function open(links, start, day, named, kd) {
+    kind = kd || 'food';
     list = links; row.innerHTML = ''; keepY = window.pageYOffset;
     links.forEach(function (h, k) {
       var src = document.getElementById(h.slice(1)); if (!src) return;
@@ -4128,10 +4141,11 @@ window.focusGlobalSearch = function () {
       imgs.forEach(function (im, k) { im.addEventListener('click', function () { if (typeof lbOpen === 'function') lbOpen(imgs, k); }); });
       var w = document.createElement('div'); w.className = 'lsh-card';
       var tag = document.createElement('div'); tag.className = 'lsh-tag';
-      tag.innerHTML = k < named ? '<span class="cn">行程推荐</span><span class="en">In today’s plan</span>' : '<span class="cn">附近其他（当天中午有开）</span><span class="en">Also nearby, open at midday</span>';
+      tag.innerHTML = k < named ? '<span class="cn">行程推荐</span><span class="en">In today’s plan</span>' : (kind === 'mart' ? '<span class="cn">其他超市</span><span class="en">Other supermarket</span>' : '<span class="cn">附近其他（当天中午有开）</span><span class="en">Also nearby, open at midday</span>');
       w.appendChild(tag); w.appendChild(c); row.appendChild(w);
     });
-    tEl.textContent = (en() ? 'Lunch picks · ' : '午餐候选 · ') + day + (links.length > named ? (en() ? ' (' + named + ' planned + ' + (links.length - named) + ' nearby)' : '（推荐 ' + named + ' 家＋附近 ' + (links.length - named) + ' 家）') : '');
+    var extraCn = kind === 'mart' ? '其他 ' : '附近 ', extraEn = kind === 'mart' ? ' other' : ' nearby';
+    tEl.textContent = (kind === 'mart' ? (en() ? 'Supermarkets · ' : '超市 · ') : (en() ? 'Lunch picks · ' : '午餐候选 · ')) + day + (links.length > named ? (en() ? ' (' + named + ' planned + ' + (links.length - named) + extraEn + ')' : '（推荐 ' + named + ' 家＋' + extraCn + (links.length - named) + ' 家）') : '');
     sh.classList.add('open'); document.body.classList.add('lsh-on');
     requestAnimationFrame(function () { go(start, false); });
     if (!pushed) { try { history.pushState({ lsh: 1 }, ''); pushed = true; } catch (e) {} }
@@ -4155,13 +4169,14 @@ window.focusGlobalSearch = function () {
   });
   // 先于「页内链接平滑滚动」接手（捕获阶段）：只管逐日里的餐厅链接，餐厅区、搜索结果等其他链接照旧跳
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="#food-"]');
+    var a = e.target.closest && e.target.closest('a[href^="#food-"], a[href^="#mart-"]');
     if (!a) return;
+    var kd = a.getAttribute('href').indexOf('#mart-') === 0 ? 'mart' : 'food', pre = '#' + kd + '-';
     var day = a.closest('.day[data-date]'); if (!day) return;
     var box = a.closest('.dsum, .ev') || day;
     var lang = a.closest('.en') ? '.en' : '.cn';
     var seen = {}, links = [];
-    Array.prototype.forEach.call(box.querySelectorAll(lang + ' a[href^="#food-"], a[href^="#food-"]'), function (x) {
+    Array.prototype.forEach.call(box.querySelectorAll(lang + ' a[href^="' + pre + '"], a[href^="' + pre + '"]'), function (x) {
       if (x.hasAttribute('data-lsh-more')) return;   // 「附近还有 N 家」不算行程点名的店
       var h = x.getAttribute('href'); if (!seen[h] && document.getElementById(h.slice(1))) { seen[h] = 1; links.push(h); }
     });
@@ -4171,6 +4186,12 @@ window.focusGlobalSearch = function () {
     // 行程点名的店排前面，后面接「当天中午有开、离当天行程近」的其他店（跟餐厅区筛选的默认条件同一套），
     // 免得餐厅区写 9 家符合、这里只看到行程点名的 4 家（2026-12-22 用户）
     var dn = +day.getAttribute('data-date').slice(8), named = links.length;
+    // 超市：行程点名的在前，后面接超市区其余几家（2026-12-22 用户：「超市也一样搞这个」）
+    if (kd === 'mart') {
+      Array.prototype.forEach.call(document.querySelectorAll('#mart .evt[id^="mart-"]'), function (c) { var h = '#' + c.id; if (!seen[h]) { seen[h] = 1; links.push(h); } });
+      open(links, Math.max(0, links.indexOf(a.getAttribute('href'))), d, named, 'mart');
+      return;
+    }
     var pill = document.querySelector('[data-lf-day="' + dn + '"]');
     var lim = pill ? parseFloat(pill.getAttribute('data-ref-km')) : NaN;
     if (!isNaN(lim)) Array.prototype.forEach.call(document.querySelectorAll('#food .evt[id^="food-"]'), function (c) {
@@ -4179,7 +4200,7 @@ window.focusGlobalSearch = function () {
       var km = NaN; (c.getAttribute('data-trip-km') || '').split(',').forEach(function (kv) { var x = kv.split(':'); if (+x[0] === dn) km = parseFloat(x[1]); });
       if (open && km <= lim) { seen[h] = 1; links.push(h); }
     });
-    open(links, Math.max(0, links.indexOf(a.getAttribute('href'))), d, named);
+    open(links, Math.max(0, links.indexOf(a.getAttribute('href'))), d, named, 'food');
   }, true);
 })();
 </script>
