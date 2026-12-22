@@ -2196,18 +2196,19 @@ def check_d4_berry(page, src):
 #    只写确定的（两个来源一致，或单一来源没冲突）：室内两个都够高的非过山车设施（含身高下限）、户外 Magic Island 几项（写明比较刺激＋
 #    冬天雨雪／气温 −5 度以下／风大会停开）；过山车、已关闭、来源矛盾的设施一个都不准写；不写来源、不写「第三方」「请确认」。
 #    （「有身高上限、两个孩子都玩不了」那一段没写：只有 itwiki 一个来源写 140 以上不可，别的来源没写上限，按冲突处理。）
-# ② D1／D4／D5（1/3、1/6、1/7）时间轴里午餐之后、傍晚超市之前各一个 `.note.amber`「推荐玩乐」框（D1 与旧的「不去采草莓的话」框合并成一个）：
-#    只连现有 #fun-* 卡（不新增地点）、3–6 家（2026-12-21 加宝可梦卡后 1/7 到 6 家）、电玩城排前面；每家写离当天行程的直线公里（对着快照坐标重算，不准手填）与当天营业时间
+# ② D1／D3／D4／D5（1/3、1/5、1/6、1/7）时间轴里午餐之后、傍晚超市之前各一个 `.note.amber`「推荐玩乐」框（D1 与旧的「不去采草莓的话」框合并成一个）：
+#    只连现有 #fun-* 卡（不新增地点）、2–6 家（2026-12-21 加宝可梦卡后 1/7 到 6 家；2026-12-22 1/6 剩 2 家）、电玩城排前面；每家写离当天行程的直线公里（对着快照坐标重算，不准手填）与当天营业时间
 #    （对着卡上的营业时间重算，当天没写营业时间的卡不放）；框是 `.note` 不是 `.ev`、放在两段 `.tl` 之间（直接挂在 .db 下），
-#    标题开头必须是「推荐玩乐」（老板 App 会读 `.note` 开头的「上午／下午…」来定时段，这里不能触发）；D0、D2、D3、D6 不放（乐园两天不加）。
+#    标题开头必须是「推荐玩乐」（老板 App 会读 `.note` 开头的「上午／下午…」来定时段，这里不能触发）；D0、D2、D6 不放；D3 乐天世界那天 2026-12-22 起下午去明洞，框挂在明洞卡后面（锚点明洞街）。
 LOTTE_JSON = os.path.join(REPO, "tools", "lib", "seoul-lotte.json")
 FUN_ARCADES = {"fun-ppyong", "fun-zzangguri", "fun-funcitygoyang", "fun-zzanggu", "fun-zzangjongno", "fun-action",
                "fun-zzang", "fun-gametopia", "fun-pump", "fun-legend"}
 # 每天的锚点：{日: [(锚点站点 id, 锚点中文名, 锚点英文名, [适用的玩乐卡])]}
 FUN_PICK_DAYS = {
     1: [("d1-galaxy", "Galaxy", "Galaxy", None)],
-    4: [("d4-smob", "Starfield 高阳（SMOB）", "Starfield Goyang (SMOB)", {"fun-funcitygoyang", "fun-zzanggu"}),
-        ("d3-myeongdong", "明洞街", "Myeongdong Street", {"fun-zzangjongno", "fun-nanta"})],
+    # 2026-12-22 旅行社新版：明洞改到 1/5 下午，钟路电玩城、NANTA、CardGem 跟着搬到 D3（用户选 1）
+    3: [("d3-myeongdong", "明洞街", "Myeongdong Street", {"fun-zzangjongno", "fun-pkgem", "fun-nanta"})],
+    4: [("d4-smob", "Starfield 高阳（SMOB）", "Starfield Goyang (SMOB)", {"fun-funcitygoyang", "fun-zzanggu"})],
     5: [("d5-hyundai", "The Hyundai Seoul", "The Hyundai Seoul", None)],
 }
 FUN_PICK_SHOWS = {"fun-nanta": ("周二至周五 17:00、20:00", ("17:00", "20:00"))}
@@ -2337,8 +2338,8 @@ def check_lotte_fun_picks(page, src):
             bad.append(f"{page}:{bln}  D{d} 推荐框中英链接要一致且同序：{c_ids} vs {e_ids}")
         if re.findall(r'href="(?!#fun-)[^"]*"', bx.group(0)):
             bad.append(f"{page}:{bln}  D{d} 推荐框只准连现有 #fun-* 卡（不新增地点、不放别的链接）")
-        if not 3 <= len(c_ids) <= 6 or len(set(c_ids)) != len(c_ids):   # 2026-12-21 加宝可梦卡后 1/7 框到 6 家
-            bad.append(f"{page}:{bln}  D{d} 推荐框要 3–6 家且不重复，实际 {c_ids}")
+        if not 2 <= len(c_ids) <= 6 or len(set(c_ids)) != len(c_ids):   # 2026-12-21 1/7 到 6 家；2026-12-22 1/6 不去明洞后剩 2 家
+            bad.append(f"{page}:{bln}  D{d} 推荐框要 2–6 家且不重复，实际 {c_ids}")
         seen_non = False
         for cid in c_ids:
             if cid in FUN_ARCADES:
