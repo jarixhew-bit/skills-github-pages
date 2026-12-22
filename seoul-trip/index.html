@@ -727,6 +727,8 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 .lsh-row > .lsh-card { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow-y: auto; max-height: calc(88vh - 62px); padding: 10px 10px 18px; box-sizing: border-box; }
 .lsh-row > .lsh-card > .evt { margin: 0; display: block !important; }
 body.lsh-on { overflow: hidden; }
+.lsh-tag { font-size: 12px; letter-spacing: .06em; color: var(--gold-ink, #8a6a2a); padding: 0 4px 6px; }
+.lsh-top b { font-size: 13px; }
 .lsh-card .lf-trip { display: none !important; }   /* 那行跟着餐厅区筛选的日期走，弹出卡里会对不上当天 */
 .links:has(> .btn-map-naver) .btn-map .lbl { white-space: nowrap; }
 @media (min-width: 761px) { .lsh-box { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
@@ -4057,7 +4059,25 @@ window.focusGlobalSearch = function () {
     var rows = [];
     if (depT) rows.push(['出发', 'Leave', esc(depT[0]) + (drive ? '，' + esc(drive) : ''), esc(depT[1]) + (driveEn ? ', ' + esc(driveEn) : '')]);
     if (stops.length) rows.push(['去哪', 'Where', stops.map(function (x) { return esc(x[0]); }).join('、'), stops.map(function (x) { return esc(x[1]); }).join(', ')]);
-    if (food.cn.length) rows.push(['午餐', 'Lunch', food.cn.join('、'), food.en.join(', ')]);
+    if (food.cn.length) {
+      // 跟餐厅区筛选默认条件同一套（当天中午有开＋离当天行程近），算出「附近还有几家」，上下家数才对得上（2026-12-22 用户）
+      var dn = +d.slice(8), pill = document.querySelector('[data-lf-day="' + dn + '"]');
+      var lim = pill ? parseFloat(pill.getAttribute('data-ref-km')) : NaN, more = [];
+      var named = {}; Array.prototype.forEach.call(lunch.querySelectorAll('a[href^="#food-"]'), function (a) { named[a.getAttribute('href')] = 1; });
+      if (!isNaN(lim)) Array.prototype.forEach.call(document.querySelectorAll('#food .evt[id^="food-"]'), function (c) {
+        if (named['#' + c.id]) return;
+        var ok = (c.getAttribute('data-lunch-days') || '').split(',').indexOf(String(dn)) >= 0, km = NaN;
+        (c.getAttribute('data-trip-km') || '').split(',').forEach(function (kv) { var x = kv.split(':'); if (+x[0] === dn) km = parseFloat(x[1]); });
+        if (ok && km <= lim) more.push('#' + c.id);
+      });
+      var total = food.cn.length + more.length;
+      var cn = food.cn.join('、'), enx = food.en.join(', ');
+      if (more.length) {
+        cn += '；<a href="' + esc(more[0]) + '" data-lsh-more="">附近还有 ' + more.length + ' 家</a>（共 ' + total + ' 家）';
+        enx += '; <a href="' + esc(more[0]) + '" data-lsh-more="">' + more.length + ' more nearby</a> (' + total + ' in all)';
+      }
+      rows.push(['午餐', 'Lunch', cn, enx]);
+    }
     rows.push(['保暖', 'Dress warmly', '一月首尔常在 −6～2°C，户外风大：厚外套、手套、帽子', 'Seoul in January is often −6 to 2 °C and windy outdoors: warm coat, gloves, hat']);
     var box = document.createElement('div'); box.className = 'dsum';
     box.innerHTML = '<div class="dsum-h"><span class="cn">今日摘要</span><span class="en">TODAY AT A GLANCE</span></div>' +
@@ -4097,17 +4117,21 @@ window.focusGlobalSearch = function () {
   function en() { return document.body.classList.contains('lang-en'); }
   function count() { nEl.textContent = (cur + 1) + ' / ' + list.length; }
   function go(i, smooth) { cur = Math.max(0, Math.min(list.length - 1, i)); row.scrollTo({ left: row.clientWidth * cur, behavior: smooth ? 'smooth' : 'auto' }); count(); }
-  function open(links, start, day) {
-    list = links; row.innerHTML = '';
-    links.forEach(function (h) {
+  var keepY = 0;
+  function open(links, start, day, named) {
+    list = links; row.innerHTML = ''; keepY = window.pageYOffset;
+    links.forEach(function (h, k) {
       var src = document.getElementById(h.slice(1)); if (!src) return;
       var c = src.cloneNode(true); c.removeAttribute('id'); c.classList.remove('lf-off');
       Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
       var imgs = Array.prototype.slice.call(c.querySelectorAll('.gal img'));
       imgs.forEach(function (im, k) { im.addEventListener('click', function () { if (typeof lbOpen === 'function') lbOpen(imgs, k); }); });
-      var w = document.createElement('div'); w.className = 'lsh-card'; w.appendChild(c); row.appendChild(w);
+      var w = document.createElement('div'); w.className = 'lsh-card';
+      var tag = document.createElement('div'); tag.className = 'lsh-tag';
+      tag.innerHTML = k < named ? '<span class="cn">行程推荐</span><span class="en">In today’s plan</span>' : '<span class="cn">附近其他（当天中午有开）</span><span class="en">Also nearby, open at midday</span>';
+      w.appendChild(tag); w.appendChild(c); row.appendChild(w);
     });
-    tEl.textContent = (en() ? 'Lunch picks · ' : '午餐候选 · ') + day;
+    tEl.textContent = (en() ? 'Lunch picks · ' : '午餐候选 · ') + day + (links.length > named ? (en() ? ' (' + named + ' planned + ' + (links.length - named) + ' nearby)' : '（推荐 ' + named + ' 家＋附近 ' + (links.length - named) + ' 家）') : '');
     sh.classList.add('open'); document.body.classList.add('lsh-on');
     requestAnimationFrame(function () { go(start, false); });
     if (!pushed) { try { history.pushState({ lsh: 1 }, ''); pushed = true; } catch (e) {} }
@@ -4116,6 +4140,8 @@ window.focusGlobalSearch = function () {
     if (!sh.classList.contains('open')) return;
     sh.classList.remove('open'); document.body.classList.remove('lsh-on'); row.innerHTML = '';
     if (pushed && !fromPop) { pushed = false; try { history.back(); } catch (e) {} } else pushed = false;
+    // 关掉一定回到点之前的位置（有的手机 history.back／解除滚动锁会把页面拉走）
+    var y = keepY; window.scrollTo(0, y); requestAnimationFrame(function () { window.scrollTo(0, y); }); setTimeout(function () { if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo(0, y); }, 120);
   }
   row.addEventListener('scroll', function () { var i = Math.round(row.scrollLeft / Math.max(1, row.clientWidth)); if (i !== cur && i < list.length) { cur = i; count(); } }, { passive: true });
   sh.querySelector('.lsh-prev').addEventListener('click', function () { go(cur - 1, true); });
@@ -4136,12 +4162,24 @@ window.focusGlobalSearch = function () {
     var lang = a.closest('.en') ? '.en' : '.cn';
     var seen = {}, links = [];
     Array.prototype.forEach.call(box.querySelectorAll(lang + ' a[href^="#food-"], a[href^="#food-"]'), function (x) {
+      if (x.hasAttribute('data-lsh-more')) return;   // 「附近还有 N 家」不算行程点名的店
       var h = x.getAttribute('href'); if (!seen[h] && document.getElementById(h.slice(1))) { seen[h] = 1; links.push(h); }
     });
     if (!links.length) return;
     e.preventDefault(); e.stopPropagation();
     var d = day.getAttribute('data-date').slice(5).replace(/^0/, '').replace('-0', '-').replace('-', '/');
-    open(links, Math.max(0, links.indexOf(a.getAttribute('href'))), d);
+    // 行程点名的店排前面，后面接「当天中午有开、离当天行程近」的其他店（跟餐厅区筛选的默认条件同一套），
+    // 免得餐厅区写 9 家符合、这里只看到行程点名的 4 家（2026-12-22 用户）
+    var dn = +day.getAttribute('data-date').slice(8), named = links.length;
+    var pill = document.querySelector('[data-lf-day="' + dn + '"]');
+    var lim = pill ? parseFloat(pill.getAttribute('data-ref-km')) : NaN;
+    if (!isNaN(lim)) Array.prototype.forEach.call(document.querySelectorAll('#food .evt[id^="food-"]'), function (c) {
+      var h = '#' + c.id; if (seen[h]) return;
+      var open = (c.getAttribute('data-lunch-days') || '').split(',').indexOf(String(dn)) >= 0;
+      var km = NaN; (c.getAttribute('data-trip-km') || '').split(',').forEach(function (kv) { var x = kv.split(':'); if (+x[0] === dn) km = parseFloat(x[1]); });
+      if (open && km <= lim) { seen[h] = 1; links.push(h); }
+    });
+    open(links, Math.max(0, links.indexOf(a.getAttribute('href'))), d, named);
   }, true);
 })();
 </script>
