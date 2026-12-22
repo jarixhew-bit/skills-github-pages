@@ -50,7 +50,8 @@
   "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟",
   "added_berry": "2026-12-07 用户指定 1/5 草莓农场改为 Naver 博客 flowerberry2015 的「꽃보다딸기」（高阳一山，Naver 37842586）；同一次 OSRM table 请求（酒店→Galaxy→农场，fetch-url.yml，坐标取 Naver 37.6481149,126.7416276），酒店→农场 2644 秒、Galaxy→农场 3060 秒，同乘 1.3 取整到 5 分钟：55 分钟与 1 小时 5 分钟。注意：Galaxy→农场这段（65 分钟）页面写「约 65 分钟」，不写「1 小时 5 分钟」——后者已登记在 stale_unscaled_phrases（仁川 T1 旧车程）里，检查会判红",
   "added_mart": "2026-12-08 超市独立成 #mart 一节（用户：只要独立一栋的大型超市、买完开回酒店 ≤30 分钟）：mart-songpa／mart-hanaro／mart-myeongil 三家。酒店→各店 OSRM table 驾车秒数（272／653／517），来源 GitHub Actions（fetch-url.yml，以 Sofitel Ambassador Seoul 为终点），坐标取快照 naver_lat／naver_lng；乘 factor 后四舍五入到整分钟（5.9→6、14.1→14、11.2→11；用户 2026-12-08 指定超市卡写整分钟，places 里带 rounding:\"minute\" 的条目按整分钟核对，其余仍取整到 5 分钟）。卡上不用「离酒店」标签，写「开回酒店：车程约 N 分钟」，由第 28 项 check_dinner_mart 对着这里的 minutes 核对；旧 4 家（世界塔／百货食品馆／Zettaplex／Godeok）已删。",
-  "added_pokemon": "2026-12-21 玩乐区加宝可梦卡 8 家（fun-pkyongsan 等），同一次 OSRM table 请求（酒店 sources=0，坐标取 Naver 抓取器 RESULT 的 coord，fetch-url.yml 取回 router.project-osrm.org/table/v1/driving），seconds 为 OSRM 原值取整、minutes＝seconds×factor 取整到 5 分钟；Toys\"R\"Us 蚕室直线 0.91 公里（<1），页面写直线不写车程。"
+  "added_pokemon": "2026-12-21 玩乐区加宝可梦卡 8 家（fun-pkyongsan 等），同一次 OSRM table 请求（酒店 sources=0，坐标取 Naver 抓取器 RESULT 的 coord，fetch-url.yml 取回 router.project-osrm.org/table/v1/driving），seconds 为 OSRM 原值取整、minutes＝seconds×factor 取整到 5 分钟；Toys\"R\"Us 蚕室直线 0.91 公里（<1），页面写直线不写车程。",
+  "added_agency_1218": "2026-12-22 按旅行社 12-18 确认版：明洞搬到 1/5、草莓搬到 1/6。jamsil_myeongdong＝酒店（蚕室）→明洞街，沿用明洞街卡的 OSRM 秒数 926；smob_berry＝Sports Monster 高阳 → 꽃보다딸기，OSRM table 驾车 1552.4 秒（fetch-url.yml run 50967659441，坐标取快照 naver_lat／naver_lng），×factor 取整到 5 分钟＝35 分钟。旧 galaxy_berry（Galaxy → 农场）已删。"
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
@@ -82,7 +83,7 @@
    "title": "Galaxy Robot Park"
   },
   "https://maps.google.com/?cid=10082373807167163503": {
-   "id": "d4-myeongdong",
+   "id": "d3-myeongdong",
    "seconds": 926,
    "minutes": 20,
    "straight_km": 12.05,
@@ -586,7 +587,7 @@
    "title": "Jjipbul Taebaek Dongtan Main"
   },
   "https://www.google.com/maps/place/%EA%BD%83%EB%B3%B4%EB%8B%A4%EB%94%B8%EA%B8%B0/data=!3m1!4b1!4m4!3m3!1s0x357c850f58b8121d:0x232957c7f8f9959a!16s%2Fg%2F11c6sm9nmm!20s8Q98JPXR%2B4PQ": {
-   "id": "d1-berry",
+   "id": "d4-berry",
    "seconds": 2644,
    "minutes": 55,
    "straight_km": 35.45,
@@ -694,9 +695,13 @@
    "seconds": 1698,
    "minutes": 35
   },
-  "galaxy_berry": {
-   "seconds": 3060,
-   "minutes": 65
+  "jamsil_myeongdong": {
+   "seconds": 926,
+   "minutes": 20
+  },
+  "smob_berry": {
+   "seconds": 1552,
+   "minutes": 35
   }
  },
  "stale_westin_phrases": [
