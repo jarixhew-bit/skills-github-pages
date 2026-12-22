@@ -2193,8 +2193,8 @@ def check_d4_berry(page, src):
                  "Wed 1/6: 10:00–18:00", "Monday 13:00–18:00", "Tuesday to Friday 10:00–18:00", "Saturday and Sunday 10:00–20:00", "arranged by the guide", "500 g (1 box)"):
         if need not in blk:
             bad.append(f"{page}:{l4}  #d4-berry 缺事实「{need}」（营业时间照 Naver 写；采草莓含在旅行社行程里，每人 500 克）")
-    for m in re.finditer(r"请确认|可能没开|可能不开|参考价|最低消费|韩元|KRW|周一至周五休息|closed Monday to Friday", blk):
-        bad.append(f"{page}:{l4}  #d4-berry 不准写「{m.group(0)}」（价格含在行程里；这家周三有开）")
+    for m in re.finditer(r"请确认|可能没开|可能不开|参考价|最低消费|韩元|KRW|周一至周五休息|closed Monday to Friday|每组最多|per group|分两组|two groups|入场费|entry fee|自费|paid extras?|三场|three 2-hour sessions", blk):
+        bad.append(f"{page}:{l4}  #d4-berry 不准写「{m.group(0)}」（价格含在行程里、团费全包，2026-12-22 用户：「手册就别写了」；这家周三有开）")
     try:
         sb = json.load(open(DRIVE_JSON, encoding="utf-8"))["legs"]["smob_berry"]["minutes"]
     except (OSError, KeyError, ValueError):
