@@ -3146,6 +3146,41 @@ POKE_PRICE_RE = re.compile(r"₩|韩元|\bKRW\b|\bwon\b|价钱|价格|票价|多
 POKE_PICKS = {1: "fun-pktown", 5: "fun-pkpitb"}   # 1/5 的 CardGem 写在明洞那条里（第 39 项守）；逐日 D 号（1/3＝D1）→ 推荐框里要连的卡
 
 
+
+def check_upgrade_1222(page, src):
+    """第 41 项（2026-12-22，AI Studio 升级版转正）：
+    ① 升级功能俱在：全景沙盘（diorama-full-poster.jpg 存在、手机可左右滑动 dmScroll）、全手册搜索、可翻面登机牌（含「可翻面」提示）、
+       每天今日摘要（daySummary）、餐厅「有冷面」筛选；3D 沙盘页已拿掉（用户：「3d沙盘页也要去掉」），不准有 diorama-3d／samples 页链接。
+    ② 用户抓到的错：沙盘写了「步行／Walk」——这团去哪都坐包车（用户：「我们去lotte world不会用走的 都是做车」），沙盘标签与说明不准有步行／走路／walk；
+       全页不准写「X 站 N 号出口」这类地铁指路；Naver 导航按钮要写明是 Naver（用户：「那个不是navigate吧 那是naver地图」），不准只写 Navigate；
+       沙盘地标的链接不准是搜索链接（map.naver.com/p/search、google.com/maps/search）；登机牌背面不准出现「CXCX」这种重复代码的写法。"""
+    bad = []
+    if not os.path.exists(os.path.join(REPO, "seoul-trip", "diorama-full-poster.jpg")):
+        bad.append(f"{page}: 缺 seoul-trip/diorama-full-poster.jpg（全景沙盘海报）")
+    for need, why in (("dioramaMap", "全景沙盘"), ("dmScroll", "手机沙盘左右滑动"), ("initGlobalSearch", "全手册搜索"),
+                      ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("daySummary", "今日摘要"),
+                      ('data-lf-chip="cold"', "餐厅「有冷面」筛选")):
+        if need not in src:
+            bad.append(f"{page}: 缺 {why}（{need}）")
+    for m in re.finditer(r"diorama-3d\.html|samples(?:-[a-z]+)?\.html", src):
+        bad.append(f"{page}:{line_of(src, m.start())}  3D 沙盘页／样本页已拿掉，不准再连 {m.group(0)}")
+    a = src.find("var NODES"); b = src.find("function setInfo", a)
+    blk = src[a:b] if a > 0 and b > a else ""
+    if not blk:
+        bad.append(f"{page}: 找不到沙盘数据（var NODES … function setInfo），第 41 项失效")
+    for m in re.finditer(r"(?:lbl|m)(?:Cn|En): '[^']*(?:步行|走路|[Ww]alk|on foot)[^']*'", blk):
+        bad.append(f"{page}:{line_of(src, a + m.start())}  沙盘不准写步行（这团都坐包车）：{m.group(0)[:60]}")
+    for m in re.finditer(r"map\.naver\.com/p/search|google\.com/maps/search", blk):
+        bad.append(f"{page}:{line_of(src, a + m.start())}  沙盘地标要用卡片上的精准链接，不准用搜索链接")
+    vis = re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S)
+    for m in re.finditer(r"站 ?\d+ ?号出口|Station, Exit \d", vis):
+        bad.append(f"{page}:{line_of(src, m.start())}  不准写地铁出口指路（这团坐包车）：{m.group(0)}")
+    for m in re.finditer(r'<span class="en">Navigate</span>', src):
+        bad.append(f"{page}:{line_of(src, m.start())}  Naver 导航按钮英文要写 Naver Map，不准只写 Navigate")
+    if "head.textContent.replace" in src:
+        bad.append(f"{page}: 登机牌背面的航班号不准用 head.textContent（会拼成 CXCX 608）")
+    return bad
+
 def check_pokemon_cards(page, src):
     bad = []
     fa, fb = src.find('<section id="fun">'), src.find('<section id="mart">')
@@ -3322,7 +3357,7 @@ def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d4_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_lunch_window_d2d3(page, src) + check_fast_pass(page, src) + check_lotte_fun_picks(page, src) + check_hotel_club(page, src) + check_agency(page, src) + check_pokemon_cards(page, src) + check_agency_1218(page, src) + check_d4_lunch(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d4_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_lunch_window_d2d3(page, src) + check_fast_pass(page, src) + check_lotte_fun_picks(page, src) + check_hotel_club(page, src) + check_agency(page, src) + check_pokemon_cards(page, src) + check_agency_1218(page, src) + check_d4_lunch(page, src) + check_upgrade_1222(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:

@@ -27,10 +27,11 @@
 // 改了 index.html 要把下面 VERSION 加一
 // （tools/check-sw-version.py 会拦忘记升的情况）。升版会重新预缓存、重新补抓新照片。
 // 自检：tools/check-trip-offline.mjs（断网后两个图床的照片都要显示得出来）。
-const VERSION = 'seoul-v65';
+const VERSION = 'seoul-v66';
 const PAGES = VERSION + '-pages';
 const IMGS = 'seoul-img';            // 照片缓存不跟版本走：升版不必把几百张图重抓一遍
 const BOOKS = ['./index.html', './agency.html'];
+const LOCAL_ASSETS = ['./diorama-full-poster.jpg'];
 const PRECACHE = ['./', ...BOOKS];
 const NET_TIMEOUT = 6000;
 const IMG_HOSTS = ['lh3.googleusercontent.com', 'search.pstatic.net'];
@@ -63,6 +64,14 @@ self.addEventListener('install', e => {
     await Promise.all(PRECACHE.map(async p => {
       const res = await fetchFresh(new URL(p, scopeURL).href);
       await c.put(pageKey(p), res);
+    }));
+    const imgCache = await caches.open(IMGS);
+    await Promise.all(LOCAL_ASSETS.map(async p => {
+      const url = new URL(p, scopeURL).href;
+      try {
+        const res = await fetchFresh(url);
+        await imgCache.put(url, res);
+      } catch (err) { /* 本地静态图预抓失败不阻断安装 */ }
     }));
     await self.skipWaiting();
   })());
@@ -154,9 +163,11 @@ self.addEventListener('fetch', e => {
   try { u = new URL(req.url); } catch (err) { return; }
 
   if (u.origin === self.location.origin) {
-    // 只管本文件夹的页面；同源其它东西（理论上没有）照常走网络
+    // 只管本文件夹的页面与本地海报图；同源其它东西照常走网络
     if (req.mode === 'navigate' || (u.href.startsWith(scopeURL) && /(\.html|\/)$/.test(u.pathname))) {
       e.respondWith(handlePage(e));
+    } else if (u.href.startsWith(scopeURL) && /\.(jpe?g|png|webp)$/i.test(u.pathname)) {
+      e.respondWith(handleAsset(req, u));
     }
     return;
   }
