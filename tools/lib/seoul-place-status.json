@@ -1453,6 +1453,24 @@
   "standalone": true,
   "standalone_evidence": "Naver 地址「고덕로 276 이마트 명일점」；Naver 外观照是多层独栋 emart 大楼（卖场到 5 楼，博客：「5층매장 22시까지」）"
  },
+ "https://www.google.com/maps/place/Emart+Cheonho/data=!3m1!4b1!4m4!3m3!1s0x357ca5557cb4c4cf:0xe91a3013dae308e9!16s%2Fg%2F1v2j9w91!20s8Q99G4QG%2BF45": {
+  "checked": "2026-12-22",
+  "status": "open",
+  "title": "이마트 천호점",
+  "naver_id": "11605042",
+  "naver_title": "이마트 천호점",
+  "naver_status": "open",
+  "naver_category": "슈퍼,마트",
+  "naver_lat": "37.53871",
+  "naver_lng": "127.1256529",
+  "google_rating": "3.7",
+  "google_reviews": 2714,
+  "naver_rating": 4.38,
+  "naver_reviews": 61584,
+  "rating_exception": "用户 2026-12-22 选入",
+  "standalone": true,
+  "standalone_evidence": "Naver 地址「천호대로 1017 이마트천호점」(建筑名即 Emart)；Naver 店家外观照是整栋挂 emart 招牌的多层独立楼；楼层指引照：B1 生鲜熟食、1F 加工食品、5F 电器"
+ },
  "https://maps.google.com/?cid=8077086029116950288": {
   "checked": "2026-12-21",
   "status": "open",

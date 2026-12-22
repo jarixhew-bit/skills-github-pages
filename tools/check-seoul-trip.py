@@ -2447,18 +2447,22 @@ def check_lotte_fun_picks(page, src):
 
 # ---- 28. 超市（2026-12-08，用户：「这个团晚餐都在超市买，带回酒店吃」；同日改版：「换进手册，别放在实用资讯，超市独立一节」）----
 # 超市是独立的一节 <section id="mart">（编号 06，夹在玩乐与实用资讯之间；2026-12-21 移除限时活动区后由 07 顺延，顶部目录与底部导航都有入口），不在实用资讯里；
-# 只准这 3 家（用户要「独立一栋的大型超市」，不要开在购物中心或百货公司里的；买完开回酒店车程 ≤30 分钟）：
-#   mart-songpa（Lotte Mart 松坡店，主推）／mart-hanaro（农协 Hanaro 良才店，24 小时）／mart-myeongil（Emart 明逸店，1/3 顺路，2026-12-09 对调前是 1/5）。
+# 只准这 4 家（用户要「独立一栋的大型超市」，不要开在购物中心或百货公司里的；买完开回酒店车程 ≤30 分钟）：
+#   mart-songpa（Lotte Mart 松坡店，主推）／mart-hanaro（农协 Hanaro 良才店，24 小时）／mart-myeongil（Emart 明逸店，1/3 顺路，2026-12-09 对调前是 1/5）／
+#   mart-cheonho（Emart 千户店，1/3 回酒店也顺路；用户 2026-12-22 看过备选名单后选入，Google 3.7，评分门槛单独例外）。
 # 车程写法对着 tools/lib/seoul-drive-times.json 的 minutes（OSRM 秒数×factor，超市条目取整到整分钟，不是凭印象）；
 # 快照里每个超市条目都要有 standalone:true＋standalone_evidence（证据：Naver 地址的建筑名、外观照、楼层指引，从研究 JSON 抄来）。
 # 不准出现：乐天世界购物中心里的 Lotte Mart（世界塔店）、百货食品馆、Zettaplex、Traders、Costco，以及用户点名不要的
-# Emart 天户店／驿三店、Lotte MAXX、清溪川店。评分门槛：超市不适用「Google ≥4.2」（用户 2026-12-08 同意），只设保底 4.0。
+# Emart 驿三店、Lotte MAXX、清溪川店。评分门槛：超市不适用「Google ≥4.2」（用户 2026-12-08 同意），只设保底 4.0；
+# 低于保底的只准 MART_RATING_EXCEPTIONS 里用户点名选入的那几家，且快照要有 rating_exception 写明是谁哪天选的。
+# 中文店名写「千户」，不写「天户」。
 # 营业时间：1/3 周日那格按平日推定，照 10:00–23:00 写，不加「推定」字样；不写价格、不写「请确认」。
 MART_MAX_MIN = 30
 MART_MIN_RATING = 4.0
-MART_IDS = ("mart-songpa", "mart-hanaro", "mart-myeongil")
+MART_IDS = ("mart-songpa", "mart-hanaro", "mart-myeongil", "mart-cheonho")
+MART_RATING_EXCEPTIONS = {"mart-cheonho": "用户 2026-12-22 选入"}
 MART_BANNED_PAGE = r"Lotte Mart ?世界塔|Lotte Mart World Tower|LOTTE MART World Tower|월드타워점|食品馆|food hall|Food Hall|Zettaplex|ZETTAPLEX|제타플렉스|Traders|트레이더스|수원화서|Costco|COSTCO|코스트코|百货食品|dinner-mart|晚餐超市"
-MART_BANNED_SEC = r"天户|Cheonho|천호|驿三|Yeoksam|역삼|MAXX|Maxx|맥스|清溪川|Cheonggyecheon|청계천|推定|请确认|Please confirm|₩|\d+,\d{3} ?(?:韩元|won)|韩元"
+MART_BANNED_SEC = r"天户|驿三|Yeoksam|역삼|MAXX|Maxx|맥스|清溪川|Cheonggyecheon|청계천|推定|请确认|Please confirm|₩|\d+,\d{3} ?(?:韩元|won)|韩元"
 MART_BANNED_ROW = r"直接下楼|地下 2 楼|level B2"
 
 
@@ -2495,7 +2499,7 @@ def check_dinner_mart(page, src):
     places = json.load(open(DRIVE_JSON, encoding="utf-8")).get("places", {}) if os.path.exists(DRIVE_JSON) else {}
     cards = {m.group(1): (m, m.group(2)) for m in re.finditer(r'<div class="evt" id="(mart-[a-z0-9]+)">(.*?)\n</div>\n</div>', mart, re.S)}
     if set(cards) != set(MART_IDS):
-        bad.append(f"{page}:{line_of(src, ma)}  超市只准这 3 家 {sorted(MART_IDS)}，实际 {sorted(cards)}")
+        bad.append(f"{page}:{line_of(src, ma)}  超市只准这 4 家 {sorted(MART_IDS)}，实际 {sorted(cards)}")
     for m in re.finditer(r'<div class="evt" id="(mart-[^"]+)"', src):
         if not (ma < m.start() < mb):
             bad.append(f"{page}:{line_of(src, m.start())}  超市卡 {m.group(1)} 不在 #mart 一节里")
@@ -2523,7 +2527,8 @@ def check_dinner_mart(page, src):
                 bad.append(f"{page}:{ln}  {cid}「开回酒店」车程要中英都写 {v['minutes']} 分钟（drive-times 表的值）：{cn.group(0) if cn else None}／{en.group(0) if en else None}")
         info_s = snap.get(url) or {}
         try:
-            if float(info_s.get("google_rating") or 0) < MART_MIN_RATING:
+            excused = cid in MART_RATING_EXCEPTIONS and info_s.get("rating_exception") == MART_RATING_EXCEPTIONS[cid]
+            if not excused and float(info_s.get("google_rating") or 0) < MART_MIN_RATING:
                 bad.append(f"{page}:{ln}  {cid} Google 评分 {info_s.get('google_rating')} 低于超市保底 {MART_MIN_RATING}")
         except ValueError:
             bad.append(f"{page}:{ln}  {cid} 快照 google_rating 不是数字")
@@ -2542,7 +2547,7 @@ def check_dinner_mart(page, src):
     # 快照里每个超市条目都要有 standalone:true ＋ 证据（从研究 JSON 抄来）；超市条目＝Naver 类别是 슈퍼/마트
     mart_snap = {u: v for u, v in snap.items() if re.search(r"슈퍼|마트", v.get("naver_category") or "")}
     if len(mart_snap) != len(MART_IDS):
-        bad.append(f"seoul-place-status.json 里超市条目 {len(mart_snap)} 条，应恰好 {len(MART_IDS)} 条（只留页面上的 3 家，旧的要删）")
+        bad.append(f"seoul-place-status.json 里超市条目 {len(mart_snap)} 条，应恰好 {len(MART_IDS)} 条（只留页面上的 4 家，旧的要删）")
     for u, v in mart_snap.items():
         if v.get("standalone") is not True:
             bad.append(f"seoul-place-status.json 超市条目 {v.get('title')} 缺 standalone:true")
@@ -2556,12 +2561,12 @@ def check_dinner_mart(page, src):
         bad.append(f"{page}:{line_of(src, ma + m.start())}  #mart 里不准出现用户点名不要的店／价格／「请确认」／「推定」：{m.group(0)}")
     # 逐日末尾那一行：D1–D5 每天最后一个 .ev 是「傍晚 · 超市买晚餐 → 回酒店」，连到 #mart 里对应的卡
     # 2026-12-09 对调：Galaxy 在 1/3（day01），Emart 明逸店顺路改连 day01；1/5（day03）整天乐天世界，连酒店旁的 Lotte Mart 松坡店／Hanaro 良才店
-    EVE = {"day01": {"mart-myeongil", "mart-songpa"}, "day02": {"mart-songpa", "mart-hanaro"},
+    EVE = {"day01": {"mart-myeongil", "mart-cheonho", "mart-songpa"}, "day02": {"mart-songpa", "mart-hanaro"},
            "day03": {"mart-songpa", "mart-hanaro"}, "day04": {"mart-songpa", "mart-hanaro"},
            "day05": {"mart-songpa", "mart-hanaro"}}
     EVE_TEXT = {
         "mart-songpa": "回酒店路上去<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>（约 6 分钟，开到 23:00）；晚一点也可以去 24 小时的 <a href=\"#mart-hanaro\">Hanaro 良才店</a>。",
-        "mart-myeongil": "Galaxy 旁的<a href=\"#mart-myeongil\">Emart 明逸店</a>顺路（开回酒店约 11 分钟），或回酒店附近的<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>。",
+        "mart-myeongil": "Galaxy 旁的<a href=\"#mart-myeongil\">Emart 明逸店</a>顺路（开回酒店约 11 分钟），或 <a href=\"#mart-cheonho\">Emart 千户店</a>（约 6 分钟），也可以回酒店附近的<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>。",
     }
     for did, want in EVE.items():
         dm = re.search(r'<div class="day"[^>]* id="%s">' % did, src)
@@ -3323,7 +3328,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、限时活动区已移除（无 #events／ev-* 卡／快照条目）、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐、D3 乐天世界＋午餐＋明洞＋晚上可选 Seoul Sky、D4 SMOB＋午餐＋采草莓、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、实用资讯有「晚餐超市」一条（4 家卡片俱全、开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐）与 1/5（乐天世界→午餐→明洞→可选 Seoul Sky）的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）、旅行社推荐餐厅专页 agency.html（7 张卡各 4 张照片、Google 精准＋Naver 导航＋中文菜单、两种评分、无价钱、适合哪天的直线公里对得上、手册里一家都不混入、手册有入口、sw 预缓存含它）、旅行社 12-18 版变动俱全（草莓在 1/6、明洞在 1/5、气球看天气、Opera 两张加床、中文导游＋Sprinter、无导游姓名电话）、1/6 午餐点名往草莓园方向的 4 家日料且不点市区那 6 家、草莓农场是 아라딸기 체험농장")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、限时活动区已移除（无 #events／ev-* 卡／快照条目）、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐、D3 乐天世界＋午餐＋明洞＋晚上可选 Seoul Sky、D4 SMOB＋午餐＋采草莓、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、超市独立一节 4 家卡片俱全（含用户选入的 Emart 千户店；开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐）与 1/5（乐天世界→午餐→明洞→可选 Seoul Sky）的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）、旅行社推荐餐厅专页 agency.html（7 张卡各 4 张照片、Google 精准＋Naver 导航＋中文菜单、两种评分、无价钱、适合哪天的直线公里对得上、手册里一家都不混入、手册有入口、sw 预缓存含它）、旅行社 12-18 版变动俱全（草莓在 1/6、明洞在 1/5、气球看天气、Opera 两张加床、中文导游＋Sprinter、无导游姓名电话）、1/6 午餐点名往草莓园方向的 4 家日料且不点市区那 6 家、草莓农场是 아라딸기 체험농장")
     return 0
 
 
