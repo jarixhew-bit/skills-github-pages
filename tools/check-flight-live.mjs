@@ -174,8 +174,10 @@ for (const [name, url, nos] of [['新加坡', SG, ['SQ153', 'SQ133', 'SQ958']], 
     track: document.querySelectorAll('.track, a.track').length,
     faText: /flightaware/i.test(document.documentElement.outerHTML),
     cards: [...document.querySelectorAll('.bpass')].map(c => {
-      const kids = [...c.children].map(k => k.className.split(' ')[0]);
-      const i = kids.indexOf('flive');
+      // 首尔手册的登机牌可翻面（2026-12-22）：状态框在正面 .bp-front 里，紧接 .route、后面是翻面提示 .bp-flip-cta（.perf 随座位移到背面）
+      const fl = c.querySelector('.flive'), par = fl ? fl.parentElement : c;
+      const kids = [...par.children].map(k => k.className.split(' ')[0]);
+      const i = fl ? [...par.children].indexOf(fl) : -1;
       return { n: c.querySelectorAll('.flive').length, before: kids[i - 1], after: kids[i + 1],
         no: c.querySelector('.flive') && c.querySelector('.flive').dataset.flight,
         airline: (c.querySelector('.airline') || {}).textContent, emptyLinks: c.querySelectorAll('.links:empty').length };
@@ -184,7 +186,7 @@ for (const [name, url, nos] of [['新加坡', SG, ['SQ153', 'SQ133', 'SQ958']], 
   ok(`★${name}：没有 FlightAware 链接`, layout.fa === 0 && !layout.faText, layout.fa);
   ok(`★${name}：没有追踪按钮`, layout.track === 0, layout.track);
   ok(`★${name}：每张机票卡恰好一个状态框`, layout.cards.length === nos.length && layout.cards.every(c => c.n === 1), layout.cards);
-  ok(`★${name}：状态框夹在 .route 与 .perf 之间`, layout.cards.every(c => c.before === 'route' && c.after === 'perf'), layout.cards);
+  ok(`★${name}：状态框夹在 .route 与 .perf 之间`, layout.cards.every(c => c.before === 'route' && (c.after === 'perf' || (name === '首尔' && c.after === 'bp-flip-cta'))), layout.cards);
   ok(`★${name}：航班号从卡片读（data-flight 对得上 .airline）`,
     layout.cards.every(c => c.airline.replace(/\s|^SQ(?=SQ)/g, '').endsWith(c.no)) && layout.cards.map(c => c.no).join() === nos.join(), layout.cards.map(c => [c.no, c.airline]));
   ok(`★${name}：没有留下空的 .links`, layout.cards.every(c => c.emptyLinks === 0), layout.cards);
