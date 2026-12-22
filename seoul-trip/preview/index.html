@@ -602,6 +602,13 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 .bpass .bp-back { transform: rotateY(180deg); background: var(--paper); }
 .bpass .bp-flip-cta { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--hair); display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
 .bpass .bp-flip-cta strong { color: var(--gold-ink); font-weight: 600; letter-spacing: .06em; }
+.bpass .bp-cta-front { justify-content: center; border-top: 0; padding-top: 0; }
+.bpass .bp-cta-front strong { display: block; width: 100%; text-align: center; background: var(--navy); color: var(--gold2); padding: 9px 10px; font-size: 13px; letter-spacing: .04em; border-radius: 2px; }
+.bpass .bp-flip-tab { position: absolute; top: 0; right: 0; background: var(--gold); color: var(--navy); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; padding: 3px 8px 4px 10px; border-bottom-left-radius: 10px; pointer-events: none; }
+.bpass .bp-front { position: relative; }
+.bpass.bp-peek .bp-inner { animation: bpPeek 1.3s cubic-bezier(.3,.7,.3,1); }
+@keyframes bpPeek { 0% { transform: rotateY(0); } 35% { transform: rotateY(-28deg); } 60% { transform: rotateY(-28deg); } 100% { transform: rotateY(0); } }
+@media print { .bpass .bp-flip-tab { display: none; } }
 .bpass .bp-back .bp-back-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
 .bpass .bp-back .bp-back-head b { font-family: var(--latin); font-size: 19px; font-weight: 600; color: var(--navy); letter-spacing: .08em; }
 .bpass .bp-back .bp-back-head span { font-size: 11.5px; color: var(--muted); }
@@ -3707,8 +3714,11 @@ function lbNav(dir) {
     front.appendChild(head);
     front.appendChild(route);
     if (flive) front.appendChild(flive);
-    var ctaF = document.createElement('div'); ctaF.className = 'bp-flip-cta';
-    ctaF.innerHTML = '<span><span class="cn">6 人同行座位表</span><span class="en">6-passenger seat map</span></span><strong><span class="cn">点此翻看座位 ↻</span><span class="en">Tap for seats ↻</span></strong>';
+    var ctaF = document.createElement('div'); ctaF.className = 'bp-flip-cta bp-cta-front';
+    ctaF.innerHTML = '<strong><span class="cn">↻ 点机票翻面，看 6 人座位</span><span class="en">↻ Tap the ticket to see all 6 seats</span></strong>';
+    var tab = document.createElement('div'); tab.className = 'bp-flip-tab';
+    tab.innerHTML = '<span class="cn">可翻面 ↻</span><span class="en">Flip ↻</span>';
+    front.appendChild(tab);
     front.appendChild(ctaF);
     var bHead = document.createElement('div'); bHead.className = 'bp-back-head';
     bHead.innerHTML = '<b>' + flightCode + '</b><span>' + craft + '</span>';
@@ -3737,6 +3747,23 @@ function lbNav(dir) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
     });
   });
+  // 第一次滑到机票时，第一张轻轻「掀一下」再弹回，提示可以翻面（减弱动态效果时不做）
+  var firstCard = document.querySelector('.bpass.bp-flippable');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (firstCard && !calm && 'IntersectionObserver' in window) {
+    var peekObs = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        peekObs.disconnect();
+        setTimeout(function () {
+          if (firstCard.classList.contains('is-flipped')) return;
+          firstCard.classList.add('bp-peek');
+          setTimeout(function () { firstCard.classList.remove('bp-peek'); }, 1400);
+        }, 500);
+      });
+    }, { threshold: 0.6 });
+    peekObs.observe(firstCard);
+  }
 })();
 
 window.focusGlobalSearch = function () {
