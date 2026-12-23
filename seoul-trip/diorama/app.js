@@ -164,5 +164,5 @@ document.fonts.ready.then(measure); ready = true; $('veil').className = ''; $('v
 // 在手册里打开（iframe）：跳当天、超市、住宿的链接交给手册去跳；语言两边同步
 if (parent !== window) document.addEventListener('click', e => { const a = e.target.closest('a'), h = a && a.getAttribute('href'); if (h && h.startsWith(BOOK)) { e.preventDefault(); parent.postMessage({ seoulBook: h.slice(BOOK.length) }, location.origin); } });
 addEventListener('storage', e => { if (e.key === 'siteLangUser' && e.newValue) { const l = e.newValue === 'en' ? 'en' : 'zh'; if (l !== lang) say(l); } });
-{ const d = +new URLSearchParams(location.search).get('day'); if (d > 0 && d < DAYS.length) setDay(d); }
+{ const d = +new URLSearchParams(location.search).get('day'); if (d > 0 && d < DAYS.length) { setDay(d); const n = new Date(); if (n.getFullYear() === 2027 && n.getMonth() === 0 && n.getDate() === d + 2) { setHour(clamp(n.getHours() + n.getMinutes() / 60, 9, 22)); sync(); } } } // 正好是那一天：天色照当时的钟点
 window.__d = { leg: k => $('trip').querySelector(`[data-k=${k}]`).click(), setDay, setHour: h => { intro = null; whole = false; setHour(h); sync(); }, pick, ren, frame, cam, ctl, get W() { return W; }, get st() { return { day, playing, hour, busy, focus, here, key: W.key, slow }; }, skip: () => { if (fly) fly.t = 1; intro = null; shift = shiftTo; view(); } };
