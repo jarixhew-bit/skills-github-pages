@@ -4214,7 +4214,7 @@ window.focusGlobalSearch = function () {
     else if (nx) { var lf = left(nx.h - h), near = nx.f && nx.h - h <= 3; o = show(nx, near ? ['下一站，还有 ' + lf[0], 'Next, in ' + lf[1]] : ['下一站', 'Next'], plan(nx)); }
     else { var m = days[i + 1], ms = m && (m.s.filter(function (s) { return s.h > 5; })[0]); o = m ? { a: ['今天走完了', 'Done for today'], n: ['明天：' + m.n[0], 'Tomorrow: ' + m.n[1]], w: ms.f ? [ms.w[0] + ' 出发', 'Leave ' + ms.w[1]] : ms.w, t: i === 5 ? S[S.length - 1].t : null, d: i + 1, i: im(m.s.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || {}) } : { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] }; }
     if (!o.i) o.i = 'diorama-poster.jpg';
-    var B = function (x) { return bi(esc(x[0]), esc(x[1])); };
+    var B = function (x) { return bi(esc(x[0]), esc(x[1].charAt(0).toUpperCase() + x[1].slice(1))); };
     $('tdHero').innerHTML = '<img src="' + esc(o.i) + '" alt=""><div><span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
       (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('带我去（Naver）', 'Take me there (Naver)') + '</a><button type="button" class="td-b td-ghost" data-k="kr" data-td-kr="' + o.p + '">' + bi('给司机看', 'Show the driver') + '</button></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
     $('tdName').innerHTML = B(d.n);
@@ -4229,7 +4229,11 @@ window.focusGlobalSearch = function () {
       $('tdLunch').innerHTML = nL ? '<span class="td-h">' + bi('午餐', 'Lunch') + '</span>' + bi('左右滑着看，点照片看详细', 'Swipe to browse, tap for details') + '<div class="td-food">' + L.pick.map(function (f) {
         var e = card(f), chip = e.querySelector('.chips .chip'), et = e.querySelector('.et'), v = km(e, dn(i));
         var ty = [txt(et, 'cn').split(' · ').pop(), txt(et, 'en').split(' · ').pop()], ch = chip ? [txt(chip, 'cn'), txt(chip, 'en')] : null;
-        ty = ty.map(function (t, k) { return !ch ? t : ch[k].toLowerCase().indexOf(t.toLowerCase()) === 0 ? ch[k] : t + ' · ' + ch[k]; });
+        // 菜式与标签拆成小段，一段已经包含另一段就只留长的那段（「济州黑猪烤肉 · 济州黑猪」→「济州黑猪烤肉」）
+        ty = ty.map(function (t, k) {
+          var nm = function (v) { return v.toLowerCase().replace(/-/g, ' ').replace(/^(.*猪)肉$/, '$1'); }, a = [t].concat(ch ? ch[k].split(' · ') : []);
+          return a.filter(function (v, m) { return !a.some(function (z, q) { return q !== m && nm(z).indexOf(nm(v)) >= 0 && (nm(z) !== nm(v) || q < m); }); }).join(' · ');
+        });
         return '<a class="td-card" href="#' + f + '"><img src="' + esc(pic(f)) + '" alt="' + esc(txt(e.querySelector('h3'), 'cn')) + '" loading="lazy"><span class="x"><strong>' + B([txt(e.querySelector('h3'), 'cn'), txt(e.querySelector('h3'), 'en')]) + '</strong>' + '<span>' + B(ty) + '</span><span>' + B(['Google ' + e.getAttribute('data-g') + ' · 离行程直线 ' + v + ' 公里', 'Google ' + e.getAttribute('data-g') + ' · ' + v + ' km from the route']) + '</span></span><span class="go">' + bi('看详细和导航', 'Details and map') + '</span></a>';
       }).join('') + (L.more.length ? '<a class="td-card all" data-lsh-more="" href="#' + L.more[0] + '">' + bi('附近还有 ' + L.more.length + ' 家（共 ' + (nL + L.more.length) + ' 家）', L.more.length + ' more nearby (' + (nL + L.more.length) + ' in all)') + '</a>' : '') + '</div>' : '';
       var ms = S.filter(function (s) { return s.p && s.p.indexOf('mart-') === 0; })[0], q = ms && card(ms.p), others = document.querySelectorAll('#mart .evt[id^="mart-"]');
