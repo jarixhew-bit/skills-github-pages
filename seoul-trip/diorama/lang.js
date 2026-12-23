@@ -1,7 +1,7 @@
 // 中英对照。key 是中文原句
 export const EN = {
   '冬日首尔': 'Winter Seoul', '五天，十一处': 'Five days, eleven stops', '真实比例街区': 'True-scale streets', '全部': 'All',
-  '下雪': 'Snow', '距离': 'Distance', '只看地图': 'Hide labels', '全景': 'Map', '关闭': 'Close', 'Google 地图': 'Google Maps', '从': 'From', '到': 'To', '地点之间的距离': 'Distance between places', '看当天行程': 'See this day', '看住宿': 'Hotel info', '（大概时间）': '(approx. time)', '请选两个不同的地点': 'Pick two different places',
+  '下雪': 'Snow', '距离': 'Distance', '点地名，看那片街区': 'Tap a place to see its streets', '点一段，只看那段路': 'Tap a leg to see only that road', '只看地图': 'Hide labels', '全景': 'Map', '关闭': 'Close', 'Google 地图': 'Google Maps', '从': 'From', '到': 'To', '地点之间的距离': 'Distance between places', '看当天行程': 'See this day', '看住宿': 'Hotel info', '（大概时间）': '(approx. time)', '请选两个不同的地点': 'Pick two different places',
   '点地标进街区，点「距离」看里程': 'Tap a place to go in, or Distance for km',
   '实际以导航为准，傍晚塞车会更久。': 'Trust your navigation on the day; evening traffic can take longer.',
   '索菲特酒店': 'Sofitel hotel', '乐天世界塔': 'Lotte World Tower', '乐天世界': 'Lotte World', '明洞': 'Myeongdong', 'Galaxy 机器人公园': 'Galaxy Robot Park', '爱宝乐园': 'Everland', 'Starfield 水原': 'Starfield Suwon', 'Starfield 水原 · 星空图书馆': 'Starfield Suwon · Starfield Library', 'Sports Monster 高阳': 'Sports Monster Goyang', 'Ara 草莓农场': 'Ara strawberry farm', '汝矣岛现代百货': 'The Hyundai Seoul', 'SEOULDAL 气球': 'SEOULDAL balloon',

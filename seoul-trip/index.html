@@ -493,6 +493,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 .ov-k .en { font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
 .ov-k .ov-n { margin-left: auto; min-width: 22px; padding: 0 6px; border: 1px solid var(--gold); text-align: center; font-family: var(--latin); font-size: 13px; letter-spacing: 0; line-height: 20px; color: var(--gold-ink); }
 .ov-days { display: block; }
+.ov-tip { margin: -4px 0 8px; font-size: 13.5px; color: var(--ink2); }
 .ov-day { position: relative; display: grid; grid-template-columns: 2.2em 5.4em 1fr; gap: 0 8px; align-items: baseline; padding: 9px 22px 9px 10px; border-top: 1px solid var(--hair); border-left: 3px solid var(--line, var(--gold)); text-decoration: none; color: var(--ink2); font-size: 12.5px; line-height: 1.55; }
 .ov-day:first-child { margin-top: 0; }
 .ov-day:nth-child(1), .ov-day:nth-child(2) { --line: var(--l1); } .ov-day:nth-child(3) { --line: var(--l2); } .ov-day:nth-child(4) { --line: var(--l3); }
@@ -650,6 +651,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 .dm-open img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1000; object-fit: cover; }
 .dm-cta { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #e0b960; color: #10172d; font-weight: 600; font-size: 15px; line-height: 44px; padding: 0 22px; white-space: nowrap; }
 .dm-ctrl { padding: 12px; background: #142040; border-top: 1px solid rgba(224,185,96,.4); display: grid; gap: 10px; font-size: 13px; line-height: 1.5; }
+.dm-ctrl strong { color: var(--gold2); }
 .dm-src { font-size: 11px; color: rgba(246,239,223,.72); }
 .dm-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .dm-dbtn { appearance: none; border: 1px solid rgba(243,228,190,.4); background: rgba(255,255,255,.06); color: #f4ecdc; min-height: 48px; padding: 4px 2px; font: inherit; font-size: 13px; line-height: 1.35; cursor: pointer; }
@@ -688,15 +690,30 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 /* 今天：按日期与钟点显示下一站；内容由 todayHome 从手册现有卡片读出来 */
 .td { font-family: var(--serif); padding: 0 0 8px; margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); }
 .td h2 { font-family: var(--serif); font-size: 24px; line-height: 1.3; margin: 0; letter-spacing: 0; }
+/* 能点的统一样子：金底深蓝字的小按钮，写明点了会怎样 */
+.td-tip { margin: 0; padding: 9px 16px 7px; background: var(--paper); color: var(--ink2); font-size: 14px; line-height: 1.4; text-align: center; }
+.tap { display: inline-block; background: var(--gold2); color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.3; padding: 5px 10px; margin-top: 6px; }
+/* 发亮：电脑鼠标移过去、手机按下去、第一次滑到画面里（各亮一次，不会一直闪） */
+.td-b, .tap, .td-card, .td-days button, .td-step button, .td-link, .dm-cta, .dm-dbtn, .ov-day { transition: box-shadow .18s, filter .18s, transform .18s; }
+@media (hover: hover) {
+  .td-b:hover, .td-row:hover .tap, .td-card:hover, .td-days button:hover, .td-step button:not(:disabled):hover, .td .td-link:hover, .dm-open:hover .dm-cta, .dm-dbtn:hover { box-shadow: 0 0 0 3px rgba(224,185,96,.75), 0 0 18px 4px rgba(224,185,96,.6); filter: brightness(1.06); }
+  .td-card:hover, .td-row:hover .tap { transform: translateY(-1px); }
+  .ov-day:hover { background: var(--paper); box-shadow: 0 0 14px 2px rgba(224,185,96,.45); }
+}
+.td-b[data-tapped], .td-row[data-tapped] .tap, .td-card[data-tapped], .td-days button[data-tapped], .td-step button[data-tapped], .td-link[data-tapped], .dm-dbtn[data-tapped], .dm-open[data-tapped] .dm-cta { box-shadow: 0 0 0 3px rgba(224,185,96,.95), 0 0 22px 6px rgba(224,185,96,.75); filter: brightness(1.12); }
+.shine { animation: tapShine 1.3s ease-out 1; }
+@keyframes tapShine { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,185,96,0); } 35% { box-shadow: 0 0 0 4px rgba(224,185,96,.95), 0 0 24px 8px rgba(224,185,96,.8); } }
+@media (prefers-reduced-motion: reduce) { .shine { animation: none; } .td-b, .tap, .td-card, .td-days button, .td-step button, .td-link, .dm-cta, .dm-dbtn, .ov-day { transition: none; } }
 .td-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--paper); }
-.td-days button { appearance: none; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink2); font: inherit; font-size: 13px; line-height: 1.3; height: 56px; padding: 0; cursor: pointer; }
+.td-days button { appearance: none; border: 0; border-bottom: 3px solid transparent; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink2); font: inherit; font-size: 13px; line-height: 1.3; height: 56px; padding: 0; cursor: pointer; }
 .td-days b { display: block; font-size: 16px; font-weight: 600; color: var(--navy); }
-.td-days [aria-pressed="true"] { background: #fff; border-color: var(--gold); color: var(--gold-ink); font-weight: 600; }
+.td-days [aria-pressed="true"] { background: var(--navy); border-color: var(--gold); color: var(--gold2); font-weight: 600; }
+.td-days [aria-pressed="true"] b { color: #fff; }
 .td-hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; min-height: 410px; display: flex; flex-direction: column; justify-content: flex-end; padding: 110px 16px 18px; }
 .td-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .td-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(27,42,85,0) 8%, rgba(27,42,85,.74) 48%, rgba(27,42,85,.97) 78%); }
 .td-hero > div { position: relative; z-index: 1; }
-.td-now { display: inline-block; background: var(--gold2); color: var(--navy); font-weight: 600; padding: 4px 10px; }
+.td-now { display: inline-block; color: var(--gold2); font-size: 18px; font-weight: 600; }
 .td-hero h3 { font-family: var(--serif); font-size: 34px; line-height: 1.2; margin: 10px 0 6px; color: #fff; word-break: keep-all; overflow-wrap: anywhere; letter-spacing: 0; }
 .td-when { font-size: 18px; font-weight: 600; line-height: 1.45; margin: 0; }
 .td-note { margin: 4px 0 0; color: var(--cover-ink); }
@@ -711,13 +728,13 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 .td-ghost { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
 .td-b:active { filter: brightness(1.15); }
 .td button:focus-visible, .td a:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-.td-step { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--hair); border-bottom: 1px solid var(--hair); }
+.td-step { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 16px; background: var(--paper); }
 .td-step[hidden] { display: none; }
-.td-step button { appearance: none; border: 0; background: #fff; color: var(--navy); font: inherit; font-size: 15px; line-height: 1.35; min-height: 58px; padding: 8px 14px; text-align: left; cursor: pointer; }
+.td-step button { appearance: none; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font: inherit; font-size: 15px; line-height: 1.35; min-height: 58px; padding: 8px 14px; text-align: left; cursor: pointer; }
 .td-step button + button { text-align: right; }
 .td-step button small { display: block; font-size: 13px; color: var(--gold-ink); }
-.td-step button:disabled { color: var(--muted); cursor: default; }
-.td-step .auto { grid-column: 1 / -1; text-align: center; background: var(--paper); min-height: 48px; }
+.td-step button:disabled { color: var(--muted); border-color: var(--hair); cursor: default; }
+.td-step .auto { grid-column: 1 / -1; text-align: center; background: var(--gold2); border-color: var(--gold2); min-height: 48px; }
 .td-body { padding: 26px 16px 0; }
 .td-body > #tdMap { width: 100%; margin-top: 26px; }
 .td-wx { margin: 4px 0 0; color: var(--ink2); }
@@ -748,7 +765,8 @@ body.lang-en .td { font-family: var(--latin); font-size: 17px; }
 .td .td-card.all { justify-content: center; background: var(--navy); color: #fff; padding: 18px; font-size: 18px; font-weight: 600; text-align: center; min-height: 200px; }
 .td .td-shop { display: grid; grid-template-columns: 116px minmax(0, 1fr); flex: none; margin-top: 12px; }
 .td-shop img { width: 116px; height: 100%; min-height: 120px; }
-.td .td-link { display: inline-grid; place-items: center; min-height: 44px; margin-top: 8px; color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.td .td-link { display: inline-grid; place-items: center; min-height: 44px; margin-top: 10px; padding: 0 14px; border: 1.5px solid var(--navy); color: var(--navy); font-weight: 600; text-decoration: none; }
+.td .td-link::after { content: none; }
 @media print { .td { display: none; } }
 
 /* 午餐候选弹出卡（2026-12-22 用户：「点下去导航到那个餐厅 但是要点第二家的话又要滑上去 这样会很麻烦」）：
@@ -814,6 +832,7 @@ body.lsh-on { overflow: hidden; }
 </div>
 <!-- 今天（2026-12-23 用户定案） -->
 <section id="today" class="td" aria-label="今天 / Today">
+<p class="td-tip"><span class="cn">点日期，看那天去哪</span><span class="en">Tap a date to see that day</span></p>
 <div class="td-days" id="tdDays"></div>
 <div class="td-hero" id="tdHero"></div>
 <div class="td-step" id="tdStep" hidden></div>
@@ -823,19 +842,19 @@ body.lsh-on { overflow: hidden; }
 <ol class="td-line" id="tdLine"></ol>
 <div id="tdLunch"></div>
 <div id="tdShop"></div>
-<button type="button" class="td-b" id="tdMap"><span class="cn">打开 3D 沙盘，看这天怎么走</span><span class="en">See this day on the 3D map</span></button>
+<button type="button" class="td-b" id="tdMap"><span class="cn">打开 3D 沙盘，看这天怎么走 ›</span><span class="en">See this day on the 3D map ›</span></button>
 </div>
 <script type="application/json" id="todayData">
 {"names":{"d1-galaxy": ["Galaxy 机器人公园", "Galaxy Robot Park"], "d2-everland": ["爱宝乐园", "Everland"], "d2-suwon": ["水原星空图书馆", "Starfield Library, Suwon"], "d3-lotte": ["乐天世界", "Lotte World"], "d3-myeongdong": ["明洞街", "Myeongdong"], "d3-seoulsky": ["Seoul Sky 展望台", "Seoul Sky"], "d4-smob": ["Sports Monster 高阳", "Sports Monster Goyang"], "d4-berry": ["Ara 草莓农场", "Ara strawberry farm"], "d5-hyundai": ["汝矣岛现代百货", "The Hyundai Seoul"], "d5-seouldal": ["SEOULDAL 气球", "SEOULDAL balloon"], "mart-songpa": ["Lotte Mart 松坡店", "Lotte Mart Songpa"], "mart-myeongil": ["Emart 明逸店", "Emart Myeongil"], "hotel": ["索菲特酒店", "Sofitel hotel"]},
 "days":[
 {"date":"2027-01-02","n":["出发 · 金边 → 香港 → 首尔", "Depart · Phnom Penh → Hong Kong → Seoul"],"s":[
   {"h": 9, "w": ["09:00", "09:00"], "f": 1, "n": ["金边家里出发", "Leave home, Phnom Penh"], "y": 420},
-  {"h": 11.75, "w": ["11:45", "11:45"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX608 · 金边 → 香港", "CX608 · Phnom Penh → Hong Kong"], "e": 15.5, "z": 480, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["15:30 抵达香港 T1", "Landing in Hong Kong T1 at 15:30"]], "y": 420},
-  {"h": 15.5, "w": ["15:30", "15:30"], "f": 1, "n": ["香港转机", "Hong Kong connection"], "c": ["停 4 小时 35 分", "4 h 35 min"], "y": 480},
-  {"h": 20.083, "w": ["20:05", "20:05"], "f": 1, "n": ["起飞去首尔", "Fly to Seoul"], "c": ["CX426 · 香港 → 仁川 T1", "CX426 · Hong Kong → Incheon T1"], "e": 24.667, "on": [["飞行中", "In the air"], ["飞往首尔", "Flying to Seoul"], ["00:40 抵达仁川 T1，旅行社接机", "Landing at Incheon T1 at 00:40; agency pick-up"]], "y": 480}]},
+  {"h": 11.75, "w": ["11:45", "11:45"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX608 · 金边 → 香港", "CX608 · Phnom Penh → Hong Kong"], "e": 15.5, "z": 480, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["15:30 抵达香港 T1", "Landing in Hong Kong T1 at 15:30"]], "y": 420, "fl": "CX608@2027-01-02"},
+  {"h": 15.5, "w": ["15:30", "15:30"], "f": 1, "n": ["香港转机", "Hong Kong connection"], "c": ["停 4 小时 35 分", "4 h 35 min"], "y": 480, "tr": ["CX608@2027-01-02", "2027-01-02T15:30:00+08:00", "CX426@2027-01-02", "2027-01-02T20:05:00+08:00"]},
+  {"h": 20.083, "w": ["20:05", "20:05"], "f": 1, "n": ["起飞去首尔", "Fly to Seoul"], "c": ["CX426 · 香港 → 仁川 T1", "CX426 · Hong Kong → Incheon T1"], "e": 24.667, "on": [["飞行中", "In the air"], ["飞往首尔", "Flying to Seoul"], ["00:40 抵达仁川 T1，旅行社接机", "Landing at Incheon T1 at 00:40; agency pick-up"]], "y": 480, "fl": "CX426@2027-01-02"}]},
 {"date":"2027-01-03","n":["抵达首尔 · Galaxy 机器人公园", "Arrive in Seoul · Galaxy Robot Park"],"s":[
-  {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，车程约 1 小时 25 分钟", "agency pick-up, about 1 h 25 min by car"]},
-  {"h": 2.833, "w": ["约 02:50", "about 02:50"], "p": "hotel", "c": ["提早入住，直接休息", "early check-in, straight to bed"]},
+  {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，车程约 1 小时 25 分钟", "agency pick-up, about 1 h 25 min by car"], "ar": "CX426@2027-01-02"},
+  {"h": 2.833, "w": ["约 02:50", "about 02:50"], "p": "hotel", "c": ["提早入住，直接休息", "early check-in, straight to bed"], "af": "CX426@2027-01-02"},
   {"h": 10.5, "w": ["睡饱后", "After a good sleep"], "e": 10.667, "p": "d1-galaxy", "min": 10, "km": 8.8, "leg": "galaxy", "t": ["周日 10:00 开门，有机器人表演（场次未公布）", "Opens 10:00 on Sunday, with robot shows (times not announced yet)"]},
   {"h": 12.5, "w": ["中午", "Midday"], "l": 1},
   {"h": 17, "w": ["傍晚", "Evening"], "e": 17.083, "p": "mart-myeongil", "min": 5, "km": 1.8, "leg": "shop1", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
@@ -868,8 +887,8 @@ body.lsh-on { overflow: hidden; }
 {"date":"2027-01-08","n":["退房 · 回家", "Check out · fly home"],"s":[
   {"h": 6.5, "w": ["06:30", "06:30"], "f": 1, "n": ["退房，出发去仁川", "Check out, leave for Incheon"], "c": ["约 07:55 到仁川 T1", "arriving at Incheon T1 about 07:55"], "e": 7.917, "on": [["在路上", "On the way"], ["去仁川机场", "To Incheon Airport"], ["约 07:55 到，09:00 前办好登机手续", "Arriving about 07:55; check in before 09:00"]], "y": 540},
   {"h": 7.917, "w": ["约 07:55", "about 07:55"], "n": ["抵达仁川 T1", "Reach Incheon T1"], "c": ["09:00 前办好登机手续", "Check in before 09:00"], "y": 540},
-  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX417 · 仁川 T1 → 香港", "CX417 · Incheon T1 → Hong Kong"], "e": 13.25, "z": 480, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["13:15 抵达香港 T1", "Landing in Hong Kong T1 at 13:15"]], "y": 540},
-  {"h": 16, "w": ["16:00", "16:00"], "f": 1, "n": ["起飞回金边", "Fly to Phnom Penh"], "c": ["CX605 · 香港 T1 → 金边", "CX605 · Hong Kong T1 → Phnom Penh"], "e": 17.75, "z": 420, "on": [["飞行中", "In the air"], ["飞回金边", "Flying home to Phnom Penh"], ["17:45 抵达金边", "Landing in Phnom Penh at 17:45"]], "y": 480}]}]}
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX417 · 仁川 T1 → 香港", "CX417 · Incheon T1 → Hong Kong"], "e": 13.25, "z": 480, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["13:15 抵达香港 T1", "Landing in Hong Kong T1 at 13:15"]], "y": 540, "fl": "CX417@2027-01-08"},
+  {"h": 16, "w": ["16:00", "16:00"], "f": 1, "n": ["起飞回金边", "Fly to Phnom Penh"], "c": ["CX605 · 香港 T1 → 金边", "CX605 · Hong Kong T1 → Phnom Penh"], "e": 17.75, "z": 420, "on": [["飞行中", "In the air"], ["飞回金边", "Flying home to Phnom Penh"], ["17:45 抵达金边", "Landing in Phnom Penh at 17:45"]], "y": 480, "fl": "CX605@2027-01-08"}]}]}
 </script>
 </section>
 <!-- OVERVIEW -->
@@ -877,6 +896,7 @@ body.lsh-on { overflow: hidden; }
 <div class="sec-head"><span class="no">00</span><h2><span class="cn">总览</span><span class="en">Overview</span></h2><span class="rule"></span></div>
 <div class="ov-box" id="ovDays">
 <div class="ov-k"><span class="cn">7 天一览</span><span class="en">7 days at a glance</span></div>
+<p class="ov-tip"><span class="cn">点一天，跳到当天行程</span><span class="en">Tap a day to jump to its plan</span></p>
 <div class="ov-days">
 <a class="ov-day" data-date="2027-01-02" href="#day00"><span class="ov-dn">D0</span><span class="ov-dd"><span class="cn">1/2（六）</span><span class="en">Sat 2 Jan</span></span><span class="ov-dt"><span class="cn">出发 · 金边 → 香港 → 首尔</span><span class="en">Depart · Phnom Penh → Hong Kong → Seoul</span></span></a>
 <a class="ov-day" data-date="2027-01-03" href="#day01"><span class="ov-dn">D1</span><span class="ov-dd"><span class="cn">1/3（日）</span><span class="en">Sun 3 Jan</span></span><span class="ov-dt"><span class="cn">抵达首尔 · Galaxy 机器人公园</span><span class="en">Arrive in Seoul · Galaxy Robot Park</span></span></a>
@@ -902,7 +922,7 @@ body.lsh-on { overflow: hidden; }
 <div class="dm-card" id="dioramaMap">
 <button type="button" class="dm-open" data-dm-day="0"><img src="diorama-poster.jpg" alt="首尔 3D 沙盘：真实地形、汉江与五天路线 / 3D map of Seoul with the five day routes" loading="lazy" width="1600" height="1000"/><span class="dm-cta"><span class="cn">打开 3D 沙盘</span><span class="en">Open the 3D map</span></span></button>
 <div class="dm-ctrl">
-<div><span class="cn">可以转、可以放大，点地标看街区。选一天看路线、里程和车程：</span><span class="en">Turn it, zoom in, and tap a place to see its streets. Pick a day for its route, distances and drive times:</span></div>
+<div><span class="cn">可以转、可以放大，点地标看街区。<strong>点一天</strong>，看路线、里程和车程：</span><span class="en">Turn it, zoom in, and tap a place to see its streets. <strong>Tap a day</strong> for its route, distances and drive times:</span></div>
 <div class="dm-days">
 <button type="button" class="dm-dbtn" data-dm-day="1"><b><i style="background:#5ca2ff"></i>D1</b><span class="cn">机器人</span><span class="en">Galaxy</span></button>
 <button type="button" class="dm-dbtn" data-dm-day="2"><b><i style="background:#4ce08a"></i>D2</b><span class="cn">爱宝</span><span class="en">Everland</span></button>
@@ -3769,9 +3789,23 @@ function lbNav(dir) {
   };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go, go);
 })();
+// 能点的第一次滑到画面里就亮一下；「今天」会重画，所以照位置记住亮过哪几颗，不重复亮
+(function shineOnce() {
+  if (!window.IntersectionObserver) return;
+  var done = {}, SELS = '#today .td-act .td-b, #today .tap, #today .td-card .go, #today #tdMap, #today .td-link, .dm-cta, .dm-dbtn';
+  function id(el) { var p = el.closest('[data-k], [href], [data-dm-day]'); return (document.getElementById('today').getAttribute('data-date') || '') + '|' + (p ? p.getAttribute('data-k') || p.getAttribute('href') || p.getAttribute('data-dm-day') : '') + '|' + el.className.replace(/ ?shine/, ''); }
+  var io = new IntersectionObserver(function (es) {
+    es.filter(function (e) { return e.isIntersecting; }).forEach(function (e, n) {
+      io.unobserve(e.target); var k = id(e.target); if (done[k]) return; done[k] = 1;
+      setTimeout(function () { e.target.classList.add('shine'); setTimeout(function () { e.target.classList.remove('shine'); }, 1400); }, 250 + n * 130);
+    });
+  }, { threshold: .9, rootMargin: '-90px 0px -70px 0px' });
+  function watch() { document.querySelectorAll(SELS).forEach(function (el) { if (!el._io && !done[id(el)]) { el._io = 1; io.observe(el); } }); }
+  watch(); if (window.MutationObserver) new MutationObserver(watch).observe(document.getElementById('today'), { childList: true, subtree: true });
+})();
 // 按下发亮：pointerdown 挂 data-tapped、放开后再留 0.45 秒（光靠 :active，手指一点就放几乎看不到；iOS 也要有 touch 监听 :active 才生效）
 (function tapGlow() {
-  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-day, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
+  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-day, .td-b, .td-row, .td-card, .td-days button, .td-step button, .td-link, .dm-dbtn, .dm-open, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
   document.addEventListener('touchstart', function () {}, { passive: true });
   document.addEventListener('pointerdown', function (e) {
     const el = e.target.closest && e.target.closest(SEL);
@@ -4154,6 +4188,7 @@ window.focusGlobalSearch = function () {
   var off = full.querySelector('.dm-off'), pushed = false, keepY = 0, goal = '', opener = null;
   function open(d, btn) {
     if (!full.hidden) return;
+    if (!d) { var t = new Date(); if (t.getFullYear() === 2027 && t.getMonth() === 0 && t.getDate() >= 3 && t.getDate() <= 7) d = t.getDate() - 2; }   // 旅行期间从总览打开也直接到当天
     keepY = window.pageYOffset; goal = ''; opener = btn; full.hidden = false; document.body.classList.add('dm-on');
     off.hidden = true;
     var f = document.createElement('iframe'); f.title = '首尔 3D 沙盘 / 3D map of Seoul'; f.allow = 'fullscreen'; f.src = 'diorama/' + (d ? '?day=' + d : ''); full.appendChild(f);
@@ -4303,22 +4338,77 @@ window.focusGlobalSearch = function () {
   var FLY = { 0: { p: [['KTI', '金边', 'Phnom Penh', '', '11:45'], ['HKG', '香港 T1', 'Hong Kong T1', '15:30', '20:05'], ['ICN', '仁川 T1', 'Incheon T1', '00:40', '']], f: ['CX608', 'CX426'], t: [11.75, 15.5, 20.083, 24.667], z: [480, 0], y: [420, 480] }, 6: { p: [['ICN', '仁川 T1', 'Incheon T1', '', '10:00'], ['HKG', '香港 T1', 'Hong Kong T1', '13:15', '16:00'], ['KTI', '金边', 'Phnom Penh', '17:45', '']], f: ['CX417', 'CX605'], t: [10, 13.25, 16, 17.75], z: [480, 420], y: [540, 480] } };
   // 落地时刻是当地时间；飞机上手机多半还停在起飞地的时区，照手机当下的时区换算，换没换时区都对
   function land(e, z) { var o = -new Date().getTimezoneOffset(); return z && (o === 420 || o === 480 || o === 540) ? e + (o - z) / 60 : e; }
+  // 实时状态：读飞机卡那段程序（flightLive）抓好存在手机里的同一份，不另外抓。
+  // 15 分钟内的算新：说没起飞就是没起飞；旧的（没网）只取它的预计时刻，照时钟往下推。没有资料就回到时刻表。
+  function hhmm(v) { var t = /[T ](\d{2}:\d{2})/.exec(v || ''); return t ? t[1] : ''; }
+  function live1(k) {
+    var c; try { c = JSON.parse(localStorage.getItem('flightLiveCache') || '{}')[k]; } catch (e) {}
+    var f = c && c.f; if (!f || !/^(scheduled|delayed|departed|landed|cancelled)$/.test(f.state || '')) return null;
+    var now = Date.now(), fresh = now - (c.at || 0) < 9e5, sd = Date.parse(f.sched_dep), D = f.act_dep || f.est_dep || f.sched_dep, Dt = Date.parse(D), A = f.act_arr || f.est_arr, late = Math.round((Dt - sd) / 6e4) || 0, guess = false;
+    if (!A && f.sched_arr) { A = f.sched_arr; guess = late > 0; }
+    var At = Date.parse(A) + (guess ? late * 6e4 : 0), of = /([+-])(\d{2}):?(\d{2})$/.exec(A || ''), at = hhmm(A);
+    if (guess && of) at = new Date(At + (of[1] === '-' ? -1 : 1) * (+of[2] * 60 + +of[3]) * 6e4).toISOString().slice(11, 16);
+    var up = f.state === 'departed' || f.state === 'landed' || f.state !== 'cancelled' && !fresh && now >= Dt, down = f.state === 'landed' || up && !fresh && now >= At;
+    return { Dt: Dt, At: At, guess: down ? f.state !== 'landed' : up && f.state !== 'departed' && f.state !== 'landed', st: f.state, late: f.state === 'delayed' && f.delay_min > 0 ? f.delay_min : late > 4 ? late : 0, up: up, down: down, dep: hhmm(D), sd: hhmm(f.sched_dep), arr: at, sa: hhmm(f.sched_arr), wait: (Dt - now) / 36e5, togo: (At - now) / 36e5, go: up && !down ? Math.max(.1, Math.min(.92, (now - Dt) / (At - Dt) || .5)) : 0, gate: f.gate, off: !fresh };
+  }
+  // 第二段看前一班：前一班取消，或实际到达晚过这一班起飞，就是「赶不上」，跟取消同一级处理，不再推进到飞行中
+  var PREV = { 'CX426@2027-01-02': ['CX608@2027-01-02', '2027-01-02T20:05:00+08:00'], 'CX605@2027-01-08': ['CX417@2027-01-08', '2027-01-08T16:00:00+08:00'] };
+  function fv(k) {
+    var v = live1(k), p = PREV[k], q = p && live1(p[0]);
+    if (q && !(v && v.st === 'cancelled') && (q.st === 'cancelled' || q.At >= (v ? v.Dt : Date.parse(p[1])))) return { st: 'missed', why: q.st, Dt: v ? v.Dt : Date.parse(p[1]), At: 0, late: 0, go: 0, up: false, down: false };
+    return v;
+  }
+  function out(v) { return !!v && (v.st === 'cancelled' || v.st === 'missed'); }
+  // 转机站与「到酒店」跟着实际起降走：转机时刻、停多久按前后两班算；到酒店＝落地后约 2 小时 10 分（同手册 00:40→02:50）
+  var ASK = ['改搭哪一班以旅行社通知为准', 'The travel agency will tell you your new flight'], MISS = ['赶不上下一班，改搭哪一班以旅行社通知为准', 'You will miss the connection; the travel agency will tell you your new flight'];
+  function dyn(s) {
+    var o = {}, k; for (k in s) o[k] = s[k];
+    if (s.tr) {
+      var a = fv(s.tr[0]), b = fv(s.tr[2]);
+      if (out(a) || out(b)) { o.w = a && !out(a) ? [a.arr, a.arr] : ['待定', 'To be confirmed']; o.c = b && b.st === 'missed' && !out(a) ? MISS : ASK; }
+      else if (a || b) { var m = Math.round(((b ? b.Dt : Date.parse(s.tr[3])) - (a ? a.At : Date.parse(s.tr[1]))) / 6e4), t = a ? a.arr : s.w[0]; o.w = [t, t]; if (m > 0) { var g = left(m / 60); o.c = ['停 ' + g[0], g[1]]; } else o.c = MISS; }
+    }
+    if ((s.ar || s.af) && out(fv(s.ar || s.af))) { o.w = ['待定', 'To be confirmed']; o.c = ASK; }
+    else if (s.af) { var v = fv(s.af); if (v) { var q = new Date(v.At + 9 * 36e5 + 130 * 6e4), hh = q.getUTCHours() + q.getUTCMinutes() / 60; if (q.getUTCDate() === 3) { o.h = hh; o.w = ['约 ' + hm(hh), 'about ' + hm(hh)]; } } }
+    return o;
+  }
   function sky(i, h) {
-    var F = FLY[i], X = [52, 180, 308], o = '', at = h < 0 ? 0 : h < land(F.t[0], F.y[0]) ? 0 : h < land(F.t[1], F.z[0]) ? .5 : h < land(F.t[2], F.y[1]) ? 1 : h < land(F.t[3], F.z[1]) ? 1.5 : 2;
-    [0, 1].forEach(function (k) { var a = X[k], b = X[k + 1], on = at === k + .5; o += '<path d="M' + a + ' 92Q' + (a + b) / 2 + ' 12 ' + b + ' 92" fill="none" stroke="' + (at > k + .5 || on ? '#dcc89c' : '#ffffff70') + '" stroke-width="' + (on ? 3 : 2) + '"' + (at > k + .5 ? '' : ' stroke-dasharray="5 6"') + '/><text x="' + (a + b) / 2 + '" y="26" text-anchor="middle" font-size="15" font-weight="600">' + F.f[k] + '</text>'; });
-    F.p.forEach(function (p, k) { var x = X[k], now = at === k; o += '<circle cx="' + x + '" cy="92" r="' + (now ? 7 : 5) + '" fill="' + (at >= k ? '#dcc89c' : '#1b2a55') + '" stroke="#dcc89c" stroke-width="2"/><text x="' + x + '" y="128" text-anchor="middle" font-size="30" font-weight="600">' + p[0] + '</text><text class="ct cn" x="' + x + '" y="149" text-anchor="middle" font-size="14">' + p[1] + '</text><text class="ct en" x="' + x + '" y="149" text-anchor="middle" font-size="14">' + p[2] + '</text>'; var L = []; if (p[3]) L.push(['到', 'Arr', p[3]]); if (p[4]) L.push(['飞', 'Dep', p[4]]); L.forEach(function (q, m) { o += '<text class="ct cn" x="' + x + '" y="' + (172 + m * 21) + '" text-anchor="middle" font-size="15">' + q[2] + ' ' + q[0] + '</text><text class="ct en" x="' + x + '" y="' + (172 + m * 21) + '" text-anchor="middle" font-size="15">' + q[1] + ' ' + q[2] + '</text>'; }); });
-    if (at % 1) { var m = (X[Math.floor(at)] + X[Math.ceil(at)]) / 2; o += '<g transform="translate(' + m + ' 52) rotate(90) scale(1.25)"><path d="M0-13c1.6 0 2.4 2 2.4 4.5v4.6L12 3v3L2.4 3.2v5.3l3 2.3v2.2L0 11.4-5.4 13v-2.2l3-2.3V3.2L-12 6V3l9.6-6.900v-4.600C-2.400-11-1.600-13 0-13z" fill="#fff"/></g>'; }
+    var F = FLY[i], X = [52, 180, 308], o = '', V = F.f.map(function (n) { return h > 90 ? null : fv(n + '@' + days[i].date); }), T0 = [[0, 1, 0, 0], [2, 3, 1, 1]];
+    // 每一段：0＝还没飞、0–1＝飞到几成、1＝到了
+    var G = T0.map(function (q, k) { if (V[k]) return V[k].down ? 1 : V[k].go; if (h < 0) return 0; var a = land(F.t[q[0]], F.y[k]), b = land(F.t[q[1]], F.z[k]); return h < a ? 0 : h >= b ? 1 : Math.max(.1, Math.min(.92, (h - a) / (b - a))); });
+    if (G[1] > 0 && !V[0]) G[0] = 1;
+    var tx = function (x, y, size, c, e, col, w) { var a = ' x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size + '"' + (col ? ' style="fill:' + col + '"' : '') + (w ? ' font-weight="600"' : ''); return c === e ? '<text' + a + '>' + c + '</text>' : '<text class="ct cn"' + a + '>' + c + '</text><text class="ct en"' + a + '>' + e + '</text>'; };
+    G.forEach(function (g, k) {
+      var a = X[k], mid = (X[k] + X[k + 1]) / 2, v = V[k], on = g > 0 && g < 1;
+      o += '<path d="M' + a + ' 92Q' + mid + ' 12 ' + X[k + 1] + ' 92" fill="none" stroke="' + (g > 0 ? '#dcc89c' : '#ffffff70') + '" stroke-width="' + (on ? 3 : 2) + '"' + (g === 1 ? '' : ' stroke-dasharray="5 6"') + '/>' + tx(mid, 15, 15, F.f[k], F.f[k], '', 1);
+      if (v) { var q = v.st === 'cancelled' ? ['已取消', 'Cancelled', '#ff9d8f'] : v.st === 'missed' ? v.why === 'cancelled' ? ['待定', 'To be confirmed', '#ff9d8f'] : ['赶不上', 'Missed', '#ff9d8f'] : v.guess ? v.down ? ['应已落地', 'Likely landed', '#c9cfdf'] : ['应已起飞', 'Likely departed', '#c9cfdf'] : v.down ? ['已落地', 'Landed', '#a9cdf0'] : v.up ? ['已起飞', 'Departed', '#a9cdf0'] : v.late ? ['延误 ' + v.late + ' 分钟', 'Delayed ' + v.late + ' min', '#ffcf7a'] : ['准点', 'On time', '#9fd8b4']; o += tx(mid, 33, 13.5, q[0], q[1], q[2], 1); }
+      if (on) { var u = 1 - g, px = u * u * a + 2 * u * g * mid + g * g * X[k + 1], py = u * u * 92 + 2 * u * g * 12 + g * g * 92, dx = 2 * u * (mid - a) + 2 * g * (X[k + 1] - mid), dy = 2 * u * -80 + 2 * g * 80; o += '<g class="td-plane" transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI + 90).toFixed(1) + ') scale(1.2)"><path d="M0-13c1.6 0 2.4 2 2.4 4.5v4.6L12 3v3L2.4 3.2v5.3l3 2.3v2.2L0 11.4-5.4 13v-2.2l3-2.3V3.2L-12 6V3l9.6-6.900v-4.600C-2.400-11-1.600-13 0-13z" fill="#fff" stroke="#1b2a55" stroke-width="1.500" paint-order="stroke"/></g>'; }
+    });
+    F.p.forEach(function (p, k) {
+      var x = X[k], been = k === 0 || G[k - 1] === 1, here = been && (k === 2 || G[k] === 0); o += '<circle cx="' + x + '" cy="92" r="' + (here ? 7 : 5) + '" fill="' + (been ? '#dcc89c' : '#1b2a55') + '" stroke="#dcc89c" stroke-width="2"/>' + tx(x, 128, 30, p[0], p[0], '', 1) + tx(x, 149, 14, p[1], p[2]);
+      var L = []; if (p[3]) L.push(['到', 'Arr', p[3], V[k - 1], 'arr']); if (p[4]) L.push(['飞', 'Dep', p[4], V[k], 'dep']);
+      L.forEach(function (q, m) { if (out(q[3])) { o += tx(x, 172 + m * 21, 15, '—', '—'); return; }
+        var t = q[3] && q[3][q[4]] || q[2], c = t !== q[2] ? '#ffcf7a' : ''; o += tx(x, 172 + m * 21, 15, t + ' ' + q[0], q[1] + ' ' + t, c, !!c); });
+    });
     return '<svg class="td-sky" viewBox="0 0 360 200" role="img" aria-label="' + F.p.map(function (p) { return p[0]; }).join(' → ') + '">' + o + '</svg>';
   }
   function draw() {
-    var T = clock(), i = sel === null ? (T.at >= 0 ? T.at : T.togo > 0 ? 0 : days.length - 1) : sel, d = days[i], S = d.s, live = T.at === i, h = live ? T.h : -1, c = -1;
+    var T = clock(), i = sel === null ? (T.at >= 0 ? T.at : T.togo > 0 ? 0 : days.length - 1) : sel, d = days[i], S = d.s.map(dyn), live = T.at === i, h = live ? T.h : -1, c = -1;
     var gone = T.at >= 0 ? i < T.at : T.togo <= 0;
     S.forEach(function (s, k) { if (h >= land(s.h, s.y)) c = k; });
     // at：照时间现在该显示第几站（S.length＝走完了）；hold：手动停在第几站
     var cs = S[c], at = !live ? -1 : cs && (cs.on || cs.p && cs.f) && h < land(cs.e, cs.z) || cs && cs.l && h < cs.h + 1 || cs && cs.p && !cs.f && h < (cs.u || (cs.e || cs.h) + .5) ? c : c + 1;
+    if (live) S.some(function (s, k) {
+      var v = (s.fl || s.ar) && fv(s.fl || s.ar); if (!v) return false;
+      if (out(v)) { if (s.fl && (c >= k || at === k) || s.ar && c <= k + 1) { at = k; return true; } return false; }
+      if (s.ar) { if (!v.down && c >= k) { at = k; return true; } if (v.down && at === k) at = k + 1; return false; }
+      if (!v.down && (v.up || c >= k)) { at = k; return true; }
+      if (v.down && (at === k || S[k + 1] && S[k + 1].tr && at === k + 1)) at = S[k + 1] && S[k + 1].tr ? k + 2 : k + 1;   // 落地了：转机那一站直接看下一班
+      return false;
+    });
     var hold = live && man && man.d === d.date && man.k >= 0 && man.k <= S.length ? man.k : -1; if (hold >= 0 && (hold === at || man.early && at > hold)) { hold = -1; keep(null); }   // 时间追上了（提早按的，过了那一站才重开也算），恢复照时间走
     nowAt = at;
-    var key = [i, hold, live ? Math.floor(h * 60) : gone, open, T.togo, document.querySelectorAll('.wx')[0] && ($('tdWx').dataset.k || '')].join('|');
+    var FV = S.map(function (s) { return (s.fl || s.ar) && fv(s.fl || s.ar); }), key = [S.map(function (s) { return s.w[0] + (s.tr ? s.c[0] : ''); }).join(), JSON.stringify(FV.map(function (v) { return v && [v.st, v.late, v.up, v.down, v.dep, v.arr, v.gate, v.off, Math.round(v.go * 40)]; })), i, hold, at, live ? Math.floor(h * 60) : gone, open, T.togo, document.querySelectorAll('.wx')[0] && ($('tdWx').dataset.k || '')].join('|');
     if (key === sig) return; sig = key;
     var focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
     $('tdDays').innerHTML = days.map(function (x, k) { return '<button type="button" data-k="d' + k + '" data-td-day="' + k + '" aria-pressed="' + (k === i) + '"><b>' + (+x.date.slice(5, 7)) + '/' + (+x.date.slice(8)) + '</b>' + (k === T.at ? bi('今天', 'Today') : bi('周' + WK[k][0], WK[k][1])) + '</button>'; }).join('');
@@ -4331,31 +4421,46 @@ window.focusGlobalSearch = function () {
     else if (gone) { o = { a: ['这天走完了', 'This day is done'], n: d.n, i: im(S.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || S[0]) }; }
     else if (hold >= 0 && hold < S.length) o = show(S[hold], ['下一站', 'Next'], plan(S[hold]));
     else if (!live) { var first = S.filter(function (s) { return s.h > 5; })[0]; o = show(first, sel === null && T.togo > 0 ? ['还有 ' + T.togo + ' 天出发', T.togo + (T.togo === 1 ? ' day' : ' days') + ' to go'] : ['这天第一站', 'First stop'], plan(first)); }
-    else if (hold < 0 && cur && cur.on && h < land(cur.e, cur.z)) o = { a: cur.on[0], n: cur.on[1], w: cur.on[2], i: im(cur) };
-    else if (hold < 0 && cur && cur.p && cur.f && h < cur.e) { var ar = hm(Math.round(cur.e * 12) / 12); o = show(cur, ['在路上，约 ' + ar + ' 到', 'On the way, arriving about ' + ar], road(cur)); }
+    else if (hold < 0 && S[at] && FV[at] && !out(FV[at])) o = S[at].fl && FV[at].up ? { a: S[at].on[0], n: S[at].on[1], w: S[at].on[2], i: '' } : show(S[at], ['下一站', 'Next'], plan(S[at]));
+    else if (hold < 0 && cur && cur.on && at === c) o = { a: cur.on[0], n: cur.on[1], w: cur.on[2], i: im(cur) };
+    else if (hold < 0 && cur && at === c && cur.p && cur.f && h < cur.e) { var ar = hm(Math.round(cur.e * 12) / 12); o = show(cur, ['在路上，约 ' + ar + ' 到', 'On the way, arriving about ' + ar], road(cur)); }
     // 手册只写「下午／傍晚」的站没有准钟点：不说在路上、也不报几点到，照旧当下一站多留半小时；写了 u 的留到那个钟点
     else if (hold < 0 && cur && cur.p && !cur.f && h < (cur.u || (cur.e || cur.h) + .5)) o = show(cur, ['下一站', 'Next'], plan(cur));
     else if (hold < 0 && cur && cur.l && h < cur.h + 1) o = show(cur, ['现在吃午餐', 'Lunch now'], nTxt);
-    else if (hold < 0 && nx) { var gap = land(nx.h, nx.y) - h, lf = left(gap), near = nx.f && gap <= 3; o = show(nx, near ? ['下一站，还有 ' + lf[0], 'Next, in ' + lf[1]] : ['下一站', 'Next'], plan(nx)); }
+    else if (hold < 0 && S[at]) { nx = S[at]; var gap = land(nx.h, nx.y) - h, lf = left(gap), near = nx.f && gap <= 3; o = show(nx, near ? ['下一站，还有 ' + lf[0], 'Next, in ' + lf[1]] : ['下一站', 'Next'], plan(nx)); }
     else { var m = days[i + 1], ms = m && (m.s.filter(function (s) { return s.h > 5; })[0]); o = m ? { a: ['今天走完了', 'Done for today'], n: ['明天：' + m.n[0], 'Tomorrow: ' + m.n[1]], w: ms.f ? [ms.w[0] + ' 出发', 'Leave ' + ms.w[1]] : ms.w, t: i === 5 ? S[S.length - 1].t : null, d: i + 1, i: im(m.s.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || {}) } : { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] }; }
+    // 航班那几站：换上实时的起飞／到达时刻、延误、登机口
+    var sk = gone || o.d ? -1 : hold >= 0 ? hold : live ? at : sel === null || i === 6 ? S.indexOf(S.filter(function (s) { return s.fl; })[0]) : -1, sv = live && FV[sk], ss = S[sk];
+    if (sv) {
+      var sw = function (x, t) { return [x[0].replace(/\d\d:\d\d/, t), x[1].replace(/\d\d:\d\d/, t)]; }, tail = sv.off ? ['实时资料暂时没更新，照上次的推算', 'Live status is not updating; estimated from the last report'] : null, gt = sv.gate ? ['登机口 ' + sv.gate, 'Gate ' + sv.gate] : ['登机口还没公布', 'Gate not announced yet'];
+      if (out(sv)) { o.p = o.l = null; o.a = sv.st === 'missed' && sv.why !== 'cancelled' ? ['赶不上这一班', 'Connection missed'] : ['航班取消', 'Flight cancelled']; o.n = ss.ar ? ['CX426 香港 → 仁川', 'CX426 Hong Kong → Incheon'] : name(ss); o.w = ss.ar ? null : ss.c; o.t = ASK; }
+      else if (ss.ar) { o.w = sw(plan(ss), sv.arr); var la = left(sv.togo); if (sv.up && sv.togo > 0 && sv.togo <= 3) o.a = ['下一站，还有 ' + la[0], 'Next, in ' + la[1]]; if (sv.arr !== sv.sa) o.t = ['原定 ' + sv.sa + ' 到', 'Was due at ' + sv.sa]; if (!sv.up && sv.late) o.a = ['航班延误 ' + sv.late + ' 分钟', 'Flight delayed ' + sv.late + ' min']; }
+      else if (sv.up) { o.w = sw(ss.on[2], sv.arr); if (sv.arr !== sv.sa) o.t = ['原定 ' + sv.sa + ' 到', 'Was due at ' + sv.sa]; }
+      else {
+        var lw = left(sv.wait); o.w = [sv.dep + ' 起飞，' + ss.c[0], 'Departs ' + sv.dep + ', ' + ss.c[1]]; o.t = sv.late ? [gt[0] + '；原定 ' + sv.sd + ' 起飞', gt[1] + '; was due at ' + sv.sd] : gt;
+        o.a = sv.late ? ['延误 ' + sv.late + ' 分钟', 'Delayed ' + sv.late + ' min'] : hold < 0 && sv.wait > 0 && sv.wait <= 3 ? ['下一站，还有 ' + lw[0], 'Next, in ' + lw[1]] : ['下一站', 'Next'];
+      }
+      if (ss.fl && !out(sv)) { var nb = S.slice(sk + 1).map(function (z) { return z.fl && fv(z.fl); }).filter(Boolean)[0]; if (nb && nb.st === 'missed') o.t = MISS; }
+      if (tail && !out(sv)) o.t = o.t ? [o.t[0] + '。' + tail[0], o.t[1] + '. ' + tail[1]] : tail;
+    }
     if (!o.i) o.i = 'diorama-poster.jpg';
     var B = function (x) { return bi(esc(x[0]), esc(x[1].charAt(0).toUpperCase() + x[1].slice(1))); };
     var fly = FLY[i] && !(gone && sel === null); $('tdHero').classList.toggle('fly', !!fly);
     $('tdHero').innerHTML = (fly ? '' : '<img src="' + esc(o.i) + '" alt="">') + '<div>' + (fly ? sky(i, live ? h : gone ? 99 : -1) : '') + '<span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
       (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('带我去（Naver）', 'Take me there (Naver)') + '</a><button type="button" class="td-b td-ghost" data-k="kr" data-td-kr="' + o.p + '">' + bi('给司机看', 'Show the driver') + '</button></div>' : fly && !o.d ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="#flights">' + bi('看航班和座位', 'Flights and seats') + '</a></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
-    var pos = hold >= 0 ? hold : at, st2 = function (k, a) { var s = S[k], n = s ? name(s) : k >= S.length ? ['今天走完了', 'Done for today'] : null; return '<button type="button" data-k="s' + a + '" ' + (n ? 'data-td-step="' + k + '"' : 'disabled') + '><small>' + (a < 0 ? bi('‹ 上一站', '‹ Previous') : (hold < 0 && pos === c && (cs.on || cs.l || cs.f) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›'))) + '</small>' + (n ? B(n) : bi('没有了', 'None')) + '</button>'; };
+    var pos = hold >= 0 ? hold : at, st2 = function (k, a) { var s = S[k], n = s ? name(s) : k >= S.length ? ['今天走完了', 'Done for today'] : null; return '<button type="button" data-k="s' + a + '" ' + (n ? 'data-td-step="' + k + '"' : 'disabled') + '><small>' + (a < 0 ? bi('‹ 上一站', '‹ Previous') : (hold < 0 && (FV[pos] ? FV[pos].up : pos === c && (cs.on || cs.l || cs.f)) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›'))) + '</small>' + (n ? B(n) : bi('没有了', 'None')) + '</button>'; };
     $('tdStep').hidden = !live;
-    if (live) $('tdStep').innerHTML = st2(pos - 1, -1) + (pos >= S.length ? '<button type="button" disabled><small>' + (hold < 0 && pos === c && (cs.on || cs.l || cs.f) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›')) + '</small>' + bi('没有了', 'None') + '</button>' : st2(pos + 1, 1)) + (hold >= 0 ? '<button type="button" class="auto" data-k="auto" data-td-step="auto">' + bi('已停在你选的这一站，点这里照时间显示', 'Held at the stop you chose. Tap to follow the clock') + '</button>' : '');
+    if (live) $('tdStep').innerHTML = st2(pos - 1, -1) + (pos >= S.length ? '<button type="button" disabled><small>' + (hold < 0 && (FV[pos] ? FV[pos].up : pos === c && (cs.on || cs.l || cs.f)) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›')) + '</small>' + bi('没有了', 'None') + '</button>' : st2(pos + 1, 1)) + (hold >= 0 ? '<button type="button" class="auto" data-k="auto" data-td-step="auto">' + bi('已停在你选的这一站，点这里照时间显示', 'Held at the stop you chose. Tap to follow the clock') + '</button>' : '');
     $('tdName').innerHTML = B(d.n);
     var wx = document.querySelector('.wx[data-wx="' + d.date + '"]'); $('tdWx').hidden = !wx; if (wx) $('tdWx').innerHTML = bi(esc(txt(wx, 'cn')) + '。厚外套、手套、帽子', esc(txt(wx, 'en')) + '. Warm coat, gloves, hat');
     $('tdLine').innerHTML = S.map(function (s, k) {
       var st = gone || live && k < pos ? (hold < 0 && live && k === c && pos === c + 1 && nx ? 'cur' : 'past') : live && k === pos ? (hold < 0 && k === c ? 'cur' : 'nx') : live && hold < 0 && pos === c && k === c + 1 ? 'nx' : '', can = s.l && nL || s.p, img = im(s);
-      return '<li class="' + st + '"><button type="button" class="td-row" data-k="r' + k + '" ' + (can ? 'data-td-row="' + k + '" aria-expanded="' + (open === k) + '"' : 'disabled') + '><span class="h">' + B(s.w) + '</span><span><strong>' + B(name(s)) + '</strong><small>' + B(s.l ? [nL + ' 家可选', nL + ' to choose from'] : s.c || s.km ? road(s) : ['', '']) + '</small></span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="td-no" aria-hidden="true"><svg viewBox="-14 -15 28 30" width="30" height="30">' + (/CX|Fly/.test((s.c || [''])[0] + name(s)[1]) ? '<g transform="rotate(45)"><path d="M0-13c1.6 0 2.4 2 2.4 4.5v4.6L12 3v3L2.4 3.2v5.3l3 2.3v2.2L0 11.4-5.4 13v-2.2l3-2.3V3.2L-12 6V3l9.600-6.900v-4.600C-2.400-11-1.600-13 0-13z" fill="currentColor"/></g>' : /connection|Land|Reach/.test(name(s)[1]) ? '<path d="M-9 9h18M-7 9V-3h14V9M-3-3v-5h6v5M-3 2h6" fill="none" stroke="currentColor" stroke-width="2"/>' : '<path d="M-11 5V-1l3-6H7l4 6v6zM-9-1h18M-6 5v3M6 5v3" fill="none" stroke="currentColor" stroke-width="2"/>') + '</svg></span>') + '</button>' +
+      return '<li class="' + st + '"><button type="button" class="td-row" data-k="r' + k + '" ' + (can ? s.l ? 'data-td-go="tdLunch"' : 'data-td-row="' + k + '" aria-expanded="' + (open === k) + '"' : 'disabled') + '><span class="h">' + B(s.w) + '</span><span><strong>' + B(name(s)) + '</strong><small>' + B(s.l ? [nL + ' 家可选', nL + ' to choose from'] : s.fl && out(FV[k]) ? FV[k].st === 'missed' ? FV[k].why === 'cancelled' ? ['待定', 'To be confirmed'] : ['赶不上这一班', 'Connection missed'] : ['航班取消', 'Cancelled'] : s.fl && FV[k] && FV[k].down && !FV[k].guess ? [FV[k].arr + ' 已落地 · ' + s.fl.split('@')[0], 'Landed ' + FV[k].arr + ' · ' + s.fl.split('@')[0]] : s.fl && FV[k] && FV[k].up && !FV[k].guess ? [FV[k].dep + ' 已起飞 · ' + s.fl.split('@')[0], 'Departed ' + FV[k].dep + ' · ' + s.fl.split('@')[0]] : s.fl && FV[k] && FV[k].late && !FV[k].up ? ['延误，' + FV[k].dep + ' 起飞 · ' + s.fl.split('@')[0], 'Delayed, departs ' + FV[k].dep + ' · ' + s.fl.split('@')[0]] : s.c || s.km ? road(s) : ['', '']) + '</small>' + (can ? '<span class="tap">' + (open === k ? bi('收起 ▴', 'Close ▴') : s.l ? bi('看 ' + nL + ' 家餐厅 ›', 'See ' + nL + ' places ›') : bi('导航和介绍 ▾', 'Map and details ▾')) + '</span>' : '') + '</span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="td-no" aria-hidden="true"><svg viewBox="-14 -15 28 30" width="30" height="30">' + (/CX|Fly/.test((s.c || [''])[0] + name(s)[1]) ? '<g transform="rotate(45)"><path d="M0-13c1.6 0 2.4 2 2.4 4.5v4.6L12 3v3L2.4 3.2v5.3l3 2.3v2.2L0 11.4-5.4 13v-2.2l3-2.3V3.2L-12 6V3l9.600-6.900v-4.600C-2.400-11-1.600-13 0-13z" fill="currentColor"/></g>' : /connection|Land|Reach/.test(name(s)[1]) ? '<path d="M-9 9h18M-7 9V-3h14V9M-3-3v-5h6v5M-3 2h6" fill="none" stroke="currentColor" stroke-width="2"/>' : '<path d="M-11 5V-1l3-6H7l4 6v6zM-9-1h18M-6 5v3M6 5v3" fill="none" stroke="currentColor" stroke-width="2"/>') + '</svg></span>') + '</button>' +
         (open === k && can ? '<div class="td-more">' + (s.t ? '<p>' + B(s.t) + '</p>' : '') + (s.l ? '<button type="button" class="td-b" data-td-go="tdLunch">' + bi('看午餐', 'See lunch') + '</button>' : '<a class="td-b" href="' + esc(nav(s.p)) + '" target="_blank" rel="noopener">' + bi('Naver 导航', 'Naver Map') + '</a><button type="button" class="td-b" data-td-kr="' + s.p + '">' + bi('给司机看', 'Show the driver') + '</button><a class="td-b" href="#' + s.p + '">' + bi('详细介绍', 'Details') + '</a>') + '</div>' : '') + '</li>';
     }).join('');
     if (box.getAttribute('data-date') !== d.date) {
       box.setAttribute('data-date', d.date);
-      $('tdLunch').innerHTML = nL ? '<span class="td-h">' + bi('午餐', 'Lunch') + '</span>' + bi('左右滑着看，点照片看详细', 'Swipe to browse, tap for details') + '<div class="td-food">' + L.pick.map(function (f) {
+      $('tdLunch').innerHTML = nL ? '<span class="td-h">' + bi('午餐', 'Lunch') + '</span>' + bi('← 左右滑，点一家看详细 →', '← Swipe, then tap one for details →') + '<div class="td-food">' + L.pick.map(function (f) {
         var e = card(f), chip = e.querySelector('.chips .chip'), et = e.querySelector('.et'), v = km(e, dn(i));
         var ty = [txt(et, 'cn').split(' · ').pop(), txt(et, 'en').split(' · ').pop()], ch = chip ? [txt(chip, 'cn'), txt(chip, 'en')] : null;
         // 菜式与标签拆成小段，一段已经包含另一段就只留长的那段（「济州黑猪烤肉 · 济州黑猪」→「济州黑猪烤肉」）
@@ -4363,11 +4468,11 @@ window.focusGlobalSearch = function () {
           var nm = function (v) { return v.toLowerCase().replace(/-/g, ' ').replace(/^(.*猪)肉$/, '$1'); }, a = [t].concat(ch ? ch[k].split(' · ') : []);
           return a.filter(function (v, m) { return !a.some(function (z, q) { return q !== m && nm(z).indexOf(nm(v)) >= 0 && (nm(z) !== nm(v) || q < m); }); }).join(' · ');
         });
-        return '<a class="td-card" href="#' + f + '"><img src="' + esc(pic(f)) + '" alt="' + esc(txt(e.querySelector('h3'), 'cn')) + '" loading="lazy"><span class="x"><strong>' + B([txt(e.querySelector('h3'), 'cn'), txt(e.querySelector('h3'), 'en')]) + '</strong>' + '<span>' + B(ty) + '</span><span>' + B(['Google ' + e.getAttribute('data-g') + ' · 离行程直线 ' + v + ' 公里', 'Google ' + e.getAttribute('data-g') + ' · ' + v + ' km from the route']) + '</span></span><span class="go">' + bi('看详细和导航', 'Details and map') + '</span></a>';
+        return '<a class="td-card" href="#' + f + '"><img src="' + esc(pic(f)) + '" alt="' + esc(txt(e.querySelector('h3'), 'cn')) + '" loading="lazy"><span class="x"><strong>' + B([txt(e.querySelector('h3'), 'cn'), txt(e.querySelector('h3'), 'en')]) + '</strong>' + '<span>' + B(ty) + '</span><span>' + B(['Google ' + e.getAttribute('data-g') + ' · 离行程直线 ' + v + ' 公里', 'Google ' + e.getAttribute('data-g') + ' · ' + v + ' km from the route']) + '</span></span><span class="go">' + bi('看详细和导航 ›', 'Details and map ›') + '</span></a>';
       }).join('') + (L.more.length ? '<a class="td-card all" data-lsh-more="" href="#' + L.more[0] + '">' + bi('附近还有 ' + L.more.length + ' 家（共 ' + (nL + L.more.length) + ' 家）', L.more.length + ' more nearby (' + (nL + L.more.length) + ' in all)') + '</a>' : '') + '</div>' : '';
       var ms = S.filter(function (s) { return s.p && s.p.indexOf('mart-') === 0; })[0], q = ms && card(ms.p), others = document.querySelectorAll('#mart .evt[id^="mart-"]');
       var other = ms && Array.prototype.filter.call(others, function (x) { return x.id !== ms.p; })[0];
-      $('tdShop').innerHTML = ms ? '<span class="td-h">' + bi('晚餐去超市买', 'Dinner from the supermarket') + '</span><a class="td-card td-shop" href="#' + ms.p + '"><img src="' + esc(pic(ms.p)) + '" alt="" loading="lazy"><span class="x"><strong>' + B(N[ms.p]) + '</strong>' + bi('10:00–23:00', '10:00–23:00') + bi('点开看导航', 'Tap for directions') + '</span></a>' + (other ? '<a class="td-link" data-lsh-more="" href="#' + other.id + '">' + bi('其他 ' + (others.length - 1) + ' 家超市', (others.length - 1) + ' other supermarkets') + '</a>' : '') : '';
+      $('tdShop').innerHTML = ms ? '<span class="td-h">' + bi('晚餐去超市买', 'Dinner from the supermarket') + '</span><a class="td-card td-shop" href="#' + ms.p + '"><img src="' + esc(pic(ms.p)) + '" alt="" loading="lazy"><span class="x"><strong>' + B(N[ms.p]) + '</strong>' + bi('10:00–23:00', '10:00–23:00') + '<span><span class="tap">' + bi('看导航 ›', 'Directions ›') + '</span></span></span></a>' + (other ? '<a class="td-link" data-lsh-more="" href="#' + other.id + '">' + bi('看其他 ' + (others.length - 1) + ' 家超市 ›', (others.length - 1) + ' other supermarkets ›') + '</a>' : '') : '';
       $('tdMap').hidden = i < 1 || i > 5; $('tdMap').setAttribute('data-dm-day', i);
     }
     if (focus) { var fe = box.querySelector('[data-k="' + focus + '"]'); if (fe) fe.focus({ preventScroll: true }); }
@@ -4387,6 +4492,8 @@ window.focusGlobalSearch = function () {
   });
   // 天气是晚一点才抓到的，抓到就跟着换
   if (window.MutationObserver) document.querySelectorAll('.wx[data-wx]').forEach(function (w) { new MutationObserver(function () { if (w.getAttribute('data-wx') === box.getAttribute('data-date')) { $('tdWx').dataset.k = Date.now(); draw(); } }).observe(w, { childList: true }); });
+  // 飞机卡的实时状态一更新，航线图跟着换
+  if (window.MutationObserver) document.querySelectorAll('.flive').forEach(function (w) { new MutationObserver(function () { setTimeout(draw, 0); }).observe(w, { childList: true }); });
   draw(); setInterval(draw, 20000); document.addEventListener('visibilitychange', function () { if (!document.hidden) draw(); });
 })();
 </script>

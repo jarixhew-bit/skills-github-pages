@@ -351,6 +351,42 @@ const CX605_ONTIME = base('CX605', '2027-01-08', {
   await ctx.close();
 }
 
+/* ============ 首尔「今天」航线图跟着实时状态走（2026-12-23 用户：「把实时状态接进航线图」） ============ */
+{
+  const F1 = x => base('CX608', '2027-01-02', { sched_dep: '2027-01-02T11:45:00+07:00', sched_arr: '2027-01-02T15:30:00+08:00', terminal: null, last_polled: null, window_start: '2026-12-31T04:45:00.000Z', ...x });
+  const F2 = x => base('CX426', '2027-01-02', { sched_dep: '2027-01-02T20:05:00+08:00', sched_arr: '2027-01-03T00:40:00+09:00', window_start: '2026-12-31T12:05:00.000Z', ...x });
+  const F4 = x => base('CX605', '2027-01-08', { sched_dep: '2027-01-08T16:00:00+08:00', sched_arr: '2027-01-08T17:45:00+07:00', window_start: '2027-01-06T08:00:00.000Z', ...x });
+  const late1 = F1({ state: 'delayed', delay_min: 40, est_dep: '2027-01-02T12:25:00+07:00', gate: '12' });
+  const hero = page => page.evaluate(() => { const t = s => [...document.querySelectorAll('#tdHero ' + s)].map(e => e.textContent).join('｜'); return { tag: t('.td-now .cn'), n: t('h3 .cn'), w: t('.td-when .cn'), t: t('.td-note .cn'), planes: document.querySelectorAll('#tdHero .td-plane').length, sky: t('svg text'), list: [...document.querySelectorAll('.td-line small .cn')].map(e => e.textContent).join('｜'), en: t('.td-now .en') + '/' + t('.td-when .en') + '/' + t('.td-note .en') }; });
+  const CASES = [
+    ['起飞前延误 40 分', '2027-01-02T04:00:00Z', 'Asia/Phnom_Penh', { 'CX608@2027-01-02': late1 }, h => h.tag === '延误 40 分钟' && /^12:25 起飞/.test(h.w) && /登机口 12；原定 11:45/.test(h.t) && !h.planes && /12:25 飞/.test(h.sky) && /16:10 到/.test(h.sky)],
+    ['过了原定时间还没飞：飞机不准上路', '2027-01-02T05:10:00Z', 'Asia/Phnom_Penh', { 'CX608@2027-01-02': late1 }, h => h.tag === '延误 40 分钟' && !h.planes],
+    ['已起飞、预计 16:05 到', '2027-01-02T07:00:00Z', 'Asia/Phnom_Penh', { 'CX608@2027-01-02': F1({ state: 'departed', act_dep: '2027-01-02T12:27:00+07:00', est_arr: '2027-01-02T16:05:00+08:00' }) }, h => h.tag === '飞行中' && /16:05 抵达香港/.test(h.w) && /原定 15:30 到/.test(h.t) && h.planes === 1 && /已起飞/.test(h.sky)],
+    ['过了原定 15:30 还没落地：仍是飞行中', '2027-01-02T07:45:00Z', 'Asia/Hong_Kong', { 'CX608@2027-01-02': F1({ state: 'departed', act_dep: '2027-01-02T12:27:00+07:00', est_arr: '2027-01-02T16:05:00+08:00' }) }, h => h.tag === '飞行中' && h.planes === 1],
+    ['早到：落地就换下一站', '2027-01-02T07:20:00Z', 'Asia/Hong_Kong', { 'CX608@2027-01-02': F1({ state: 'landed', act_dep: '2027-01-02T11:40:00+07:00', act_arr: '2027-01-02T15:12:00+08:00' }) }, h => h.n === '起飞去首尔' && /20:05/.test(h.w) && !h.planes && /已落地/.test(h.sky)],
+    ['取消', '2027-01-02T03:00:00Z', 'Asia/Phnom_Penh', { 'CX608@2027-01-02': F1({ state: 'cancelled' }) }, h => h.n !== '飞往香港' && /已取消/.test(h.sky)],
+    ['取消后过了原定时间：不说在飞', '2027-01-02T07:00:00Z', 'Asia/Phnom_Penh', { 'CX608@2027-01-02': F1({ state: 'cancelled' }) }, h => h.tag === '航班取消' && h.n === '起飞去香港' && !/抵达/.test(h.w) && /以旅行社通知为准/.test(h.t) && !h.planes],
+    ['第二段取消：1/3 凌晨不报 02:50 到酒店', '2027-01-02T18:00:00Z', 'Asia/Seoul', { 'CX426@2027-01-02': F2({ state: 'cancelled' }) }, h => h.tag === '航班取消' && !/02:50/.test(h.w + h.list) && /以旅行社通知为准/.test(h.t + h.list)],
+    ['回程赶不上下一班', '2027-01-08T04:00:00Z', 'Asia/Seoul', { 'CX417@2027-01-08': base('CX417', '2027-01-08', { state: 'departed', sched_dep: '2027-01-08T10:00:00+09:00', act_dep: '2027-01-08T13:00:00+09:00', sched_arr: '2027-01-08T13:15:00+08:00', est_arr: '2027-01-08T16:15:00+08:00', window_start: '2027-01-06T01:00:00.000Z' }) }, h => h.tag === '飞行中' && /赶不上下一班/.test(h.t)],
+    ['回程落地后仍停在赶不上（下一班显示准点）', '2027-01-08T08:20:00Z', 'Asia/Hong_Kong', { 'CX417@2027-01-08': base('CX417', '2027-01-08', { state: 'landed', sched_dep: '2027-01-08T10:00:00+09:00', act_dep: '2027-01-08T13:00:00+09:00', sched_arr: '2027-01-08T13:15:00+08:00', act_arr: '2027-01-08T16:15:00+08:00', window_start: '2027-01-06T01:00:00.000Z' }), 'CX605@2027-01-08': F4({ state: 'departed', act_dep: '2027-01-08T16:00:00+08:00' }) }, h => h.tag === '赶不上这一班' && /以旅行社通知为准/.test(h.t) && !h.planes && !/17:45/.test(h.w)],
+    ['去程落地后仍停在赶不上（下一班没资料）', '2027-01-02T12:50:00Z', 'Asia/Hong_Kong', { 'CX608@2027-01-02': F1({ state: 'landed', act_dep: '2027-01-02T17:00:00+07:00', act_arr: '2027-01-02T20:45:00+08:00' }) }, h => h.tag === '赶不上这一班' && h.n === '起飞去首尔' && !h.planes && /赶不上/.test(h.sky)],
+    ['去程赶不上：1/3 凌晨不报到酒店', '2027-01-02T18:00:00Z', 'Asia/Hong_Kong', { 'CX608@2027-01-02': F1({ state: 'landed', act_dep: '2027-01-02T17:00:00+07:00', act_arr: '2027-01-02T20:45:00+08:00' }) }, h => h.tag === '赶不上这一班' && !/02:50/.test(h.w + h.list)],
+    ['晚到 03:00：酒店往后顺延，不跳到 Galaxy', '2027-01-02T18:25:00Z', 'Asia/Seoul', { 'CX426@2027-01-02': F2({ state: 'landed', act_dep: '2027-01-02T22:25:00+08:00', act_arr: '2027-01-03T03:00:00+09:00' }) }, h => h.n === '索菲特酒店' && /约 05:10/.test(h.w)],
+    ['转机停多久按实际两班算', '2027-01-02T08:30:00Z', 'Asia/Hong_Kong', { 'CX608@2027-01-02': F1({ state: 'landed', act_dep: '2027-01-02T12:27:00+07:00', act_arr: '2027-01-02T16:05:00+08:00' }), 'CX426@2027-01-02': F2({ state: 'delayed', delay_min: 125, est_dep: '2027-01-02T22:10:00+08:00' }) }, h => h.n === '起飞去首尔' && h.tag === '延误 125 分钟' && /停 6 小时 5 分钟/.test(h.list) && /16:05 已落地/.test(h.list)],
+    ['跨午夜延误：1/3 00:50 还在飞', '2027-01-02T15:50:00Z', 'Asia/Seoul', { 'CX426@2027-01-02': F2({ state: 'departed', act_dep: '2027-01-02T20:50:00+08:00', est_arr: '2027-01-03T01:20:00+09:00' }) }, h => /还有 30 分钟/.test(h.tag) && h.n === '抵达仁川 T1' && /^01:20/.test(h.w)],
+    ['回程落地：旅程结束', '2027-01-08T10:35:00Z', 'Asia/Phnom_Penh', { 'CX605@2027-01-08': F4({ state: 'landed', act_dep: '2027-01-08T16:00:00+08:00', act_arr: '2027-01-08T17:30:00+07:00' }) }, h => h.tag === '旅程结束' && !h.planes],
+    ['抓不到：照时刻表', '2027-01-02T07:00:00Z', 'Asia/Phnom_Penh', {}, h => h.tag === '飞行中' && /15:30 抵达香港/.test(h.w) && h.planes === 1 && !/准点|延误|已起飞/.test(h.sky)],
+  ];
+  for (const [name, now, tz, flights, good] of CASES) {
+    const ctx = await browser.newContext({ locale: 'zh-CN', timezoneId: tz, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const { page, errs } = await openBook(ctx, SEOUL, now, { flights });
+    await page.waitForTimeout(300);
+    const h = await hero(page);
+    ok(`★首尔航线图·${name}`, good(h) && errs.length === 0, [h, errs]);
+    await ctx.close();
+  }
+}
+
 /* ============ 5. 还没到 window_start ============ */
 {
   const ctx = await bookCtx();
