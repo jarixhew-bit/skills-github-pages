@@ -2509,8 +2509,8 @@ def check_dinner_mart(page, src):
         bad.append(f"{page}:{line_of(src, ia + m.start())}  超市不准放在实用资讯里（要在独立的 #mart 一节）：{m.group(0)}")
     for need_cn, need_en in (("回酒店的路上让司机停一下就好；以下都是独立一栋的大型超市，买完开回酒店都在 30 分钟内。",
                               "All of these are large supermarkets in their own standalone buildings, and each is within 30 minutes of the hotel by car."),
-                             ("1/4、1/6、1/7 回程直接去酒店附近的 Lotte Mart 松坡店最方便。",
-                              "On 4, 6 and 7 Jan, the easiest choice on the way back is Lotte Mart Songpa, near the hotel.")):
+                             ("1/4–1/7 回程直接去酒店附近的 Lotte Mart 松坡店最方便。",
+                              "On 4–7 Jan, the easiest choice on the way back is Lotte Mart Songpa, near the hotel.")):
         if need_cn not in mart or need_en not in mart:
             bad.append(f"{page}: #mart 导语缺「{need_cn[:20]}…」（中英都要有）")
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
@@ -3161,6 +3161,29 @@ def check_diorama(page, src):
     return bad
 
 
+def check_fun_chip_days(page, src):
+    """玩乐卡小标签上的日期要跟逐日行程对得上（2026-12-23：NANTA 改到 1/5 后卡上还写「D4 晚上可选」）。
+    只查逐日里有连到的卡；「休息／休馆」的日期是营业信息，不算。"""
+    bad, days = [], {}
+    for d in range(1, 6):
+        a, b = src.find(f'id="day0{d}"'), src.find(f'id="day0{d + 1}"')
+        for f in set(re.findall(r'href="#(fun-[a-z0-9]+)"', src[a:b])):
+            days.setdefault(f, set()).add(d)
+    if not days:
+        return [f"{page}: 逐日行程里找不到任何玩乐卡链接，玩乐卡日期检查失效"]
+    fa, fb = src.find('<section id="fun">'), src.find('<section id="mart">')
+    for m in re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)(?=<div class="evt" id=|$)', src[fa:fb], re.S):
+        for c in re.finditer(r'<span class="chip[^"]*"><span class="cn">([^<]*)</span>', m.group(2)):
+            t = c.group(1)
+            if m.group(1) not in days or re.search(r"休息|休馆", t):
+                continue
+            for x in re.finditer(r"\bD([1-5])\b|(?<!\d)1/([3-7])(?!\d)", t):
+                d = int(x.group(1)) if x.group(1) else int(x.group(2)) - 2
+                if d not in days[m.group(1)]:
+                    bad.append(f"{page}:{line_of(src, fa + m.start(2) + c.start())}  {m.group(1)} 小标签写「{t}」，但行程排在 {'、'.join(f'1/{k + 2}' for k in sorted(days[m.group(1)]))}")
+    return bad
+
+
 def check_upgrade_1222(page, src):
     """第 41 项（2026-12-22，AI Studio 升级版转正）：
     ① 升级功能俱在：3D 沙盘（2026-12-23 用户「放进首尔手册，换掉旧海报」：海报 diorama-poster.jpg＋全屏打开 diorama/，见 check_diorama）、
@@ -3171,6 +3194,7 @@ def check_upgrade_1222(page, src):
        沙盘地标的链接不准是搜索链接（map.naver.com/p/search、google.com/maps/search）；登机牌背面不准出现「CXCX」这种重复代码的写法。"""
     bad = []
     bad += check_diorama(page, src)
+    bad += check_fun_chip_days(page, src)
     for need, why in (("dioramaMap", "3D 沙盘海报"), ("dioramaFull", "3D 沙盘全屏打开"), ("initGlobalSearch", "全手册搜索"),
                       ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("daySummary", "今日摘要"),
                       ('data-lf-chip="cold"', "餐厅「有冷面」筛选"),
