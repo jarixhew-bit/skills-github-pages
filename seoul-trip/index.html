@@ -122,7 +122,7 @@ section { padding: 50px 22px 6px; }
 .gal-hint { text-align: center; font-family: var(--latin); font-size: 11px; letter-spacing: .2em; color: var(--faint); margin-bottom: 6px; }
 .gal-hint .cn { font-family: var(--serif); letter-spacing: .12em; font-size: 10.5px; }
 
-.lb { position: fixed; inset: 0; background: rgba(14,22,40,.96); display: none; align-items: center; justify-content: center; z-index: 900; flex-direction: column; }
+.lb { position: fixed; inset: 0; background: rgba(14,22,40,.96); display: none; align-items: center; justify-content: center; z-index: 970; flex-direction: column; }   /* 要高过午餐弹窗 .lsh 的 950，不然照片开在弹窗后面 */
 .lb.open { display: flex; } .lb img { max-width: 94%; max-height: 80vh; object-fit: contain; }
 .lb-counter { color: var(--gold2); font-family: var(--latin); margin-top: 10px; }
 .lb-close, .lb-arrow { position: absolute; background: none; color: var(--gold2); border: 1px solid rgba(184,154,94,.5); width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
@@ -4498,11 +4498,13 @@ window.focusGlobalSearch = function () {
   sh.querySelector('.lsh-next').addEventListener('click', function () { go(cur + 1, true); });
   sh.querySelector('.lsh-x').addEventListener('click', function () { close(false); });
   sh.querySelector('.lsh-bg').addEventListener('click', function () { close(false); });
-  window.addEventListener('popstate', function () { close(true); });
+  var lbUp = function () { return document.getElementById('lb').classList.contains('open'); };
+  // 照片大图开在弹窗上面时，手机返回键只关照片，弹窗留着
+  window.addEventListener('popstate', function () { if (pushed && lbUp()) { lbClose(); try { history.pushState({ lsh: 1 }, ''); } catch (e) {} return; } close(true); });
   document.addEventListener('keydown', function (e) {
-    if (!sh.classList.contains('open')) return;
+    if (lbUp() || !sh.classList.contains('open')) return;
     if (e.key === 'Escape') close(false); else if (e.key === 'ArrowRight') go(cur + 1, true); else if (e.key === 'ArrowLeft') go(cur - 1, true);
-  });
+  }, true);
   // 先于「页内链接平滑滚动」接手（捕获阶段）：只管逐日里的餐厅链接，餐厅区、搜索结果等其他链接照旧跳
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#food-"], a[href^="#mart-"], a[href^="#fun-"]');
