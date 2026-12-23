@@ -3183,6 +3183,10 @@ def check_today_home(page, src):
     for need, why in (("data-td-step", "上一站／下一站按钮（用户 2026-12-23：行程提早或延后自己按一下就对上）"), ("seoulTodayStep", "手动停的那一站要记住"), ("照时间显示", "回到照时间显示的按钮"), ('class="td-tip"', "日期条上「点日期」的提示"), ("scroll-margin-top: var(--bars", "带 # 的网址要扣掉吸顶栏高度（用户 2026-12-23：手机一打开日期被上面挡住）"), ("anchorFix", "带 # 打开后重新对位的脚本"), ('id="tdPre"', "出发前先显示 7 天一览的位置（用户 2026-12-23）"), ("function pre(T)", "出发前搬 7 天一览、1/2 起换回当天的脚本"), ("shineOnce", "能点的第一次滑到会亮（用户 2026-12-23：「不然他们肯定不会点」）"), ("导航和介绍 ▾", "每一站写明点了会怎样的按钮")):
         if need not in src:
             bad.append(f"{page}: 「今天」缺{why}（{need}）")
+    # 2026-12-23 用户抓到：在餐厅弹窗里点照片没反应，关掉弹窗才看到——照片大图 .lb 的层级比弹窗 .lsh 低
+    zi = {k: max([int(v) for v in re.findall(r"(?m)^\." + k + r" \{[^}]*z-index: (\d+)", src)] or [0]) for k in ("lb", "lsh")}
+    if not zi["lb"] > zi["lsh"] > 0:
+        bad.append(f"{page}: 照片大图 .lb 的 z-index（{zi['lb']}）要高过餐厅弹窗 .lsh（{zi['lsh']}），不然照片开在弹窗后面")
     rd = lambda n: open(os.path.join(REPO, "seoul-trip", "diorama", n), encoding="utf-8").read()
     dio, dist, app = rd("data.js"), rd("dist.js"), rd("app.js")
     LEG = json.loads(re.search(r"LEG = (\{.*?\});", dist).group(1)); PAIR = json.loads(re.search(r"PAIR = (\{.*?\}), LEG", dist).group(1))
