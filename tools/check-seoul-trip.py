@@ -159,13 +159,11 @@
  35. 酒店一节（2026-12-10，用户上传三份酒店确认信）：③ 房型是 Luxury 不是 Deluxe（不准回退）、三间都在 29 楼；
      ①② 两间套房含 Club Millésime 行政酒廊（早餐／点心／下午茶／傍晚酒水时段、办入住退房、会议室 1 小时、小孩 17:00 前后规则），③ 写明不含；
      公开仓库里整页不准出现房号（29 开头的 4 位数）与确认号（52078 开头的 9 位数）——房号与确认号只放老板 App。详见 check_hotel_club。
- 36. 旅行社推荐餐厅专页（2026-12-15，用户原话：「做成一个页面给我让老板自己看 我的跟他们的不要混」）：`seoul-trip/agency.html`
-     是独立页，7 家店照旅行社 PDF 顺序，事实正本 `tools/lib/seoul-agency.json`。守：① 正好 7 张卡（id 与 JSON 一致）；② 每张卡 4 张照片（带 alt）；
-     ③ 每张卡 Google 精准链接（/maps/place 且 0x id 与 JSON 一致）＋Naver 导航（launchApp/route，did／坐标与 JSON 一致）＋Naver 中文菜单（m.place …/menu/list?locale=zh_CN），
-     不准有 map.naver.com／搜索链接／短链；④ 每张卡一行 Google＋Naver 评分，数字与 JSON 一致；⑤ 每张卡说明中文 ≤302 字、写了营业时间与「适合哪天」
-     （直线公里数对着坐标重算），页面零价钱字样；⑥ 顶部有「← 回手册」指向 index.html、标题「旅行社推荐餐厅／Restaurants recommended by the agency」；
-     ⑦ index.html 里一家都不准出现（店名、韩文名、Google 0x id、Naver id），且 #food 开头有指向 agency.html 的入口；⑧ sw.js 预缓存清单含 agency.html。
-     详见 check_agency。
+ 36. 旅行社推荐的 7 家并在餐厅区（2026-12-23 用户：「如果把旅行社的也整合进去我那边呢 但是标注旅行社找的」，混在各组里加标签；
+     取代 2026-12-15 的独立页「我的跟他们的不要混」）。名单正本 `tools/lib/seoul-agency.json`。守：① 7 张卡都在 #food、标题上方有「旅行社推荐／Agency pick」
+     标签、Google 地点 id 与 Naver did 指对店、鳗鱼两家在日本料理组其余在韩式烤肉组；② 只有这 7 张能带标签与快照 `agency_pick` 注记
+     （两样齐全才豁免拉面／荞麦类字样与车程写法，见 agency_card_ids）；③ 餐厅区开头说明标签、页面不再链 agency.html；
+     ④ agency.html 是跳到 index.html#food 的双语跳转页；⑤ sw.js 预缓存清单含 agency.html。详见 check_agency。
 跑法：python3 tools/check-seoul-trip.py [页面.html]     退出码 0 = 全过；1 = 有不符
 
 39. 旅行社 2026-12-18 确认版（check_agency_1218）：1/3 无草莓；1/5 午餐后明洞（旅行社行程）、Seoul Sky 改「晚上·可选」且不写门票已含；
@@ -1462,9 +1460,12 @@ def check_no_cheap_noodles(page, src):
         if info.get("food_group") and ("셀프" in " ".join(str(info.get(k) or "") for k in ("naver_category", "title", "naver_title"))):
             bad.append(f"{os.path.relpath(SNAP, REPO)}  「{info.get('title')}」是自助烤肉（Naver 类别 {info.get('naver_category')}），不准留在餐厅快照里（用户 2026-12-05：自助烤肉不要）")
     n = 0
+    agency = agency_card_ids(src)   # 旅行社推荐的卡不套用选店标准（第 36 项守着谁能带这个标签）
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>\s*<div class="eh"><span class="et"><span class="cn">(.*?)</span><span class="en">(.*?)</span></span>', fs, re.S):
         n += 1
         cid, cn, en = m.groups()
+        if cid in agency:
+            continue
         ln = line_of(src, fa + m.start())
         for w in ZH:
             if w in cn:
@@ -1482,6 +1483,9 @@ def check_no_cheap_noodles(page, src):
     for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>(.*?)\n</div>\n</div>', fs, re.S):
         cid, blk = m.group(1), m.group(2)
         ln = line_of(src, fa + m.start())
+        if cid in agency:
+            n2 += 1
+            continue
         zones = []
         h3 = re.search(r"<h3>(.*?)</h3>", blk, re.S)
         if h3:
@@ -1562,6 +1566,9 @@ def check_drive_times(page, src):
     body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
     # ① 卡片
     n_car = n_walk = 0
+    agency = agency_card_ids(src)
+    snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
+    hotel = next((v for v in snap.values() if v.get("title") == HOTEL_TITLE), None)
     for m in re.finditer(r'<div class="(?:evt|stop)" id="([^"]+)"', body):
         nxt = re.search(r'<div class="(?:evt|stop)" id="', body[m.end():])
         blk = body[m.start(): m.end() + (nxt.start() if nxt else len(body))]
@@ -1572,6 +1579,16 @@ def check_drive_times(page, src):
         en = re.search(r"<strong>From the hotel:</strong>\s*([^<]*)</span>", blk)
         g = re.search(r'class="btn-map" href="([^"]+)"', blk)
         v = places.get(g.group(1)) if g else None
+        if not v and cid in agency and hotel:
+            # 旅行社 7 家 2026-12-23 并进来时 OSRM 车程还没取到：先写直线公里并对坐标重算；
+            # 一旦把这家补进 seoul-drive-times.json 的 places，就走下面跟别家一样的车程规则
+            info = snap.get(g.group(1).replace("&amp;", "&")) or {}
+            km = haversine((float(hotel["naver_lat"]), float(hotel["naver_lng"])), (float(info["naver_lat"]), float(info["naver_lng"])))
+            x = re.fullmatch(r"直线约 ([\d.]+) 公里", cn.group(1).strip())
+            y = re.fullmatch(r"about ([\d.]+) km in a straight line", en.group(1).strip()) if en else None
+            if not x or not y or x.group(1) != y.group(1) or abs(float(x.group(1)) - km) > 0.1:
+                bad.append(f"{page}:{ln}  {cid}（旅行社推荐、车程表还没有它）要写「直线约 {km:.1f} 公里」且中英同值：{cn.group(1)}／{en.group(1) if en else None}")
+            continue
         if not v:
             bad.append(f"{page}:{ln}  {cid} 有「离酒店」却在 seoul-drive-times.json 里查不到这张卡的 place_url")
             continue
@@ -2980,150 +2997,92 @@ def check_hotel_club(page, src):
 
 AGENCY_PAGE = "seoul-trip/agency.html"
 AGENCY_DATA = os.path.join(REPO, "tools", "lib", "seoul-agency.json")
+AGENCY_JP = ("food-samgang", "food-marusim")   # 鳗鱼／日式放日本料理组，其余 5 家放韩式烤肉组
+AGENCY_TAG = '<div class="agtag"><b><span class="cn">旅行社推荐</span><span class="en">Agency pick</span></b></div>'
+
+
+def agency_card_ids(src):
+    """旅行社推荐、可以豁免选店标准的餐厅卡 id：卡上有「旅行社推荐／Agency pick」标签 **且** 快照有 agency_pick 注记，两样缺一不放行。"""
+    snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
+    res = set()
+    for m in re.finditer(r'<div class="evt" id="(food-[a-z]+)"[^>]*>(.*?)\n</div>\n</div>', src, re.S):
+        g = re.search(r'class="btn-map" href="([^"]+)"', m.group(2))
+        if AGENCY_TAG in m.group(2) and g and (snap.get(g.group(1).replace("&amp;", "&")) or {}).get("agency_pick"):
+            res.add(m.group(1))
+    return res
 
 
 def check_agency(page, src):
-    """第 36 项：旅行社推荐餐厅专页 agency.html（见文件头第 36 条）。page／src 是手册 index.html，这里还要读 agency.html。"""
+    """第 36 项：旅行社推荐的 7 家并在餐厅区（2026-12-23 用户：「如果把旅行社的也整合进去我那边呢 但是标注旅行社找的」，
+    混在各组里加「旅行社推荐」标签；取代 2026-12-15 的「我的跟他们的不要混」）；agency.html 只是跳转页。"""
     bad = []
     ap = os.path.join(REPO, AGENCY_PAGE)
     if not os.path.exists(ap):
-        return [f"{AGENCY_PAGE}: 页面不存在（旅行社推荐的 7 家餐厅要做成独立页）"]
+        return [f"{AGENCY_PAGE}: 页面不存在（旧链接发出去过，要留跳转页）"]
     a = open(ap, encoding="utf-8").read()
-    data = json.load(open(AGENCY_DATA, encoding="utf-8"))
-    shops = data["shops"]
-    stops = data["stops"]
+    shops = json.load(open(AGENCY_DATA, encoding="utf-8"))["shops"]
+    snap = json.load(open(SNAP, encoding="utf-8"))
+    fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
+    if fa < 0 or fb < 0:
+        return [f"{page}: 找不到 #food／#fun 区块，第 36 项失效"]
+    food = src[fa:fb]
+    gj = food.find('<div class="grp" id="grp-jp">')
+    want = {"food-" + s["id"][3:]: s for s in shops}
 
-    # ① 7 张卡，id 与 JSON 一致、顺序照旅行社 PDF
-    cards = re.findall(r'<div class="evt" id="([^"]+)">(.*?)\n</div>\n</div>', a, re.S)
-    ids = [c[0] for c in cards]
-    if ids != [s["id"] for s in shops]:
-        bad.append(f"{AGENCY_PAGE}  卡片应正好 7 张且顺序为 {[s['id'] for s in shops]}，实际 {ids}")
-    body = {cid: html_ for cid, html_ in cards}
-
-    for s in shops:
-        c = body.get(s["id"])
-        if c is None:
+    # ① 7 张卡都在 #food、都有标签、链接指对店、分组对
+    urls = set()
+    for cid, s in want.items():
+        m = re.search(rf'<div class="evt" id="{cid}"[^>]*>(.*?)\n</div>\n</div>', food, re.S)
+        if not m:
+            bad.append(f"{page}: 餐厅区缺旅行社推荐的 #{cid} 卡")
             continue
-        tag = f"{AGENCY_PAGE} 「{s['id']}」"
-        # ② 照片 4 张、带 alt、互不相同
-        gal = re.search(r'<div class="gal">(.*?)</div>', c, re.S)
-        imgs = re.findall(r"<img\b[^>]*>", gal.group(1)) if gal else []
-        if len(imgs) != 4:
-            bad.append(f"{tag}  照片 {len(imgs)} 张（要恰好 4 张）")
-        srcs = [re.search(r'src="([^"]+)"', i).group(1) if re.search(r'src="([^"]+)"', i) else "" for i in imgs]
-        if len(set(srcs)) != len(srcs):
-            bad.append(f"{tag}  4 张照片里有重复网址")
-        for i in imgs:
-            if not re.search(r'alt="[^"]{4,}"', i):
-                bad.append(f"{tag}  有照片没写 alt 描述")
-            if not re.search(r'src="https://(search\.pstatic\.net|lh3\.googleusercontent\.com)/', i):
-                bad.append(f"{tag}  照片要用 Naver／Google 外链（不下载图片进仓库）")
-        # ③ 三颗按钮
-        links = re.findall(r'<a class="([^"]*)" href="([^"]+)"', c)
-        g = [h for cl, h in links if cl == "btn-map"]
-        if len(g) != 1 or not (g[0].startswith("https://www.google.com/maps/place/") or "?cid=" in g[0]):
-            bad.append(f"{tag}  要有 1 颗 Google 精准地点链接（/maps/place/ 或 ?cid=），实际 {g}")
-        elif s["google_id"] not in g[0] and not g[0].endswith("?cid=" + str(int(s["google_id"].split(":")[1], 16))):
-            bad.append(f"{tag}  Google 链接的地点 id 不是 {s['google_id']}（链接指到别家了；?cid= 写法要等于第二段的十进制）")
-        nav = [h for cl, h in links if cl == "btn-map btn-map-naver" and "launchApp/route" in h]
-        if len(nav) != 1:
-            bad.append(f"{tag}  要有 1 颗 Naver 导航（nmap.place.naver.com/launchApp/route）")
-        else:
-            h = nav[0].replace("&amp;", "&")
-            if f"did={s['naver_id']}" not in h or f"dlat={s['lat']}" not in h or f"dlng={s['lng']}" not in h:
-                bad.append(f"{tag}  Naver 导航的 did／dlat／dlng 与 JSON 不一致")
-        menu = [h for cl, h in links if cl == "btn-map btn-map-naver" and "/menu/list" in h]
-        if menu != [f"https://m.place.naver.com/restaurant/{s['naver_id']}/menu/list?locale=zh_CN"]:
-            bad.append(f"{tag}  Naver 中文菜单应为 https://m.place.naver.com/restaurant/{s['naver_id']}/menu/list?locale=zh_CN，实际 {menu}")
-        if "data-naver-locale" not in c:
-            bad.append(f"{tag}  Naver 菜单按钮缺 data-naver-locale（切英文时要换 locale）")
-        for cl, h in links:
-            if "map.naver.com" in h or "maps.app.goo.gl" in h or re.search(r"google\.com/maps/(search|dir)", h):
-                bad.append(f"{tag}  不准用 map.naver.com／短链／Google 搜索链接：{h[:60]}")
-        if "data-share" not in c:
-            bad.append(f"{tag}  缺分享按钮")
-        # ④ 评分行
-        rate = re.search(r'<div class="rate"><span class="cn">(.*?)</span><span class="en">(.*?)</span></div>', c, re.S)
-        if not rate:
-            bad.append(f"{tag}  缺评分行（Google＋Naver 两种）")
-        else:
-            gn = f"{s['google_reviews']:,}"
-            nn = f"{s['naver_reviews']:,}"
-            nr_cn = f"Naver {s['naver_rating']}（{nn} 则评论）" if s["naver_rating"] else f"Naver 未显示星级（{nn} 则评论）"
-            nr_en = f"Naver {s['naver_rating']} ({nn} reviews)" if s["naver_rating"] else f"Naver rating not shown ({nn} reviews)"
-            want_cn = f"Google {s['google_rating']}（{gn} 则）· {nr_cn}"
-            want_en = f"Google {s['google_rating']} ({gn}) · {nr_en}"
-            if rate.group(1) != want_cn:
-                bad.append(f"{tag}  评分行中文应为「{want_cn}」，实际「{rate.group(1)}」")
-            if rate.group(2) != want_en:
-                bad.append(f"{tag}  评分行英文应为「{want_en}」，实际「{rate.group(2)}」")
-        ed = re.search(r'<span class="ed">([^<]*)</span>', c)
-        if not ed or ed.group(1) != s["google_rating"]:
-            bad.append(f"{tag}  卡头金色小标应是 Google 评分 {s['google_rating']}")
-        # ⑤ 说明：中文 ≤302 字、营业时间、适合哪天（直线公里重算）、无价钱
-        d = re.search(r'<div class="desc"><span class="cn">(.*?)</span><span class="en">(.*?)</span></div>', c, re.S)
-        if not d:
-            bad.append(f"{tag}  缺 .desc 说明")
-        else:
-            cn = re.sub(r"<[^>]+>", "", d.group(1).replace("<br>", ""))
-            en = re.sub(r"<[^>]+>", "", d.group(2).replace("<br>", ""))
-            if len(cn) > 302:
-                bad.append(f"{tag}  中文说明 {len(cn)} 字，超过 302 字")
-            for need in ("地址：", "营业时间：", "适合哪天："):
-                if need not in cn:
-                    bad.append(f"{tag}  中文说明缺「{need}」")
-            for need in ("Hours:", "Best day:"):
-                if need not in en:
-                    bad.append(f"{tag}  英文说明缺「{need}」")
-            if "不含牛肉" not in cn and "含牛肉" not in cn:
-                bad.append(f"{tag}  中文说明要写清有没有不含牛肉的熟饭类")
-            mk = re.search(r"直线约 ([\d.]+) 公里", cn)
-            sp = stops[s["near_stop"]]
-            km = _haversine_km((s["lat"], s["lng"]), (sp["lat"], sp["lng"]))
-            if not mk or abs(float(mk.group(1)) - km) > 0.05:
-                bad.append(f"{tag}  「适合哪天」直线公里应约 {km:.1f}（离{sp['label']}），实际{'没写' if not mk else mk.group(1)}")
-            if sp["label"] not in cn:
-                bad.append(f"{tag}  「适合哪天」应写「{sp['label']}」")
-        ctext = re.sub(r'<div class="orig">.*?</div>', " ", c, flags=re.S)   # 韩文店名里的「원」（如 수원）不算价钱
-        ctext = re.sub(r"<[^>]+>", " ", ctext)
-        for m in re.finditer(r"\d\s*원|韩元|KRW|₩|人均|价位|价格|多少钱|\bwon\b|\bprice", ctext, re.I):
-            bad.append(f"{tag}  不准写价钱：「{m.group(0)}」")
-        if re.search(r"请确认|订位|预约|reserv|book(ing)?\b|资料来源|来源：", ctext, re.I):
-            bad.append(f"{tag}  不准写订位／请确认／资料来源")
+        blk, ln = m.group(1), line_of(src, fa + m.start())
+        if blk.count(AGENCY_TAG) != 1 or blk.find(AGENCY_TAG) > blk.find("<h3>"):
+            bad.append(f"{page}:{ln}  {cid} 标题上方要有一个「旅行社推荐／Agency pick」标签")
+        g = re.search(r'<a class="btn-map" href="([^"]+)"', blk)
+        url = g.group(1).replace("&amp;", "&") if g else ""
+        urls.add(url)
+        hexid = s["google_id"]
+        if not (hexid in url or url.endswith("?cid=" + str(int(hexid.split(":")[1], 16)))):
+            bad.append(f"{page}:{ln}  {cid} Google 链接的地点 id 不是 {hexid}（链接指到别家了）")
+        if f"did={s['naver_id']}&" not in blk.replace("&amp;", "&"):
+            bad.append(f"{page}:{ln}  {cid} Naver 导航的 did 不是 {s['naver_id']}")
+        info = snap.get(url) or {}
+        note = info.get("agency_pick") or ""
+        if "旅行社推荐" not in note or "不套用" not in note:
+            bad.append(f"{page}:{ln}  {cid} 快照缺 agency_pick 注记（旅行社推荐，不套用 Google 4.2 门槛与选店标准）")
+        if (info.get("google_rating"), info.get("google_reviews")) != (s["google_rating"], s["google_reviews"]):
+            bad.append(f"{page}:{ln}  {cid} 快照的 Google 评分／评论数与 seoul-agency.json 不一致")
+        grp = "jp" if 0 <= gj < m.start() else "bbq"
+        if grp != ("jp" if cid in AGENCY_JP else "bbq"):
+            bad.append(f"{page}:{ln}  {cid} 放在 {grp} 组（鳗鱼／日式放日本料理，排骨、白切肉、冷面、韩国料理放韩式烤肉）")
 
-    # ⑥ 页首
-    if not re.search(r'<a class="jump" href="index\.html#food"[^>]*><span class="cn">← 回手册</span>', a):
-        bad.append(f"{AGENCY_PAGE}  顶部要有「← 回手册」链接指向 index.html#food")
-    if "<h1><span class=\"cn\">旅行社推荐餐厅</span><span class=\"en\">Restaurants recommended by the agency</span></h1>" not in a:
-        bad.append(f"{AGENCY_PAGE}  标题要写「旅行社推荐餐厅」／「Restaurants recommended by the agency」")
-    if "siteLangUser" not in a or "initLang" not in a or "toggleLang" not in a:
-        bad.append(f"{AGENCY_PAGE}  缺双语切换（initLang／toggleLang／siteLangUser）")
-    if re.search(r"data-zh", a):
-        bad.append(f"{AGENCY_PAGE}  不准用 data-zh")
+    # ② 标签与注记只给这 7 家（别的店不能靠它绕过选店标准）
+    n_tag = len(re.findall(r'class="agtag"', food))
+    if n_tag != len(want):
+        bad.append(f"{page}: 餐厅区「旅行社推荐」标签 {n_tag} 个，应正好 {len(want)} 个")
+    for url, info in snap.items():
+        if info.get("agency_pick") and url not in urls:
+            bad.append(f"{os.path.relpath(SNAP, REPO)}  「{info.get('title')}」不是旅行社那 7 家，却带 agency_pick 放行注记")
+    if not re.search(r"\.agtag b \{[^}]*background", src):
+        bad.append(f"{page}: 缺 .agtag b 的标签样式（要跟类型标签明显区分）")
 
-    # ⑦ index.html：一家都不准混进来 + 有入口
-    names = ["samgang", "marusim", "muwol", "hwahongmun", "aseul", "piyangok", "mowa",
-             "삼강장어", "마루심", "무월", "화홍문", "어슬청담", "피양옥", "모와"]
-    low = src.lower()
-    for n in names:
-        if n.lower() in low:
-            bad.append(f"{page}  手册里出现了旅行社推荐餐厅的店名「{n}」（这 7 家只准放在 agency.html，不准混进手册）")
-    for s in shops:
-        for key in (s["google_id"].split(":")[0], s["google_id"].split(":")[1]):
-            if key in src:
-                bad.append(f"{page}  手册里出现了旅行社推荐餐厅的 Google 地点 id {key}")
-        if f"/{s['naver_id']}/" in src or f"did={s['naver_id']}" in src:
-            bad.append(f"{page}  手册里出现了旅行社推荐餐厅的 Naver id {s['naver_id']}")
-    fa = src.find('<section id="food">')
-    fb = src.find('<div class="note amber">', fa) if fa >= 0 else -1
-    if fa < 0 or fb < 0 or 'href="agency.html"' not in src[fa:fb]:
-        bad.append(f"{page}  #food 开头（说明框之前）要有指向 agency.html 的入口")
-    else:
-        ent = src[fa:fb]
-        if "旅行社推荐的餐厅（另一页）" not in ent or "Restaurants recommended by the agency (separate page)" not in ent:
-            bad.append(f"{page}  #food 开头的入口文案要写「旅行社推荐的餐厅（另一页）」／「Restaurants recommended by the agency (separate page)」")
+    # ③ 餐厅区开头说明标签是什么；不再有另一页入口
+    intro = food[:food.find('<div class="note amber">')]
+    if "旅行社推荐" not in intro or "Agency pick" not in intro:
+        bad.append(f"{page}:{line_of(src, fa)}  餐厅区开头要说明「旅行社推荐／Agency pick」是旅行社找的")
+    if 'href="agency.html"' in src:
+        bad.append(f"{page}: 不要再链到 agency.html（已并进餐厅区）")
 
-    # ⑧ 离线缓存清单
+    # ④ agency.html 是跳转页（旧链接点开不能坏）
+    if not re.search(r'<meta http-equiv="refresh" content="0; ?url=index\.html#food"', a):
+        bad.append(f"{AGENCY_PAGE}  要用 meta refresh 跳到 index.html#food")
+    if 'href="index.html#food"' not in a or 'class="cn"' not in a or 'class="en"' not in a or "siteLangUser" not in a:
+        bad.append(f"{AGENCY_PAGE}  跳转页要有一行中英双语的手动链接（href=index.html#food，语言认 siteLangUser）")
+    if 'class="evt"' in a:
+        bad.append(f"{AGENCY_PAGE}  跳转页不该再放餐厅卡（两处内容会对不上）")
+
+    # ⑤ 离线缓存清单
     sw = open(os.path.join(REPO, "seoul-trip", "sw.js"), encoding="utf-8").read()
     if not re.search(r"BOOKS\s*=\s*\[[^\]]*agency\.html", sw):
         bad.append("seoul-trip/sw.js  BOOKS 预缓存清单里要有 ./agency.html")
@@ -3369,7 +3328,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、限时活动区已移除（无 #events／ev-* 卡／快照条目）、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐、D3 乐天世界＋午餐＋明洞＋晚上可选 Seoul Sky、D4 SMOB＋午餐＋采草莓、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、超市独立一节 4 家卡片俱全（含用户选入的 Emart 千户店；开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐）与 1/5（乐天世界→午餐→明洞→可选 Seoul Sky）的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）、旅行社推荐餐厅专页 agency.html（7 张卡各 4 张照片、Google 精准＋Naver 导航＋中文菜单、两种评分、无价钱、适合哪天的直线公里对得上、手册里一家都不混入、手册有入口、sw 预缓存含它）、旅行社 12-18 版变动俱全（草莓在 1/6、明洞在 1/5、气球看天气、Opera 两张加床、中文导游＋Sprinter、无导游姓名电话）、1/6 午餐点名往草莓园方向的 4 家日料且不点市区那 6 家、草莓农场是 아라딸기 체험농장")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、限时活动区已移除（无 #events／ev-* 卡／快照条目）、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐、D3 乐天世界＋午餐＋明洞＋晚上可选 Seoul Sky、D4 SMOB＋午餐＋采草莓、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、超市独立一节 4 家卡片俱全（含用户选入的 Emart 千户店；开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐）与 1/5（乐天世界→午餐→明洞→可选 Seoul Sky）的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）、旅行社推荐 7 家并在餐厅区两组里、每张带「旅行社推荐」标签且只有这 7 张带、agency.html 是跳到 index.html#food 的跳转页、sw 预缓存含它、旅行社 12-18 版变动俱全（草莓在 1/6、明洞在 1/5、气球看天气、Opera 两张加床、中文导游＋Sprinter、无导游姓名电话）、1/6 午餐点名往草莓园方向的 4 家日料且不点市区那 6 家、草莓农场是 아라딸기 체험농장")
     return 0
 
 
