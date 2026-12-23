@@ -68,7 +68,7 @@
      ① 每张餐厅卡的 data-lunch-days（1/3–1/7 里中午有开的日子）用 lunch_days_from_hours() 从卡上营业时间重算、data-km 用快照 Naver 坐标对酒店
         （Sofitel Ambassador Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
      ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡，快捷按钮指向 #flights／#hotel；
-     ③ 底部导航恰 5 个（总览／行程／餐厅／玩乐／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
+     ③ 底部导航恰 6 个（今天／行程／餐厅／玩乐／超市／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
      ④ 午餐筛选（五个日期钮、两个开关、N 家符合、大白话说明小字（两个开关各按哪里算、都是直线不是开车时间），「离当天行程近」默认打开）与 .lf-off 隐藏逻辑俱在。
 
  15. 页首「出发前要确认」框拿掉、事实搬家（2026-12-04 用户：「出发前要确认不用了」）：页面不得有 id="precheck"／href="#pc-…"／href="#precheck"；
@@ -1047,7 +1047,7 @@ def check_overview_nav_filter(page, src):
        卡上若写「直线约 X 公里」也要与它一致（差不超过 0.1）；数据不准手填，这里就是对着源头重算；
     ② 总览块 #overview 夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除；原本是：条数＝确认框条数、每条点了跳到确认框对应那一条（#pc-N 存在、标题文字相同），
        「7 天一览」恰 7 行、链接依次指向 #day00…#day06、标题与逐日卡的标题相同，快捷按钮指向 #flights、#hotel；
-    ③ 底部导航 #botnav 恰 6 个链接（总览／行程／餐厅／玩乐／超市／资讯；2026-12-08 超市独立成节后加第 6 项，botNav 高亮认得 #mart），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
+    ③ 底部导航 #botnav 恰 6 个链接（今天／行程／餐厅／玩乐／超市／资讯；2026-12-08 超市独立成节后加第 6 项，botNav 高亮认得 #mart），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
        宽屏（≥900px）隐藏、打印隐藏、body 底部留位；
     ④ 午餐筛选 #lunchFilter：1/3–1/7 五个日期钮、「当天中午有开」「离酒店 1 公里内」两个开关、「N 家符合」、
        「距离按暂定酒店 The Westin Josun 计算」中英说明，脚本用 .lf-off 隐藏（不删 DOM）并连组标题一起藏；
@@ -1187,12 +1187,12 @@ def check_overview_nav_filter(page, src):
         bad.append(f"{page}: 缺手机底部导航 <nav class=\"botnav\" id=\"botnav\">")
     else:
         links = re.findall(r'<a href="#([a-z]+)" data-sec="([a-z]+)">.*?<span class="cn">(.*?)</span><span class="en">(.*?)</span>', nm.group(1), re.S)
-        if [l[2] for l in links] != ["总览", "行程", "餐厅", "玩乐", "超市", "资讯"]:
-            bad.append(f"{page}:{line_of(src, nm.start())}  底部导航要恰好 总览／行程／餐厅／玩乐／超市／资讯 6 个（超市在玩乐与资讯之间），实际 {[l[2] for l in links]}")
+        if [l[2] for l in links] != ["今天", "行程", "餐厅", "玩乐", "超市", "资讯"]:
+            bad.append(f"{page}:{line_of(src, nm.start())}  底部导航要恰好 今天／行程／餐厅／玩乐／超市／资讯 6 个（超市在玩乐与资讯之间），实际 {[l[2] for l in links]}")
         if not any(l[0] == "mart" for l in links) or "['mart', 'mart']" not in src:
             bad.append(f"{page}:{line_of(src, nm.start())}  底部导航要有 #mart，且当前区块高亮的脚本（botNav 的 ORDER）要认得 mart")
         for href, sec, _, _ in links:
-            if href != sec or f'<section id="{href}">' not in src:
+            if href != sec or not re.search(rf'<section id="{href}"[ >]', src):
                 bad.append(f"{page}:{line_of(src, nm.start())}  底部导航链接 #{href} 没有对应的 <section id=\"{href}\">")
     css = re.sub(r"\s+", " ", src[:src.find("</style>")])
     if not re.search(r"\.botnav \{[^}]*position: fixed[^}]*env\(safe-area-inset-bottom\)", css):
@@ -3161,6 +3161,66 @@ def check_diorama(page, src):
     return bad
 
 
+def check_today_home(page, src):
+    """「今天」首页（2026-12-23）。各站时刻、车程、里程单独存在 #todayData，这里跟 3D 沙盘与手册对账：
+    ① 日期是 D0–D6 七天、标题与沙盘一致；② 每段的钟点跟 diorama/data.js 的 go 段一致、公里跟 dist.js 一致、分钟跟沙盘一致；
+    ③ 每个地点在手册里有卡片、韩文店名、Naver 导航、照片；④ 航班号与手册登机牌一致；⑤ 中英成对、不写步行；⑥ 旧的今日摘要不准留。"""
+    bad = []
+    if "daySummary" in src or "dsum" in src:
+        bad.append(f"{page}: 今日摘要已由「今天」取代，不准留 daySummary／.dsum")
+    m = re.search(r'<script type="application/json" id="todayData">\s*(.*?)\s*</script>', src, re.S)
+    if not m:
+        return bad + [f"{page}: 缺「今天」的数据 #todayData"]
+    D = json.loads(m.group(1)); ln = line_of(src, m.start())
+    if [d["date"] for d in D["days"]] != [f"2027-01-0{i}" for i in range(2, 9)]:
+        bad.append(f"{page}:{ln}  「今天」要恰好 1/2–1/8 七天")
+    rd = lambda n: open(os.path.join(REPO, "seoul-trip", "diorama", n), encoding="utf-8").read()
+    dio, dist, app = rd("data.js"), rd("dist.js"), rd("app.js")
+    LEG = json.loads(re.search(r"LEG = (\{.*?\});", dist).group(1)); PAIR = json.loads(re.search(r"PAIR = (\{.*?\}), LEG", dist).group(1))
+    go = {k: (float(a), float(b), t) for k, a, b, t in re.findall(r"\['go','([^']+)',([\d.]+),([\d.]+),'([^']+)'", dio)}
+    est = {k: int(v) for k, v in re.findall(r"(shop\d): (\d+)", app)}
+    shown = lambda v: round(v, 1) if v < 10 else int(v + .5)
+    used = set()
+    for d in D["days"]:
+        for x in [d["n"]] + [v for s in d["s"] for v in [s.get("w"), s.get("n"), s.get("c"), s.get("t")] + (s.get("on") or []) if v]:
+            if len(x) != 2 or not all(x) or re.search(r"[\u4e00-\u9fff]", x[1]) or re.search(r"步行|走路", x[0]) or re.search(r"\b[Ww]alk", x[1]):
+                bad.append(f"{page}:{ln}  「今天」{d['date']} 要中英成对且不写步行：{x}")
+        for s in d["s"]:
+            who = f"{d['date']} {s['w'][0]} {s.get('p', '')}"
+            if s.get("leg"):
+                k = s["leg"]; used.add(k)
+                if k not in go:
+                    bad.append(f"{page}:{ln}  「今天」{who} 的 leg {k} 在沙盘 data.js 里没有"); continue
+                a, b, t = go[k]
+                if abs(a - s["h"]) > .01 or abs(b - s["e"]) > .01:
+                    bad.append(f"{page}:{ln}  「今天」{who} 时刻 {s['h']}–{s['e']} 跟沙盘 {a}–{b} 不一致")
+                if shown(LEG[k]) != s["km"]:
+                    bad.append(f"{page}:{ln}  「今天」{who} 里程 {s['km']} 跟沙盘 {LEG[k]} 不一致")
+                mm = re.search(r"车程约 (\d+) 分钟", t); want = int(mm.group(1)) if mm else est.get(k)
+                if not s.get("line") and s.get("min") != want:
+                    bad.append(f"{page}:{ln}  「今天」{who} 车程 {s.get('min')} 分钟跟沙盘 {want} 不一致")
+            elif s.get("pair") and shown(PAIR[s["pair"]][0]) != s["km"]:
+                bad.append(f"{page}:{ln}  「今天」{who} 直线公里跟沙盘不一致")
+            if not s.get("f") and s.get("p") and s.get("on"):
+                bad.append(f"{page}:{ln}  「今天」{who} 手册没写准钟点，不准显示在路上／几点到")
+            for fl in re.findall(r"CX\d+", (s.get("c") or [""])[0]):
+                if fl not in src[:m.start()] and fl not in src[m.end():]:
+                    bad.append(f"{page}:{ln}  「今天」航班 {fl} 手册里没有")
+            p = s.get("p")
+            if p:
+                a = src.find(f'id="{p}"'); blk = src[a:a + 16000] if a > 0 else ""
+                nx = re.search(r'\n<div class="(?:stop|evt|ev)[ "]|</section>', blk[10:]); blk = blk[:nx.start() + 10] if nx and p != "hotel" else blk
+                for need, why in ((f'id="{p}"', "卡片"), ('class="orig"', "韩文店名"), ("nmap.place.naver.com", "Naver 导航"), ('class="gal"', "照片")):
+                    if need not in blk:
+                        bad.append(f"{page}:{ln}  「今天」要用到的 {p} 缺{why}")
+                if p not in D["names"]:
+                    bad.append(f"{page}:{ln}  「今天」的 names 缺 {p}")
+    miss = {k for k in go} - used
+    if miss:
+        bad.append(f"{page}:{ln}  沙盘有、「今天」没有的路段：{sorted(miss)}")
+    return bad
+
+
 def check_fun_chip_days(page, src):
     """玩乐卡小标签上的日期要跟逐日行程对得上（2026-12-23：NANTA 改到 1/5 后卡上还写「D4 晚上可选」）。
     只查逐日里有连到的卡；「休息／休馆」的日期是营业信息，不算。"""
@@ -3187,7 +3247,7 @@ def check_fun_chip_days(page, src):
 def check_upgrade_1222(page, src):
     """第 41 项（2026-12-22，AI Studio 升级版转正）：
     ① 升级功能俱在：3D 沙盘（2026-12-23 用户「放进首尔手册，换掉旧海报」：海报 diorama-poster.jpg＋全屏打开 diorama/，见 check_diorama）、
-       全手册搜索、可翻面登机牌（含「可翻面」提示）、每天今日摘要（daySummary）、餐厅「有冷面」筛选；
+       全手册搜索、可翻面登机牌（含「可翻面」提示）、「今天」首页（todayHome，2026-12-23 用户「放进首尔手册，取代今日摘要」，见 check_today_home）、餐厅「有冷面」筛选；
        更早那版 3D 沙盘页（diorama-3d.html）与 samples 页已拿掉，不准有链接。
     ② 用户抓到的错：沙盘写了「步行／Walk」——这团去哪都坐包车（用户：「我们去lotte world不会用走的 都是做车」），沙盘标签与说明不准有步行／走路／walk；
        全页不准写「X 站 N 号出口」这类地铁指路；Naver 导航按钮要写明是 Naver（用户：「那个不是navigate吧 那是naver地图」），不准只写 Navigate；
@@ -3195,15 +3255,15 @@ def check_upgrade_1222(page, src):
     bad = []
     bad += check_diorama(page, src)
     bad += check_fun_chip_days(page, src)
+    bad += check_today_home(page, src)
     for need, why in (("dioramaMap", "3D 沙盘海报"), ("dioramaFull", "3D 沙盘全屏打开"), ("initGlobalSearch", "全手册搜索"),
-                      ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("daySummary", "今日摘要"),
+                      ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("todayHome", "「今天」首页"),
                       ('data-lf-chip="cold"', "餐厅「有冷面」筛选"),
                       ('id="lsh"', "逐日餐厅名点了弹出当天候选卡（用户 2026-12-22：「要点第二家的话又要滑上去 这样会很麻烦」）"),
                       ("lunchSheet", "午餐候选弹出卡脚本"),
                       ("a[href^=\"#mart-\"]", "逐日超市名点了也弹出卡（用户 2026-12-22：「超市也一样搞这个」）"),
                       ("a[href^=\"#fun-\"]", "逐日推荐玩乐点了也弹出卡（用户 2026-12-22：「每日玩乐推荐也做成卡」）"),
-                      ("['超市', 'Groceries'", "今日摘要有超市一行（推荐几家＋其他几家、共几家）"),
-                      ("data-lsh-more", "今日摘要午餐写「附近还有 N 家（共 M 家）」，跟餐厅区筛选家数对得上（用户 2026-12-22：「上面跟下面数目不一样」）")):
+                      ("data-lsh-more", "「今天」午餐写「附近还有 N 家（共 M 家）」，跟餐厅区筛选家数对得上（用户 2026-12-22：「上面跟下面数目不一样」）")):
         if need not in src:
             bad.append(f"{page}: 缺 {why}（{need}）")
     for m in re.finditer(r"diorama-3d\.html|samples(?:-[a-z]+)?\.html", src):

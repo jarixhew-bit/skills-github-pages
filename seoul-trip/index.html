@@ -675,16 +675,59 @@ body.dm-on { overflow: hidden; }
   .cover-stage:hover .cover .cover-sheen { opacity: 0; }
 }
 
-/* 今日摘要（2026-12-22 预览）：每天开头一条，出发、去哪、午餐候选、保暖 */
-.dsum { margin: 0 0 14px; padding: 11px 13px 12px; background: var(--navy); color: #f4ecdc; border-left: 3px solid var(--gold); display: grid; gap: 6px; font-size: 13.5px; line-height: 1.55; }
-.dsum .dsum-h { font-size: 11px; letter-spacing: .16em; color: var(--gold2); }
-.dsum .dsum-r { display: grid; grid-template-columns: 3.4em 1fr; gap: 8px; }
-body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
-.dsum .dsum-k { color: var(--gold2); }
-.wrap .dsum a:not([class]) { color: #fff; background: none; border: 0; padding: 0; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(224,185,96,.8); text-underline-offset: 3px; box-shadow: none; }
-.wrap .dsum a:not([class])::after { color: var(--gold2); }
-.wrap .dsum a:not([class])[data-tapped], .wrap .dsum a:not([class]):active { background: rgba(224,185,96,.25); color: #fff; }
-@media print { .dsum { display: none; } }
+/* 今天：按日期与钟点显示下一站；内容由 todayHome 从手册现有卡片读出来 */
+.td { font-family: var(--serif); padding: 0 0 8px; margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.td h2 { font-family: var(--serif); font-size: 24px; line-height: 1.3; margin: 0; letter-spacing: 0; }
+.td-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--paper); }
+.td-days button { appearance: none; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink2); font: inherit; font-size: 13px; line-height: 1.3; height: 56px; padding: 0; cursor: pointer; }
+.td-days b { display: block; font-size: 16px; font-weight: 600; color: var(--navy); }
+.td-days [aria-pressed="true"] { background: #fff; border-color: var(--gold); color: var(--gold-ink); font-weight: 600; }
+.td-hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; min-height: 410px; display: flex; flex-direction: column; justify-content: flex-end; padding: 110px 16px 18px; }
+.td-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.td-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(27,42,85,0) 8%, rgba(27,42,85,.74) 48%, rgba(27,42,85,.97) 78%); }
+.td-hero > div { position: relative; z-index: 1; }
+.td-now { display: inline-block; background: var(--gold2); color: var(--navy); font-weight: 600; padding: 4px 10px; }
+.td-hero h3 { font-family: var(--serif); font-size: 34px; line-height: 1.2; margin: 10px 0 6px; color: #fff; word-break: keep-all; overflow-wrap: anywhere; letter-spacing: 0; }
+.td-when { font-size: 18px; font-weight: 600; line-height: 1.45; margin: 0; }
+.td-note { margin: 4px 0 0; color: var(--cover-ink); }
+.td-act { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; margin-top: 16px; }
+.td-b { appearance: none; display: grid; place-items: center; min-height: 52px; padding: 6px 12px; border: 0; background: var(--navy); color: #fff; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+.td-gold { background: var(--gold2); color: var(--navy); }
+.td-ghost { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+.td-b:active { filter: brightness(1.15); }
+.td button:focus-visible, .td a:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.td-body { padding: 26px 16px 0; }
+.td-body > #tdMap { width: 100%; margin-top: 26px; }
+.td-wx { margin: 4px 0 0; color: var(--ink2); }
+.td-line { list-style: none; margin: 14px 0 0; padding: 0; }
+body.lang-en .td { font-family: var(--latin); font-size: 17px; }
+.td-line li { border-top: 1px solid var(--hair); }
+.td-line li:last-child { border-bottom: 1px solid var(--hair); }
+.td-row { appearance: none; display: grid; grid-template-columns: 64px minmax(0, 1fr) 72px; gap: 12px; align-items: center; width: 100%; min-height: 76px; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.td-row .h { font-weight: 600; font-size: 15px; line-height: 1.3; }
+.td-row strong { display: block; font-size: 17px; line-height: 1.35; }
+.td-row small { display: block; font-size: 14px; color: var(--ink2); }
+.td-row img, .td-no { width: 72px; height: 56px; object-fit: cover; }
+.td-no { display: grid; place-items: center; background: var(--navy); color: var(--gold2); font-size: 14px; font-weight: 600; }
+.td-line .past { opacity: .55; }
+.td-line .cur { background: var(--paper); box-shadow: -16px 0 var(--paper), 16px 0 var(--paper); }
+.td-line .nx .h { color: var(--gold-ink); }
+.td-more { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px; }
+.td-more p { flex-basis: 100%; margin: 0; }
+.td-more .td-b { min-height: 44px; font-size: 15px; font-weight: 500; }
+.td-h { display: block; font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 30px 0 2px; line-height: 1.3; }
+.td-food { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 12px -16px 0; padding: 1px 16px 8px; scrollbar-width: thin; }
+.td .td-card { flex: 0 0 min(260px, 74vw); scroll-snap-align: center; display: flex; flex-direction: column; background: #fff; color: var(--ink); border: 1px solid var(--hair); text-decoration: none; }
+.td .td-card::after { content: none; }
+.td-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+.td-card .x { display: grid; gap: 3px; padding: 11px 12px; align-content: start; flex: 1; font-size: 15px; color: var(--ink2); }
+.td-card strong { font-size: 17px; line-height: 1.35; color: var(--ink); }
+.td-card .go { display: grid; place-items: center; min-height: 44px; background: var(--navy); color: #fff; font-weight: 600; }
+.td .td-card.all { justify-content: center; background: var(--navy); color: #fff; padding: 18px; font-size: 18px; font-weight: 600; text-align: center; min-height: 200px; }
+.td .td-shop { display: grid; grid-template-columns: 116px minmax(0, 1fr); flex: none; margin-top: 12px; }
+.td-shop img { width: 116px; height: 100%; min-height: 120px; }
+.td .td-link { display: inline-grid; place-items: center; min-height: 44px; margin-top: 8px; color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media print { .td { display: none; } }
 
 /* 午餐候选弹出卡（2026-12-22 用户：「点下去导航到那个餐厅 但是要点第二家的话又要滑上去 这样会很麻烦」）：
    点每天行程里的餐厅名，不跳走，从下面弹出当天候选，左右滑看下一家，关掉还在原处 */
@@ -747,6 +790,65 @@ body.lsh-on { overflow: hidden; }
 </div>
 </div>
 </div>
+<!-- 今天（2026-12-23 用户定案，取代每天开头的今日摘要） -->
+<section id="today" class="td" aria-label="今天 / Today">
+<div class="td-days" id="tdDays"></div>
+<div class="td-hero" id="tdHero"></div>
+<div class="td-body">
+<h2 id="tdName"></h2>
+<p class="td-wx" id="tdWx"></p>
+<ol class="td-line" id="tdLine"></ol>
+<div id="tdLunch"></div>
+<div id="tdShop"></div>
+<button type="button" class="td-b" id="tdMap"><span class="cn">打开 3D 沙盘，看这天怎么走</span><span class="en">See this day on the 3D map</span></button>
+</div>
+<script type="application/json" id="todayData">
+{"names":{"d1-galaxy": ["Galaxy 机器人公园", "Galaxy Robot Park"], "d2-everland": ["爱宝乐园", "Everland"], "d2-suwon": ["水原星空图书馆", "Starfield Library, Suwon"], "d3-lotte": ["乐天世界", "Lotte World"], "d3-myeongdong": ["明洞街", "Myeongdong"], "d3-seoulsky": ["Seoul Sky 展望台", "Seoul Sky"], "d4-smob": ["Sports Monster 高阳", "Sports Monster Goyang"], "d4-berry": ["Ara 草莓农场", "Ara strawberry farm"], "d5-hyundai": ["汝矣岛现代百货", "The Hyundai Seoul"], "d5-seouldal": ["SEOULDAL 气球", "SEOULDAL balloon"], "mart-songpa": ["Lotte Mart 松坡店", "Lotte Mart Songpa"], "mart-myeongil": ["Emart 明逸店", "Emart Myeongil"], "hotel": ["索菲特酒店", "Sofitel hotel"]},
+"days":[
+{"date":"2027-01-02","n":["出发 · 金边 → 香港 → 首尔", "Depart · Phnom Penh → Hong Kong → Seoul"],"s":[
+  {"h": 9, "w": ["09:00", "09:00"], "f": 1, "n": ["金边家里出发", "Leave home, Phnom Penh"]},
+  {"h": 11.75, "w": ["11:45", "11:45"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX608 · 金边 → 香港", "CX608 · Phnom Penh → Hong Kong"], "e": 15.5, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["15:30 抵达香港 T1", "Landing in Hong Kong T1 at 15:30"]]},
+  {"h": 15.5, "w": ["15:30", "15:30"], "f": 1, "n": ["香港转机", "Hong Kong connection"], "c": ["停 4 小时 35 分", "4 h 35 min"]},
+  {"h": 20.083, "w": ["20:05", "20:05"], "f": 1, "n": ["起飞去首尔", "Fly to Seoul"], "c": ["CX426 · 香港 → 仁川 T1", "CX426 · Hong Kong → Incheon T1"], "e": 24.667, "on": [["飞行中", "In the air"], ["飞往首尔", "Flying to Seoul"], ["00:40 抵达仁川 T1，旅行社接机", "Landing at Incheon T1 at 00:40; agency pick-up"]]}]},
+{"date":"2027-01-03","n":["抵达首尔 · Galaxy 机器人公园", "Arrive in Seoul · Galaxy Robot Park"],"s":[
+  {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，车程约 1 小时 25 分钟", "agency pick-up, about 1 h 25 min by car"]},
+  {"h": 2.833, "w": ["约 02:50", "about 02:50"], "p": "hotel", "c": ["提早入住，直接休息", "early check-in, straight to bed"]},
+  {"h": 10.5, "w": ["睡饱后", "After a good sleep"], "e": 10.667, "p": "d1-galaxy", "min": 10, "km": 8.8, "leg": "galaxy", "t": ["周日 10:00 开门，有机器人表演（场次未公布）", "Opens 10:00 on Sunday, with robot shows (times not announced yet)"]},
+  {"h": 12.5, "w": ["中午", "Midday"], "l": 1},
+  {"h": 17, "w": ["傍晚", "Evening"], "e": 17.083, "p": "mart-myeongil", "min": 5, "km": 1.8, "leg": "shop1", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
+  {"h": 17.833, "w": ["买好后", "After shopping"], "e": 18.017, "p": "hotel", "min": 11, "km": 7.8, "leg": "fin1"}]},
+{"date":"2027-01-04","n":["爱宝乐园 → 水原", "Everland → Suwon"],"s":[
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.75, "p": "d2-everland", "min": 45, "km": 35, "leg": "everland", "t": ["约 11:00 入园，玩约 2–3 小时", "In around 11:00, stay about 2–3 hours"]},
+  {"h": 13.5, "w": ["13:00–14:00", "13:00–14:00"], "l": 1},
+  {"h": 15, "w": ["约 15:00", "about 15:00"], "e": 15.583, "p": "d2-suwon", "min": 35, "km": 29, "leg": "suwon", "t": ["约 15:35 到，开到 22:00", "Arrive about 15:35; open until 22:00"]},
+  {"h": 17.5, "w": ["傍晚", "Evening"], "e": 18.167, "p": "mart-songpa", "min": 40, "km": 36, "leg": "shop2", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
+  {"h": 18.917, "w": ["买好后", "After shopping"], "e": 19.017, "p": "hotel", "min": 6, "km": 3.3, "leg": "fin2"}]},
+{"date":"2027-01-05","n":["乐天世界 · 明洞", "Lotte World · Myeongdong"],"s":[
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.1, "p": "d3-lotte", "km": 0.8, "leg": "lotte", "line": 1, "t": ["玩到 13:00–14:00，最晚 15:00", "Stay until 13:00–14:00, 15:00 at the latest"]},
+  {"h": 14, "w": ["中午", "Midday"], "l": 1},
+  {"h": 15, "w": ["下午", "Afternoon"], "e": 15.333, "p": "d3-myeongdong", "min": 20, "km": 13, "leg": "myeong", "t": ["沿街看看美妆店、服饰店和小吃摊", "Beauty shops, clothes shops and snack stalls"]},
+  {"h": 17.5, "w": ["傍晚", "Evening"], "e": 17.917, "p": "mart-songpa", "min": 25, "km": 16, "leg": "shop3", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
+  {"h": 18.667, "w": ["买好后", "After shopping"], "e": 18.767, "p": "hotel", "min": 6, "km": 3.3, "leg": "fin3"},
+  {"h": 19.75, "w": ["晚上可选", "Evening, optional"], "p": "d3-seoulsky", "km": 0.4, "pair": "hotel-tower", "line": 1, "t": ["21:00 前入场，开到 22:00", "Last entry 21:00; open until 22:00"], "u": 21}]},
+{"date":"2027-01-06","n":["高阳运动乐园 · 采草莓", "Goyang Sports Monster · Strawberry picking"],"s":[
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.75, "p": "d4-smob", "min": 45, "km": 27, "leg": "smob"},
+  {"h": 12.5, "w": ["12:30", "12:30"], "f": 1, "l": 1},
+  {"h": 14, "w": ["下午", "Afternoon"], "e": 14.5, "p": "d4-berry", "min": 30, "km": 19, "leg": "berry", "t": ["每人可以采 500 克", "Pick 500 g each"]},
+  {"h": 16.5, "w": ["傍晚", "Evening"], "e": 17.417, "p": "mart-songpa", "min": 55, "km": 42, "leg": "shop4", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
+  {"h": 18.167, "w": ["买好后", "After shopping"], "e": 18.267, "p": "hotel", "min": 6, "km": 3.3, "leg": "fin4"}]},
+{"date":"2027-01-07","n":["汝矣岛", "Yeouido"],"s":[
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.417, "p": "d5-hyundai", "min": 25, "km": 19, "leg": "hyundai", "t": ["10:30 开门", "Opens at 10:30"]},
+  {"h": 12.5, "w": ["12:30", "12:30"], "f": 1, "l": 1},
+  {"h": 16.5, "w": ["日落前", "Before sunset"], "e": 16.6, "p": "d5-seouldal", "km": 0.5, "leg": "seouldal", "line": 1, "t": ["日落约 17:30；强风雨雪停飞", "Sunset is around 17:30; no flights in strong wind, rain or snow"]},
+  {"h": 18, "w": ["傍晚", "Evening"], "e": 18.5, "p": "mart-songpa", "min": 30, "km": 23, "leg": "shop5", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
+  {"h": 19.25, "w": ["买好后", "After shopping"], "e": 19.35, "p": "hotel", "min": 6, "km": 3.3, "leg": "fin5", "t": ["收好行李，明早 06:30 出发", "Pack tonight; leave at 06:30 tomorrow"]}]},
+{"date":"2027-01-08","n":["退房 · 回家", "Check out · fly home"],"s":[
+  {"h": 6.5, "w": ["06:30", "06:30"], "f": 1, "n": ["退房，出发去仁川", "Check out, leave for Incheon"], "c": ["约 07:55 到仁川 T1", "arriving at Incheon T1 about 07:55"], "e": 7.917, "on": [["在路上", "On the way"], ["去仁川机场", "To Incheon Airport"], ["约 07:55 到，09:00 前办好登机手续", "Arriving about 07:55; check in before 09:00"]]},
+  {"h": 7.917, "w": ["约 07:55", "about 07:55"], "n": ["抵达仁川 T1", "Reach Incheon T1"], "c": ["09:00 前办好登机手续", "Check in before 09:00"]},
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX417 · 仁川 T1 → 香港", "CX417 · Incheon T1 → Hong Kong"], "e": 13.25, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["13:15 抵达香港 T1", "Landing in Hong Kong T1 at 13:15"]]},
+  {"h": 16, "w": ["16:00", "16:00"], "f": 1, "n": ["起飞回金边", "Fly to Phnom Penh"], "c": ["CX605 · 香港 T1 → 金边", "CX605 · Hong Kong T1 → Phnom Penh"], "e": 18.75, "on": [["飞行中", "In the air"], ["飞回金边", "Flying home to Phnom Penh"], ["17:45 抵达金边", "Landing in Phnom Penh at 17:45"]]}]}]}
+</script>
+</section>
 <!-- OVERVIEW -->
 <section id="overview">
 <div class="sec-head"><span class="no">00</span><h2><span class="cn">总览</span><span class="en">Overview</span></h2><span class="rule"></span></div>
@@ -3242,7 +3344,7 @@ body.lsh-on { overflow: hidden; }
 </div>
 
 <nav class="botnav" id="botnav" aria-label="章节导航 / Sections">
-<a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span class="bn-l"><span class="cn">总览</span><span class="en">Overview</span></span></a>
+<a href="#today" data-sec="today"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span class="bn-l"><span class="cn">今天</span><span class="en">Today</span></span></a>
 <a href="#itinerary" data-sec="itinerary"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span class="bn-l"><span class="cn">行程</span><span class="en">Itinerary</span></span></a>
 <a href="#food" data-sec="food"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3v7M9 3v7M12 3v7M6 10h6M9 10v11M18 3c-2.2 1.6-3 4-3 7h3v11"/></svg><span class="bn-l"><span class="cn">餐厅</span><span class="en">Dining</span></span></a>
 <a href="#fun" data-sec="fun"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/></svg><span class="bn-l"><span class="cn">玩乐</span><span class="en">Fun</span></span></a>
@@ -3512,14 +3614,14 @@ function lbNav(dir) {
   document.querySelectorAll('.ov-day[data-date]').forEach(function (a) { if (a.dataset.date === t) a.classList.add('today'); });
 })();
 
-/* 手机底部导航：滚到哪一章就高亮哪一个（航班／住宿归「总览」，超市单独一格）；点击由 inPageLinks 平滑滚动并扣掉吸顶栏。 */
+/* 手机底部导航：滚到哪一章就高亮哪一个（总览／航班／住宿归「今天」，超市单独一格）；点击由 inPageLinks 平滑滚动并扣掉吸顶栏。 */
 (function botNav() {
   var nav = document.getElementById('botnav'); if (!nav) return;
   var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
   var ORDER = [['itinerary', 'itinerary'], ['food', 'food'], ['fun', 'fun'], ['mart', 'mart'], ['info', 'info']];
   function bars() { return document.querySelector('.topbar').offsetHeight + document.getElementById('daystrip').offsetHeight + 8; }
   function setActive() {
-    var pos = window.pageYOffset + bars() + 4, cur = 'overview';
+    var pos = window.pageYOffset + bars() + 4, cur = 'today';
     ORDER.forEach(function (p) { var el = document.getElementById(p[0]); if (el && el.offsetTop <= pos) cur = p[1]; });
     if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) cur = 'info';
     links.forEach(function (a) {
@@ -3630,10 +3732,10 @@ function lbNav(dir) {
   apply();
 })();
 
-/* 行程当天打开手册，直接跳到今天那一张卡片（不在行程日期内就不动）。 */
+/* 行程期间打开手册，直接跳到最前面的「今天」（不在行程日期内就从封面开始）。 */
 (function jumpToToday() {
-  var el = document.querySelector('.day.today');
-  if (!el) return;
+  if (location.hash.length > 1 || !document.querySelector('.day.today')) return;   // 别人分享某张卡的链接，要停在那张卡
+  var el = document.getElementById('today');
   // 等网页字体载入完再滚：字体替换会让版面重排，先滚的话会停在半路。
   // 不用 scrollIntoView／scroll-margin：改成跟顶部目录同一个算法，扣掉吸顶栏高度，标题才不会被挡住。
   var go = function () {
@@ -4046,7 +4148,7 @@ window.focusGlobalSearch = function () {
     put(); setTimeout(put, 120); if (el) { setTimeout(put, 400); setTimeout(put, 900); } if (!el && opener) opener.focus({ preventScroll: true });
   }
   function close() { if (pushed) { try { history.back(); return; } catch (e) {} } shut(); }
-  document.querySelectorAll('#dioramaMap [data-dm-day]').forEach(function (b) { b.addEventListener('click', function () { open(Number(b.getAttribute('data-dm-day')), b); }); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-dm-day]'); if (b) open(Number(b.getAttribute('data-dm-day')), b); });
   full.querySelector('.dm-x').addEventListener('click', close);
   window.addEventListener('popstate', shut);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !full.hidden) close(); });
@@ -4066,73 +4168,120 @@ window.focusGlobalSearch = function () {
 })();
 </script>
 <script>
-/* 今日摘要：从当天时间轴现读（出发时刻与车程、当天去的地方、午餐点名的店），手册改了它自己跟着变，不另存一份 */
-(function daySummary() {
-  function txt(el, lang) { var x = el && el.querySelector('.' + lang); return x ? x.textContent.trim() : ''; }
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  document.querySelectorAll('.day[data-date]').forEach(function (day) {
-    var d = day.getAttribute('data-date');
-    if (d < '2027-01-03' || d > '2027-01-07') return;   // 只给首尔玩的 5 天；1/2 出发、1/8 回程看时间轴就够
-    var db = day.querySelector('.db'); if (!db) return;
-    var evs = Array.prototype.slice.call(day.querySelectorAll('.tl .ev'));
-    var dep = evs.filter(function (e) { return /出发 →/.test(txt(e.querySelector('h4'), 'cn')); })[0];
-    var depT = dep ? [txt(dep.querySelector('.t'), 'cn') || dep.querySelector('.t').textContent.trim(), txt(dep.querySelector('.t'), 'en') || dep.querySelector('.t').textContent.trim()] : null;
-    var drive = dep ? (txt(dep.querySelector('.s'), 'cn').match(/车程约 ?[^，。；]*?分钟/) || [''])[0] : '';
-    var driveEn = dep ? (txt(dep.querySelector('.s'), 'en').match(/(?:takes|drive of|about) [^,.;]*?min(?:utes)?/i) || [''])[0] : '';
-    var stops = Array.prototype.slice.call(day.querySelectorAll('.stop > h4')).map(function (h) { return [txt(h, 'cn'), txt(h, 'en')]; });
-    var lunch = evs.filter(function (e) { return /^午餐/.test(txt(e.querySelector('h4'), 'cn')); })[0];
-    var food = { cn: [], en: [] };
-    if (lunch) ['cn', 'en'].forEach(function (lg) {
-      var seen = {};
-      Array.prototype.forEach.call(lunch.querySelectorAll('.s .' + lg + ' a[href^="#food-"]'), function (a) {
-        var h = a.getAttribute('href'); if (seen[h]) return; seen[h] = 1;
-        food[lg].push('<a href="' + esc(h) + '">' + esc(a.textContent.trim()) + '</a>');
-      });
+/* 今天：行程期间照手机的日期与钟点显示「下一站」，出发前显示倒数；点日期可以看别天。
+   各站时刻、车程、里程在 #todayData（跟 3D 沙盘 diorama/data.js、dist.js 同一份数字，自检第 41 项对账）；
+   照片、导航链接、韩文店名、午餐点名的店、天气都从手册现有卡片读，手册改了它自己跟着变。 */
+(function todayHome() {
+  var box = document.getElementById('today'), D = JSON.parse(document.getElementById('todayData').textContent), days = D.days, N = D.names;
+  var $ = function (i) { return document.getElementById(i); }, WK = [['六', 'Sat'], ['日', 'Sun'], ['一', 'Mon'], ['二', 'Tue'], ['三', 'Wed'], ['四', 'Thu'], ['五', 'Fri']];
+  function bi(c, e) { return '<span class="cn">' + c + '</span><span class="en">' + e + '</span>'; }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function txt(el, l) { var x = el && el.querySelector('.' + l); return x ? x.textContent.trim() : ''; }
+  function hm(v) { var m = Math.round(v * 60); return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+  function left(v) { var m = Math.max(1, Math.round(v * 60)), a = Math.floor(m / 60), b = m % 60; return [(a ? a + ' 小时' : '') + (a && b ? ' ' : '') + (b ? b + ' 分钟' : ''), (a ? a + ' h' : '') + (a && b ? ' ' : '') + (b ? b + ' min' : '')]; }
+  function card(id) { return document.getElementById(id); }
+  function pic(id) { var m = card(id) && card(id).querySelector('.gal img'); return m ? m.getAttribute('src') : ''; }
+  function nav(id) { var a = card(id) && card(id).querySelector('a[href*="nmap.place.naver.com"]'); return a ? a.getAttribute('href') : ''; }
+  function kr(id) { var o = card(id) && card(id).querySelector('.orig'); return o ? o.textContent.trim() : ''; }
+  function addr(id) { if (id === 'hotel') return '209 Jamsil-ro, Songpa-gu, Seoul'; var m = card(id) && card(id).textContent.match(/地址：([^。（]+)/); return m ? m[1].trim() : ''; }
+  function road(s) { if (s.c) return s.c; if (s.line) return ['直线约 ' + s.km + ' 公里', 'about ' + s.km + ' km in a straight line']; return ['车程约 ' + s.min + ' 分钟 · ' + s.km + ' 公里', 'about ' + s.min + ' min by car · ' + s.km + ' km']; }
+  function name(s) { return s.l ? ['午餐', 'Lunch'] : s.n || N[s.p]; }
+  function dn(i) { return +days[i].date.slice(8); }
+  // 午餐：时间轴「午餐」那一条点名的店；「附近还有」跟餐厅区筛选的默认条件同一套（当天中午有开＋离当天行程近），两边家数才对得上
+  var lunchMemo = {};
+  function lunch(i) {
+    if (lunchMemo[i]) return lunchMemo[i];
+    var day = document.querySelector('.day[data-date="' + days[i].date + '"]'), pick = [], more = [], n = dn(i);
+    var ev = Array.prototype.filter.call(day ? day.querySelectorAll('.tl .ev') : [], function (e) { return /^午餐/.test(txt(e.querySelector('h4'), 'cn')); })[0];
+    if (ev) Array.prototype.forEach.call(ev.querySelectorAll('.s .cn a[href^="#food-"]'), function (a) { var h = a.getAttribute('href').slice(1); if (pick.indexOf(h) < 0 && card(h)) pick.push(h); });
+    var pill = document.querySelector('[data-lf-day="' + n + '"]'), lim = pill ? parseFloat(pill.getAttribute('data-ref-km')) : NaN;
+    if (pick.length && !isNaN(lim)) Array.prototype.forEach.call(document.querySelectorAll('#food .evt[id^="food-"]'), function (c) {
+      if (pick.indexOf(c.id) < 0 && (c.getAttribute('data-lunch-days') || '').split(',').indexOf(String(n)) >= 0 && km(c, n) <= lim) more.push(c.id);
     });
-    var rows = [];
-    if (depT) rows.push(['出发', 'Leave', esc(depT[0]) + (drive ? '，' + esc(drive) : ''), esc(depT[1]) + (driveEn ? ', ' + esc(driveEn) : '')]);
-    if (stops.length) rows.push(['去哪', 'Where', stops.map(function (x) { return esc(x[0]); }).join('、'), stops.map(function (x) { return esc(x[1]); }).join(', ')]);
-    if (food.cn.length) {
-      // 跟餐厅区筛选默认条件同一套（当天中午有开＋离当天行程近），算出「附近还有几家」，上下家数才对得上（2026-12-22 用户）
-      var dn = +d.slice(8), pill = document.querySelector('[data-lf-day="' + dn + '"]');
-      var lim = pill ? parseFloat(pill.getAttribute('data-ref-km')) : NaN, more = [];
-      var named = {}; Array.prototype.forEach.call(lunch.querySelectorAll('a[href^="#food-"]'), function (a) { named[a.getAttribute('href')] = 1; });
-      if (!isNaN(lim)) Array.prototype.forEach.call(document.querySelectorAll('#food .evt[id^="food-"]'), function (c) {
-        if (named['#' + c.id]) return;
-        var ok = (c.getAttribute('data-lunch-days') || '').split(',').indexOf(String(dn)) >= 0, km = NaN;
-        (c.getAttribute('data-trip-km') || '').split(',').forEach(function (kv) { var x = kv.split(':'); if (+x[0] === dn) km = parseFloat(x[1]); });
-        if (ok && km <= lim) more.push('#' + c.id);
-      });
-      var total = food.cn.length + more.length;
-      var cn = food.cn.join('、'), enx = food.en.join(', ');
-      if (more.length) {
-        cn += '；<a href="' + esc(more[0]) + '" data-lsh-more="">附近还有 ' + more.length + ' 家</a>（共 ' + total + ' 家）';
-        enx += '; <a href="' + esc(more[0]) + '" data-lsh-more="">' + more.length + ' more nearby</a> (' + total + ' in all)';
-      }
-      rows.push(['午餐', 'Lunch', cn, enx]);
+    return lunchMemo[i] = { pick: pick, more: more };
+  }
+  function km(c, n) { var v = NaN; (c.getAttribute('data-trip-km') || '').split(',').forEach(function (kv) { var x = kv.split(':'); if (+x[0] === n) v = parseFloat(x[1]); }); return v; }
+
+  var sel = null, open = -1, sig = '';
+  function clock() {
+    var t = new Date(), iso = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2), at = -1;
+    days.forEach(function (d, i) { if (d.date === iso) at = i; });
+    var a = days[0].date.split('-'), togo = Math.round((new Date(+a[0], a[1] - 1, +a[2]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+    return { at: at, h: t.getHours() + t.getMinutes() / 60, togo: togo };
+  }
+  function draw() {
+    var T = clock(), i = sel === null ? (T.at >= 0 ? T.at : T.togo > 0 ? 0 : days.length - 1) : sel, d = days[i], S = d.s, live = T.at === i, h = live ? T.h : -1, c = -1;
+    var gone = T.at >= 0 ? i < T.at : T.togo <= 0;
+    S.forEach(function (s, k) { if (h >= s.h) c = k; });
+    var key = [i, live ? Math.floor(h * 60) : gone, open, T.togo, document.querySelectorAll('.wx')[0] && ($('tdWx').dataset.k || '')].join('|');
+    if (key === sig) return; sig = key;
+    var focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
+    $('tdDays').innerHTML = days.map(function (x, k) { return '<button type="button" data-k="d' + k + '" data-td-day="' + k + '" aria-pressed="' + (k === i) + '"><b>' + (+x.date.slice(5, 7)) + '/' + (+x.date.slice(8)) + '</b>' + (k === T.at ? bi('今天', 'Today') : bi('周' + WK[k][0], WK[k][1])) + '</button>'; }).join('');
+    var L = lunch(i), nL = L.pick.length, cur = S[c], nx = S[c + 1], o;
+    var im = function (s) { return s.l ? pic(L.pick[0]) : s.p && pic(s.p) || ''; };
+    var show = function (s, tag, when) { return { a: tag, n: name(s), w: when, t: s.t, p: s.p, l: s.l, i: im(s) }; };
+    var nTxt = ['附近点了 ' + nL + ' 家', nL + ' picks nearby'], two = function (a, b) { return [a[0] + '，' + b[0], a[1] + ', ' + b[1]]; };
+    var plan = function (s) { return s.l ? two(s.w, nTxt) : s.f && s.p ? [s.w[0] + ' 出发，' + road(s)[0], 'Leave ' + s.w[1] + ', ' + road(s)[1]] : s.c || s.km ? two(s.w, road(s)) : s.w; };
+    if (gone && sel === null && T.at < 0) o = { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] };
+    else if (gone) { o = { a: ['这天走完了', 'This day is done'], n: d.n, i: im(S.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || S[0]) }; }
+    else if (!live) { var first = S.filter(function (s) { return s.h > 5; })[0]; o = show(first, sel === null && T.togo > 0 ? ['还有 ' + T.togo + ' 天出发', T.togo + (T.togo === 1 ? ' day' : ' days') + ' to go'] : ['这天第一站', 'First stop'], plan(first)); }
+    else if (cur && cur.on && h < cur.e) o = { a: cur.on[0], n: cur.on[1], w: cur.on[2], i: im(cur) };
+    else if (cur && cur.p && cur.f && h < cur.e) { var ar = hm(Math.round(cur.e * 12) / 12); o = show(cur, ['在路上，约 ' + ar + ' 到', 'On the way, arriving about ' + ar], road(cur)); }
+    // 手册只写「下午／傍晚」的站没有准钟点：不说在路上、也不报几点到，照旧当下一站多留半小时；写了 u 的留到那个钟点
+    else if (cur && cur.p && !cur.f && h < (cur.u || (cur.e || cur.h) + .5)) o = show(cur, ['下一站', 'Next'], plan(cur));
+    else if (cur && cur.l && h < cur.h + 1) o = show(cur, ['现在吃午餐', 'Lunch now'], nTxt);
+    else if (nx) { var lf = left(nx.h - h), near = nx.f && nx.h - h <= 3; o = show(nx, near ? ['下一站，还有 ' + lf[0], 'Next, in ' + lf[1]] : ['下一站', 'Next'], plan(nx)); }
+    else { var m = days[i + 1], ms = m && (m.s.filter(function (s) { return s.h > 5; })[0]); o = m ? { a: ['今天走完了', 'Done for today'], n: ['明天：' + m.n[0], 'Tomorrow: ' + m.n[1]], w: ms.f ? [ms.w[0] + ' 出发', 'Leave ' + ms.w[1]] : ms.w, t: i === 5 ? S[S.length - 1].t : null, d: i + 1, i: im(m.s.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || {}) } : { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] }; }
+    if (!o.i) o.i = 'diorama-poster.jpg';
+    var B = function (x) { return bi(esc(x[0]), esc(x[1].charAt(0).toUpperCase() + x[1].slice(1))); };
+    $('tdHero').innerHTML = '<img src="' + esc(o.i) + '" alt=""><div><span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
+      (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('带我去（Naver）', 'Take me there (Naver)') + '</a><button type="button" class="td-b td-ghost" data-k="kr" data-td-kr="' + o.p + '">' + bi('给司机看', 'Show the driver') + '</button></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
+    $('tdName').innerHTML = B(d.n);
+    var wx = document.querySelector('.wx[data-wx="' + d.date + '"]'); $('tdWx').hidden = !wx; if (wx) $('tdWx').innerHTML = bi(esc(txt(wx, 'cn')) + '。厚外套、手套、帽子', esc(txt(wx, 'en')) + '. Warm coat, gloves, hat');
+    $('tdLine').innerHTML = S.map(function (s, k) {
+      var st = gone || live && (k < c || k === c && !nx && h > s.h + 1) ? 'past' : live && k === c ? 'cur' : live && k === c + 1 ? 'nx' : '', can = s.l && nL || s.p, img = im(s);
+      return '<li class="' + st + '"><button type="button" class="td-row" data-k="r' + k + '" ' + (can ? 'data-td-row="' + k + '" aria-expanded="' + (open === k) + '"' : 'disabled') + '><span class="h">' + B(s.w) + '</span><span><strong>' + B(name(s)) + '</strong><small>' + B(s.l ? [nL + ' 家可选', nL + ' to choose from'] : s.c || s.km ? road(s) : ['', '']) + '</small></span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="td-no">' + bi('交通', 'Travel') + '</span>') + '</button>' +
+        (open === k && can ? '<div class="td-more">' + (s.t ? '<p>' + B(s.t) + '</p>' : '') + (s.l ? '<button type="button" class="td-b" data-td-go="tdLunch">' + bi('看午餐', 'See lunch') + '</button>' : '<a class="td-b" href="' + esc(nav(s.p)) + '" target="_blank" rel="noopener">' + bi('Naver 导航', 'Naver Map') + '</a><button type="button" class="td-b" data-td-kr="' + s.p + '">' + bi('给司机看', 'Show the driver') + '</button><a class="td-b" href="#' + s.p + '">' + bi('详细介绍', 'Details') + '</a>') + '</div>' : '') + '</li>';
+    }).join('');
+    if (box.getAttribute('data-date') !== d.date) {
+      box.setAttribute('data-date', d.date);
+      $('tdLunch').innerHTML = nL ? '<span class="td-h">' + bi('午餐', 'Lunch') + '</span>' + bi('左右滑着看，点照片看详细', 'Swipe to browse, tap for details') + '<div class="td-food">' + L.pick.map(function (f) {
+        var e = card(f), chip = e.querySelector('.chips .chip'), et = e.querySelector('.et'), v = km(e, dn(i));
+        var ty = [txt(et, 'cn').split(' · ').pop(), txt(et, 'en').split(' · ').pop()], ch = chip ? [txt(chip, 'cn'), txt(chip, 'en')] : null;
+        // 菜式与标签拆成小段，一段已经包含另一段就只留长的那段（「济州黑猪烤肉 · 济州黑猪」→「济州黑猪烤肉」）
+        ty = ty.map(function (t, k) {
+          var nm = function (v) { return v.toLowerCase().replace(/-/g, ' ').replace(/^(.*猪)肉$/, '$1'); }, a = [t].concat(ch ? ch[k].split(' · ') : []);
+          return a.filter(function (v, m) { return !a.some(function (z, q) { return q !== m && nm(z).indexOf(nm(v)) >= 0 && (nm(z) !== nm(v) || q < m); }); }).join(' · ');
+        });
+        return '<a class="td-card" href="#' + f + '"><img src="' + esc(pic(f)) + '" alt="' + esc(txt(e.querySelector('h3'), 'cn')) + '" loading="lazy"><span class="x"><strong>' + B([txt(e.querySelector('h3'), 'cn'), txt(e.querySelector('h3'), 'en')]) + '</strong>' + '<span>' + B(ty) + '</span><span>' + B(['Google ' + e.getAttribute('data-g') + ' · 离行程直线 ' + v + ' 公里', 'Google ' + e.getAttribute('data-g') + ' · ' + v + ' km from the route']) + '</span></span><span class="go">' + bi('看详细和导航', 'Details and map') + '</span></a>';
+      }).join('') + (L.more.length ? '<a class="td-card all" data-lsh-more="" href="#' + L.more[0] + '">' + bi('附近还有 ' + L.more.length + ' 家（共 ' + (nL + L.more.length) + ' 家）', L.more.length + ' more nearby (' + (nL + L.more.length) + ' in all)') + '</a>' : '') + '</div>' : '';
+      var ms = S.filter(function (s) { return s.p && s.p.indexOf('mart-') === 0; })[0], q = ms && card(ms.p), others = document.querySelectorAll('#mart .evt[id^="mart-"]');
+      var other = ms && Array.prototype.filter.call(others, function (x) { return x.id !== ms.p; })[0];
+      $('tdShop').innerHTML = ms ? '<span class="td-h">' + bi('晚餐去超市买', 'Dinner from the supermarket') + '</span><a class="td-card td-shop" href="#' + ms.p + '"><img src="' + esc(pic(ms.p)) + '" alt="" loading="lazy"><span class="x"><strong>' + B(N[ms.p]) + '</strong>' + bi('10:00–23:00', '10:00–23:00') + bi('点开看导航', 'Tap for directions') + '</span></a>' + (other ? '<a class="td-link" data-lsh-more="" href="#' + other.id + '">' + bi('其他 ' + (others.length - 1) + ' 家超市', (others.length - 1) + ' other supermarkets') + '</a>' : '') : '';
+      $('tdMap').hidden = i < 1 || i > 5; $('tdMap').setAttribute('data-dm-day', i);
     }
-    var eve = evs.filter(function (e) { return /超市/.test(txt(e.querySelector('h4'), 'cn')); })[0];
-    if (eve) {
-      var mk = { cn: [], en: [] }, mseen = {};
-      ['cn', 'en'].forEach(function (lg) { var sn = {}; Array.prototype.forEach.call(eve.querySelectorAll('.s .' + lg + ' a[href^="#mart-"]'), function (a) { var h = a.getAttribute('href'); if (sn[h]) return; sn[h] = 1; mseen[h] = 1; mk[lg].push('<a href="' + esc(h) + '">' + esc(a.textContent.trim()) + '</a>'); }); });
-      var mo = Array.prototype.filter.call(document.querySelectorAll('#mart .evt[id^="mart-"]'), function (c) { return !mseen['#' + c.id]; });
-      if (mk.cn.length) {
-        var mcn = mk.cn.join('、'), men = mk.en.join(', ');
-        if (mo.length) { mcn += '；<a href="#' + esc(mo[0].id) + '" data-lsh-more="">其他 ' + mo.length + ' 家</a>（共 ' + (mk.cn.length + mo.length) + ' 家）'; men += '; <a href="#' + esc(mo[0].id) + '" data-lsh-more="">' + mo.length + ' more</a> (' + (mk.cn.length + mo.length) + ' in all)'; }
-        rows.push(['超市', 'Groceries', mcn, men]);
-      }
+    if (focus) { var fe = box.querySelector('[data-k="' + focus + '"]'); if (fe) fe.focus({ preventScroll: true }); }
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-td-day')) { var k = +b.getAttribute('data-td-day'); sel = k === clock().at ? null : k; open = -1; draw(); if (!b.closest('#tdDays')) $('tdDays').scrollIntoView({ block: 'center' }); }
+    else if (b.hasAttribute('data-td-row')) { var r = +b.getAttribute('data-td-row'); open = open === r ? -1 : r; draw(); }
+    else if (b.hasAttribute('data-td-go')) { var t = $(b.getAttribute('data-td-go')); window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - document.querySelector('.topbar').offsetHeight - document.getElementById('daystrip').offsetHeight, behavior: 'smooth' }); }
+    else if (b.hasAttribute('data-td-kr')) {
+      var p = b.getAttribute('data-td-kr'), f = document.getElementById('kcFull');
+      f.querySelector('.kcf-ko').innerHTML = '<span class="s">' + esc(kr(p)) + '</span><span class="s2">이곳으로 가 주세요</span>';
+      f.querySelector('.kcf-mean').innerHTML = esc(addr(p)) + '<br>' + bi('请带我们去：' + esc(N[p][0]), 'Please take us to: ' + esc(N[p][1]));
+      kcLast = b; f.hidden = false; document.body.style.overflow = 'hidden'; f.focus();
     }
-    rows.push(['保暖', 'Dress warmly', '一月首尔常在 −6～2°C，户外风大：厚外套、手套、帽子', 'Seoul in January is often −6 to 2 °C and windy outdoors: warm coat, gloves, hat']);
-    var box = document.createElement('div'); box.className = 'dsum';
-    box.innerHTML = '<div class="dsum-h"><span class="cn">今日摘要</span><span class="en">TODAY AT A GLANCE</span></div>' +
-      rows.map(function (r) { return '<div class="dsum-r"><span class="dsum-k"><span class="cn">' + r[0] + '</span><span class="en">' + r[1] + '</span></span><span><span class="cn">' + r[2] + '</span><span class="en">' + r[3] + '</span></span></div>'; }).join('');
-    db.insertBefore(box, db.firstChild);
   });
+  // 天气是晚一点才抓到的，抓到就跟着换
+  if (window.MutationObserver) document.querySelectorAll('.wx[data-wx]').forEach(function (w) { new MutationObserver(function () { if (w.getAttribute('data-wx') === box.getAttribute('data-date')) { $('tdWx').dataset.k = Date.now(); draw(); } }).observe(w, { childList: true }); });
+  draw(); setInterval(draw, 20000); document.addEventListener('visibilitychange', function () { if (!document.hidden) draw(); });
 })();
 </script>
 <div class="lsh" id="lsh" role="dialog" aria-modal="true" aria-label="午餐候选 Lunch picks"><div class="lsh-bg"></div><div class="lsh-box"><div class="lsh-top"><button type="button" class="lsh-prev" aria-label="上一家 Previous">‹</button><b class="lsh-t"></b><span class="lsh-n"></span><button type="button" class="lsh-next" aria-label="下一家 Next">›</button><button type="button" class="lsh-x" aria-label="关闭 Close">✕</button></div><div class="lsh-row"></div></div></div>
 <script>
-/* 午餐候选／超市弹出卡：每天时间轴（今日摘要、午餐那一条）里连到 #food-* 的店名，点了在底部弹出当天全部候选的卡片，
+/* 午餐候选／超市弹出卡：「今天」与每天时间轴的午餐那一条里连到 #food-* 的店名，点了在底部弹出当天全部候选的卡片，
    左右滑或按 ‹ › 看下一家；✕、点背景、手机返回键都关掉，页面停在原处。卡片是复制品（去掉 id），原卡不动。 */
 (function lunchSheet() {
   var sh = document.getElementById('lsh'); if (!sh) return;
@@ -4185,8 +4334,9 @@ window.focusGlobalSearch = function () {
     var a = e.target.closest && e.target.closest('a[href^="#food-"], a[href^="#mart-"], a[href^="#fun-"]');
     if (!a) return;
     var hh = a.getAttribute('href'), kd = hh.indexOf('#mart-') === 0 ? 'mart' : hh.indexOf('#fun-') === 0 ? 'fun' : 'food', pre = '#' + kd + '-';
-    var day = a.closest('.day[data-date]'); if (!day) return;
-    var box = a.closest('.dsum, .ev, .note') || day;
+    var day = a.closest('.day[data-date], #today .td-food, #today #tdShop'); if (!day) return;
+    if (!day.hasAttribute('data-date')) { a._box = day; day = document.getElementById('today'); }
+    var box = a._box || a.closest('.ev, .note') || day;
     var lang = a.closest('.en') ? '.en' : '.cn';
     var seen = {}, links = [];
     Array.prototype.forEach.call(box.querySelectorAll(lang + ' a[href^="' + pre + '"], a[href^="' + pre + '"]'), function (x) {
