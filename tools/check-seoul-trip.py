@@ -3164,7 +3164,7 @@ def check_diorama(page, src):
 def check_today_home(page, src):
     """「今天」首页（2026-12-23）。各站时刻、车程、里程单独存在 #todayData，这里跟 3D 沙盘与手册对账：
     ① 日期是 D0–D6 七天、标题与沙盘一致；② 每段的钟点跟 diorama/data.js 的 go 段一致、公里跟 dist.js 一致、分钟跟沙盘一致；
-    ③ 每个地点在手册里有卡片、韩文店名、Naver 导航、照片；④ 航班号与手册登机牌一致；⑤ 中英成对、不写步行。"""
+    ③ 每个地点在手册里有卡片、Naver 导航、Google 地图、照片；④ 航班号与手册登机牌一致；⑤ 中英成对、不写步行。"""
     bad = []
     m = re.search(r'<script type="application/json" id="todayData">\s*(.*?)\s*</script>', src, re.S)
     if not m:
@@ -3178,6 +3178,8 @@ def check_today_home(page, src):
         bad.append(f"{page}: 封面已拿掉，「今天」（含标题 .td-top）要是整页第一块")
     if re.search(r"Tan |Hew |Thun |Chet ", src[wrap:src.find('<section id="flights">')]) or re.search(r"[（(]1[03] ?岁[)）]", src):
         bad.append(f"{page}: 页首不写同行人全名与孩子年龄（网页是公开的；座位在飞机卡）")
+    if "data-td-kr" in src:
+        bad.append(f"{page}: 「给司机看」已换成 Naver／Google 两颗按钮（用户 2026-12-23），不准加回")
     for need, why in (("data-td-step", "上一站／下一站按钮（用户 2026-12-23：行程提早或延后自己按一下就对上）"), ("seoulTodayStep", "手动停的那一站要记住"), ("照时间显示", "回到照时间显示的按钮"), ('class="td-tip"', "日期条上「点日期」的提示"), ("scroll-margin-top: var(--bars", "带 # 的网址要扣掉吸顶栏高度（用户 2026-12-23：手机一打开日期被上面挡住）"), ("anchorFix", "带 # 打开后重新对位的脚本"), ("shineOnce", "能点的第一次滑到会亮（用户 2026-12-23：「不然他们肯定不会点」）"), ("导航和介绍 ▾", "每一站写明点了会怎样的按钮")):
         if need not in src:
             bad.append(f"{page}: 「今天」缺{why}（{need}）")
@@ -3217,9 +3219,11 @@ def check_today_home(page, src):
             if p:
                 a = src.find(f'id="{p}"'); blk = src[a:a + 16000] if a > 0 else ""
                 nx = re.search(r'\n<div class="(?:stop|evt|ev)[ "]|</section>', blk[10:]); blk = blk[:nx.start() + 10] if nx and p != "hotel" else blk
-                for need, why in ((f'id="{p}"', "卡片"), ('class="orig"', "韩文店名"), ("nmap.place.naver.com", "Naver 导航"), ('class="gal"', "照片")):
+                for need, why in ((f'id="{p}"', "卡片"), ("nmap.place.naver.com", "Naver 导航"), ('class="gal"', "照片")):
                     if need not in blk:
                         bad.append(f"{page}:{ln}  「今天」要用到的 {p} 缺{why}")
+                if not re.search(r"google\.com/maps/place|maps\.google\.com/\?cid", blk):
+                    bad.append(f"{page}:{ln}  「今天」要用到的 {p} 缺 Google 地图链接")
                 if p not in D["names"]:
                     bad.append(f"{page}:{ln}  「今天」的 names 缺 {p}")
     # 首尾两天的航线图：航班号、起降时刻要跟飞机卡一致

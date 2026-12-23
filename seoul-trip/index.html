@@ -701,12 +701,14 @@ body.lang-en .td.live .td-top h1 { font-size: 19px; }
 .td-hero h3 { font-family: var(--serif); font-size: 34px; line-height: 1.2; margin: 10px 0 6px; color: #fff; word-break: keep-all; overflow-wrap: anywhere; letter-spacing: 0; }
 .td-when { font-size: 18px; font-weight: 600; line-height: 1.45; margin: 0; }
 .td-note { margin: 4px 0 0; color: var(--cover-ink); }
-.td-hero.fly { padding-top: 16px; min-height: 0; }
+.td-hero.fly { padding-top: 6px; min-height: 0; padding-bottom: 14px; }
+.td-hero.fly h3 { margin: 4px 0 2px; font-size: 30px; }
+.td-hero.fly .td-act { margin-top: 10px; }
 .td-hero.fly::after { content: none; }
-.td-sky { display: block; width: 100%; height: auto; margin: 0 0 14px; }
+.td-sky { display: block; width: 100%; height: auto; margin: 0 0 4px; }
 .td-sky text { font-family: var(--latin); fill: #fff; }
 .td-sky .ct { font-family: var(--serif); fill: var(--cover-ink); }
-.td-act { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; margin-top: 16px; }
+.td-act { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .td-b { appearance: none; display: grid; place-items: center; min-height: 52px; padding: 6px 12px; border: 0; background: var(--navy); color: #fff; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
 .td-gold { background: var(--gold2); color: var(--navy); }
 .td-ghost { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
@@ -4236,7 +4238,7 @@ window.focusGlobalSearch = function () {
 })();
 /* 今天：行程期间照手机的日期与钟点显示「下一站」，出发前显示倒数；点日期可以看别天。
    各站时刻、车程、里程在 #todayData（跟 3D 沙盘 diorama/data.js、dist.js 同一份数字，自检第 41 项对账）；
-   照片、导航链接、韩文店名、午餐点名的店、天气都从手册现有卡片读，手册改了它自己跟着变。 */
+   照片、导航链接、午餐点名的店、天气都从手册现有卡片读，手册改了它自己跟着变。 */
 (function todayHome() {
   var box = document.getElementById('today'), D = JSON.parse(document.getElementById('todayData').textContent), days = D.days, N = D.names;
   var $ = function (i) { return document.getElementById(i); }, WK = [['六', 'Sat'], ['日', 'Sun'], ['一', 'Mon'], ['二', 'Tue'], ['三', 'Wed'], ['四', 'Thu'], ['五', 'Fri']];
@@ -4248,8 +4250,7 @@ window.focusGlobalSearch = function () {
   function card(id) { return document.getElementById(id); }
   function pic(id) { var m = card(id) && card(id).querySelector('.gal img'); return m ? m.getAttribute('src') : ''; }
   function nav(id) { var a = card(id) && card(id).querySelector('a[href*="nmap.place.naver.com"]'); return a ? a.getAttribute('href') : ''; }
-  function kr(id) { var o = card(id) && card(id).querySelector('.orig'); return o ? o.textContent.trim() : ''; }
-  function addr(id) { if (id === 'hotel') return '209 Jamsil-ro, Songpa-gu, Seoul'; var m = card(id) && card(id).textContent.match(/地址：([^。（]+)/); return m ? m[1].trim() : ''; }
+  function goo(id) { var a = card(id) && card(id).querySelector('a[href*="google.com/maps/place"], a[href*="maps.google.com/?cid"]'); return a ? a.getAttribute('href') : ''; }
   function road(s) { if (s.c) return s.c; if (s.line) return ['直线约 ' + s.km + ' 公里', 'about ' + s.km + ' km in a straight line']; return ['车程约 ' + s.min + ' 分钟 · ' + s.km + ' 公里', 'about ' + s.min + ' min by car · ' + s.km + ' km']; }
   function name(s) { return s.l ? ['午餐', 'Lunch'] : s.n || N[s.p]; }
   function dn(i) { return +days[i].date.slice(8); }
@@ -4393,7 +4394,7 @@ window.focusGlobalSearch = function () {
     var B = function (x) { return bi(esc(x[0]), esc(x[1].charAt(0).toUpperCase() + x[1].slice(1))); };
     var fly = FLY[i] && !(gone && sel === null); $('tdHero').classList.toggle('fly', !!fly);
     $('tdHero').innerHTML = (fly ? '' : '<img src="' + esc(o.i) + '" alt="">') + '<div>' + (fly ? sky(i, live ? h : gone ? 99 : -1) : '') + '<span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
-      (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('带我去（Naver）', 'Take me there (Naver)') + '</a><button type="button" class="td-b td-ghost" data-k="kr" data-td-kr="' + o.p + '">' + bi('给司机看', 'Show the driver') + '</button></div>' : fly && !o.d ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="#flights">' + bi('看航班和座位', 'Flights and seats') + '</a></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
+      (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('Naver 导航 ›', 'Naver Map ›') + '</a><a class="td-b td-ghost" data-k="gg" href="' + esc(goo(o.p)) + '" target="_blank" rel="noopener">' + bi('Google 地图 ›', 'Google Maps ›') + '</a></div>' : fly && !o.d ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="#flights">' + bi('看航班和座位', 'Flights and seats') + '</a></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
     var pos = hold >= 0 ? hold : at, st2 = function (k, a) { var s = S[k], n = s ? name(s) : k >= S.length ? ['今天走完了', 'Done for today'] : null; return '<button type="button" data-k="s' + a + '" ' + (n ? 'data-td-step="' + k + '"' : 'disabled') + '><small>' + (a < 0 ? bi('‹ 上一站', '‹ Previous') : (hold < 0 && (FV[pos] ? FV[pos].up : pos === c && (cs.on || cs.l || cs.f)) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›'))) + '</small>' + (n ? B(n) : bi('没有了', 'None')) + '</button>'; };
     $('tdStep').hidden = !live;
     if (live) $('tdStep').innerHTML = st2(pos - 1, -1) + (pos >= S.length ? '<button type="button" disabled><small>' + (hold < 0 && (FV[pos] ? FV[pos].up : pos === c && (cs.on || cs.l || cs.f)) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›')) + '</small>' + bi('没有了', 'None') + '</button>' : st2(pos + 1, 1)) + (hold >= 0 ? '<button type="button" class="auto" data-k="auto" data-td-step="auto">' + bi('已停在你选的这一站，点这里照时间显示', 'Held at the stop you chose. Tap to follow the clock') + '</button>' : '');
@@ -4402,7 +4403,7 @@ window.focusGlobalSearch = function () {
     $('tdLine').innerHTML = S.map(function (s, k) {
       var st = gone || live && k < pos ? (hold < 0 && live && k === c && pos === c + 1 && nx ? 'cur' : 'past') : live && k === pos ? (hold < 0 && k === c ? 'cur' : 'nx') : live && hold < 0 && pos === c && k === c + 1 ? 'nx' : '', can = s.l && nL || s.p, img = im(s);
       return '<li class="' + st + '"><button type="button" class="td-row" data-k="r' + k + '" ' + (can ? s.l ? 'data-td-go="tdLunch"' : 'data-td-row="' + k + '" aria-expanded="' + (open === k) + '"' : 'disabled') + '><span class="h">' + B(s.w) + '</span><span><strong>' + B(name(s)) + '</strong><small>' + B(s.l ? [nL + ' 家可选', nL + ' to choose from'] : s.fl && out(FV[k]) ? FV[k].st === 'missed' ? FV[k].why === 'cancelled' ? ['待定', 'To be confirmed'] : ['赶不上这一班', 'Connection missed'] : ['航班取消', 'Cancelled'] : s.fl && FV[k] && FV[k].down && !FV[k].guess ? [FV[k].arr + ' 已落地 · ' + s.fl.split('@')[0], 'Landed ' + FV[k].arr + ' · ' + s.fl.split('@')[0]] : s.fl && FV[k] && FV[k].up && !FV[k].guess ? [FV[k].dep + ' 已起飞 · ' + s.fl.split('@')[0], 'Departed ' + FV[k].dep + ' · ' + s.fl.split('@')[0]] : s.fl && FV[k] && FV[k].late && !FV[k].up ? ['延误，' + FV[k].dep + ' 起飞 · ' + s.fl.split('@')[0], 'Delayed, departs ' + FV[k].dep + ' · ' + s.fl.split('@')[0]] : s.c || s.km ? road(s) : ['', '']) + '</small>' + (can ? '<span class="tap">' + (open === k ? bi('收起 ▴', 'Close ▴') : s.l ? bi('看 ' + nL + ' 家餐厅 ›', 'See ' + nL + ' places ›') : bi('导航和介绍 ▾', 'Map and details ▾')) + '</span>' : '') + '</span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="td-no" aria-hidden="true"><svg viewBox="-14 -15 28 30" width="30" height="30">' + (/CX|Fly/.test((s.c || [''])[0] + name(s)[1]) ? '<g transform="rotate(45)"><path d="M0-13c1.6 0 2.4 2 2.4 4.5v4.6L12 3v3L2.4 3.2v5.3l3 2.3v2.2L0 11.4-5.4 13v-2.2l3-2.3V3.2L-12 6V3l9.600-6.900v-4.600C-2.400-11-1.600-13 0-13z" fill="currentColor"/></g>' : /connection|Land|Reach/.test(name(s)[1]) ? '<path d="M-9 9h18M-7 9V-3h14V9M-3-3v-5h6v5M-3 2h6" fill="none" stroke="currentColor" stroke-width="2"/>' : '<path d="M-11 5V-1l3-6H7l4 6v6zM-9-1h18M-6 5v3M6 5v3" fill="none" stroke="currentColor" stroke-width="2"/>') + '</svg></span>') + '</button>' +
-        (open === k && can ? '<div class="td-more">' + (s.t ? '<p>' + B(s.t) + '</p>' : '') + (s.l ? '<button type="button" class="td-b" data-td-go="tdLunch">' + bi('看午餐', 'See lunch') + '</button>' : '<a class="td-b" href="' + esc(nav(s.p)) + '" target="_blank" rel="noopener">' + bi('Naver 导航', 'Naver Map') + '</a><button type="button" class="td-b" data-td-kr="' + s.p + '">' + bi('给司机看', 'Show the driver') + '</button><a class="td-b" href="#' + s.p + '">' + bi('详细介绍', 'Details') + '</a>') + '</div>' : '') + '</li>';
+        (open === k && can ? '<div class="td-more">' + (s.t ? '<p>' + B(s.t) + '</p>' : '') + (s.l ? '<button type="button" class="td-b" data-td-go="tdLunch">' + bi('看午餐', 'See lunch') + '</button>' : '<a class="td-b" href="' + esc(nav(s.p)) + '" target="_blank" rel="noopener">' + bi('Naver 导航', 'Naver Map') + '</a><a class="td-b" href="' + esc(goo(s.p)) + '" target="_blank" rel="noopener">' + bi('Google 地图', 'Google Maps') + '</a><a class="td-b" href="#' + s.p + '">' + bi('详细介绍', 'Details') + '</a>') + '</div>' : '') + '</li>';
     }).join('');
     if (box.getAttribute('data-date') !== d.date) {
       box.setAttribute('data-date', d.date);
@@ -4429,12 +4430,6 @@ window.focusGlobalSearch = function () {
     else if (b.hasAttribute('data-td-step')) { var v = b.getAttribute('data-td-step'); keep(v === 'auto' ? null : { d: days[clock().at].date, k: +v, early: +v > nowAt }); open = -1; draw(); }
     else if (b.hasAttribute('data-td-row')) { var r = +b.getAttribute('data-td-row'); open = open === r ? -1 : r; draw(); }
     else if (b.hasAttribute('data-td-go')) { var t = $(b.getAttribute('data-td-go')); window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - document.querySelector('.topbar').offsetHeight - document.getElementById('daystrip').offsetHeight, behavior: 'smooth' }); }
-    else if (b.hasAttribute('data-td-kr')) {
-      var p = b.getAttribute('data-td-kr'), f = document.getElementById('kcFull');
-      f.querySelector('.kcf-ko').innerHTML = '<span class="s">' + esc(kr(p)) + '</span><span class="s2">이곳으로 가 주세요</span>';
-      f.querySelector('.kcf-mean').innerHTML = esc(addr(p)) + '<br>' + bi('请带我们去：' + esc(N[p][0]), 'Please take us to: ' + esc(N[p][1]));
-      kcLast = b; f.hidden = false; document.body.style.overflow = 'hidden'; f.focus();
-    }
   });
   // 天气是晚一点才抓到的，抓到就跟着换
   if (window.MutationObserver) document.querySelectorAll('.wx[data-wx]').forEach(function (w) { new MutationObserver(function () { if (w.getAttribute('data-wx') === box.getAttribute('data-date')) { $('tdWx').dataset.k = Date.now(); draw(); } }).observe(w, { childList: true }); });
