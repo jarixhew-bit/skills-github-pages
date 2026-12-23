@@ -670,6 +670,13 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 .td-top h1 { margin: 0; font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.35; color: var(--cover-h); letter-spacing: .04em; }
 body.lang-en .td-top h1 { font-family: var(--latin); font-size: 27px; letter-spacing: .01em; }
 .td-top p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.5; }
+.td-cd { margin: 0; padding: 8px 16px 7px; background: var(--paper); color: var(--navy); font-size: 16px; font-weight: 600; line-height: 1.4; text-align: center; }
+#tdPre .ov-box { margin: 0; border-width: 0 0 1px; padding: 10px 16px 8px; }
+#tdPre .ov-day { padding-top: 6px; padding-bottom: 6px; grid-template-columns: 1.8em 5em 1fr; }
+#tdPre .ov-day .ov-dt { font-size: 15px; line-height: 1.45; }
+#tdPre .ov-day .ov-dd { font-size: 13px; }
+#tdPre .ov-tip { margin-bottom: 6px; }
+@media (max-width: 385px) { .td-top p { font-size: 13.5px; } body.lang-en .td:not(.live) .td-top h1 { font-size: 23px; } }
 .td-tip { margin: 0; padding: 9px 16px 7px; background: var(--paper); color: var(--ink2); font-size: 14px; line-height: 1.4; text-align: center; }
 .tap { display: inline-block; background: var(--gold2); color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.3; padding: 5px 10px; margin-top: 6px; }
 /* 发亮：电脑鼠标移过去、手机按下去、第一次滑到画面里（各亮一次，不会一直闪） */
@@ -803,6 +810,7 @@ body.lsh-on { overflow: hidden; }
 <!-- 今天（2026-12-23 用户定案） -->
 <section id="today" class="td" aria-label="今天 / Today">
 <div class="td-top"><h1><span class="cn">首尔 · 冬日亲子之旅</span><span class="en">Seoul · A Winter Family Journey</span></h1><p><span class="cn">2027 年 1/2（六）– 1/8（五）· 6 人 · 索菲特酒店 6 晚</span><span class="en">Sat 2 – Fri 8 Jan 2027 · 6 people · 6 nights at the Sofitel</span></p></div>
+<div id="tdPre"></div>
 <p class="td-tip"><span class="cn">点日期，看那天去哪</span><span class="en">Tap a date to see that day</span></p>
 <div class="td-days" id="tdDays"></div>
 <div class="td-hero" id="tdHero"></div>
@@ -4338,6 +4346,13 @@ window.focusGlobalSearch = function () {
     });
     return '<svg class="td-sky" viewBox="0 0 360 200" role="img" aria-label="' + F.p.map(function (p) { return p[0]; }).join(' → ') + '">' + o + '</svg>';
   }
+  // 出发前（1/2 之前）把「7 天一览」搬到最上面，一打开就看到整趟；1/2 起放回总览，最上面换成当天
+  var ovDays = $('ovDays'), ovNext = ovDays && ovDays.nextSibling, ovHome = ovDays && ovDays.parentNode, cd = document.createElement('p'); cd.className = 'td-cd';
+  function pre(T) {
+    var on = T.at < 0 && T.togo > 0, p = $('tdPre'); if (!ovDays || !p) return;
+    if (on) { cd.innerHTML = bi('还有 ' + T.togo + ' 天出发', T.togo + (T.togo === 1 ? ' day' : ' days') + ' to go'); if (ovDays.parentNode !== p) { p.appendChild(cd); p.appendChild(ovDays); } }
+    else if (ovDays.parentNode === p) { ovHome.insertBefore(ovDays, ovNext); p.innerHTML = ''; }
+  }
   function draw() {
     var T = clock(), i = sel === null ? (T.at >= 0 ? T.at : T.togo > 0 ? 0 : days.length - 1) : sel, d = days[i], S = d.s.map(dyn), live = T.at === i, h = live ? T.h : -1, c = -1;
     var gone = T.at >= 0 ? i < T.at : T.togo <= 0;
@@ -4358,7 +4373,7 @@ window.focusGlobalSearch = function () {
     if (key === sig) return; sig = key;
     var focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
     $('tdDays').innerHTML = days.map(function (x, k) { return '<button type="button" data-k="d' + k + '" data-td-day="' + k + '" aria-pressed="' + (k === i) + '"><b>' + (+x.date.slice(5, 7)) + '/' + (+x.date.slice(8)) + '</b>' + (k === T.at ? bi('今天', 'Today') : bi('周' + WK[k][0], WK[k][1])) + '</button>'; }).join('');
-    box.classList.toggle('live', T.at >= 0);
+    box.classList.toggle('live', T.at >= 0); pre(T);
     var L = lunch(i), nL = L.pick.length, cur = S[c], nx = S[c + 1], o;
     var im = function (s) { return s.l ? pic(L.pick[0]) : s.p && pic(s.p) || ''; };
     var show = function (s, tag, when) { return { a: tag, n: name(s), w: when, t: s.t, p: s.p, l: s.l, i: im(s) }; };
@@ -4367,7 +4382,7 @@ window.focusGlobalSearch = function () {
     if (gone && sel === null && T.at < 0) o = { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] };
     else if (gone) { o = { a: ['这天走完了', 'This day is done'], n: d.n, i: im(S.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || S[0]) }; }
     else if (hold >= 0 && hold < S.length) o = show(S[hold], ['下一站', 'Next'], plan(S[hold]));
-    else if (!live) { var first = S.filter(function (s) { return s.h > 5; })[0]; o = show(first, sel === null && T.togo > 0 ? ['还有 ' + T.togo + ' 天出发', T.togo + (T.togo === 1 ? ' day' : ' days') + ' to go'] : ['这天第一站', 'First stop'], plan(first)); }
+    else if (!live) { var first = S.filter(function (s) { return s.h > 5; })[0]; o = show(first, ['这天第一站', 'First stop'], plan(first)); }
     else if (hold < 0 && S[at] && FV[at] && !out(FV[at])) o = S[at].fl && FV[at].up ? { a: S[at].on[0], n: S[at].on[1], w: S[at].on[2], i: '' } : show(S[at], ['下一站', 'Next'], plan(S[at]));
     else if (hold < 0 && cur && cur.on && at === c) o = { a: cur.on[0], n: cur.on[1], w: cur.on[2], i: im(cur) };
     else if (hold < 0 && cur && at === c && cur.p && cur.f && h < cur.e) { var ar = hm(Math.round(cur.e * 12) / 12); o = show(cur, ['在路上，约 ' + ar + ' 到', 'On the way, arriving about ' + ar], road(cur)); }
