@@ -63,4 +63,4 @@
 一次死掉过半时先抓一张新图来探，新图也打不开就判定是这台机器被 Google 挡了、
 整轮罢工不动任何文件，否则一次误判会把整本好图换掉。补图＝机器的事，
 挑图「哪张好看」仍然是人的事）。
-- `check-seoul-trip.py` 第 41 项 `check_upgrade_1222`（2026-12-22）：首尔手册 AI Studio 升级版转正后的功能与用户抓到的错（沙盘写步行、Navigate 没写 Naver、地铁出口指路、搜索链接、CXCX）。2026-12-23 起加 `check_diorama`：3D 沙盘 `seoul-trip/diorama/` 的文件、地点链接、跳回锚点、中英、署名、超市车程都跟手册对账。
+- `check-seoul-trip.py` 第 41 项 `check_upgrade_1222`（2026-12-22）：首尔手册 AI Studio 升级版转正后的功能与用户抓到的错（沙盘写步行、Navigate 没写 Naver、地铁出口指路、搜索链接、CXCX）。2026-12-23 起加 `check_diorama`：3D 沙盘 `seoul-trip/diorama/` 的文件、地点链接、跳回锚点、中英、署名、超市车程都跟手册对账。同日加 `check_today_home`（「今天」首页的时刻／里程／车程跟沙盘一致、地点卡资料齐、旧今日摘要不准留）与 `check_fun_chip_days`。
