@@ -68,7 +68,7 @@
      ① 每张餐厅卡的 data-lunch-days（1/3–1/7 里中午有开的日子）用 lunch_days_from_hours() 从卡上营业时间重算、data-km 用快照 Naver 坐标对酒店
         （Sofitel Ambassador Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
      ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡，快捷按钮指向 #flights／#hotel；
-     ③ 底部导航恰 6 个（今天／行程／餐厅／玩乐／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
+     ③ 底部导航恰 6 个（今天／行程／餐厅／玩乐／超市／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
      ④ 午餐筛选（五个日期钮、两个开关、N 家符合、大白话说明小字（两个开关各按哪里算、都是直线不是开车时间），「离当天行程近」默认打开）与 .lf-off 隐藏逻辑俱在。
 
  15. 页首「出发前要确认」框拿掉、事实搬家（2026-12-04 用户：「出发前要确认不用了」）：页面不得有 id="precheck"／href="#pc-…"／href="#precheck"；
@@ -3182,7 +3182,7 @@ def check_today_home(page, src):
     shown = lambda v: round(v, 1) if v < 10 else int(v + .5)
     used = set()
     for d in D["days"]:
-        for x in [d["n"]] + [v for s in d["s"] for v in (s.get("w"), s.get("n"), s.get("c"), s.get("t")) if v]:
+        for x in [d["n"]] + [v for s in d["s"] for v in [s.get("w"), s.get("n"), s.get("c"), s.get("t")] + (s.get("on") or []) if v]:
             if len(x) != 2 or not all(x) or re.search(r"[\u4e00-\u9fff]", x[1]) or re.search(r"步行|走路", x[0]) or re.search(r"\b[Ww]alk", x[1]):
                 bad.append(f"{page}:{ln}  「今天」{d['date']} 要中英成对且不写步行：{x}")
         for s in d["s"]:
@@ -3201,6 +3201,8 @@ def check_today_home(page, src):
                     bad.append(f"{page}:{ln}  「今天」{who} 车程 {s.get('min')} 分钟跟沙盘 {want} 不一致")
             elif s.get("pair") and shown(PAIR[s["pair"]][0]) != s["km"]:
                 bad.append(f"{page}:{ln}  「今天」{who} 直线公里跟沙盘不一致")
+            if not s.get("f") and s.get("p") and s.get("on"):
+                bad.append(f"{page}:{ln}  「今天」{who} 手册没写准钟点，不准显示在路上／几点到")
             for fl in re.findall(r"CX\d+", (s.get("c") or [""])[0]):
                 if fl not in src[:m.start()] and fl not in src[m.end():]:
                     bad.append(f"{page}:{ln}  「今天」航班 {fl} 手册里没有")
