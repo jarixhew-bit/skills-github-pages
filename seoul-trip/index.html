@@ -644,63 +644,34 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
   100% { box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0); }
 }
 
-/* 7. 全景写实冬日沙盘海报（11 大地标像素锁定） */
+/* 7. 3D 沙盘：海报卡片＋全屏打开（内容在 seoul-trip/diorama/） */
 .dm-card { margin-top: 16px; background: #0d1424; border: 1px solid var(--gold); color: #f6efdf; overflow: hidden; }
-.dm-frame { position: relative; width: 100%; aspect-ratio: 1376 / 768; background: #0d1424; overflow: hidden; }
-.dm-frame img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
-.dm-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; transition: opacity .22s ease; }
-.dm-rg { transition: opacity .2s ease; }
-.dm-rg.dim { opacity: .09; }
-.dm-flow { fill: none; stroke-linecap: round; stroke-dasharray: 12 12; animation: dmFlow 1.5s linear infinite; }
-@keyframes dmFlow { to { stroke-dashoffset: -24; } }
-.dm-badge { position: absolute; transform: translate(-50%, -50%); z-index: 9; pointer-events: none; background: rgba(8,14,28,.92); border: 1.3px solid var(--bc, #fff); color: #fff; font-size: 9px; font-weight: 600; line-height: 1; padding: 2px 5px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.65); transition: opacity .2s ease; }
-.dm-badge.dim { opacity: .09; }
-.dm-pins { position: absolute; inset: 0; z-index: 12; transition: opacity .22s ease; }
-.dm-card.clean .dm-pins, .dm-card.clean .dm-svg, .dm-card.clean .dm-badge { opacity: 0; pointer-events: none; }
-.dm-pin { position: absolute; width: 0; height: 0; background: none; border: 0; cursor: pointer; overflow: visible; transition: opacity .2s ease; }
-.dm-pin.dim { opacity: .22; }
-.dm-pin.active { z-index: 22; }
-.dm-dot { position: absolute; left: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--pc, var(--gold)); border: 1.8px solid #fff; box-shadow: 0 0 0 1.5px rgba(8,14,28,.85), 0 0 10px var(--pc, var(--gold)); transition: transform .16s ease; }
-.dm-pin:hover .dm-dot, .dm-pin.active .dm-dot { transform: translate(-50%, -50%) scale(1.3); }
-.dm-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.4px solid var(--pc, var(--gold)); opacity: .8; animation: dmPulse 2.4s ease-out infinite; }
-@keyframes dmPulse { 0% { transform: scale(.65); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
-.dm-tag { position: absolute; background: rgba(8,14,28,.88); border: 1px solid rgba(255,255,255,.32); border-left: 2.5px solid var(--pc, var(--gold)); color: #fff; padding: 1px 5px; font-family: var(--serif); font-size: 9px; line-height: 1.28; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.65); }
-.dm-tag.pos-top { left: 0; bottom: 10px; transform: translateX(-50%); }
-.dm-tag.pos-bottom { left: 0; top: 10px; transform: translateX(-50%); }
-.dm-tag.pos-left { right: 11px; top: 0; transform: translateY(-50%); }
-.dm-tag.pos-right { left: 11px; top: 0; transform: translateY(-50%); }
-.dm-pin.active .dm-tag, .dm-pin:hover .dm-tag { background: #e0b960; color: #0c1326; border-color: #fff; font-weight: 600; }
-.dm-hud-l { position: absolute; left: 10px; top: 8px; z-index: 16; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
-.dm-hud-l strong { display: block; font-size: 13px; font-weight: 500; letter-spacing: .08em; color: #f6efdf; }
-.dm-hud-r { position: absolute; right: 8px; top: 8px; z-index: 18; display: flex; gap: 5px; }
-.dm-tbtn { appearance: none; border: 1px solid rgba(243,228,190,.55); background: rgba(10,16,32,.78); color: #f8f1e3; padding: 4px 9px; font: inherit; font-size: 11px; cursor: pointer; text-decoration: none; }
-.dm-tbtn.active { background: #e0b960; color: #10172d; border-color: #e0b960; font-weight: 600; }
-.dm-ctrl { padding: 10px 12px 11px; background: #142040; border-top: 1px solid rgba(224,185,96,.4); display: grid; gap: 8px; }
-.dm-days { display: flex; flex-wrap: wrap; gap: 5px; }
-.dm-dbtn { appearance: none; border: 1px solid rgba(243,228,190,.3); background: rgba(255,255,255,.06); color: #f4ecdc; padding: 4px 9px; font: inherit; font-size: 11.2px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
-.dm-dbtn[aria-pressed="true"] { background: #e0b960; color: #10172d; border-color: #e0b960; font-weight: 600; }
-.dm-dbtn i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.dm-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding-top: 7px; border-top: 1px solid rgba(224,185,96,.24); font-size: 11.8px; line-height: 1.5; }
-.dm-info strong { color: #f3e4be; margin-right: 6px; font-weight: 500; }
-.dm-info span { color: rgba(246,239,223,.84); }
-.dm-links { display: flex; flex-wrap: wrap; gap: 6px; }
-.dm-link { padding: 3px 9px; border: 1px solid rgba(224,185,96,.62); color: #f3e4be; text-decoration: none; font-size: 11px; }
-.dm-link:hover, .dm-link:active { background: #e0b960; color: #10172d; }
-/* 手机：沙盘放大到 820px 宽、左右滑动看，字才不挤（2026-12-22 用户：「太小了 字会挤在一起看不清楚」） */
-.dm-scroll { position: relative; }
-.dm-hint { display: none; }
-@media (max-width: 760px) {
-  .dm-scroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-  .dm-scroll .dm-frame { width: 820px; max-width: none; }
-  .dm-hint { display: block; text-align: center; font-size: 11.5px; color: rgba(246,239,223,.8); padding: 5px 0 0; background: #0d1424; }
-  .dm-badge.dim, .dm-card:has(.dm-dbtn[data-dm-day="all"][aria-pressed="true"]) .dm-badge { display: none; }
-}
+.dm-open { display: block; position: relative; width: 100%; padding: 0; border: 0; background: #0d1424; color: #f6efdf; font: inherit; text-align: left; cursor: pointer; }
+.dm-open img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1000; object-fit: cover; }
+.dm-cta { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #e0b960; color: #10172d; font-weight: 600; font-size: 15px; line-height: 44px; padding: 0 22px; white-space: nowrap; }
+.dm-ctrl { padding: 12px; background: #142040; border-top: 1px solid rgba(224,185,96,.4); display: grid; gap: 10px; font-size: 13px; line-height: 1.5; }
+.dm-src { font-size: 11px; color: rgba(246,239,223,.72); }
+.dm-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.dm-dbtn { appearance: none; border: 1px solid rgba(243,228,190,.4); background: rgba(255,255,255,.06); color: #f4ecdc; min-height: 48px; padding: 4px 2px; font: inherit; font-size: 13px; line-height: 1.35; cursor: pointer; }
+.dm-dbtn b { display: block; font-size: 14px; font-weight: 600; }
+.dm-dbtn i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: 1px; }
+.dm-dbtn:active { background: #e0b960; color: #10172d; }
+.dm-open:focus-visible, .dm-dbtn:focus-visible, .dm-x:focus-visible { outline: 3px solid #e0b960; outline-offset: -3px; }
+.dm-full { position: fixed; inset: 0; z-index: 9990; display: flex; flex-direction: column; background: #142040; color: #f6efdf; }
+.dm-full[hidden] { display: none; }
+.dm-bar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: env(safe-area-inset-top) 6px 0 14px; font-size: 14px; }
+.dm-x { appearance: none; border: 0; background: none; color: #e0b960; font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 10px; cursor: pointer; }
+.dm-full iframe { flex: 1; width: 100%; min-height: 0; border: 0; display: block; }
+.dm-off { flex: 1; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 15px; }
+.dm-off[hidden] { display: none; }
+@media (max-height: 500px) { .dm-x { min-height: 36px; } }
+body.dm-on { overflow: hidden; }
 @media print { .dm-card, .gsearch, .topbar button.search-btn { display: none !important; } }
 
 /* 8. 尊重系统无障碍：减弱动态效果 */
 @media (prefers-reduced-motion: reduce) {
-  .cover, .bpass .bp-inner, .dm-svg, .dm-pins, .dm-rg, .dm-badge, .dm-dot { transition: none !important; }
-  .dm-flow, .dm-dot::after, .search-flash { animation: none !important; }
+  .cover, .bpass .bp-inner { transition: none !important; }
+  .search-flash { animation: none !important; }
   .cover-stage:hover .cover .cover-sheen { opacity: 0; }
 }
 
@@ -804,37 +775,17 @@ body.lsh-on { overflow: hidden; }
 <div class="gsearch-hits" id="gSearchHits" hidden></div>
 </div>
 <div class="dm-card" id="dioramaMap">
-<div class="dm-frame" id="dmFrame">
-<img src="diorama-full-poster.jpg" alt="冬日首尔全景写实沙盘（11 大地标）/ Full winter Seoul macro diorama (11 landmarks)" draggable="false"/>
-<svg class="dm-svg" id="dmSvg" viewBox="0 0 1376 768" preserveAspectRatio="xMidYMid meet">
-<defs>
-<filter id="dmGlow" x="-25%" y="-25%" width="150%" height="150%">
-<feGaussianBlur stdDeviation="4.2" result="blur"/>
-<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-</filter>
-</defs>
-</svg>
-<div id="dmBadges"></div>
-<div class="dm-pins" id="dmPins"></div>
-<div class="dm-hud-l"><strong><span class="cn">冬日首尔 · 全景沙盘（11 处）</span><span class="en">Winter Seoul · Trip Map (11 stops)</span></strong></div>
-<div class="dm-hud-r">
-<button type="button" class="dm-tbtn" id="dmCleanBtn"><span class="cn">纯净</span><span class="en">Hide routes</span></button>
-
-</div>
-</div>
+<button type="button" class="dm-open" data-dm-day="0"><img src="diorama-poster.jpg" alt="首尔 3D 沙盘：真实地形、汉江与五天路线 / 3D map of Seoul with the five day routes" loading="lazy" width="1600" height="1000"/><span class="dm-cta"><span class="cn">打开 3D 沙盘</span><span class="en">Open the 3D map</span></span></button>
 <div class="dm-ctrl">
-<div class="dm-days" id="dmDays">
-<button type="button" class="dm-dbtn" data-dm-day="all" aria-pressed="true"><span class="cn">全部</span><span class="en">All</span></button>
-<button type="button" class="dm-dbtn" data-dm-day="1" aria-pressed="false"><i style="background:#5ca2ff"></i><span class="cn">D1 机器人</span><span class="en">D1 Galaxy</span></button>
-<button type="button" class="dm-dbtn" data-dm-day="2" aria-pressed="false"><i style="background:#4ce08a"></i><span class="cn">D2 爱宝·水原</span><span class="en">D2 Everland</span></button>
-<button type="button" class="dm-dbtn" data-dm-day="3" aria-pressed="false"><i style="background:#ffa147"></i><span class="cn">D3 乐天·明洞</span><span class="en">D3 Lotte World</span></button>
-<button type="button" class="dm-dbtn" data-dm-day="4" aria-pressed="false"><i style="background:#cf8aff"></i><span class="cn">D4 高阳·草莓</span><span class="en">D4 Goyang</span></button>
-<button type="button" class="dm-dbtn" data-dm-day="5" aria-pressed="false"><i style="background:#ffe159"></i><span class="cn">D5 汝矣岛</span><span class="en">D5 Yeouido</span></button>
+<div><span class="cn">可以转、可以放大，点地标看街区。选一天看路线、里程和车程：</span><span class="en">Turn it, zoom in, and tap a place to see its streets. Pick a day for its route, distances and drive times:</span></div>
+<div class="dm-days">
+<button type="button" class="dm-dbtn" data-dm-day="1"><b><i style="background:#5ca2ff"></i>D1</b><span class="cn">机器人</span><span class="en">Galaxy</span></button>
+<button type="button" class="dm-dbtn" data-dm-day="2"><b><i style="background:#4ce08a"></i>D2</b><span class="cn">爱宝</span><span class="en">Everland</span></button>
+<button type="button" class="dm-dbtn" data-dm-day="3"><b><i style="background:#ffa147"></i>D3</b><span class="cn">乐天</span><span class="en">Lotte</span></button>
+<button type="button" class="dm-dbtn" data-dm-day="4"><b><i style="background:#cf8aff"></i>D4</b><span class="cn">高阳</span><span class="en">Goyang</span></button>
+<button type="button" class="dm-dbtn" data-dm-day="5"><b><i style="background:#ffe159"></i>D5</b><span class="cn">汝矣岛</span><span class="en">Yeouido</span></button>
 </div>
-<div class="dm-info">
-<div><strong id="dmTitle"></strong><span id="dmMeta"></span></div>
-<div class="dm-links" id="dmLinks"></div>
-</div>
+<div class="dm-src">© OpenStreetMap contributors · Contains modified Copernicus Sentinel data 2026</div>
 </div>
 </div>
 </section>
@@ -3311,6 +3262,7 @@ body.lsh-on { overflow: hidden; }
 <div class="lb-counter" id="lbCounter"></div>
 </div>
 
+<div class="dm-full" id="dmFull" role="dialog" aria-modal="true" aria-label="3D 沙盘 3D map" hidden><div class="dm-bar"><span class="cn">首尔 3D 沙盘</span><span class="en">3D map of Seoul</span><button type="button" class="dm-x"><span class="cn">✕ 回手册</span><span class="en">✕ Handbook</span></button></div><div class="dm-off" hidden><span class="cn">现在没有网络。3D 沙盘在有网时打开过一次，之后没网也能看。</span><span class="en">You are offline. Open the 3D map once with a connection and it will work offline afterwards.</span></div></div>
 <script>
 var toastTimer = null;
 function showToast() {
@@ -4051,127 +4003,40 @@ window.focusGlobalSearch = function () {
   syncPlaceholder();
 })();
 
-(function initDioramaPoster() {
-  var svg = document.getElementById('dmSvg');
-  var pinsLayer = document.getElementById('dmPins');
-  var badgesLayer = document.getElementById('dmBadges');
-  if (!svg || !pinsLayer || !badgesLayer) return;
-  var W = 1376, H = 768, NS = 'http://www.w3.org/2000/svg';
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var NODES = [
-    { id: 'hotel', day: 0, x: 44.3, y: 45.2, c: '#e0b960', pos: 'left', badge: '★', jump: '#hotel',
-      cn: '索菲特酒店', en: 'Sofitel Ambassador Seoul', mCn: 'Google 4.6 · 行程大本营（仁川 T1 → 酒店车程约 1 小时 25 分钟）', mEn: 'Google 4.6 · Your hotel · about 1 h 25 min from Incheon T1',
-      n: 'https://m.place.naver.com/place/1374313303/home?locale=zh_CN', g: 'https://www.google.com/maps/place/Sofitel+Ambassador+Seoul+Hotel+%26+Serviced+Residences/data=!3m1!4b1!4m7!3m6!1s0x357ca57e98b59f95:0x690ff6cec8e678eb!5m2!4m1!1i2!16s%2Fg%2F11rs1ng58_!20s8Q99G474%2BFFJ' },
-    { id: 'tower', day: 3, x: 49.4, y: 50.8, c: '#ffa147', pos: 'bottom', badge: 'D3', jump: '#day03',
-      cn: '乐天世界塔', en: 'Lotte World Tower', mCn: 'Google 4.6 · Naver 4.4 · 就在酒店旁边，直线约 0.4 公里', mEn: 'Google 4.6 · Naver 4.4 · next to the hotel, ~0.4 km',
-      n: 'https://m.place.naver.com/place/303218356/home?locale=zh_CN', g: 'https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7' },
-    { id: 'lotte', day: 3, x: 61.5, y: 41.2, c: '#ffa147', pos: 'top', badge: 'D3', jump: '#day03',
-      cn: '乐天世界', en: 'Lotte World', mCn: 'Google 4.3 · Naver 4.48 · 石村湖畔主题乐园', mEn: 'Google 4.3 · Naver 4.48 · Magic Island & theme park',
-      n: 'https://m.place.naver.com/place/11583235/home?locale=zh_CN', g: 'https://maps.google.com/?cid=4845295689137142680' },
-    { id: 'namsan', day: 3, x: 57.3, y: 21.8, c: '#ffa147', pos: 'right', badge: 'D3', jump: '#day03',
-      cn: '南山·明洞', en: 'Myeongdong', mCn: '明洞 G 4.3 / N 4.96 · 蚕室出发约 20 分钟', mEn: 'Google 4.3 · Naver 4.96 · ~20 min drive from Jamsil',
-      n: 'https://m.place.naver.com/place/18694135/home?locale=zh_CN', g: 'https://maps.google.com/?cid=10082373807167163503' },
-    { id: 'galaxy', day: 1, x: 78.8, y: 31.6, c: '#5ca2ff', pos: 'top', badge: 'D1', jump: '#day01',
-      cn: 'Galaxy 机器人', en: 'Galaxy Robot', mCn: 'Google 4.6 · Naver 4.64 · 车程约 10 分钟', mEn: 'Google 4.6 · Naver 4.64 · ~10 min drive from the hotel',
-      n: 'https://m.place.naver.com/place/1378952275/home?locale=zh_CN', g: 'https://www.google.com/maps/place/Galaxy+Robot+Park/data=!3m1!4b1!4m4!3m3!1s0x357cb10ee1baaf69:0xc6f73e1cbd5ab7b4!16s%2Fg%2F11njcxm1yd!20s8Q99H48X%2B53M' },
-    { id: 'everland', day: 2, x: 76.6, y: 58.6, c: '#4ce08a', pos: 'right', badge: 'D2', jump: '#day02',
-      cn: '爱宝乐园', en: 'Everland', mCn: 'Google 4.5 · Naver 4.56 · 酒店 → 爱宝约 45 分钟', mEn: 'Google 4.5 · Naver 4.56 · Hotel → Everland ~45 min',
-      n: 'https://m.place.naver.com/place/11574457/home?locale=zh_CN', g: 'https://www.google.com/maps/place/Everland/data=!3m1!4b1!4m4!3m3!1s0x357b5403ce34d773:0x1fa18ab619238098!16s%2Fm%2F012dzv65!20s8Q9976V3%2BH28' },
-    { id: 'suwon', day: 2, x: 40.6, y: 72.8, c: '#4ce08a', pos: 'bottom', badge: 'D2', jump: '#day02',
-      cn: '水原星空', en: 'Starfield Suwon', mCn: 'Google 4.6 · 爱宝 → 水原约 35 分钟', mEn: 'Google 4.6 · Everland → Suwon ~35 min',
-      n: 'https://m.place.naver.com/place/1363762877/home?locale=zh_CN', g: 'https://maps.google.com/?cid=6158970381120181760' },
-    { id: 'smob', day: 4, x: 33.4, y: 26.8, c: '#cf8aff', pos: 'top', badge: 'D4', jump: '#day04',
-      cn: '高阳 SMOB', en: 'Goyang SMOB', mCn: 'Google 4.2 · 酒店 → 高阳约 45 分钟', mEn: 'Google 4.2 · Hotel → Goyang ~45 min',
-      n: 'https://m.place.naver.com/place/1859523278/home?locale=zh_CN', g: 'https://www.google.com/maps/place/Sports+Monster+Goyang/data=!3m1!4b1!4m4!3m3!1s0x357c9714feb85147:0xa25a9bc5a09d7fa8!16s%2Fg%2F11f11p9dk_!20s8Q98JVWV%2BC55' },
-    { id: 'berry', day: 4, x: 18.8, y: 31.8, c: '#cf8aff', pos: 'top', badge: 'D4', jump: '#day04',
-      cn: '阿罗草莓园', en: 'Ara Farm', mCn: 'D4 温室草莓采摘 · 高阳 → 草莓园约 30 分钟', mEn: 'D4 strawberry picking · ~30 min from SMOB',
-      n: 'https://m.place.naver.com/place/2060225922/home?locale=zh_CN', g: 'https://www.google.com/maps/place/171-13+Hwangeo-ro,+Gyeyang-gu,+Incheon,+South+Korea/data=!3m1!4b1!4m4!3m3!1s0x357c83a76270dff3:0xef02b21ceda9bfaa!16s%2Fg%2F11bzk1nv0g!20s8Q98HPJQ%2BRJF' },
-    { id: 'hyundai', day: 5, x: 24.4, y: 59.8, c: '#ffe159', pos: 'bottom', badge: 'D5', jump: '#day05',
-      cn: '现代百货', en: 'The Hyundai Seoul', mCn: 'Google 4.6 · 酒店 → 汝矣岛约 25 分钟', mEn: 'Google 4.6 · Hotel → Yeouido ~25 min',
-      n: 'https://m.place.naver.com/place/1386302181/home?locale=zh_CN', g: 'https://maps.google.com/?cid=16935389788396067446' },
-    { id: 'seouldal', day: 5, x: 20.6, y: 40.2, c: '#ffe159', pos: 'left', badge: 'D5', jump: '#day05',
-      cn: 'SEOULDAL', en: 'SEOULDAL', mCn: 'Google 4.5 · 汝矣岛系留热气球（空中约 15 分钟）', mEn: 'Google 4.5 · Tethered balloon (~15 min flight)',
-      n: 'https://m.place.naver.com/place/1021313692/home?locale=zh_CN', g: 'https://www.google.com/maps/place/SEOULDAL/data=!3m1!4b1!4m4!3m3!1s0x357c9f002a0d0a8b:0x143ba12ca45c22d4!16s%2Fg%2F11lmb_sq05!20s8Q98GWGC%2BCXQ' }
-  ];
-  var ROUTES = [
-    { d: 1, f: 'hotel', t: 'galaxy', c: '#5ca2ff', lift: -85, lblCn: 'D1 · 约 10 分钟', lblEn: 'D1 · ~10 min', dur: '3.4s' },
-    { d: 2, f: 'hotel', t: 'everland', c: '#4ce08a', lift: 44, lblCn: 'D2 · 约 45 分钟', lblEn: 'D2 · ~45 min', dur: '3.7s' },
-    { d: 2, f: 'everland', t: 'suwon', c: '#4ce08a', lift: 36, lblCn: '约 35 分钟', lblEn: '~35 min', dur: '4.0s' },
-    { d: 3, f: 'hotel', t: 'tower', c: '#ffa147', lift: -26, lblCn: '直线约 0.4 公里', lblEn: '~0.4 km', dur: '2.2s' },
-    { d: 3, f: 'tower', t: 'lotte', c: '#ffa147', lift: -46, lblCn: '很近', lblEn: 'Close by', dur: '2.6s' },
-    { d: 3, f: 'hotel', t: 'namsan', c: '#ffa147', lift: -56, lblCn: 'D3 · 约 20 分钟', lblEn: 'D3 · ~20 min', dur: '3.1s' },
-    { d: 4, f: 'hotel', t: 'smob', c: '#cf8aff', lift: -58, lblCn: 'D4 · 约 45 分钟', lblEn: 'D4 · ~45 min', dur: '3.5s' },
-    { d: 4, f: 'smob', t: 'berry', c: '#cf8aff', lift: -44, lblCn: '约 30 分钟', lblEn: '~30 min', dur: '2.8s' },
-    { d: 5, f: 'hotel', t: 'hyundai', c: '#ffe159', lift: 66, lblCn: 'D5 · 约 25 分钟', lblEn: 'D5 · ~25 min', dur: '3.4s' },
-    { d: 5, f: 'hyundai', t: 'seouldal', c: '#ffe159', lift: -44, lblCn: '直线约 0.5 公里', lblEn: '~0.5 km', dur: '2.5s' }
-  ];
-  var DM_META = {
-    all: { tCn: '11 处地标全入盘', tEn: 'All 11 stops on the map', mCn: '点 D1–D5 看当天路线和车程，点地标看详情', mEn: 'Tap a day for its route and drive times, or a pin for details' },
-    1: { tCn: 'D1 · Galaxy 机器人', tEn: 'D1 · Galaxy Robot Park', mCn: '酒店出发车程约 10 分钟', mEn: '~10 min drive from the hotel', jump: '#day01' },
-    2: { tCn: 'D2 · 爱宝 → 水原', tEn: 'D2 · Everland → Suwon', mCn: '酒店到爱宝约 45 分钟，爱宝到水原约 35 分钟', mEn: 'Hotel → Everland ~45 min, Everland → Suwon ~35 min', jump: '#day02' },
-    3: { tCn: 'D3 · 乐天 · 明洞', tEn: 'D3 · Lotte World · Myeongdong', mCn: '乐天世界就在酒店旁边（直线约 0.8 公里），蚕室到明洞车程约 20 分钟', mEn: 'Lotte World is right by the hotel (~0.8 km); Jamsil → Myeongdong ~20 min drive', jump: '#day03' },
-    4: { tCn: 'D4 · 高阳 · 草莓园', tEn: 'D4 · Goyang · Ara Farm', mCn: '酒店到 SMOB 约 45 分钟，SMOB 到草莓园约 30 分钟', mEn: 'Hotel → SMOB ~45 min, SMOB → strawberry farm ~30 min', jump: '#day04' },
-    5: { tCn: 'D5 · 汝矣岛', tEn: 'D5 · Yeouido', mCn: '酒店到 The Hyundai Seoul 约 25 分钟，SEOULDAL 就在旁边（直线约 0.5 公里）', mEn: 'Hotel → The Hyundai Seoul ~25 min; SEOULDAL is close by (~0.5 km)', jump: '#day05' }
-  };
-  var byId = function (id) { return NODES.filter(function (n) { return n.id === id; })[0]; };
-  var rGroups = [], bEls = [], pEls = [];
-  ROUTES.forEach(function (r, idx) {
-    var a = byId(r.f), b = byId(r.t);
-    var ax = a.x / 100 * W, ay = a.y / 100 * H, bx = b.x / 100 * W, by = b.y / 100 * H;
-    var cx = (ax + bx) / 2, cy = (ay + by) / 2 + r.lift, pid = 'dmp_' + idx;
-    var d = 'M ' + ax.toFixed(1) + ' ' + ay.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1);
-    var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'dm-rg'); g.setAttribute('data-day', String(r.d));
-    var cs = document.createElementNS(NS, 'path'); cs.setAttribute('d', d); cs.setAttribute('fill', 'none'); cs.setAttribute('stroke', 'rgba(6,11,24,.88)'); cs.setAttribute('stroke-width', '10'); cs.setAttribute('stroke-linecap', 'round'); g.appendChild(cs);
-    var cr = document.createElementNS(NS, 'path'); cr.setAttribute('id', pid); cr.setAttribute('d', d); cr.setAttribute('fill', 'none'); cr.setAttribute('stroke', r.c); cr.setAttribute('stroke-width', '4.6'); cr.setAttribute('stroke-linecap', 'round'); cr.setAttribute('filter', 'url(#dmGlow)'); g.appendChild(cr);
-    var fl = document.createElementNS(NS, 'path'); fl.setAttribute('d', d); fl.setAttribute('class', 'dm-flow'); fl.setAttribute('stroke', 'rgba(255,255,255,.84)'); fl.setAttribute('stroke-width', '1.9'); g.appendChild(fl);
-    if (!reduceMotion) {
-      var bd = document.createElementNS(NS, 'circle'); bd.setAttribute('r', '4.5'); bd.setAttribute('fill', '#fff'); bd.setAttribute('stroke', r.c); bd.setAttribute('stroke-width', '2');
-      var an = document.createElementNS(NS, 'animateMotion'); an.setAttribute('dur', r.dur); an.setAttribute('repeatCount', 'indefinite');
-      var mp = document.createElementNS(NS, 'mpath'); mp.setAttribute('href', '#' + pid); an.appendChild(mp); bd.appendChild(an); g.appendChild(bd);
-    }
-    svg.appendChild(g); rGroups.push(g);
-    var mx = 0.25 * ax + 0.5 * cx + 0.25 * bx, my = 0.25 * ay + 0.5 * cy + 0.25 * by;
-    var bg = document.createElement('div'); bg.className = 'dm-badge'; bg.setAttribute('data-day', String(r.d));
-    bg.style.left = (mx / W * 100).toFixed(2) + '%'; bg.style.top = (my / H * 100).toFixed(2) + '%'; bg.style.setProperty('--bc', r.c);
-    bg.innerHTML = '<span class="cn">' + r.lblCn + '</span><span class="en">' + r.lblEn + '</span>';
-    badgesLayer.appendChild(bg); bEls.push(bg);
-  });
-  function setInfo(tCn, tEn, mCn, mEn, jump, nUrl, gUrl) {
-    document.getElementById('dmTitle').innerHTML = '<span class="cn">' + tCn + '</span><span class="en">' + tEn + '</span>';
-    document.getElementById('dmMeta').innerHTML = '<span class="cn">' + mCn + '</span><span class="en">' + mEn + '</span>';
-    var h = '';
-    if (jump) h += '<a class="dm-link" href="' + jump + '"><span class="cn">跳到当天</span><span class="en">Go to this day</span></a>';
-    if (nUrl) h += '<a class="dm-link" href="' + nUrl + '" target="_blank" rel="noopener noreferrer">Naver</a>';
-    if (gUrl) h += '<a class="dm-link" href="' + gUrl + '" target="_blank" rel="noopener noreferrer">Google</a>';
-    document.getElementById('dmLinks').innerHTML = h;
+/* 3D 沙盘：点海报或 D1–D5 全屏打开 seoul-trip/diorama/（用到才载入）；「回手册」、Esc、手机返回键都关掉，停在原处。
+   沙盘里点「看当天行程／看超市／看住宿」会发消息过来，由这里关掉沙盘再跳过去。 */
+(function dioramaFull() {
+  var full = document.getElementById('dmFull'); if (!full) return;
+  var off = full.querySelector('.dm-off'), pushed = false, keepY = 0, goal = '', opener = null;
+  function open(d, btn) {
+    if (!full.hidden) return;
+    keepY = window.pageYOffset; goal = ''; opener = btn; full.hidden = false; document.body.classList.add('dm-on');
+    off.hidden = true;
+    var f = document.createElement('iframe'); f.title = '首尔 3D 沙盘 / 3D map of Seoul'; f.allow = 'fullscreen'; f.src = 'diorama/' + (d ? '?day=' + d : ''); full.appendChild(f);
+    if (!navigator.onLine && window.caches) caches.match(new URL('diorama/app.js', location.href).href).then(function (hit) { if (!hit) { off.hidden = false; f.style.display = 'none'; } }).catch(function () {});
+    full.querySelector('.dm-x').focus({ preventScroll: true });
+    try { history.pushState({ dm: 1 }, ''); pushed = true; } catch (e) {}
   }
-  NODES.forEach(function (p) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'dm-pin';
-    b.style.left = p.x + '%'; b.style.top = p.y + '%'; b.style.setProperty('--pc', p.c);
-    b.innerHTML = '<span class="dm-dot"></span><span class="dm-tag pos-' + p.pos + '"><span class="cn">' + p.cn + '</span><span class="en">' + p.en + '</span></span>';
-    b.addEventListener('click', function () {
-      pEls.forEach(function (it) { it.el.classList.toggle('active', it.p.id === p.id); it.el.classList.remove('dim'); });
-      setInfo(p.cn, p.en, p.mCn, p.mEn, p.jump, p.n, p.g);
-    });
-    pinsLayer.appendChild(b); pEls.push({ p: p, el: b });
+  function shut() {
+    if (full.hidden) return;
+    var f = full.querySelector('iframe'); if (f) f.remove();   // 整个拿掉，手机才会释放显存
+    full.hidden = true; document.body.classList.remove('dm-on'); pushed = false;
+    var el = goal && document.getElementById(goal), y = keepY;
+    function put() { var bar = document.querySelector('nav'), h = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - Math.min(h, 200) - 8, behavior: 'instant' }); else window.scrollTo({ top: y, behavior: 'instant' }); }
+    // 跳过去时沿途的照片载入会把位置往下推，多对两次
+    put(); setTimeout(put, 120); if (el) { setTimeout(put, 400); setTimeout(put, 900); } if (!el && opener) opener.focus({ preventScroll: true });
+  }
+  function close() { if (pushed) { try { history.back(); return; } catch (e) {} } shut(); }
+  document.querySelectorAll('#dioramaMap [data-dm-day]').forEach(function (b) { b.addEventListener('click', function () { open(Number(b.getAttribute('data-dm-day')), b); }); });
+  full.querySelector('.dm-x').addEventListener('click', close);
+  window.addEventListener('popstate', shut);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !full.hidden) close(); });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || full.hidden) return;
+    if (e.data.seoulLang) { applyLang(e.data.seoulLang === 'en' ? 'en' : 'cn'); return; }
+    if (typeof e.data.seoulBook !== 'string') return;
+    goal = e.data.seoulBook.replace(/^#/, ''); close();
   });
-  document.querySelectorAll('#dmDays .dm-dbtn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var d = btn.getAttribute('data-dm-day'), n = d === 'all' ? 0 : Number(d);
-      document.querySelectorAll('#dmDays .dm-dbtn').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
-      pEls.forEach(function (it) { it.el.classList.remove('active'); it.el.classList.toggle('dim', n !== 0 && it.p.day !== 0 && it.p.day !== n); });
-      rGroups.forEach(function (g) { g.classList.toggle('dim', n !== 0 && Number(g.getAttribute('data-day')) !== n); });
-      bEls.forEach(function (b) { b.classList.toggle('dim', n !== 0 && Number(b.getAttribute('data-day')) !== n); });
-      var m = DM_META[d] || DM_META.all;
-      setInfo(m.tCn, m.tEn, m.mCn, m.mEn, m.jump);
-    });
-  });
-  var cleanBtn = document.getElementById('dmCleanBtn');
-  if (cleanBtn) cleanBtn.addEventListener('click', function () {
-    var on = document.getElementById('dioramaMap').classList.toggle('clean');
-    cleanBtn.classList.toggle('active', on);
-  });
-  setInfo(DM_META.all.tCn, DM_META.all.tEn, DM_META.all.mCn, DM_META.all.mEn);
 })();
 
 (function hookSearchLang() {
@@ -4244,26 +4109,6 @@ window.focusGlobalSearch = function () {
       rows.map(function (r) { return '<div class="dsum-r"><span class="dsum-k"><span class="cn">' + r[0] + '</span><span class="en">' + r[1] + '</span></span><span><span class="cn">' + r[2] + '</span><span class="en">' + r[3] + '</span></span></div>'; }).join('');
     db.insertBefore(box, db.firstChild);
   });
-})();
-</script>
-<script>
-/* 沙盘手机版：把画框包进可左右滑动的容器；打开时停在酒店附近，点 D1–D5 时滑到当天那几个点的中间 */
-(function dmScroll() {
-  var f = document.getElementById('dmFrame'); if (!f) return;
-  var w = document.createElement('div'); w.className = 'dm-scroll'; w.id = 'dmScroll';
-  f.parentNode.insertBefore(w, f); w.appendChild(f);
-  var hint = document.createElement('div'); hint.className = 'dm-hint';
-  hint.innerHTML = '<span class="cn">← 左右滑动看全图 →</span><span class="en">← Swipe sideways to see the whole map →</span>';
-  w.parentNode.insertBefore(hint, w.nextSibling);
-  function centerOn(pct) { if (w.scrollWidth <= w.clientWidth) return; w.scrollTo({ left: Math.max(0, f.offsetWidth * pct / 100 - w.clientWidth / 2), behavior: 'smooth' }); }
-  function visiblePct() {
-    var pins = Array.prototype.filter.call(f.querySelectorAll('.dm-pin'), function (p) { return !p.classList.contains('dim'); });
-    if (!pins.length) return 50;
-    var xs = pins.map(function (p) { return parseFloat(p.style.left) || 50; });
-    return (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
-  }
-  setTimeout(function () { centerOn(visiblePct()); }, 400);
-  document.querySelectorAll('.dm-dbtn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { centerOn(visiblePct()); }, 60); }); });
 })();
 </script>
 <div class="lsh" id="lsh" role="dialog" aria-modal="true" aria-label="午餐候选 Lunch picks"><div class="lsh-bg"></div><div class="lsh-box"><div class="lsh-top"><button type="button" class="lsh-prev" aria-label="上一家 Previous">‹</button><b class="lsh-t"></b><span class="lsh-n"></span><button type="button" class="lsh-next" aria-label="下一家 Next">›</button><button type="button" class="lsh-x" aria-label="关闭 Close">✕</button></div><div class="lsh-row"></div></div></div>

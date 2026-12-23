@@ -13,6 +13,8 @@
 //      这本 233 张里 213 张是它）与 Google 的 lh3.googleusercontent.com。
 //      2026-11-22 之前只认 Google，到了韩国没网 Naver 照片会整片空白。
 //      预抓失败只是少几张图，不会让安装失败。
+//      seoul-trip/diorama/（3D 沙盘）的 js／json 也走网络优先＋缓存；它的卫星底图走照片缓存，
+//      所以换底图要换文件名，不然看过的人一直拿旧图。
 //   3. 其他一律不插手（直接走网络、不缓存）：天气 open-meteo、航班状态等
 //      实时数据，缓存了反而会把旧读数当成现在的——页面本身已处理抓不到的情况。
 //
@@ -27,11 +29,11 @@
 // 改了 index.html 要把下面 VERSION 加一
 // （tools/check-sw-version.py 会拦忘记升的情况）。升版会重新预缓存、重新补抓新照片。
 // 自检：tools/check-trip-offline.mjs（断网后两个图床的照片都要显示得出来）。
-const VERSION = 'seoul-v71';
+const VERSION = 'seoul-v72';
 const PAGES = VERSION + '-pages';
 const IMGS = 'seoul-img';            // 照片缓存不跟版本走：升版不必把几百张图重抓一遍
 const BOOKS = ['./index.html', './agency.html'];
-const LOCAL_ASSETS = ['./diorama-full-poster.jpg'];
+const LOCAL_ASSETS = ['./diorama-poster.jpg'];
 const PRECACHE = ['./', ...BOOKS];
 const NET_TIMEOUT = 6000;
 const IMG_HOSTS = ['lh3.googleusercontent.com', 'search.pstatic.net'];
@@ -87,7 +89,7 @@ self.addEventListener('activate', e => {
 });
 
 // ---- 页面：网络优先，超时／失败退回缓存 ----
-async function handlePage(e) {
+async function handlePage(e, part) {
   const req = e.request;
   const key = pageKey(req.url);
   const cache = await caches.open(PAGES);
@@ -97,7 +99,7 @@ async function handlePage(e) {
   });
   network.catch(() => {});
   // 在线打开了，就顺手把其余预缓存的页面也刷新（不阻塞这次打开）
-  e.waitUntil(network.then(() => refreshOthers(key)).catch(() => {}));
+  if (!part) e.waitUntil(network.then(() => refreshOthers(key)).catch(() => {}));
 
   let timer;
   const timeout = new Promise(resolve => { timer = setTimeout(resolve, NET_TIMEOUT); });
@@ -163,9 +165,11 @@ self.addEventListener('fetch', e => {
   try { u = new URL(req.url); } catch (err) { return; }
 
   if (u.origin === self.location.origin) {
-    // 只管本文件夹的页面与本地海报图；同源其它东西照常走网络
+    // 只管本文件夹的页面、本地海报图与 3D 沙盘；同源其它东西照常走网络
     if (req.mode === 'navigate' || (u.href.startsWith(scopeURL) && /(\.html|\/)$/.test(u.pathname))) {
       e.respondWith(handlePage(e));
+    } else if (u.href.startsWith(scopeURL + 'diorama/') && /\.(js|json)$/.test(u.pathname)) {
+      e.respondWith(handlePage(e, true));   // 3D 沙盘的程序与地图数据：网络优先，打开过一次后没网也能看
     } else if (u.href.startsWith(scopeURL) && /\.(jpe?g|png|webp)$/i.test(u.pathname)) {
       e.respondWith(handleAsset(req, u));
     }

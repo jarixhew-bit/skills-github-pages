@@ -170,6 +170,7 @@
     1/6 下午采草莓（500 克＝1 盒）、无明洞、推荐框无 CardGem；1/7 气球看天气可能停飞或调整；Opera Suite 另加两张床；
     中文导游＋Mercedes-Benz Sprinter；seoul-trip/ 公开文件里不准有导游姓名与手机号。第 16、26、28、32、34 项同步改过。
 """
+import html as html_mod
 import hashlib
 import json
 import os
@@ -3106,17 +3107,71 @@ POKE_PICKS = {1: "fun-pktown", 5: "fun-pkpitb"}   # 1/5 的 CardGem 写在明洞
 
 
 
+def check_diorama(page, src):
+    """第 41 项的 3D 沙盘部分（2026-12-23）。沙盘自己一个文件夹 seoul-trip/diorama/，手册改了行程／店家链接，它不会自己跟着变，靠这里对账：
+    ① 海报、程序、地图数据、卫星底图都在，旧海报 diorama-full-poster.jpg 不准再引用；
+    ② 每个地点的 Google 链接都要是手册里出现过的精准链接（改店没改沙盘就红），不准搜索链接、短链；
+    ③ 点了跳回手册的锚点（#day01～#day05、#hotel、#mart-…）手册里都要有；
+    ④ 不准写步行（用户：「都是做车」）；⑤ 不准有「说明」按钮与制作口吻（用户 2026-12-23：「说明也可以去掉了 不是给读者看的」）；
+    ⑥ 地图与卫星图的署名要在（授权要求）；⑦ 每句中文都要有英文；⑧ 超市回酒店的分钟数跟车程快照一致。"""
+    bad, d = [], os.path.join(REPO, "seoul-trip", "diorama")
+    rd = lambda n: open(os.path.join(d, n), encoding="utf-8").read() if os.path.exists(os.path.join(d, n)) else ""
+    need = ["index.html", "app.js", "core.js", "marks.js", "street.js", "over.js", "data.js", "data2.js", "lang.js", "dist.js",
+            "three.module.min.js", "OrbitControls.js", "BufferGeometryUtils.js", "sat.jpg", "sat_s.jpg", "over.json"]
+    need += [k + ".json" for k in re.findall(r"site: '(\w+)'", rd("data2.js"))]
+    for n in sorted(set(need)):
+        if not os.path.exists(os.path.join(d, n)):
+            bad.append(f"seoul-trip/diorama/{n}: 3D 沙盘缺这个文件")
+    if not os.path.exists(os.path.join(REPO, "seoul-trip", "diorama-poster.jpg")) or "diorama-poster.jpg" not in src:
+        bad.append(f"{page}: 缺 3D 沙盘海报 diorama-poster.jpg")
+    if "diorama-full-poster" in src:
+        bad.append(f"{page}: 旧的平面沙盘海报已换掉，不准再引用 diorama-full-poster.jpg")
+    html, app, lang = rd("index.html"), rd("app.js"), rd("lang.js")
+    data = rd("data.js") + rd("data2.js")
+    book = html_mod.unescape(src)
+    links = [u for u in re.findall(r"\bg: ?'(https?://[^']+)'", data)]
+    if len(links) < 13:
+        bad.append(f"seoul-trip/diorama/data.js: 地点链接只找到 {len(links)} 个（应有 13 个：11 处＋2 家超市），对账失效")
+    for u in links:
+        if re.search(r"/maps/search|goo\.gl", u) or u not in book:
+            bad.append(f"seoul-trip/diorama: 地点链接不是手册里的精准链接：{u[:90]}")
+    for a in [f"day0{i}" for i in range(1, 6)] + ["hotel", "mart-songpa", "mart-myeongil"]:
+        if f'id="{a}"' not in src:
+            bad.append(f"{page}: 3D 沙盘要跳到 #{a}，手册里找不到")
+    text = html + app + lang + data
+    for m in re.finditer(r"步行|走路|\b[Ww]alk(?:ing)?\b|on foot", text):
+        bad.append(f"seoul-trip/diorama: 沙盘不准写步行（这团都坐包车）：{text[max(0, m.start() - 15):m.end() + 15]!r}")
+    for w in ("说明", "示意", "我按", "车程估"):
+        if w in html + lang or f"'{w}" in app:
+            bad.append(f"seoul-trip/diorama: 有写给制作者看的字「{w}」")
+    for w in ("OpenStreetMap", "Copernicus"):
+        if w not in html:
+            bad.append(f"seoul-trip/diorama/index.html: 少了 {w} 的来源署名（授权要求）")
+    en = set(re.findall(r"'((?:[^'\\\\]|\\\\.)*)': '", lang))
+    zh = re.findall(r"\['(?:stay|go)','[^']+',[\d.]+,[\d.]+,'([^']+)'", rd("data.js")) + re.findall(r"\b(?:cn|meta|t): ?'([^']+)'", data) + re.findall(r'data-[ta]="([^"]+)"', html)
+    for z in sorted(set(zh)):
+        if re.search(r"[\u4e00-\u9fff]", z) and z not in en:
+            bad.append(f"seoul-trip/diorama/lang.js: 这句没有英文：{z}")
+    dt = os.path.join(REPO, "tools", "lib", "seoul-drive-times.json")
+    mins = {v.get("id"): v.get("minutes") for v in json.load(open(dt, encoding="utf-8"))["places"].values()}
+    for mid, name in (("mart-songpa", "Lotte Mart 松坡店"), ("mart-myeongil", "Emart 明逸店")):
+        m = re.search(re.escape(name) + r"', meta: '[^']*开回酒店约 (\d+) 分钟", data)
+        if not m or int(m.group(1)) != mins.get(mid):
+            bad.append(f"seoul-trip/diorama/data2.js: {name} 开回酒店的分钟数跟车程快照（{mins.get(mid)}）不一致")
+    return bad
+
+
 def check_upgrade_1222(page, src):
     """第 41 项（2026-12-22，AI Studio 升级版转正）：
-    ① 升级功能俱在：全景沙盘（diorama-full-poster.jpg 存在、手机可左右滑动 dmScroll）、全手册搜索、可翻面登机牌（含「可翻面」提示）、
-       每天今日摘要（daySummary）、餐厅「有冷面」筛选；3D 沙盘页已拿掉（用户：「3d沙盘页也要去掉」），不准有 diorama-3d／samples 页链接。
+    ① 升级功能俱在：3D 沙盘（2026-12-23 用户「放进首尔手册，换掉旧海报」：海报 diorama-poster.jpg＋全屏打开 diorama/，见 check_diorama）、
+       全手册搜索、可翻面登机牌（含「可翻面」提示）、每天今日摘要（daySummary）、餐厅「有冷面」筛选；
+       更早那版 3D 沙盘页（diorama-3d.html）与 samples 页已拿掉，不准有链接。
     ② 用户抓到的错：沙盘写了「步行／Walk」——这团去哪都坐包车（用户：「我们去lotte world不会用走的 都是做车」），沙盘标签与说明不准有步行／走路／walk；
        全页不准写「X 站 N 号出口」这类地铁指路；Naver 导航按钮要写明是 Naver（用户：「那个不是navigate吧 那是naver地图」），不准只写 Navigate；
        沙盘地标的链接不准是搜索链接（map.naver.com/p/search、google.com/maps/search）；登机牌背面不准出现「CXCX」这种重复代码的写法。"""
     bad = []
-    if not os.path.exists(os.path.join(REPO, "seoul-trip", "diorama-full-poster.jpg")):
-        bad.append(f"{page}: 缺 seoul-trip/diorama-full-poster.jpg（全景沙盘海报）")
-    for need, why in (("dioramaMap", "全景沙盘"), ("dmScroll", "手机沙盘左右滑动"), ("initGlobalSearch", "全手册搜索"),
+    bad += check_diorama(page, src)
+    for need, why in (("dioramaMap", "3D 沙盘海报"), ("dioramaFull", "3D 沙盘全屏打开"), ("initGlobalSearch", "全手册搜索"),
                       ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("daySummary", "今日摘要"),
                       ('data-lf-chip="cold"', "餐厅「有冷面」筛选"),
                       ('id="lsh"', "逐日餐厅名点了弹出当天候选卡（用户 2026-12-22：「要点第二家的话又要滑上去 这样会很麻烦」）"),
@@ -3129,14 +3184,6 @@ def check_upgrade_1222(page, src):
             bad.append(f"{page}: 缺 {why}（{need}）")
     for m in re.finditer(r"diorama-3d\.html|samples(?:-[a-z]+)?\.html", src):
         bad.append(f"{page}:{line_of(src, m.start())}  3D 沙盘页／样本页已拿掉，不准再连 {m.group(0)}")
-    a = src.find("var NODES"); b = src.find("function setInfo", a)
-    blk = src[a:b] if a > 0 and b > a else ""
-    if not blk:
-        bad.append(f"{page}: 找不到沙盘数据（var NODES … function setInfo），第 41 项失效")
-    for m in re.finditer(r"(?:lbl|m)(?:Cn|En): '[^']*(?:步行|走路|[Ww]alk|on foot)[^']*'", blk):
-        bad.append(f"{page}:{line_of(src, a + m.start())}  沙盘不准写步行（这团都坐包车）：{m.group(0)[:60]}")
-    for m in re.finditer(r"map\.naver\.com/p/search|google\.com/maps/search", blk):
-        bad.append(f"{page}:{line_of(src, a + m.start())}  沙盘地标要用卡片上的精准链接，不准用搜索链接")
     vis = re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S)
     for m in re.finditer(r"站 ?\d+ ?号出口|Station, Exit \d", vis):
         bad.append(f"{page}:{line_of(src, m.start())}  不准写地铁出口指路（这团坐包车）：{m.group(0)}")
