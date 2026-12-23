@@ -52,6 +52,8 @@ a { color: inherit; }
 .daystrip a.today-chip .m::after { content: " · 今天"; font-family: var(--serif); font-style: normal; }
 body.lang-en .daystrip a.today-chip .m::after { content: " · TODAY"; font-family: var(--latin); }
 
+/* 带 # 的网址（分享卡片、「今天」）由浏览器自己跳，要扣掉上面两条吸顶栏的高度，不然标题被盖住；--bars 由 anchorFix 量 */
+.wrap [id] { scroll-margin-top: var(--bars, 92px); }
 .wrap { max-width: 760px; margin: 0 auto; padding-bottom: 60px; }
 
 .cover { display: flex; flex-direction: column; background: var(--navy); color: var(--cover-ink); text-align: center; }
@@ -3773,6 +3775,18 @@ function lbNav(dir) {
   cats.forEach(function (p) { p.addEventListener('click', function () { cat = p.getAttribute('data-lf-cat'); apply(); }); });
   chips.forEach(function (c) { c.addEventListener('click', function () { var k = c.getAttribute('data-lf-chip'); st[k] = !st[k]; apply(); }); });
   apply();
+})();
+
+/* 带 # 打开：量好吸顶栏高度，字体与照片载入把版面推动后再对一次；手一碰屏幕就不再动 */
+(function anchorFix() {
+  function bars() { var h = document.querySelector('.topbar').offsetHeight + document.getElementById('daystrip').offsetHeight + 8; document.documentElement.style.setProperty('--bars', h + 'px'); return h; }
+  bars(); window.addEventListener('resize', bars);
+  var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id), free = false;
+  if (!el) return;
+  ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (k) { window.addEventListener(k, function () { free = true; }, { once: true, passive: true }); });
+  function put() { if (free) return; var y = el.getBoundingClientRect().top + window.pageYOffset - bars(); if (Math.abs(y - window.pageYOffset) > 3) window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); }
+  put(); [120, 500, 1200, 2500].forEach(function (t) { setTimeout(put, t); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(put); window.addEventListener('load', put);
 })();
 
 /* 行程期间打开手册，直接跳到最前面的「今天」（不在行程日期内就从封面开始）。 */
