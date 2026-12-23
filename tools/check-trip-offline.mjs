@@ -349,6 +349,42 @@ await checkBook({
   leak: /open-meteo|data\.gov\.sg|butler-bot/,
 });
 
+
+/**
+ * 首尔 3D 沙盘离线（2026-12-23，用户：「改手册让它自动下载」）：从没打开过 3D 沙盘，只开手册、等背景预存，
+ * 断网后点海报要打得开（不出「现在没有网络」），而且 diorama/ 全部 js／json＋卫星底图都在缓存里。
+ * 配额钉 600MB、照片同时在预抓：当初先抓照片会把配额占满（QuotaExceededError），3D 沙盘存不进去——
+ * 所以 index.html 先存 3D 沙盘再叫 SW 抓照片；顺序改回去这条会红。
+ */
+async function checkSeoulDiorama() {
+  const { page, net, close } = await bookContext([GOOGLE, NAVER], 600);
+  try {
+    await page.goto(ROOT + 'seoul-trip/index.html', { waitUntil: 'load' });
+    await waitControlled(page);
+    await page.reload({ waitUntil: 'load' });
+    const want = fs.readdirSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'seoul-trip', 'diorama'))
+      .filter(f => /\.(js|json)$/.test(f)).length + 2;   // ＋资料夹本身（index）＋一张卫星底图
+    let n = 0;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 45000) {
+      await page.waitForTimeout(1500);
+      n = await page.evaluate(async () => { let r = 0; for (const k of await caches.keys()) for (const q of await (await caches.open(k)).keys()) if (/\/diorama\/([^/]*\.(js|json|jpg))?$/.test(q.url)) r++; return r; });
+      if (n >= want) break;
+    }
+    check(n >= want, `首尔：没打开过 3D 沙盘，背景也把 diorama/ 全部 ${want} 个文件存好（实际 ${n}）`);
+    await page.waitForTimeout(3000);   // 让照片预抓也跑一阵，配额吃紧时 3D 沙盘的缓存不能被挤掉
+    net.offline = true;
+    await page.context().setOffline(true);
+    await page.reload({ waitUntil: 'load' }).catch(() => {});
+    await page.evaluate(() => document.querySelector('#dioramaMap .dm-open') && document.querySelector('#dioramaMap .dm-open').click());
+    await page.waitForTimeout(6000);
+    const fr = page.frames().find(f => /\/diorama\//.test(f.url()));
+    const outer = await page.evaluate(() => { const o = document.querySelector('.dm-off'); return o && !o.hidden ? o.textContent : ''; });   // 手册自己的「没网打不开」提示
+    const inner = fr ? await fr.evaluate(() => document.body.innerText).catch(() => '') : '';
+    check(!!fr && !outer && /Sofitel|索菲特/.test(inner), '首尔：断网时点 3D 沙盘海报打得开（从没在有网时打开过）');   // 浏览器语言不定，用两种语言都有的地点名判断
+  } finally { await close(); }
+}
+
 const SEOUL_DAYS = ['day00', 'day01', 'day02', 'day03', 'day04', 'day05', 'day06'];
 const SEOUL = {
   tag: '首尔',
@@ -367,6 +403,7 @@ const SEOUL = {
 };
 await checkBook(SEOUL);
 await checkQuota(SEOUL);
+await checkSeoulDiorama();
 
 console.log(`通过 ${ok.length} 项`);
 if (fails.length) {
