@@ -67,7 +67,7 @@
  14. 总览块＋手机底部导航＋餐厅午餐筛选（2026-12-04 用户看了别家 AI 做的版本，选方案 A：保留现有韩式风格，只把这三个功能用本手册自己的风格加进来）：
      ① 每张餐厅卡的 data-lunch-days（1/3–1/7 里中午有开的日子）用 lunch_days_from_hours() 从卡上营业时间重算、data-km 用快照 Naver 坐标对酒店
         （Sofitel Ambassador Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
-     ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡，快捷按钮指向 #flights／#hotel；
+     ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」已于 2026-12-23 拿掉不准加回，快捷按钮指向 #flights／#hotel；
      ③ 底部导航恰 6 个（今天／行程／餐厅／玩乐／超市／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
      ④ 午餐筛选（五个日期钮、两个开关、N 家符合、大白话说明小字（两个开关各按哪里算、都是直线不是开车时间），「离当天行程近」默认打开）与 .lf-off 隐藏逻辑俱在。
 
@@ -1046,7 +1046,7 @@ def check_overview_nav_filter(page, src):
        data-km ＝ 快照 Naver 坐标对酒店（快照里的 The Westin Josun Seoul）的 haversine 直线公里，差不超过 0.1，
        卡上若写「直线约 X 公里」也要与它一致（差不超过 0.1）；数据不准手填，这里就是对着源头重算；
     ② 总览块 #overview 夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除；原本是：条数＝确认框条数、每条点了跳到确认框对应那一条（#pc-N 存在、标题文字相同），
-       「7 天一览」恰 7 行、链接依次指向 #day00…#day06、标题与逐日卡的标题相同，快捷按钮指向 #flights、#hotel；
+       「7 天一览」2026-12-23 用户同意拿掉、不准加回，快捷按钮指向 #flights、#hotel；
     ③ 底部导航 #botnav 恰 6 个链接（今天／行程／餐厅／玩乐／超市／资讯；2026-12-08 超市独立成节后加第 6 项，botNav 高亮认得 #mart），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
        宽屏（≥900px）隐藏、打印隐藏、body 底部留位；
     ④ 午餐筛选 #lunchFilter：1/3–1/7 五个日期钮、「当天中午有开」「离酒店 1 公里内」两个开关、「N 家符合」、
@@ -1160,23 +1160,9 @@ def check_overview_nav_filter(page, src):
     # 用户 2026-12-04：总览里的「待确认」清单不要
     if 'id="ovPending"' in ov or 'class="ov-p"' in ov:
         bad.append(f"{page}:{line_of(src, oa)}  总览里不放「待确认」清单（用户说移除）")
-    rows = re.findall(r'<a class="ov-day" data-date="([^"]+)" href="#(day0\d)">(.*?)</a>', ov, re.S)
-    if len(rows) != 7 or [r[1] for r in rows] != [f"day0{i}" for i in range(7)]:
-        bad.append(f"{page}:{line_of(src, oa)}  「7 天一览」要恰好 7 行、依次指向 #day00…#day06，实际 {[r[1] for r in rows]}")
-    for date, did, body in rows:
-        dm = re.search(rf'<div class="day" data-date="([^"]+)" id="{did}">.*?<div class="dt"><h3><span class="cn">(.*?)</span><span class="en">(.*?)</span>', src, re.S)
-        if not dm:
-            bad.append(f"{page}:{line_of(src, oa)}  总览链到 #{did}，页面里没有这一天")
-            continue
-        if dm.group(1) != date:
-            bad.append(f"{page}:{line_of(src, oa)}  总览 #{did} 的日期 {date} 与逐日卡 {dm.group(1)} 不一致")
-        t = re.search(r'<span class="ov-dt"><span class="cn">(.*?)</span><span class="en">(.*?)</span></span>', body, re.S)
-        if not t or (t.group(1), t.group(2)) != (dm.group(2), dm.group(3)):
-            bad.append(f"{page}:{line_of(src, oa)}  总览 #{did} 的当天主题与逐日卡标题不一致")
-        wd = re.search(r'<div class="day" data-date="%s" id="%s">.*?<div class="dd">\d+ Jan <span class="cn">\((.)\)</span><span class="en">\((\w+)\)</span>' % (date, did), src, re.S)
-        d = int(date[-2:])
-        if wd and not re.search(rf'<span class="cn">1/{d}（{wd.group(1)}）</span><span class="en">{wd.group(2)} {d} Jan</span>', body):
-            bad.append(f"{page}:{line_of(src, oa)}  总览 #{did} 的日期＋星期与逐日卡不一致")
+    # 用户 2026-12-23：「7 天一览」拿掉（「今天」的日期条已经能选天），别加回；七天标题由 check_today_home 对着逐日卡
+    if "ov-day" in src or "7 天一览" in src:
+        bad.append(f"{page}:{line_of(src, oa)}  「7 天一览」已拿掉（跟「今天」的日期条重复），不准加回")
     for tgt in ("flights", "hotel"):
         if f'class="ov-btn" href="#{tgt}"' not in ov or f'<section id="{tgt}">' not in src:
             bad.append(f"{page}:{line_of(src, oa)}  总览缺指向 #{tgt} 的快捷按钮（或页面没有该章节）")
@@ -1388,7 +1374,7 @@ def check_rv1(page, src):
         bad.append(f"{page}:{l1}  周日有机器人表演，「备用方案：不想去 Galaxy 的话」框要拿掉（2026-12-09 对调）")
     d4, l4 = day(4)
     ov = re.search(r'<section id="overview">(.*?)</section>', src, re.S)
-    for where, txt in (("#day04", d4), ("总览", re.search(r'href="#day04">(.*?)</a>', ov.group(1), re.S).group(1) if ov else "")):
+    for where, txt in (("#day04", d4), ("总览", ov.group(1) if ov else "")):
         for m in re.finditer(r"弘大|Hongdae|Zzang Games 弘大|Gametopia|Pumparcade|Trickeye|#fun-zzang(?![a-z])|#fun-gametopia|#fun-pump|#fun-trickeye", txt):
             bad.append(f"{page}:{l4}  D4 已删掉弘大，{where} 里不准再有「{m.group(0)}」（钟路 #fun-zzangjongno、延新内 #fun-zzanggu 不是弘大，放行）")
     d5, l5 = day(5)
@@ -2839,12 +2825,6 @@ def check_swap_d1_d3(page, src):
         if old in src:
             bad.append(f"{page}:{line_of(src, src.find(old))}  旧 id {old} 不准回来（现为 d1-galaxy／d3-lotte／d3-myeongdong／d3-seoulsky／d4-berry）")
     # 标题与总览同字
-    ov = re.search(r'<section id="overview">(.*?)</section>', src, re.S)
-    for n, body, ln in ((1, d1, l1), (3, d3, l3)):
-        h3 = re.search(r"<h3>(.*?)<span class=\"today-tag\">", body, re.S)
-        ovm = re.search(rf'href="#day0{n}"><span class="ov-dn">D{n}</span>.*?<span class="ov-dt">(.*?)</span></a>', ov.group(1), re.S) if ov else None
-        if not h3 or not ovm or h3.group(1).strip() != ovm.group(1).strip():
-            bad.append(f"{page}:{ln}  D{n} 的 h3 标题要和总览「7 天一览」那一行同字：{h3.group(1)[:60] if h3 else None!r} vs {ovm.group(1)[:60] if ovm else None!r}")
     t1 = re.search(r"<h3>(.*?)<span class=\"today-tag\">", d1, re.S)
     t3 = re.search(r"<h3>(.*?)<span class=\"today-tag\">", d3, re.S)
     if not t1 or "Galaxy" not in t1.group(1) or "抵达首尔" not in t1.group(1):
@@ -3174,6 +3154,9 @@ def check_today_home(page, src):
     D = json.loads(m.group(1)); ln = line_of(src, m.start())
     if [d["date"] for d in D["days"]] != [f"2027-01-0{i}" for i in range(2, 9)]:
         bad.append(f"{page}:{ln}  「今天」要恰好 1/2–1/8 七天")
+    for need, why in (("data-td-step", "上一站／下一站按钮（用户 2026-12-23：行程提早或延后自己按一下就对上）"), ("seoulTodayStep", "手动停的那一站要记住"), ("照时间显示", "回到照时间显示的按钮")):
+        if need not in src:
+            bad.append(f"{page}: 「今天」缺{why}（{need}）")
     rd = lambda n: open(os.path.join(REPO, "seoul-trip", "diorama", n), encoding="utf-8").read()
     dio, dist, app = rd("data.js"), rd("dist.js"), rd("app.js")
     LEG = json.loads(re.search(r"LEG = (\{.*?\});", dist).group(1)); PAIR = json.loads(re.search(r"PAIR = (\{.*?\}), LEG", dist).group(1))
