@@ -3822,12 +3822,31 @@ function lbNav(dir) {
 // 有网时照样先拿最新版；载入完再叫它在背景把照片预抓下来（开了省流量就不抓）。
 (function offlineReady() {
   if (!('serviceWorker' in navigator)) return;
+  // 3D 沙盘的程序、地图数据和卫星底图：在有网时背景存一份（经 sw.js 缓存），没打开过 3D 沙盘的人到了首尔没网也能看
+  // （2026-12-23 实测：以前要在有网时打开过一次而且等底图载完才行，太早关掉就打不开）。
+  // 清单必须跟 seoul-trip/diorama/ 里的 js／json 一致：check-seoul-trip 第 41 项会对。
+  var DIORAMA_FILES = ["", "BufferGeometryUtils.js", "OrbitControls.js", "app.js", "core.js", "data.js", "data2.js", "dist.js", "lang.js", "marks.js", "over.js", "street.js", "three.module.min.js", "berry.json", "everland.json", "galaxy.json", "jamsil.json", "myeong.json", "over.json", "smob.json", "suwon.json", "yeouido.json"];
+  function warmDiorama(done) {
+    done = done || function () {};
+    if (!navigator.onLine || !window.caches) return done();
+    var big = Math.min(innerWidth, innerHeight) < 600 ? 'sat_s.jpg' : 'sat.jpg';   // 跟 diorama/core.js 的 small 同一个判断
+    var list = DIORAMA_FILES.concat([big]), i = 0;
+    (function next() {
+      if (i >= list.length) return done();
+      var url = new URL('diorama/' + list[i++], location.href).href;
+      caches.match(url).then(function (hit) { return hit ? null : fetch(url, { credentials: 'same-origin' }); })
+        .catch(function () {}).then(function () { setTimeout(next, 60); });
+    })();
+  }
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').then(function () {
       return navigator.serviceWorker.ready;
     }).then(function (reg) {
       var saveData = !!(navigator.connection && navigator.connection.saveData);
-      if (reg.active) reg.active.postMessage({ type: 'warm', saveData: saveData });
+      var warmPhotos = function () { if (reg.active) reg.active.postMessage({ type: 'warm', saveData: saveData }); };
+      // 先存 3D 沙盘（约 8 MB）再预抓照片：照片的跨域存法很占配额（Chrome 每张按好几 MB 计），先抓照片会把空间占满，
+      // 3D 沙盘就存不进去（2026-12-23 实测 QuotaExceededError）
+      if (saveData) warmPhotos(); else warmDiorama(warmPhotos);
     }).catch(function () {});
   });
 })();
