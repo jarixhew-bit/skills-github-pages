@@ -4141,11 +4141,11 @@ window.focusGlobalSearch = function () {
       imgs.forEach(function (im, k) { im.addEventListener('click', function () { if (typeof lbOpen === 'function') lbOpen(imgs, k); }); });
       var w = document.createElement('div'); w.className = 'lsh-card';
       var tag = document.createElement('div'); tag.className = 'lsh-tag';
-      tag.innerHTML = k < named ? '<span class="cn">行程推荐</span><span class="en">In today’s plan</span>' : (kind === 'mart' ? '<span class="cn">其他超市</span><span class="en">Other supermarket</span>' : '<span class="cn">附近其他（当天中午有开）</span><span class="en">Also nearby, open at midday</span>');
+      tag.innerHTML = kind === 'fun' ? '<span class="cn">推荐玩乐</span><span class="en">Recommended play</span>' : k < named ? '<span class="cn">行程推荐</span><span class="en">In today’s plan</span>' : (kind === 'mart' ? '<span class="cn">其他超市</span><span class="en">Other supermarket</span>' : '<span class="cn">附近其他（当天中午有开）</span><span class="en">Also nearby, open at midday</span>');
       w.appendChild(tag); w.appendChild(c); row.appendChild(w);
     });
     var extraCn = kind === 'mart' ? '其他 ' : '附近 ', extraEn = kind === 'mart' ? ' other' : ' nearby';
-    tEl.textContent = (kind === 'mart' ? (en() ? 'Supermarkets · ' : '超市 · ') : (en() ? 'Lunch picks · ' : '午餐候选 · ')) + day + (links.length > named ? (en() ? ' (' + named + ' planned + ' + (links.length - named) + extraEn + ')' : '（推荐 ' + named + ' 家＋' + extraCn + (links.length - named) + ' 家）') : '');
+    tEl.textContent = (kind === 'fun' ? (en() ? 'Things to do · ' : '推荐玩乐 · ') : kind === 'mart' ? (en() ? 'Supermarkets · ' : '超市 · ') : (en() ? 'Lunch picks · ' : '午餐候选 · ')) + day + (kind === 'fun' ? (en() ? ' (' + links.length + ')' : '（' + links.length + ' 处）') : '') + (links.length > named ? (en() ? ' (' + named + ' planned + ' + (links.length - named) + extraEn + ')' : '（推荐 ' + named + ' 家＋' + extraCn + (links.length - named) + ' 家）') : '');
     sh.classList.add('open'); document.body.classList.add('lsh-on');
     requestAnimationFrame(function () { go(start, false); });
     if (!pushed) { try { history.pushState({ lsh: 1 }, ''); pushed = true; } catch (e) {} }
@@ -4169,11 +4169,11 @@ window.focusGlobalSearch = function () {
   });
   // 先于「页内链接平滑滚动」接手（捕获阶段）：只管逐日里的餐厅链接，餐厅区、搜索结果等其他链接照旧跳
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="#food-"], a[href^="#mart-"]');
+    var a = e.target.closest && e.target.closest('a[href^="#food-"], a[href^="#mart-"], a[href^="#fun-"]');
     if (!a) return;
-    var kd = a.getAttribute('href').indexOf('#mart-') === 0 ? 'mart' : 'food', pre = '#' + kd + '-';
+    var hh = a.getAttribute('href'), kd = hh.indexOf('#mart-') === 0 ? 'mart' : hh.indexOf('#fun-') === 0 ? 'fun' : 'food', pre = '#' + kd + '-';
     var day = a.closest('.day[data-date]'); if (!day) return;
-    var box = a.closest('.dsum, .ev') || day;
+    var box = a.closest('.dsum, .ev, .note') || day;
     var lang = a.closest('.en') ? '.en' : '.cn';
     var seen = {}, links = [];
     Array.prototype.forEach.call(box.querySelectorAll(lang + ' a[href^="' + pre + '"], a[href^="' + pre + '"]'), function (x) {
@@ -4186,6 +4186,8 @@ window.focusGlobalSearch = function () {
     // 行程点名的店排前面，后面接「当天中午有开、离当天行程近」的其他店（跟餐厅区筛选的默认条件同一套），
     // 免得餐厅区写 9 家符合、这里只看到行程点名的 4 家（2026-12-22 用户）
     var dn = +day.getAttribute('data-date').slice(8), named = links.length;
+    // 推荐玩乐（2026-12-22 用户：「每日玩乐推荐也做成卡」）：只放框里点名的那几处
+    if (kd === 'fun') { open(links, Math.max(0, links.indexOf(hh)), d, named, 'fun'); return; }
     // 超市：行程点名的在前，后面接超市区其余几家（2026-12-22 用户：「超市也一样搞这个」）
     if (kd === 'mart') {
       Array.prototype.forEach.call(document.querySelectorAll('#mart .evt[id^="mart-"]'), function (c) { var h = '#' + c.id; if (!seen[h]) { seen[h] = 1; links.push(h); } });
