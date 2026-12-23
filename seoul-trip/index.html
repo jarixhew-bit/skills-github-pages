@@ -651,6 +651,7 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 .dm-open img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1000; object-fit: cover; }
 .dm-cta { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #e0b960; color: #10172d; font-weight: 600; font-size: 15px; line-height: 44px; padding: 0 22px; white-space: nowrap; }
 .dm-ctrl { padding: 12px; background: #142040; border-top: 1px solid rgba(224,185,96,.4); display: grid; gap: 10px; font-size: 13px; line-height: 1.5; }
+.dm-ctrl strong { color: var(--gold2); }
 .dm-src { font-size: 11px; color: rgba(246,239,223,.72); }
 .dm-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .dm-dbtn { appearance: none; border: 1px solid rgba(243,228,190,.4); background: rgba(255,255,255,.06); color: #f4ecdc; min-height: 48px; padding: 4px 2px; font: inherit; font-size: 13px; line-height: 1.35; cursor: pointer; }
@@ -712,7 +713,7 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 .td-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .td-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(27,42,85,0) 8%, rgba(27,42,85,.74) 48%, rgba(27,42,85,.97) 78%); }
 .td-hero > div { position: relative; z-index: 1; }
-.td-now { display: inline-block; color: var(--gold2); font-size: 18px; font-weight: 600; border-bottom: 2px solid var(--gold); padding: 0 0 2px; }
+.td-now { display: inline-block; color: var(--gold2); font-size: 18px; font-weight: 600; }
 .td-hero h3 { font-family: var(--serif); font-size: 34px; line-height: 1.2; margin: 10px 0 6px; color: #fff; word-break: keep-all; overflow-wrap: anywhere; letter-spacing: 0; }
 .td-when { font-size: 18px; font-weight: 600; line-height: 1.45; margin: 0; }
 .td-note { margin: 4px 0 0; color: var(--cover-ink); }
@@ -886,7 +887,7 @@ body.lsh-on { overflow: hidden; }
 {"date":"2027-01-08","n":["退房 · 回家", "Check out · fly home"],"s":[
   {"h": 6.5, "w": ["06:30", "06:30"], "f": 1, "n": ["退房，出发去仁川", "Check out, leave for Incheon"], "c": ["约 07:55 到仁川 T1", "arriving at Incheon T1 about 07:55"], "e": 7.917, "on": [["在路上", "On the way"], ["去仁川机场", "To Incheon Airport"], ["约 07:55 到，09:00 前办好登机手续", "Arriving about 07:55; check in before 09:00"]], "y": 540},
   {"h": 7.917, "w": ["约 07:55", "about 07:55"], "n": ["抵达仁川 T1", "Reach Incheon T1"], "c": ["09:00 前办好登机手续", "Check in before 09:00"], "y": 540},
-  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX417 · 仁川 T1 → 香港", "CX417 · Incheon T1 → Hong Kong"], "e": 13.25, "z": 480, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["13:15 抵达香港 T1", "Landing in Hong Kong T1 at 13:15"]], "y": 540, "fl": "CX417@2027-01-08"},
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "n": ["起飞去香港", "Fly to Hong Kong"], "c": ["CX417 · 仁川 T1 → 香港", "CX417 · Incheon T1 → Hong Kong"], "e": 13.25, "z": 480, "on": [["飞行中", "In the air"], ["飞往香港", "Flying to Hong Kong"], ["13:15 抵达香港 T1", "Landing in Hong Kong T1 at 13:15"]], "y": 540, "fl": "CX417@2027-01-08", "cn": ["CX605@2027-01-08", "2027-01-08T16:00:00+08:00"]},
   {"h": 16, "w": ["16:00", "16:00"], "f": 1, "n": ["起飞回金边", "Fly to Phnom Penh"], "c": ["CX605 · 香港 T1 → 金边", "CX605 · Hong Kong T1 → Phnom Penh"], "e": 17.75, "z": 420, "on": [["飞行中", "In the air"], ["飞回金边", "Flying home to Phnom Penh"], ["17:45 抵达金边", "Landing in Phnom Penh at 17:45"]], "y": 480, "fl": "CX605@2027-01-08"}]}]}
 </script>
 </section>
@@ -4351,13 +4352,16 @@ window.focusGlobalSearch = function () {
     return { Dt: Dt, At: At, guess: down ? f.state !== 'landed' : up && f.state !== 'departed' && f.state !== 'landed', st: f.state, late: f.state === 'delayed' && f.delay_min > 0 ? f.delay_min : late > 4 ? late : 0, up: up, down: down, dep: hhmm(D), sd: hhmm(f.sched_dep), arr: at, sa: hhmm(f.sched_arr), wait: (Dt - now) / 36e5, togo: (At - now) / 36e5, go: up && !down ? Math.max(.1, Math.min(.92, (now - Dt) / (At - Dt) || .5)) : 0, gate: f.gate, off: !fresh };
   }
   // 转机站与「到酒店」跟着实际起降走：转机时刻、停多久按前后两班算；到酒店＝落地后约 2 小时 10 分（同手册 00:40→02:50）
+  var ASK = ['改搭哪一班以旅行社通知为准', 'The travel agency will tell you your new flight'], MISS = ['赶不上下一班，改搭哪一班以旅行社通知为准', 'You will miss the connection; the travel agency will tell you your new flight'];
   function dyn(s) {
     var o = {}, k; for (k in s) o[k] = s[k];
     if (s.tr) {
-      var a = live1(s.tr[0]), b = live1(s.tr[2]); if (a && a.st === 'cancelled') a = null; if (b && b.st === 'cancelled') b = null;
-      if (a || b) { var m = Math.round(((b ? b.Dt : Date.parse(s.tr[3])) - (a ? a.At : Date.parse(s.tr[1]))) / 6e4), t = a ? a.arr : s.w[0]; o.w = [t, t]; if (m > 0) { var g = left(m / 60); o.c = ['停 ' + g[0], g[1]]; } else o.c = ['转机时间不够，改搭哪一班以旅行社通知为准', 'Too short to connect; the travel agency will tell you your new flight']; }
+      var a = live1(s.tr[0]), b = live1(s.tr[2]);
+      if (a && a.st === 'cancelled' || b && b.st === 'cancelled') { o.w = ['待定', 'To be confirmed']; o.c = ASK; }
+      else if (a || b) { var m = Math.round(((b ? b.Dt : Date.parse(s.tr[3])) - (a ? a.At : Date.parse(s.tr[1]))) / 6e4), t = a ? a.arr : s.w[0]; o.w = [t, t]; if (m > 0) { var g = left(m / 60); o.c = ['停 ' + g[0], g[1]]; } else o.c = MISS; }
     }
-    if (s.af) { var v = live1(s.af); if (v && v.st !== 'cancelled') { var q = new Date(v.At + 9 * 36e5 + 130 * 6e4), hh = q.getUTCHours() + q.getUTCMinutes() / 60; if (q.getUTCDate() === 3) { o.h = hh; o.w = ['约 ' + hm(hh), 'about ' + hm(hh)]; } } }
+    if ((s.ar || s.af) && (live1(s.ar || s.af) || {}).st === 'cancelled') { o.w = ['待定', 'To be confirmed']; o.c = ASK; }
+    else if (s.af) { var v = live1(s.af); if (v) { var q = new Date(v.At + 9 * 36e5 + 130 * 6e4), hh = q.getUTCHours() + q.getUTCMinutes() / 60; if (q.getUTCDate() === 3) { o.h = hh; o.w = ['约 ' + hm(hh), 'about ' + hm(hh)]; } } }
     return o;
   }
   function sky(i, h) {
@@ -4375,7 +4379,8 @@ window.focusGlobalSearch = function () {
     F.p.forEach(function (p, k) {
       var x = X[k], been = k === 0 || G[k - 1] === 1, here = been && (k === 2 || G[k] === 0); o += '<circle cx="' + x + '" cy="92" r="' + (here ? 7 : 5) + '" fill="' + (been ? '#dcc89c' : '#1b2a55') + '" stroke="#dcc89c" stroke-width="2"/>' + tx(x, 128, 30, p[0], p[0], '', 1) + tx(x, 149, 14, p[1], p[2]);
       var L = []; if (p[3]) L.push(['到', 'Arr', p[3], V[k - 1], 'arr']); if (p[4]) L.push(['飞', 'Dep', p[4], V[k], 'dep']);
-      L.forEach(function (q, m) { var t = q[3] && q[3].st !== 'cancelled' && q[3][q[4]] || q[2], c = t !== q[2] ? '#ffcf7a' : ''; o += tx(x, 172 + m * 21, 15, t + ' ' + q[0], q[1] + ' ' + t, c, !!c); });
+      L.forEach(function (q, m) { if (q[3] && q[3].st === 'cancelled') { o += tx(x, 172 + m * 21, 15, '—', '—'); return; }
+        var t = q[3] && q[3][q[4]] || q[2], c = t !== q[2] ? '#ffcf7a' : ''; o += tx(x, 172 + m * 21, 15, t + ' ' + q[0], q[1] + ' ' + t, c, !!c); });
     });
     return '<svg class="td-sky" viewBox="0 0 360 200" role="img" aria-label="' + F.p.map(function (p) { return p[0]; }).join(' → ') + '">' + o + '</svg>';
   }
@@ -4387,7 +4392,7 @@ window.focusGlobalSearch = function () {
     var cs = S[c], at = !live ? -1 : cs && (cs.on || cs.p && cs.f) && h < land(cs.e, cs.z) || cs && cs.l && h < cs.h + 1 || cs && cs.p && !cs.f && h < (cs.u || (cs.e || cs.h) + .5) ? c : c + 1;
     if (live) S.some(function (s, k) {
       var v = (s.fl || s.ar) && live1(s.fl || s.ar); if (!v) return false;
-      if (v.st === 'cancelled') { if (s.fl && c >= k) { at = k; return true; } return false; }
+      if (v.st === 'cancelled') { if (s.fl && c >= k || s.ar && c <= k + 1) { at = k; return true; } return false; }
       if (s.ar) { if (!v.down && c >= k) { at = k; return true; } if (v.down && at === k) at = k + 1; return false; }
       if (!v.down && (v.up || c >= k)) { at = k; return true; }
       if (v.down && (at === k || S[k + 1] && S[k + 1].tr && at === k + 1)) at = S[k + 1] && S[k + 1].tr ? k + 2 : k + 1;   // 落地了：转机那一站直接看下一班
@@ -4420,13 +4425,14 @@ window.focusGlobalSearch = function () {
     var sk = gone || o.d ? -1 : hold >= 0 ? hold : live ? at : sel === null || i === 6 ? S.indexOf(S.filter(function (s) { return s.fl; })[0]) : -1, sv = live && FV[sk], ss = S[sk];
     if (sv) {
       var sw = function (x, t) { return [x[0].replace(/\d\d:\d\d/, t), x[1].replace(/\d\d:\d\d/, t)]; }, tail = sv.off ? ['实时资料暂时没更新，照上次的推算', 'Live status is not updating; estimated from the last report'] : null, gt = sv.gate ? ['登机口 ' + sv.gate, 'Gate ' + sv.gate] : ['登机口还没公布', 'Gate not announced yet'];
-      if (sv.st === 'cancelled') { o.a = ['航班取消', 'Flight cancelled']; o.n = name(ss); o.w = ss.ar ? null : [ss.c[0], ss.c[1]]; o.t = ['改搭哪一班以旅行社通知为准', 'The travel agency will tell you your new flight']; }
+      if (sv.st === 'cancelled') { o.a = ['航班取消', 'Flight cancelled']; o.n = ss.ar ? ['CX426 香港 → 仁川', 'CX426 Hong Kong → Incheon'] : name(ss); o.w = ss.ar ? null : ss.c; o.t = ASK; }
       else if (ss.ar) { o.w = sw(plan(ss), sv.arr); var la = left(sv.togo); if (sv.up && sv.togo > 0 && sv.togo <= 3) o.a = ['下一站，还有 ' + la[0], 'Next, in ' + la[1]]; if (sv.arr !== sv.sa) o.t = ['原定 ' + sv.sa + ' 到', 'Was due at ' + sv.sa]; if (!sv.up && sv.late) o.a = ['航班延误 ' + sv.late + ' 分钟', 'Flight delayed ' + sv.late + ' min']; }
       else if (sv.up) { o.w = sw(ss.on[2], sv.arr); if (sv.arr !== sv.sa) o.t = ['原定 ' + sv.sa + ' 到', 'Was due at ' + sv.sa]; }
       else {
         var lw = left(sv.wait); o.w = [sv.dep + ' 起飞，' + ss.c[0], 'Departs ' + sv.dep + ', ' + ss.c[1]]; o.t = sv.late ? [gt[0] + '；原定 ' + sv.sd + ' 起飞', gt[1] + '; was due at ' + sv.sd] : gt;
         o.a = sv.late ? ['延误 ' + sv.late + ' 分钟', 'Delayed ' + sv.late + ' min'] : hold < 0 && sv.wait > 0 && sv.wait <= 3 ? ['下一站，还有 ' + lw[0], 'Next, in ' + lw[1]] : ['下一站', 'Next'];
       }
+      if (ss.cn && sv.st !== 'cancelled') { var nb = live1(ss.cn[0]); if (!(nb && nb.st === 'cancelled') && (nb ? nb.Dt : Date.parse(ss.cn[1])) <= sv.At) o.t = MISS; }
       if (tail && sv.st !== 'cancelled') o.t = o.t ? [o.t[0] + '。' + tail[0], o.t[1] + '. ' + tail[1]] : tail;
     }
     if (!o.i) o.i = 'diorama-poster.jpg';
