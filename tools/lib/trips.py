@@ -39,7 +39,7 @@ TRIPS = {
     "sg-jkt-trip/jakarta.html": "2026-11-16",    # 14–16 Nov 2026，同一行三人的雅加达段手册（住 PIK，11/16 经新加坡转机各自回槟城／金边）
     "genting-kl-trip/index.html": "2026-12-20",   # 17–20 Dec 2026，云顶＋吉隆坡餐厅手册（只有餐厅，无景点；22 家）
     "seoul-trip/index.html": "2027-01-08",       # 2–8 Jan 2027，首尔冬日亲子之旅，6 人含两个小孩（住 Sofitel Ambassador Seoul，1/3–1/8）
-    "seoul-trip/agency.html": "2027-01-08",      # 旅行社推荐的 7 家餐厅（独立页，给老板看，不混进 index.html）
+    "seoul-trip/agency.html": "2027-01-08",      # 跳转页（旅行社 7 家 2026-12-23 并进 index.html 餐厅区），跳到 index.html#food
     "penang-trip/v3.html": "2026-10-17",         # 同一趟的第三个设计版（蓝屋靛蓝配色）
     "penang-trip/v4.html": "2026-10-17",         # 同一趟的第四个设计版（当地招牌风：漆木＋金＋朱红）
     "penang-trip/with-map.html": "2026-10-17",   # 同一趟的「带总地图」试装版，2026-09-30 地图并入 index.html 后改成跳转页
