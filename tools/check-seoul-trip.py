@@ -3273,6 +3273,20 @@ def check_upgrade_1222(page, src):
         bad.append(f"{page}:{line_of(src, m.start())}  不准写地铁出口指路（这团坐包车）：{m.group(0)}")
     for m in re.finditer(r'<span class="en">Navigate</span>', src):
         bad.append(f"{page}:{line_of(src, m.start())}  Naver 导航按钮英文要写 Naver Map，不准只写 Navigate")
+    # 3D 沙盘离线（2026-12-23 用户：「改手册让它自动下载」）：手册载入后背景存好 diorama/ 全部 js／json＋卫星底图，
+    # 清单要跟资料夹里的文件一致（漏一个，没打开过 3D 沙盘的人到了首尔没网就打不开）
+    dm = re.search(r"var DIORAMA_FILES = (\[[^\]]*\])", src)
+    if "warmDiorama" not in src or not dm:
+        bad.append(f"{page}: 缺 3D 沙盘背景预存（warmDiorama／DIORAMA_FILES）——没打开过 3D 沙盘的人没网会打不开")
+    else:
+        ddir = os.path.join(REPO, "seoul-trip", "diorama")
+        want = sorted(f for f in os.listdir(ddir) if f.endswith((".js", ".json"))) if os.path.isdir(ddir) else []
+        got = sorted(x for x in json.loads(dm.group(1)) if x)
+        if got != want:
+            bad.append(f"{page}:{line_of(src, dm.start())}  DIORAMA_FILES 跟 seoul-trip/diorama/ 的 js／json 对不上：少 {sorted(set(want) - set(got))}，多 {sorted(set(got) - set(want))}")
+        for img in ("sat_s.jpg", "sat.jpg"):
+            if not os.path.exists(os.path.join(ddir, img)) or img not in src[src.find("function warmDiorama"):src.find("function warmDiorama") + 800]:
+                bad.append(f"{page}: 3D 沙盘背景预存要按屏幕大小存 {img}（diorama/core.js 的 small 判断）")
     if "head.textContent.replace" in src:
         bad.append(f"{page}: 登机牌背面的航班号不准用 head.textContent（会拼成 CXCX 608）")
     return bad
