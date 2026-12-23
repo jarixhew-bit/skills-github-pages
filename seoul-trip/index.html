@@ -488,12 +488,28 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 .ov-pend li { counter-increment: ov; border-top: 1px solid var(--hair); }
 .ov-pend a { position: relative; display: block; padding: 10px 24px 10px 26px; font-size: 12.5px; line-height: 1.6; color: var(--ink2); text-decoration: none; }
 .ov-pend a::before { content: counter(ov); position: absolute; left: 0; top: 10px; width: 18px; height: 18px; line-height: 16px; text-align: center; border: 1px solid var(--gold); color: var(--gold-ink); font-family: var(--latin); font-size: 12px; font-weight: 600; }
-.ov-pend a::after { content: "›"; position: absolute; right: 4px; top: 50%; transform: translateY(-52%); font-family: var(--latin); font-size: 20px; color: var(--gold); }
+.ov-box { margin-bottom: 18px; padding: 14px 16px 6px; background: #fff; border: 1px solid var(--hair); border-top: 1px solid var(--gold); }
+.ov-k { display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: .24em; color: var(--navy); }
+.ov-k .en { font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+.ov-k .ov-n { margin-left: auto; min-width: 22px; padding: 0 6px; border: 1px solid var(--gold); text-align: center; font-family: var(--latin); font-size: 13px; letter-spacing: 0; line-height: 20px; color: var(--gold-ink); }
+.ov-days { display: block; }
+.ov-day { position: relative; display: grid; grid-template-columns: 2.2em 5.4em 1fr; gap: 0 8px; align-items: baseline; padding: 9px 22px 9px 10px; border-top: 1px solid var(--hair); border-left: 3px solid var(--line, var(--gold)); text-decoration: none; color: var(--ink2); font-size: 12.5px; line-height: 1.55; }
+.ov-day:first-child { margin-top: 0; }
+.ov-day:nth-child(1), .ov-day:nth-child(2) { --line: var(--l1); } .ov-day:nth-child(3) { --line: var(--l2); } .ov-day:nth-child(4) { --line: var(--l3); }
+.ov-day:nth-child(5) { --line: var(--l4); } .ov-day:nth-child(6) { --line: var(--l5); } .ov-day:nth-child(7) { --line: var(--l6); }
+.ov-day .ov-dn { font-family: var(--latin); font-size: 14px; font-weight: 600; letter-spacing: .06em; color: var(--line); }
+.ov-day .ov-dd { color: var(--muted); font-size: 12px; white-space: nowrap; }
+body.lang-en .ov-day .ov-dd { font-family: var(--latin); font-size: 13px; }
+.ov-day .ov-dt { color: var(--navy); font-weight: 500; }
+.ov-day.today { background: var(--paper); }
+.ov-day.today .ov-dn::after { content: " ·今天"; font-family: var(--serif); font-size: 10.5px; letter-spacing: 0; color: var(--gold-ink); }
+body.lang-en .ov-day.today .ov-dn::after { content: " · TODAY"; font-family: var(--latin); }
+.ov-pend a::after, .ov-day::after { content: "›"; position: absolute; right: 4px; top: 50%; transform: translateY(-52%); font-family: var(--latin); font-size: 20px; color: var(--gold); }
 .ov-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 2px; }
 .ov-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; background: var(--navy); color: var(--gold2); border: 1px solid var(--gold); border-radius: 0; text-decoration: none; font-family: var(--serif); font-size: 13px; letter-spacing: .24em; }
 .ov-btn .en { font-family: var(--latin); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
-.ov-btn:active, .ov-btn[data-tapped], .ov-pend a:active, .ov-pend a[data-tapped] { background: rgba(var(--gold-rgb), .35); outline: none; }
-.ov-btn:focus-visible, .ov-pend a:focus-visible, .botnav a:focus-visible, .lf-pill:focus-visible, .lf-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.ov-btn:active, .ov-btn[data-tapped], .ov-day:active, .ov-day[data-tapped], .ov-pend a:active, .ov-pend a[data-tapped] { background: rgba(var(--gold-rgb), .35); outline: none; }
+.ov-btn:focus-visible, .ov-day:focus-visible, .ov-pend a:focus-visible, .botnav a:focus-visible, .lf-pill:focus-visible, .lf-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 
 /* 手机底部固定导航：靛蓝底、金字、顶上一道金线；留出 iPhone 底部横条的安全区 */
 .botnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 280; display: flex; background: var(--navy); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
@@ -659,6 +675,16 @@ body.dm-on { overflow: hidden; }
   .cover-stage:hover .cover .cover-sheen { opacity: 0; }
 }
 
+/* 今日摘要（2026-12-22；12-23 拿掉过一天，用户要回来）：每天开头一条，出发、去哪、午餐候选、保暖 */
+.dsum { margin: 0 0 14px; padding: 11px 13px 12px; background: var(--navy); color: #f4ecdc; border-left: 3px solid var(--gold); display: grid; gap: 6px; font-size: 13.5px; line-height: 1.55; }
+.dsum .dsum-h { font-size: 11px; letter-spacing: .16em; color: var(--gold2); }
+.dsum .dsum-r { display: grid; grid-template-columns: 3.4em 1fr; gap: 8px; }
+body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
+.dsum .dsum-k { color: var(--gold2); }
+.wrap .dsum a:not([class]) { color: #fff; background: none; border: 0; padding: 0; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(224,185,96,.8); text-underline-offset: 3px; box-shadow: none; }
+.wrap .dsum a:not([class])::after { color: var(--gold2); }
+.wrap .dsum a:not([class])[data-tapped], .wrap .dsum a:not([class]):active { background: rgba(224,185,96,.25); color: #fff; }
+@media print { .dsum { display: none; } }
 /* 今天：按日期与钟点显示下一站；内容由 todayHome 从手册现有卡片读出来 */
 .td { font-family: var(--serif); padding: 0 0 8px; margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); }
 .td h2 { font-family: var(--serif); font-size: 24px; line-height: 1.3; margin: 0; letter-spacing: 0; }
@@ -674,6 +700,11 @@ body.dm-on { overflow: hidden; }
 .td-hero h3 { font-family: var(--serif); font-size: 34px; line-height: 1.2; margin: 10px 0 6px; color: #fff; word-break: keep-all; overflow-wrap: anywhere; letter-spacing: 0; }
 .td-when { font-size: 18px; font-weight: 600; line-height: 1.45; margin: 0; }
 .td-note { margin: 4px 0 0; color: var(--cover-ink); }
+.td-hero.fly { padding-top: 16px; min-height: 0; }
+.td-hero.fly::after { content: none; }
+.td-sky { display: block; width: 100%; height: auto; margin: 0 0 14px; }
+.td-sky text { font-family: var(--latin); fill: #fff; }
+.td-sky .ct { font-family: var(--serif); fill: var(--cover-ink); }
 .td-act { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; margin-top: 16px; }
 .td-b { appearance: none; display: grid; place-items: center; min-height: 52px; padding: 6px 12px; border: 0; background: var(--navy); color: #fff; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
 .td-gold { background: var(--gold2); color: var(--navy); }
@@ -781,7 +812,7 @@ body.lsh-on { overflow: hidden; }
 </div>
 </div>
 </div>
-<!-- 今天（2026-12-23 用户定案，取代每天开头的今日摘要） -->
+<!-- 今天（2026-12-23 用户定案） -->
 <section id="today" class="td" aria-label="今天 / Today">
 <div class="td-days" id="tdDays"></div>
 <div class="td-hero" id="tdHero"></div>
@@ -844,6 +875,18 @@ body.lsh-on { overflow: hidden; }
 <!-- OVERVIEW -->
 <section id="overview">
 <div class="sec-head"><span class="no">00</span><h2><span class="cn">总览</span><span class="en">Overview</span></h2><span class="rule"></span></div>
+<div class="ov-box" id="ovDays">
+<div class="ov-k"><span class="cn">7 天一览</span><span class="en">7 days at a glance</span></div>
+<div class="ov-days">
+<a class="ov-day" data-date="2027-01-02" href="#day00"><span class="ov-dn">D0</span><span class="ov-dd"><span class="cn">1/2（六）</span><span class="en">Sat 2 Jan</span></span><span class="ov-dt"><span class="cn">出发 · 金边 → 香港 → 首尔</span><span class="en">Depart · Phnom Penh → Hong Kong → Seoul</span></span></a>
+<a class="ov-day" data-date="2027-01-03" href="#day01"><span class="ov-dn">D1</span><span class="ov-dd"><span class="cn">1/3（日）</span><span class="en">Sun 3 Jan</span></span><span class="ov-dt"><span class="cn">抵达首尔 · Galaxy 机器人公园</span><span class="en">Arrive in Seoul · Galaxy Robot Park</span></span></a>
+<a class="ov-day" data-date="2027-01-04" href="#day02"><span class="ov-dn">D2</span><span class="ov-dd"><span class="cn">1/4（一）</span><span class="en">Mon 4 Jan</span></span><span class="ov-dt"><span class="cn">龙仁 · 爱宝乐园 → 水原</span><span class="en">Yongin Everland → Suwon</span></span></a>
+<a class="ov-day" data-date="2027-01-05" href="#day03"><span class="ov-dn">D3</span><span class="ov-dd"><span class="cn">1/5（二）</span><span class="en">Tue 5 Jan</span></span><span class="ov-dt"><span class="cn">乐天世界 · 明洞</span><span class="en">Lotte World · Myeongdong</span></span></a>
+<a class="ov-day" data-date="2027-01-06" href="#day04"><span class="ov-dn">D4</span><span class="ov-dd"><span class="cn">1/6（三）</span><span class="en">Wed 6 Jan</span></span><span class="ov-dt"><span class="cn">高阳 · 室内运动乐园 · 采草莓</span><span class="en">Goyang · Sports Monster · Strawberry picking</span></span></a>
+<a class="ov-day" data-date="2027-01-07" href="#day05"><span class="ov-dn">D5</span><span class="ov-dd"><span class="cn">1/7（四）</span><span class="en">Thu 7 Jan</span></span><span class="ov-dt"><span class="cn">汝矣岛</span><span class="en">Yeouido</span></span></a>
+<a class="ov-day" data-date="2027-01-08" href="#day06"><span class="ov-dn">D6</span><span class="ov-dd"><span class="cn">1/8（五）</span><span class="en">Fri 8 Jan</span></span><span class="ov-dt"><span class="cn">退房 · 回家</span><span class="en">Check-out · fly home</span></span></a>
+</div>
+</div>
 <div class="ov-go">
 <a class="ov-btn" href="#flights"><span class="cn">航班</span><span class="en">Flights</span></a>
 <a class="ov-btn" href="#hotel"><span class="cn">住宿</span><span class="en">Hotel</span></a>
@@ -3587,6 +3630,13 @@ function lbNav(dir) {
   });
 })();
 
+/* 总览里「今天」那一行（行程期间）；跟逐日卡、顶部目录同一个判断。 */
+(function markOverviewToday() {
+  var n = new Date();
+  var t = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  document.querySelectorAll('.ov-day[data-date]').forEach(function (a) { if (a.dataset.date === t) a.classList.add('today'); });
+})();
+
 /* 手机底部导航：滚到哪一章就高亮哪一个（总览／航班／住宿归「今天」，超市单独一格）；点击由 inPageLinks 平滑滚动并扣掉吸顶栏。 */
 (function botNav() {
   var nav = document.getElementById('botnav'); if (!nav) return;
@@ -3721,7 +3771,7 @@ function lbNav(dir) {
 })();
 // 按下发亮：pointerdown 挂 data-tapped、放开后再留 0.45 秒（光靠 :active，手指一点就放几乎看不到；iOS 也要有 touch 监听 :active 才生效）
 (function tapGlow() {
-  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
+  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-day, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
   document.addEventListener('touchstart', function () {}, { passive: true });
   document.addEventListener('pointerdown', function (e) {
     const el = e.target.closest && e.target.closest(SEL);
@@ -4141,6 +4191,69 @@ window.focusGlobalSearch = function () {
 })();
 </script>
 <script>
+/* 今日摘要：从当天时间轴现读（出发时刻与车程、当天去的地方、午餐点名的店），手册改了它自己跟着变，不另存一份 */
+(function daySummary() {
+  function txt(el, lang) { var x = el && el.querySelector('.' + lang); return x ? x.textContent.trim() : ''; }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  document.querySelectorAll('.day[data-date]').forEach(function (day) {
+    var d = day.getAttribute('data-date');
+    if (d < '2027-01-03' || d > '2027-01-07') return;   // 只给首尔玩的 5 天；1/2 出发、1/8 回程看时间轴就够
+    var db = day.querySelector('.db'); if (!db) return;
+    var evs = Array.prototype.slice.call(day.querySelectorAll('.tl .ev'));
+    var dep = evs.filter(function (e) { return /出发 →/.test(txt(e.querySelector('h4'), 'cn')); })[0];
+    var depT = dep ? [txt(dep.querySelector('.t'), 'cn') || dep.querySelector('.t').textContent.trim(), txt(dep.querySelector('.t'), 'en') || dep.querySelector('.t').textContent.trim()] : null;
+    var drive = dep ? (txt(dep.querySelector('.s'), 'cn').match(/车程约 ?[^，。；]*?分钟/) || [''])[0] : '';
+    var driveEn = dep ? (txt(dep.querySelector('.s'), 'en').match(/(?:takes|drive of|about) [^,.;]*?min(?:utes)?/i) || [''])[0] : '';
+    var stops = Array.prototype.slice.call(day.querySelectorAll('.stop > h4')).map(function (h) { return [txt(h, 'cn'), txt(h, 'en')]; });
+    var lunch = evs.filter(function (e) { return /^午餐/.test(txt(e.querySelector('h4'), 'cn')); })[0];
+    var food = { cn: [], en: [] };
+    if (lunch) ['cn', 'en'].forEach(function (lg) {
+      var seen = {};
+      Array.prototype.forEach.call(lunch.querySelectorAll('.s .' + lg + ' a[href^="#food-"]'), function (a) {
+        var h = a.getAttribute('href'); if (seen[h]) return; seen[h] = 1;
+        food[lg].push('<a href="' + esc(h) + '">' + esc(a.textContent.trim()) + '</a>');
+      });
+    });
+    var rows = [];
+    if (depT) rows.push(['出发', 'Leave', esc(depT[0]) + (drive ? '，' + esc(drive) : ''), esc(depT[1]) + (driveEn ? ', ' + esc(driveEn) : '')]);
+    if (stops.length) rows.push(['去哪', 'Where', stops.map(function (x) { return esc(x[0]); }).join('、'), stops.map(function (x) { return esc(x[1]); }).join(', ')]);
+    if (food.cn.length) {
+      // 跟餐厅区筛选默认条件同一套（当天中午有开＋离当天行程近），算出「附近还有几家」，上下家数才对得上（2026-12-22 用户）
+      var dn = +d.slice(8), pill = document.querySelector('[data-lf-day="' + dn + '"]');
+      var lim = pill ? parseFloat(pill.getAttribute('data-ref-km')) : NaN, more = [];
+      var named = {}; Array.prototype.forEach.call(lunch.querySelectorAll('a[href^="#food-"]'), function (a) { named[a.getAttribute('href')] = 1; });
+      if (!isNaN(lim)) Array.prototype.forEach.call(document.querySelectorAll('#food .evt[id^="food-"]'), function (c) {
+        if (named['#' + c.id]) return;
+        var ok = (c.getAttribute('data-lunch-days') || '').split(',').indexOf(String(dn)) >= 0, km = NaN;
+        (c.getAttribute('data-trip-km') || '').split(',').forEach(function (kv) { var x = kv.split(':'); if (+x[0] === dn) km = parseFloat(x[1]); });
+        if (ok && km <= lim) more.push('#' + c.id);
+      });
+      var total = food.cn.length + more.length;
+      var cn = food.cn.join('、'), enx = food.en.join(', ');
+      if (more.length) {
+        cn += '；<a href="' + esc(more[0]) + '" data-lsh-more="">附近还有 ' + more.length + ' 家</a>（共 ' + total + ' 家）';
+        enx += '; <a href="' + esc(more[0]) + '" data-lsh-more="">' + more.length + ' more nearby</a> (' + total + ' in all)';
+      }
+      rows.push(['午餐', 'Lunch', cn, enx]);
+    }
+    var eve = evs.filter(function (e) { return /超市/.test(txt(e.querySelector('h4'), 'cn')); })[0];
+    if (eve) {
+      var mk = { cn: [], en: [] }, mseen = {};
+      ['cn', 'en'].forEach(function (lg) { var sn = {}; Array.prototype.forEach.call(eve.querySelectorAll('.s .' + lg + ' a[href^="#mart-"]'), function (a) { var h = a.getAttribute('href'); if (sn[h]) return; sn[h] = 1; mseen[h] = 1; mk[lg].push('<a href="' + esc(h) + '">' + esc(a.textContent.trim()) + '</a>'); }); });
+      var mo = Array.prototype.filter.call(document.querySelectorAll('#mart .evt[id^="mart-"]'), function (c) { return !mseen['#' + c.id]; });
+      if (mk.cn.length) {
+        var mcn = mk.cn.join('、'), men = mk.en.join(', ');
+        if (mo.length) { mcn += '；<a href="#' + esc(mo[0].id) + '" data-lsh-more="">其他 ' + mo.length + ' 家</a>（共 ' + (mk.cn.length + mo.length) + ' 家）'; men += '; <a href="#' + esc(mo[0].id) + '" data-lsh-more="">' + mo.length + ' more</a> (' + (mk.cn.length + mo.length) + ' in all)'; }
+        rows.push(['超市', 'Groceries', mcn, men]);
+      }
+    }
+    rows.push(['保暖', 'Dress warmly', '一月首尔常在 −6～2°C，户外风大：厚外套、手套、帽子', 'Seoul in January is often −6 to 2 °C and windy outdoors: warm coat, gloves, hat']);
+    var box = document.createElement('div'); box.className = 'dsum';
+    box.innerHTML = '<div class="dsum-h"><span class="cn">今日摘要</span><span class="en">TODAY AT A GLANCE</span></div>' +
+      rows.map(function (r) { return '<div class="dsum-r"><span class="dsum-k"><span class="cn">' + r[0] + '</span><span class="en">' + r[1] + '</span></span><span><span class="cn">' + r[2] + '</span><span class="en">' + r[3] + '</span></span></div>'; }).join('');
+    db.insertBefore(box, db.firstChild);
+  });
+})();
 /* 今天：行程期间照手机的日期与钟点显示「下一站」，出发前显示倒数；点日期可以看别天。
    各站时刻、车程、里程在 #todayData（跟 3D 沙盘 diorama/data.js、dist.js 同一份数字，自检第 41 项对账）；
    照片、导航链接、韩文店名、午餐点名的店、天气都从手册现有卡片读，手册改了它自己跟着变。 */
@@ -4186,6 +4299,15 @@ window.focusGlobalSearch = function () {
     var a = days[0].date.split('-'), togo = Math.round((new Date(+a[0], a[1] - 1, +a[2]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
     return { at: at, h: t.getHours() + t.getMinutes() / 60, togo: togo };
   }
+  // 首尾两天：航线图（起降时刻同航班区），飞机停在当下那一段
+  var FLY = { 0: { p: [['KTI', '金边', 'Phnom Penh', '', '11:45'], ['HKG', '香港 T1', 'Hong Kong T1', '15:30', '20:05'], ['ICN', '仁川 T1', 'Incheon T1', '00:40', '']], f: ['CX608', 'CX426'], t: [11.75, 15.5, 20.083, 24.667] }, 6: { p: [['ICN', '仁川 T1', 'Incheon T1', '', '10:00'], ['HKG', '香港 T1', 'Hong Kong T1', '13:15', '16:00'], ['KTI', '金边', 'Phnom Penh', '17:45', '']], f: ['CX417', 'CX605'], t: [10, 13.25, 16, 18.75] } };
+  function sky(i, h) {
+    var F = FLY[i], X = [52, 180, 308], o = '', at = h < 0 ? 0 : h < F.t[0] ? 0 : h < F.t[1] ? .5 : h < F.t[2] ? 1 : h < F.t[3] ? 1.5 : 2;
+    [0, 1].forEach(function (k) { var a = X[k], b = X[k + 1], on = at === k + .5; o += '<path d="M' + a + ' 92Q' + (a + b) / 2 + ' 12 ' + b + ' 92" fill="none" stroke="' + (at > k + .5 || on ? '#dcc89c' : '#ffffff70') + '" stroke-width="' + (on ? 3 : 2) + '"' + (at > k + .5 ? '' : ' stroke-dasharray="5 6"') + '/><text x="' + (a + b) / 2 + '" y="26" text-anchor="middle" font-size="15" font-weight="600">' + F.f[k] + '</text>'; });
+    F.p.forEach(function (p, k) { var x = X[k], now = at === k; o += '<circle cx="' + x + '" cy="92" r="' + (now ? 7 : 5) + '" fill="' + (at >= k ? '#dcc89c' : '#1b2a55') + '" stroke="#dcc89c" stroke-width="2"/><text x="' + x + '" y="128" text-anchor="middle" font-size="30" font-weight="600">' + p[0] + '</text><text class="ct cn" x="' + x + '" y="149" text-anchor="middle" font-size="14">' + p[1] + '</text><text class="ct en" x="' + x + '" y="149" text-anchor="middle" font-size="14">' + p[2] + '</text>'; var L = []; if (p[3]) L.push(['到', 'Arr', p[3]]); if (p[4]) L.push(['飞', 'Dep', p[4]]); L.forEach(function (q, m) { o += '<text class="ct cn" x="' + x + '" y="' + (172 + m * 21) + '" text-anchor="middle" font-size="15">' + q[2] + ' ' + q[0] + '</text><text class="ct en" x="' + x + '" y="' + (172 + m * 21) + '" text-anchor="middle" font-size="15">' + q[1] + ' ' + q[2] + '</text>'; }); });
+    if (at % 1) { var m = (X[Math.floor(at)] + X[Math.ceil(at)]) / 2; o += '<g transform="translate(' + m + ' 52) rotate(90) scale(1.25)"><path d="M0-13c1.6 0 2.4 2 2.4 4.5v4.6L12 3v3L2.4 3.2v5.3l3 2.3v2.2L0 11.4-5.4 13v-2.2l3-2.3V3.2L-12 6V3l9.6-6.900v-4.600C-2.400-11-1.600-13 0-13z" fill="#fff"/></g>'; }
+    return '<svg class="td-sky" viewBox="0 0 360 200" role="img" aria-label="' + F.p.map(function (p) { return p[0]; }).join(' → ') + '">' + o + '</svg>';
+  }
   function draw() {
     var T = clock(), i = sel === null ? (T.at >= 0 ? T.at : T.togo > 0 ? 0 : days.length - 1) : sel, d = days[i], S = d.s, live = T.at === i, h = live ? T.h : -1, c = -1;
     var gone = T.at >= 0 ? i < T.at : T.togo <= 0;
@@ -4216,8 +4338,9 @@ window.focusGlobalSearch = function () {
     else { var m = days[i + 1], ms = m && (m.s.filter(function (s) { return s.h > 5; })[0]); o = m ? { a: ['今天走完了', 'Done for today'], n: ['明天：' + m.n[0], 'Tomorrow: ' + m.n[1]], w: ms.f ? [ms.w[0] + ' 出发', 'Leave ' + ms.w[1]] : ms.w, t: i === 5 ? S[S.length - 1].t : null, d: i + 1, i: im(m.s.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || {}) } : { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] }; }
     if (!o.i) o.i = 'diorama-poster.jpg';
     var B = function (x) { return bi(esc(x[0]), esc(x[1].charAt(0).toUpperCase() + x[1].slice(1))); };
-    $('tdHero').innerHTML = '<img src="' + esc(o.i) + '" alt=""><div><span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
-      (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('带我去（Naver）', 'Take me there (Naver)') + '</a><button type="button" class="td-b td-ghost" data-k="kr" data-td-kr="' + o.p + '">' + bi('给司机看', 'Show the driver') + '</button></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
+    var fly = FLY[i] && !(gone && sel === null); $('tdHero').classList.toggle('fly', !!fly);
+    $('tdHero').innerHTML = (fly ? '' : '<img src="' + esc(o.i) + '" alt="">') + '<div>' + (fly ? sky(i, live ? h : gone ? 99 : -1) : '') + '<span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
+      (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('带我去（Naver）', 'Take me there (Naver)') + '</a><button type="button" class="td-b td-ghost" data-k="kr" data-td-kr="' + o.p + '">' + bi('给司机看', 'Show the driver') + '</button></div>' : fly && !o.d ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="#flights">' + bi('看航班和座位', 'Flights and seats') + '</a></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
     var pos = hold >= 0 ? hold : at, st2 = function (k, a) { var s = S[k], n = s ? name(s) : k >= S.length ? ['今天走完了', 'Done for today'] : null; return '<button type="button" data-k="s' + a + '" ' + (n ? 'data-td-step="' + k + '"' : 'disabled') + '><small>' + (a < 0 ? bi('‹ 上一站', '‹ Previous') : (hold < 0 && pos === c && (cs.on || cs.l || cs.f) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›'))) + '</small>' + (n ? B(n) : bi('没有了', 'None')) + '</button>'; };
     $('tdStep').hidden = !live;
     if (live) $('tdStep').innerHTML = st2(pos - 1, -1) + (pos >= S.length ? '<button type="button" disabled><small>' + (hold < 0 && pos === c && (cs.on || cs.l || cs.f) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›')) + '</small>' + bi('没有了', 'None') + '</button>' : st2(pos + 1, 1)) + (hold >= 0 ? '<button type="button" class="auto" data-k="auto" data-td-step="auto">' + bi('已停在你选的这一站，点这里照时间显示', 'Held at the stop you chose. Tap to follow the clock') + '</button>' : '');
@@ -4225,7 +4348,7 @@ window.focusGlobalSearch = function () {
     var wx = document.querySelector('.wx[data-wx="' + d.date + '"]'); $('tdWx').hidden = !wx; if (wx) $('tdWx').innerHTML = bi(esc(txt(wx, 'cn')) + '。厚外套、手套、帽子', esc(txt(wx, 'en')) + '. Warm coat, gloves, hat');
     $('tdLine').innerHTML = S.map(function (s, k) {
       var st = gone || live && k < pos ? (hold < 0 && live && k === c && pos === c + 1 && nx ? 'cur' : 'past') : live && k === pos ? (hold < 0 && k === c ? 'cur' : 'nx') : live && hold < 0 && pos === c && k === c + 1 ? 'nx' : '', can = s.l && nL || s.p, img = im(s);
-      return '<li class="' + st + '"><button type="button" class="td-row" data-k="r' + k + '" ' + (can ? 'data-td-row="' + k + '" aria-expanded="' + (open === k) + '"' : 'disabled') + '><span class="h">' + B(s.w) + '</span><span><strong>' + B(name(s)) + '</strong><small>' + B(s.l ? [nL + ' 家可选', nL + ' to choose from'] : s.c || s.km ? road(s) : ['', '']) + '</small></span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="td-no">' + bi('交通', 'Travel') + '</span>') + '</button>' +
+      return '<li class="' + st + '"><button type="button" class="td-row" data-k="r' + k + '" ' + (can ? 'data-td-row="' + k + '" aria-expanded="' + (open === k) + '"' : 'disabled') + '><span class="h">' + B(s.w) + '</span><span><strong>' + B(name(s)) + '</strong><small>' + B(s.l ? [nL + ' 家可选', nL + ' to choose from'] : s.c || s.km ? road(s) : ['', '']) + '</small></span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="td-no" aria-hidden="true"><svg viewBox="-14 -15 28 30" width="30" height="30">' + (/CX|Fly/.test((s.c || [''])[0] + name(s)[1]) ? '<g transform="rotate(45)"><path d="M0-13c1.6 0 2.4 2 2.4 4.5v4.6L12 3v3L2.4 3.2v5.3l3 2.3v2.2L0 11.4-5.4 13v-2.2l3-2.3V3.2L-12 6V3l9.600-6.900v-4.600C-2.400-11-1.600-13 0-13z" fill="currentColor"/></g>' : /connection|Land|Reach/.test(name(s)[1]) ? '<path d="M-9 9h18M-7 9V-3h14V9M-3-3v-5h6v5M-3 2h6" fill="none" stroke="currentColor" stroke-width="2"/>' : '<path d="M-11 5V-1l3-6H7l4 6v6zM-9-1h18M-6 5v3M6 5v3" fill="none" stroke="currentColor" stroke-width="2"/>') + '</svg></span>') + '</button>' +
         (open === k && can ? '<div class="td-more">' + (s.t ? '<p>' + B(s.t) + '</p>' : '') + (s.l ? '<button type="button" class="td-b" data-td-go="tdLunch">' + bi('看午餐', 'See lunch') + '</button>' : '<a class="td-b" href="' + esc(nav(s.p)) + '" target="_blank" rel="noopener">' + bi('Naver 导航', 'Naver Map') + '</a><button type="button" class="td-b" data-td-kr="' + s.p + '">' + bi('给司机看', 'Show the driver') + '</button><a class="td-b" href="#' + s.p + '">' + bi('详细介绍', 'Details') + '</a>') + '</div>' : '') + '</li>';
     }).join('');
     if (box.getAttribute('data-date') !== d.date) {
@@ -4267,7 +4390,7 @@ window.focusGlobalSearch = function () {
 </script>
 <div class="lsh" id="lsh" role="dialog" aria-modal="true" aria-label="午餐候选 Lunch picks"><div class="lsh-bg"></div><div class="lsh-box"><div class="lsh-top"><button type="button" class="lsh-prev" aria-label="上一家 Previous">‹</button><b class="lsh-t"></b><span class="lsh-n"></span><button type="button" class="lsh-next" aria-label="下一家 Next">›</button><button type="button" class="lsh-x" aria-label="关闭 Close">✕</button></div><div class="lsh-row"></div></div></div>
 <script>
-/* 午餐候选／超市弹出卡：「今天」与每天时间轴的午餐那一条里连到 #food-* 的店名，点了在底部弹出当天全部候选的卡片，
+/* 午餐候选／超市弹出卡：「今天」、每天开头的今日摘要与时间轴的午餐那一条里连到 #food-* 的店名，点了在底部弹出当天全部候选的卡片，
    左右滑或按 ‹ › 看下一家；✕、点背景、手机返回键都关掉，页面停在原处。卡片是复制品（去掉 id），原卡不动。 */
 (function lunchSheet() {
   var sh = document.getElementById('lsh'); if (!sh) return;
@@ -4322,7 +4445,7 @@ window.focusGlobalSearch = function () {
     var hh = a.getAttribute('href'), kd = hh.indexOf('#mart-') === 0 ? 'mart' : hh.indexOf('#fun-') === 0 ? 'fun' : 'food', pre = '#' + kd + '-';
     var day = a.closest('.day[data-date], #today .td-food, #today #tdShop'); if (!day) return;
     if (!day.hasAttribute('data-date')) { a._box = day; day = document.getElementById('today'); }
-    var box = a._box || a.closest('.ev, .note') || day;
+    var box = a._box || a.closest('.dsum, .ev, .note') || day;
     var lang = a.closest('.en') ? '.en' : '.cn';
     var seen = {}, links = [];
     Array.prototype.forEach.call(box.querySelectorAll(lang + ' a[href^="' + pre + '"], a[href^="' + pre + '"]'), function (x) {

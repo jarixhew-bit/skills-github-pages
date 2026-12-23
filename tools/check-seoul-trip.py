@@ -67,7 +67,7 @@
  14. 总览块＋手机底部导航＋餐厅午餐筛选（2026-12-04 用户看了别家 AI 做的版本，选方案 A：保留现有韩式风格，只把这三个功能用本手册自己的风格加进来）：
      ① 每张餐厅卡的 data-lunch-days（1/3–1/7 里中午有开的日子）用 lunch_days_from_hours() 从卡上营业时间重算、data-km 用快照 Naver 坐标对酒店
         （Sofitel Ambassador Seoul）的 haversine 重算（差 ≤0.1，且与卡上「直线约 X 公里」一致）——数据不准手填，这里对着源头核；
-     ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」已于 2026-12-23 拿掉不准加回，快捷按钮指向 #flights／#hotel；
+     ② 总览块夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除），「7 天一览」7 行指向 #day00…#day06 且标题／日期／星期同逐日卡（2026-12-23 拿掉过、当天用户要回来），快捷按钮指向 #flights／#hotel；
      ③ 底部导航恰 6 个（今天／行程／餐厅／玩乐／超市／资讯）都指向存在的 section，含 env(safe-area-inset-bottom)、宽屏与打印隐藏、body 底部留位；
      ④ 午餐筛选（五个日期钮、两个开关、N 家符合、大白话说明小字（两个开关各按哪里算、都是直线不是开车时间），「离当天行程近」默认打开）与 .lf-off 隐藏逻辑俱在。
 
@@ -1046,7 +1046,7 @@ def check_overview_nav_filter(page, src):
        data-km ＝ 快照 Naver 坐标对酒店（快照里的 The Westin Josun Seoul）的 haversine 直线公里，差不超过 0.1，
        卡上若写「直线约 X 公里」也要与它一致（差不超过 0.1）；数据不准手填，这里就是对着源头重算；
     ② 总览块 #overview 夹在封面与航班之间：不放「待确认」清单（用户 2026-12-04 移除；原本是：条数＝确认框条数、每条点了跳到确认框对应那一条（#pc-N 存在、标题文字相同），
-       「7 天一览」2026-12-23 用户同意拿掉、不准加回，快捷按钮指向 #flights、#hotel；
+       「7 天一览」恰 7 行、链接依次指向 #day00…#day06、标题与逐日卡的标题相同，快捷按钮指向 #flights、#hotel；
     ③ 底部导航 #botnav 恰 6 个链接（今天／行程／餐厅／玩乐／超市／资讯；2026-12-08 超市独立成节后加第 6 项，botNav 高亮认得 #mart），都指向存在的 section；CSS 含 env(safe-area-inset-bottom)、
        宽屏（≥900px）隐藏、打印隐藏、body 底部留位；
     ④ 午餐筛选 #lunchFilter：1/3–1/7 五个日期钮、「当天中午有开」「离酒店 1 公里内」两个开关、「N 家符合」、
@@ -1160,9 +1160,23 @@ def check_overview_nav_filter(page, src):
     # 用户 2026-12-04：总览里的「待确认」清单不要
     if 'id="ovPending"' in ov or 'class="ov-p"' in ov:
         bad.append(f"{page}:{line_of(src, oa)}  总览里不放「待确认」清单（用户说移除）")
-    # 用户 2026-12-23：「7 天一览」拿掉（「今天」的日期条已经能选天），别加回；七天标题由 check_today_home 对着逐日卡
-    if "ov-day" in src or "7 天一览" in src:
-        bad.append(f"{page}:{line_of(src, oa)}  「7 天一览」已拿掉（跟「今天」的日期条重复），不准加回")
+    rows = re.findall(r'<a class="ov-day" data-date="([^"]+)" href="#(day0\d)">(.*?)</a>', ov, re.S)
+    if len(rows) != 7 or [r[1] for r in rows] != [f"day0{i}" for i in range(7)]:
+        bad.append(f"{page}:{line_of(src, oa)}  「7 天一览」要恰好 7 行、依次指向 #day00…#day06，实际 {[r[1] for r in rows]}")
+    for date, did, body in rows:
+        dm = re.search(rf'<div class="day" data-date="([^"]+)" id="{did}">.*?<div class="dt"><h3><span class="cn">(.*?)</span><span class="en">(.*?)</span>', src, re.S)
+        if not dm:
+            bad.append(f"{page}:{line_of(src, oa)}  总览链到 #{did}，页面里没有这一天")
+            continue
+        if dm.group(1) != date:
+            bad.append(f"{page}:{line_of(src, oa)}  总览 #{did} 的日期 {date} 与逐日卡 {dm.group(1)} 不一致")
+        t = re.search(r'<span class="ov-dt"><span class="cn">(.*?)</span><span class="en">(.*?)</span></span>', body, re.S)
+        if not t or (t.group(1), t.group(2)) != (dm.group(2), dm.group(3)):
+            bad.append(f"{page}:{line_of(src, oa)}  总览 #{did} 的当天主题与逐日卡标题不一致")
+        wd = re.search(r'<div class="day" data-date="%s" id="%s">.*?<div class="dd">\d+ Jan <span class="cn">\((.)\)</span><span class="en">\((\w+)\)</span>' % (date, did), src, re.S)
+        d = int(date[-2:])
+        if wd and not re.search(rf'<span class="cn">1/{d}（{wd.group(1)}）</span><span class="en">{wd.group(2)} {d} Jan</span>', body):
+            bad.append(f"{page}:{line_of(src, oa)}  总览 #{did} 的日期＋星期与逐日卡不一致")
     for tgt in ("flights", "hotel"):
         if f'class="ov-btn" href="#{tgt}"' not in ov or f'<section id="{tgt}">' not in src:
             bad.append(f"{page}:{line_of(src, oa)}  总览缺指向 #{tgt} 的快捷按钮（或页面没有该章节）")
@@ -2825,6 +2839,12 @@ def check_swap_d1_d3(page, src):
         if old in src:
             bad.append(f"{page}:{line_of(src, src.find(old))}  旧 id {old} 不准回来（现为 d1-galaxy／d3-lotte／d3-myeongdong／d3-seoulsky／d4-berry）")
     # 标题与总览同字
+    ov = re.search(r'<section id="overview">(.*?)</section>', src, re.S)
+    for n, body, ln in ((1, d1, l1), (3, d3, l3)):
+        h3 = re.search(r"<h3>(.*?)<span class=\"today-tag\">", body, re.S)
+        ovm = re.search(rf'href="#day0{n}"><span class="ov-dn">D{n}</span>.*?<span class="ov-dt">(.*?)</span></a>', ov.group(1), re.S) if ov else None
+        if not h3 or not ovm or h3.group(1).strip() != ovm.group(1).strip():
+            bad.append(f"{page}:{ln}  D{n} 的 h3 标题要和总览「7 天一览」那一行同字：{h3.group(1)[:60] if h3 else None!r} vs {ovm.group(1)[:60] if ovm else None!r}")
     t1 = re.search(r"<h3>(.*?)<span class=\"today-tag\">", d1, re.S)
     t3 = re.search(r"<h3>(.*?)<span class=\"today-tag\">", d3, re.S)
     if not t1 or "Galaxy" not in t1.group(1) or "抵达首尔" not in t1.group(1):
@@ -3144,10 +3164,8 @@ def check_diorama(page, src):
 def check_today_home(page, src):
     """「今天」首页（2026-12-23）。各站时刻、车程、里程单独存在 #todayData，这里跟 3D 沙盘与手册对账：
     ① 日期是 D0–D6 七天、标题与沙盘一致；② 每段的钟点跟 diorama/data.js 的 go 段一致、公里跟 dist.js 一致、分钟跟沙盘一致；
-    ③ 每个地点在手册里有卡片、韩文店名、Naver 导航、照片；④ 航班号与手册登机牌一致；⑤ 中英成对、不写步行；⑥ 旧的今日摘要不准留。"""
+    ③ 每个地点在手册里有卡片、韩文店名、Naver 导航、照片；④ 航班号与手册登机牌一致；⑤ 中英成对、不写步行。"""
     bad = []
-    if "daySummary" in src or "dsum" in src:
-        bad.append(f"{page}: 今日摘要已由「今天」取代，不准留 daySummary／.dsum")
     m = re.search(r'<script type="application/json" id="todayData">\s*(.*?)\s*</script>', src, re.S)
     if not m:
         return bad + [f"{page}: 缺「今天」的数据 #todayData"]
@@ -3198,6 +3216,12 @@ def check_today_home(page, src):
                         bad.append(f"{page}:{ln}  「今天」要用到的 {p} 缺{why}")
                 if p not in D["names"]:
                     bad.append(f"{page}:{ln}  「今天」的 names 缺 {p}")
+    # 首尾两天的航线图：航班号、起降时刻要跟飞机卡一致
+    for k, no, dep, arr in ((0, "CX608", "11:45", "15:30"), (1, "CX426", "20:05", "00:40"), (2, "CX417", "10:00", "13:15"), (3, "CX605", "16:00", "17:45")):
+        c = re.search(rf'<span class="code">CX</span>CX {no[2:]}</span>.*?<div class="time">([\d:]+)</div>.*?<div class="time">([\d:]+)</div>', src, re.S)
+        fly = re.search(r"var FLY = (.*?);\n", src)
+        if not c or (c.group(1), c.group(2)) != (dep, arr) or not fly or any(f"'{v}'" not in fly.group(1) for v in (no, dep, arr)):
+            bad.append(f"{page}: 「今天」航线图 {no} 的时刻要跟飞机卡一致（{dep}→{arr}）；改航班要连 FLY 与这里一起改")
     miss = {k for k in go} - used
     if miss:
         bad.append(f"{page}:{ln}  沙盘有、「今天」没有的路段：{sorted(miss)}")
@@ -3230,7 +3254,7 @@ def check_fun_chip_days(page, src):
 def check_upgrade_1222(page, src):
     """第 41 项（2026-12-22，AI Studio 升级版转正）：
     ① 升级功能俱在：3D 沙盘（2026-12-23 用户「放进首尔手册，换掉旧海报」：海报 diorama-poster.jpg＋全屏打开 diorama/，见 check_diorama）、
-       全手册搜索、可翻面登机牌（含「可翻面」提示）、「今天」首页（todayHome，2026-12-23 用户「放进首尔手册，取代今日摘要」，见 check_today_home）、餐厅「有冷面」筛选；
+       全手册搜索、可翻面登机牌（含「可翻面」提示）、「今天」首页（todayHome，2026-12-23 用户「放进首尔手册」，见 check_today_home）、餐厅「有冷面」筛选；
        更早那版 3D 沙盘页（diorama-3d.html）与 samples 页已拿掉，不准有链接。
     ② 用户抓到的错：沙盘写了「步行／Walk」——这团去哪都坐包车（用户：「我们去lotte world不会用走的 都是做车」），沙盘标签与说明不准有步行／走路／walk；
        全页不准写「X 站 N 号出口」这类地铁指路；Naver 导航按钮要写明是 Naver（用户：「那个不是navigate吧 那是naver地图」），不准只写 Navigate；
@@ -3240,12 +3264,13 @@ def check_upgrade_1222(page, src):
     bad += check_fun_chip_days(page, src)
     bad += check_today_home(page, src)
     for need, why in (("dioramaMap", "3D 沙盘海报"), ("dioramaFull", "3D 沙盘全屏打开"), ("initGlobalSearch", "全手册搜索"),
-                      ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("todayHome", "「今天」首页"),
+                      ("initFlipPasses", "可翻面登机牌"), ("bp-flip-tab", "登机牌「可翻面」提示"), ("todayHome", "「今天」首页"), ("daySummary", "每天开头的今日摘要（2026-12-23 拿掉过，用户要回来）"),
                       ('data-lf-chip="cold"', "餐厅「有冷面」筛选"),
                       ('id="lsh"', "逐日餐厅名点了弹出当天候选卡（用户 2026-12-22：「要点第二家的话又要滑上去 这样会很麻烦」）"),
                       ("lunchSheet", "午餐候选弹出卡脚本"),
                       ("a[href^=\"#mart-\"]", "逐日超市名点了也弹出卡（用户 2026-12-22：「超市也一样搞这个」）"),
                       ("a[href^=\"#fun-\"]", "逐日推荐玩乐点了也弹出卡（用户 2026-12-22：「每日玩乐推荐也做成卡」）"),
+                      ("['超市', 'Groceries'", "今日摘要有超市一行（推荐几家＋其他几家、共几家）"),
                       ("data-lsh-more", "「今天」午餐写「附近还有 N 家（共 M 家）」，跟餐厅区筛选家数对得上（用户 2026-12-22：「上面跟下面数目不一样」）")):
         if need not in src:
             bad.append(f"{page}: 缺 {why}（{need}）")
@@ -3456,7 +3481,7 @@ def main(argv):
         for b in bad:
             print("  " + b)
         return 1
-    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、限时活动区已移除（无 #events／ev-* 卡／快照条目）、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐、D3 乐天世界＋午餐＋明洞＋晚上可选 Seoul Sky、D4 SMOB＋午餐＋采草莓、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、超市独立一节 4 家卡片俱全（含用户选入的 Emart 千户店；开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐）与 1/5（乐天世界→午餐→明洞→可选 Seoul Sky）的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）、旅行社推荐 7 家并在餐厅区两组里、每张带「旅行社推荐」标签且只有这 7 张带、agency.html 是跳到 index.html#food 的跳转页、sw 预缓存含它、旅行社 12-18 版变动俱全（草莓在 1/6、明洞在 1/5、气球看天气、Opera 两张加床、中文导游＋Sprinter、无导游姓名电话）、1/6 午餐点名往草莓园方向的 4 家日料且不点市区那 6 家、草莓农场是 아라딸기 체험농장")
+    print("✓ 首尔手册：每张地点卡 4 张照片、窗棂纹带完整、所有地点状态都是 open、Naver 导航＋中文菜单／介绍按钮与快照一致且页面零 map.naver.com、餐厅分组与 Naver 类别一致、限时活动区已移除（无 #events／ev-* 卡／快照条目）、只排午餐（无晚餐建议、餐厅都有午餐时段）、1/2 出发日 D0 俱全、D2–D5 每天 10:00 出发（D1 睡饱后出发）、逐日午餐站点只引用现有餐厅（当天午餐有开、直线距离在上限内；吃饭栏已拿掉）、D1–D5 每天一个午餐站点（D1／D2／D3 写「中午」、D4–D5 12:30）且饭前先排景点、每张登机牌座位文字与座位图一一对应、每张地点卡 Google＋Naver 两种评分与快照一致（Naver 无收录的写明）、全页不叫读者自己查证／去做且不写打车地铁（只写车程或直线公里）、每张餐厅／玩乐／活动卡有分享按钮、每个逐日站点有地图按钮、全本大白话（无「不嫌幼／备案／午市」等压缩写法）、JUMP／VR Zone／国立果川科学馆三卡俱在且 1/4 休已标、总览块（7 天一览／航班住宿按钮）＋手机底部导航 5 项＋餐厅午餐筛选（每张卡的 data-lunch-days／data-km／data-trip-km 对着营业时间与快照坐标重算，data-cat／data-g／data-nrev 对着分组与卡面评分行，种类与三个开关齐全）俱全、页首确认框已拿掉（无 #precheck／#pc- 死链）、入境条在实用资讯第一条、不写订房手续（VIP 团有人代办）、没有拉面／拌面／荞麦面／炸猪排／大阪烧店（类型标签＋Naver 类别）、旅行社 rv.1 事实俱全（VE Elite Travel、Sofitel 三间分房、D1 Galaxy＋午餐、D3 乐天世界＋午餐＋明洞＋晚上可选 Seoul Sky、D4 SMOB＋午餐＋采草莓、D4 无弘大、五天 27 家午餐店、气球与简便早餐）、没有自助烤肉店、车程按新酒店重算并乘系数（每张卡「离酒店」＝OSRM 车程 × JSON 的 factor，机场与逐日各段及由它推出的到达时刻同值，「再多留三成时间」声明只写一处）、玩乐区评分门槛（只放行 Fun City 两家）与 8 家新增电玩城事实俱全、D2 爱宝乐园详细介绍的事实俱全且对得上官网资料（各类设施数、五个园区、室内清单、旅行社优先入场、停运名单、两个孩子的身高线）、每张餐厅卡说明不超过最长旧卡（中文 302 字／英文 646 字）、Naver 菜单有冷面的餐厅说明里都写了冷面（水／拌按品项）且没有冷面的不乱写、超市独立一节 4 家卡片俱全（含用户选入的 Emart 千户店；开回酒店车程 ≤30 分钟且对得上车程表、没有水原 Traders）、D1–D5 每天时间轴最后一行是「傍晚 · 超市买晚餐 → 回酒店」并连到对应超市卡、每张地点卡（含酒店）都有 Naver 导航＋介绍／菜单按钮（查不到的须在快照写 naver_missing_note 并标「Naver 无收录」）与「离酒店」一行、1/3（Galaxy→午餐）与 1/5（乐天世界→午餐→明洞→可选 Seoul Sky）的骨架／标题／总览／徽章／筛选基准／营业日俱全、爱宝 Q-Pass 与乐天世界 Magic Pass 快速通道（当天现场选）俱全且 D2 没有旧的优先入场、D2／D3 13:00–14:00 离园最晚 15:00 且午餐点名的店 13:00–16:00 不午休、乐天世界孩子段（按 140／158 厘米，不含过山车／已关闭／来源矛盾的设施）与 1/3／1/6／1/7 每天一个推荐玩乐框（连现有玩乐卡、距离与营业时间对得上）、旅行社推荐 7 家并在餐厅区两组里、每张带「旅行社推荐」标签且只有这 7 张带、agency.html 是跳到 index.html#food 的跳转页、sw 预缓存含它、旅行社 12-18 版变动俱全（草莓在 1/6、明洞在 1/5、气球看天气、Opera 两张加床、中文导游＋Sprinter、无导游姓名电话）、1/6 午餐点名往草莓园方向的 4 家日料且不点市区那 6 家、草莓农场是 아라딸기 체험농장")
     return 0
 
 
