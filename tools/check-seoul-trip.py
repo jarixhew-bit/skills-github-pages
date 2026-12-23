@@ -74,7 +74,7 @@
  15. 页首「出发前要确认」框拿掉、事实搬家（2026-12-04 用户：「出发前要确认不用了」）：页面不得有 id="precheck"／href="#pc-…"／href="#precheck"；
      #info 有「入境」条（K-ETA、10 与 13 岁免办、e-Arrival、柬埔寨签证）、订房手续不写（VIP 团有人代办，禁用词仍守着）、D1 Galaxy 站点（#d1-galaxy；rv.1 时在 D3，2026-12-09 1/3、1/5 对调后搬回 D1）写全营业日与「1/3 是周日、有机会看到表演、1 月场次还没公布」、Sports Monster 120 cm 仍在。
 
- 16. 旅行社确认版 rv.1（2026-12-05，旅行社改名 VE Elite Travel；酒店确定 Sofitel Ambassador Seoul）：封面旅行社、酒店与三间分房（名字不串房）、
+ 16. 旅行社确认版 rv.1（2026-12-05，旅行社改名 VE Elite Travel；酒店确定 Sofitel Ambassador Seoul）：总览旅行社、酒店与三间分房（名字不串房）、
      D3 乐天世界＋Seoul Sky、D1 Galaxy＋草莓（含顺序事实句与备用方案框；rv.1 时相反，2026-12-09 对调）、D4 无弘大、五天共 27 家午餐店点名一致、SEOULDAL 与简便早餐写法、快照无 Westin——详见 check_rv1。
 
  17. 不要平价面食／炸猪排店（2026-12-05 用户原话：「拉面 拌面 荞麦面 炸猪排这些 不要」，同日追加「大阪烧也不要」）：每张 #food 卡类型标签（.et）中文不准有 拉面／拌面／荞麦面／炸猪排／大阪烧、
@@ -1152,9 +1152,9 @@ def check_overview_nav_filter(page, src):
     if oa < 0 or ob < 0:
         return bad + [f"{page}: 缺总览块 <section id=\"overview\">（标题「总览 Overview」）"]
     ov = src[oa:ob]
-    cover, fl = src.find('<div class="cover">'), src.find('<section id="flights">')
+    cover, fl = src.find('<section id="today"'), src.find('<section id="flights">')
     if not (0 <= cover < oa < fl):
-        bad.append(f"{page}:{line_of(src, oa)}  总览块要放在封面之后、航班（#flights）之前")
+        bad.append(f"{page}:{line_of(src, oa)}  总览块要放在「今天」之后、航班（#flights）之前")
     if not re.search(r'<h2><span class="cn">总览</span><span class="en">Overview</span></h2>', ov):
         bad.append(f"{page}:{line_of(src, oa)}  总览块标题要写「总览 Overview」（中英成对）")
     # 用户 2026-12-04：总览里的「待确认」清单不要
@@ -1302,7 +1302,7 @@ def check_precheck_moved(page, src):
 
 def check_rv1(page, src):
     """第 16 项：旅行社确认版 rv.1（2026-12-05，VE Elite Travel；用户在对话里确认）的事实：
-    ① 封面旅行社是 VE Elite Travel（不再有 Alan Travel）；
+    ① 总览写的旅行社是 VE Elite Travel（不再有 Alan Travel）；
     ② 酒店是 Sofitel Ambassador Seoul，全页没有「待确认」「Westin／威斯汀」；`.stay` 仍写「首尔 · 1月3–8日」（老板 App 靠这串字解析）、标签「6 晚」；
        写明凌晨提早入住、1/8 退房、含每日早餐；
     ③ 分房三间都在 29 楼：Opera Suite＝Tan Kuan Ze＋Tan Yong Liang＋Chet Pov，Prestige Suite＝Tan Chin Hooi＋Thun Savry，Luxury Room＝Hew Chern Yang（2026-12-10 确认信：③ 是 Luxury 不是 Deluxe；中英各一份，名字不串房）；
@@ -1317,10 +1317,10 @@ def check_rv1(page, src):
     bad = []
     body = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
-    # ① 封面
-    ag = re.search(r'<div class="agency">(.*?)</div>', src, re.S)
+    # ① 旅行社名（封面 2026-12-23 拿掉后移到总览）
+    ag = re.search(r'<p class="ov-ag">(.*?)</p>', src, re.S)
     if not ag or "VE Elite Travel" not in ag.group(1) or ag.group(1).count("VE Elite Travel") < 2:
-        bad.append(f"{page}:{line_of(src, ag.start()) if ag else 0}  封面旅行社要写 VE Elite Travel（中英各一处）")
+        bad.append(f"{page}:{line_of(src, ag.start()) if ag else 0}  总览要写旅行社 VE Elite Travel（中英各一处）")
     for m in re.finditer(r"Alan Travel", body):
         bad.append(f"{page}:{line_of(body, m.start())}  旅行社已改 VE Elite Travel，不准再有 Alan Travel")
     # ② 酒店
@@ -3172,6 +3172,12 @@ def check_today_home(page, src):
     D = json.loads(m.group(1)); ln = line_of(src, m.start())
     if [d["date"] for d in D["days"]] != [f"2027-01-0{i}" for i in range(2, 9)]:
         bad.append(f"{page}:{ln}  「今天」要恰好 1/2–1/8 七天")
+    # 2026-12-23 用户：「一打开就看到那边 封面就没有存在的意义了」——封面拿掉，「今天」是整页第一块，打开就在顶端
+    wrap = src.find('<div class="wrap">')
+    if 'class="cover"' in src or src[wrap:src.find('<section id="today"')].count("<div") > 1 or 'class="td-top"' not in src:
+        bad.append(f"{page}: 封面已拿掉，「今天」（含标题 .td-top）要是整页第一块")
+    if re.search(r"Tan |Hew |Thun |Chet ", src[wrap:src.find('<section id="flights">')]) or re.search(r"[（(]1[03] ?岁[)）]", src):
+        bad.append(f"{page}: 页首不写同行人全名与孩子年龄（网页是公开的；座位在飞机卡）")
     for need, why in (("data-td-step", "上一站／下一站按钮（用户 2026-12-23：行程提早或延后自己按一下就对上）"), ("seoulTodayStep", "手动停的那一站要记住"), ("照时间显示", "回到照时间显示的按钮"), ('class="td-tip"', "日期条上「点日期」的提示"), ("scroll-margin-top: var(--bars", "带 # 的网址要扣掉吸顶栏高度（用户 2026-12-23：手机一打开日期被上面挡住）"), ("anchorFix", "带 # 打开后重新对位的脚本"), ("shineOnce", "能点的第一次滑到会亮（用户 2026-12-23：「不然他们肯定不会点」）"), ("导航和介绍 ▾", "每一站写明点了会怎样的按钮")):
         if need not in src:
             bad.append(f"{page}: 「今天」缺{why}（{need}）")

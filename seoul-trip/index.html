@@ -56,19 +56,6 @@ body.lang-en .daystrip a.today-chip .m::after { content: " · TODAY"; font-famil
 .wrap [id] { scroll-margin-top: var(--bars, 92px); }
 .wrap { max-width: 760px; margin: 0 auto; padding-bottom: 60px; }
 
-.cover { display: flex; flex-direction: column; background: var(--navy); color: var(--cover-ink); text-align: center; }
-.cover img.bg { width: calc(100% - 44px); height: 200px; object-fit: cover; order: 2; margin: 0 22px 30px; border: 1px solid var(--gold); padding: 4px; background: var(--navy); }
-.cover .inner { order: 1; padding: 40px 26px 28px; }
-.cover .kicker { font-family: var(--latin); font-size: 12px; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
-.cover .kicker::before, .cover .kicker::after { content: ""; width: 36px; height: 1px; background: var(--gold); }
-.cover .kicker .cn { font-family: var(--serif); letter-spacing: .5em; font-size: 11.5px; margin-right: -.5em; }
-.cover h1 { font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: .12em; line-height: 1.5; color: var(--cover-h); }
-.cover h1 .en { font-family: var(--latin); font-size: 34px; font-weight: 500; letter-spacing: .04em; }
-.cover .dates { font-size: 12px; color: rgba(239,230,210,.75); margin-top: 12px; letter-spacing: .04em; line-height: 1.8; }
-.cover .meta-row { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(184,154,94,.45); }
-.cover .meta-chip { font-family: var(--latin); font-size: 12px; letter-spacing: .14em; color: var(--gold2); padding: 0 10px; text-transform: uppercase; }
-.cover .meta-chip .cn { font-family: var(--serif); letter-spacing: .08em; font-size: 11.5px; }
-.cover .meta-chip + .meta-chip { border-left: 1px solid rgba(184,154,94,.45); }
 
 .tip { display: block; text-align: center; margin: 26px 34px 0; padding: 0 0 18px; border-bottom: 1px solid var(--hair); font-size: 11.5px; color: var(--muted); line-height: 1.9; }
 .tip .ico { display: none; }
@@ -275,13 +262,6 @@ footer p { font-size: 11.5px; color: var(--faint); }
 .lb { background: rgba(14,22,48,.96); }
 
 /* 封面：上下各一条窗棂纹带 */
-.cover { position: relative; }
-.cover::before, .cover::after { content: ""; display: block; height: 16px; background: var(--changsal); opacity: .55; }
-.cover::before { order: 0; margin: 14px 22px 0; }
-.cover::after { order: 3; margin: 0 22px 14px; }
-.cover .inner { padding-top: 26px; }
-.cover .names { font-size: 11.5px; color: rgba(239,230,210,.82); margin-top: 10px; line-height: 1.8; }
-.cover .agency { font-size: 11px; color: var(--gold2); margin-top: 8px; letter-spacing: .04em; line-height: 1.8; }
 
 /* 区块标题下：一小段窗棂 */
 .sec-head .rule { width: 84px; height: 14px; background: var(--changsal); opacity: .6; margin-top: 10px; }
@@ -495,6 +475,7 @@ body.lang-en .plugfig .rl, body.lang-en .plugfig .ch { font-family: var(--latin)
 .ov-k .en { font-family: var(--latin); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
 .ov-k .ov-n { margin-left: auto; min-width: 22px; padding: 0 6px; border: 1px solid var(--gold); text-align: center; font-family: var(--latin); font-size: 13px; letter-spacing: 0; line-height: 20px; color: var(--gold-ink); }
 .ov-days { display: block; }
+.ov-ag { margin: 12px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--ink2); text-align: center; }
 .ov-tip { margin: -4px 0 8px; font-size: 13.5px; color: var(--ink2); }
 .ov-day { position: relative; display: grid; grid-template-columns: 2.2em 5.4em 1fr; gap: 0 8px; align-items: baseline; padding: 9px 22px 9px 10px; border-top: 1px solid var(--hair); border-left: 3px solid var(--line, var(--gold)); text-decoration: none; color: var(--ink2); font-size: 12.5px; line-height: 1.55; }
 .ov-day:first-child { margin-top: 0; }
@@ -590,13 +571,6 @@ body.lang-en .lf-pill, body.lang-en .lf-chip { font-family: var(--latin); font-s
 .topbar button.search-btn:active, .topbar button.search-btn:focus-visible { outline: none; background: rgba(var(--gold-rgb), .5); color: #fff; }
 
 /* 4. 立体韩屋窗棂封面（纯 CSS 轻 3D，零 WebGL） */
-.cover-stage { perspective: 1200px; background: var(--navy); overflow: hidden; }
-.cover { transform-style: preserve-3d; transition: transform .22s ease-out; will-change: transform; }
-.cover .cover-sheen { position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0; transition: opacity .25s ease; background: radial-gradient(circle at var(--mx, 50%) var(--my, 35%), rgba(220,200,156,.24), transparent 58%); }
-.cover-stage:hover .cover .cover-sheen { opacity: 1; }
-.cover::before, .cover::after { transform: translateZ(14px); }
-.cover .inner { transform: translateZ(24px); }
-.cover img.bg { transform: translateZ(10px); }
 
 /* 5. 可翻面 3D 登机牌（Grid 叠层防裁切，打印时自动双面展开） */
 .bpass.bp-flippable { background: transparent; border: 0; outline: 0; padding: 0; margin: 4px 4px 22px; perspective: 1200px; cursor: pointer; }
@@ -674,9 +648,8 @@ body.dm-on { overflow: hidden; }
 
 /* 8. 尊重系统无障碍：减弱动态效果 */
 @media (prefers-reduced-motion: reduce) {
-  .cover, .bpass .bp-inner { transition: none !important; }
+  .bpass .bp-inner { transition: none !important; }
   .search-flash { animation: none !important; }
-  .cover-stage:hover .cover .cover-sheen { opacity: 0; }
 }
 
 /* 今日摘要（2026-12-22；12-23 拿掉过一天，用户要回来）：每天开头一条，出发、去哪、午餐候选、保暖 */
@@ -693,6 +666,10 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 .td { font-family: var(--serif); padding: 0 0 8px; margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); }
 .td h2 { font-family: var(--serif); font-size: 24px; line-height: 1.3; margin: 0; letter-spacing: 0; }
 /* 能点的统一样子：金底深蓝字的小按钮，写明点了会怎样 */
+.td-top { background: var(--navy); color: var(--cover-ink); padding: 16px 16px 14px; text-align: center; border-bottom: 1px solid var(--gold); }
+.td-top h1 { margin: 0; font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.35; color: var(--cover-h); letter-spacing: .04em; }
+body.lang-en .td-top h1 { font-family: var(--latin); font-size: 27px; letter-spacing: .01em; }
+.td-top p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.5; }
 .td-tip { margin: 0; padding: 9px 16px 7px; background: var(--paper); color: var(--ink2); font-size: 14px; line-height: 1.4; text-align: center; }
 .tap { display: inline-block; background: var(--gold2); color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.3; padding: 5px 10px; margin-top: 6px; }
 /* 发亮：电脑鼠标移过去、手机按下去、第一次滑到画面里（各亮一次，不会一直闪） */
@@ -711,7 +688,12 @@ body.lang-en .dsum .dsum-r { grid-template-columns: 4.6em 1fr; }
 .td-days b { display: block; font-size: 16px; font-weight: 600; color: var(--navy); }
 .td-days [aria-pressed="true"] { background: var(--navy); border-color: var(--gold); color: var(--gold2); font-weight: 600; }
 .td-days [aria-pressed="true"] b { color: #fff; }
-.td-hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; min-height: 410px; display: flex; flex-direction: column; justify-content: flex-end; padding: 110px 16px 18px; }
+.td-hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; min-height: 350px; display: flex; flex-direction: column; justify-content: flex-end; padding: 70px 16px 18px; }
+/* 行程期间标题缩成一行，让「下一站」和按钮在手机第一屏就看得到 */
+.td.live .td-top { padding: 7px 16px 6px; }
+.td.live .td-top h1 { font-size: 17px; font-weight: 500; }
+body.lang-en .td.live .td-top h1 { font-size: 19px; }
+.td.live .td-top p { display: none; }
 .td-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .td-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(27,42,85,0) 8%, rgba(27,42,85,.74) 48%, rgba(27,42,85,.97) 78%); }
 .td-hero > div { position: relative; z-index: 1; }
@@ -816,24 +798,9 @@ body.lsh-on { overflow: hidden; }
 <a href="#info"><span class="d"><span class="cn">资讯</span><span class="en">Info</span></span><span class="m">VII</span></a>
 </nav>
 <div class="wrap">
-<!-- COVER -->
-<div class="cover">
-<img alt="Sofitel Ambassador Seoul 酒店 · Sofitel Ambassador Seoul hotel" class="bg" src="https://lh3.googleusercontent.com/grass-cs/AABkmLfGGlvKmasmEWiO2fsH2TcffyS4iy3P55CnbxTy2g8zvhDCJZ9gMKi6IA2APRnbjubvOj8OOVvr9yfwBBw4OR5YckBCmbAK-6ZwQsxLAn97YV_YvjMJ8JsMwzv1abJibccedkxkWg=s4800-w800-h600"/>
-<div class="inner">
-<div class="kicker"><span class="cn">行程手册</span><span class="en">Travel Handbook</span></div>
-<h1><span class="cn">首尔 · 冬日亲子之旅</span><span class="en">Seoul · A Winter Family Journey</span></h1>
-<div class="dates"><span class="cn">7天6夜 · 2027年1月2日（六）– 1月8日（五）· 含 1/2 出发与香港转机，首尔住 6 夜</span><span class="en">7 Days 6 Nights · Sat 2 – Fri 8 Jan 2027 · includes the 2 Jan departure and Hong Kong connection; 6 nights in Seoul</span></div>
-<div class="names"><span class="cn">同行 6 位：Tan Chin Hooi、Hew Chern Yang、Thun Savry、Chet Pov、Tan Kuan Ze（13 岁）、Tan Yong Liang（10 岁）</span><span class="en">Travelling together (6): Tan Chin Hooi, Hew Chern Yang, Thun Savry, Chet Pov, Tan Kuan Ze (13) and Tan Yong Liang (10)</span></div>
-<div class="agency"><span class="cn">行程由旅行社（VE Elite Travel 私人团 “Seoul White Winter Tour”）接送安排</span><span class="en">Transfers and touring arranged by the travel agency (VE Elite Travel private group “Seoul White Winter Tour”)</span></div>
-<div class="meta-row">
-<span class="meta-chip">CX608 · CX426 · CX417 · CX605</span>
-<span class="meta-chip"><span class="cn">Sofitel Ambassador Seoul · 6 晚</span><span class="en">Sofitel Ambassador Seoul · 6 nights</span></span>
-<span class="meta-chip"><span class="cn">6人</span><span class="en">6 pax</span></span>
-</div>
-</div>
-</div>
 <!-- 今天（2026-12-23 用户定案） -->
 <section id="today" class="td" aria-label="今天 / Today">
+<div class="td-top"><h1><span class="cn">首尔 · 冬日亲子之旅</span><span class="en">Seoul · A Winter Family Journey</span></h1><p><span class="cn">2027 年 1/2（六）– 1/8（五）· 6 人 · 索菲特酒店 6 晚</span><span class="en">Sat 2 – Fri 8 Jan 2027 · 6 people · 6 nights at the Sofitel</span></p></div>
 <p class="td-tip"><span class="cn">点日期，看那天去哪</span><span class="en">Tap a date to see that day</span></p>
 <div class="td-days" id="tdDays"></div>
 <div class="td-hero" id="tdHero"></div>
@@ -913,6 +880,7 @@ body.lsh-on { overflow: hidden; }
 <a class="ov-btn" href="#flights"><span class="cn">航班</span><span class="en">Flights</span></a>
 <a class="ov-btn" href="#hotel"><span class="cn">住宿</span><span class="en">Hotel</span></a>
 </div>
+<p class="ov-ag"><span class="cn">行程与接送由旅行社 VE Elite Travel 安排（私人团 “Seoul White Winter Tour”）</span><span class="en">Touring and transfers are arranged by the travel agency, VE Elite Travel (private group “Seoul White Winter Tour”)</span></p>
 <div class="gsearch" id="globalSearch">
 <div class="gsearch-row">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
@@ -3789,20 +3757,6 @@ function lbNav(dir) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(put); window.addEventListener('load', put);
 })();
 
-/* 行程期间打开手册，直接跳到最前面的「今天」（不在行程日期内就从封面开始）。 */
-(function jumpToToday() {
-  if (location.hash.length > 1 || !document.querySelector('.day.today')) return;   // 别人分享某张卡的链接，要停在那张卡
-  var el = document.getElementById('today');
-  // 等网页字体载入完再滚：字体替换会让版面重排，先滚的话会停在半路。
-  // 不用 scrollIntoView／scroll-margin：改成跟顶部目录同一个算法，扣掉吸顶栏高度，标题才不会被挡住。
-  var go = function () {
-    requestAnimationFrame(function () {
-      var bars = document.querySelector('.topbar').offsetHeight + document.getElementById('daystrip').offsetHeight + 8;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - bars, behavior: 'smooth' });
-    });
-  };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go, go);
-})();
 // 能点的第一次滑到画面里就亮一下；「今天」会重画，所以照位置记住亮过哪几颗，不重复亮
 (function shineOnce() {
   if (!window.IntersectionObserver) return;
@@ -4022,29 +3976,6 @@ function lbNav(dir) {
       if (saveData) warmPhotos(); else warmDiorama(warmPhotos);
     }).catch(function () {});
   });
-})();
-/* ===== 2026-12-22：立体封面 · 3D 翻面登机牌 · 全手册搜索 · 全景沙盘海报 ===== */
-(function initCoverTilt() {
-  var cover = document.querySelector('.cover');
-  if (!cover) return;
-  var stage = document.createElement('div');
-  stage.className = 'cover-stage';
-  cover.parentNode.insertBefore(stage, cover);
-  stage.appendChild(cover);
-  var sheen = document.createElement('div');
-  sheen.className = 'cover-sheen';
-  cover.appendChild(sheen);
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  stage.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse') return;
-    var r = stage.getBoundingClientRect();
-    var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    var rx = (0.5 - py) * 7.5, ry = (px - 0.5) * 7.5;
-    cover.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-    sheen.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-    sheen.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-  });
-  stage.addEventListener('pointerleave', function () { cover.style.transform = ''; });
 })();
 
 (function initFlipPasses() {
@@ -4426,6 +4357,7 @@ window.focusGlobalSearch = function () {
     if (key === sig) return; sig = key;
     var focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
     $('tdDays').innerHTML = days.map(function (x, k) { return '<button type="button" data-k="d' + k + '" data-td-day="' + k + '" aria-pressed="' + (k === i) + '"><b>' + (+x.date.slice(5, 7)) + '/' + (+x.date.slice(8)) + '</b>' + (k === T.at ? bi('今天', 'Today') : bi('周' + WK[k][0], WK[k][1])) + '</button>'; }).join('');
+    box.classList.toggle('live', T.at >= 0);
     var L = lunch(i), nL = L.pick.length, cur = S[c], nx = S[c + 1], o;
     var im = function (s) { return s.l ? pic(L.pick[0]) : s.p && pic(s.p) || ''; };
     var show = function (s, tag, when) { return { a: tag, n: name(s), w: when, t: s.t, p: s.p, l: s.l, i: im(s) }; };
