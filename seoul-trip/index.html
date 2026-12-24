@@ -783,6 +783,30 @@ body.lsh-on { overflow: hidden; }
 @media (min-width: 761px) { .lsh-box { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .lsh-row { scroll-behavior: auto; } }
 @media print { .lsh { display: none !important; } }
+
+/* 2026-12-24（用户看过样本：「做完直接上线」）：玩乐区改成一行一家的清单，点了用弹出卡看；行程只展开一天 */
+#fun .evt.cl-hide { display: none !important; }
+.cl-list { display: grid; gap: 0; margin: 6px 0 18px; border-top: 1px solid var(--hair); }
+.cl-row { appearance: none; background: #fff; border: 0; border-bottom: 1px solid var(--hair); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; text-align: left; padding: 11px 12px; font: inherit; color: var(--navy); cursor: pointer; min-height: 56px; }
+.cl-row b { font-weight: 500; font-size: 15px; }
+.cl-row small { grid-column: 1; color: var(--muted); font-size: 12.5px; }
+.cl-row i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; color: var(--gold-ink); font-size: 13px; white-space: nowrap; }
+.cl-row:active, .cl-row:focus-visible { background: var(--paper); outline: none; }
+.day.cl-shut > .db { display: none; }
+.day.cl-shut > .dh { cursor: pointer; }
+/* 「展开这一天」做成一看就知道能点的按钮：金底、会呼吸发亮，按下去更亮（2026-12-24 用户：「要做能发亮可以点开的 很多时候他们都不知道」） */
+.cl-tog { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 40px; padding: 6px 16px; font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--navy); background: var(--gold2, #e9cf8f); border: 1.5px solid var(--gold); border-radius: 999px; box-shadow: 0 0 0 0 rgba(224,185,96,.7); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.day.cl-shut .cl-tog { animation: clGlow 2.2s ease-in-out infinite; }
+.day:not(.cl-shut) .cl-tog { background: transparent; color: var(--gold-ink); font-weight: 500; }
+@keyframes clGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,185,96,.0), 0 0 8px rgba(224,185,96,.35); } 50% { box-shadow: 0 0 0 6px rgba(224,185,96,.25), 0 0 18px rgba(224,185,96,.75); } }
+.day.cl-shut > .dh:active .cl-tog, .cl-tog[data-tapped] { background: var(--gold); filter: brightness(1.12); }
+.day.cl-shut > .dh { border-radius: 4px; transition: background .15s; }
+.day.cl-shut > .dh:active { background: rgba(224,185,96,.18); }
+/* 玩乐清单每一行也要看得出能点：右边金色「看 ›」，按下会亮 */
+.cl-row i { color: var(--navy); background: rgba(224,185,96,.28); border: 1px solid var(--gold); border-radius: 999px; padding: 4px 10px; font-weight: 600; }
+.cl-row:active i { background: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .day.cl-shut .cl-tog { animation: none; box-shadow: 0 0 10px rgba(224,185,96,.6); } }
+.day:not(.cl-shut) .cl-tog .c, .day.cl-shut .cl-tog .o { display: none; }
 </style>
 </head>
 <body>
@@ -4477,15 +4501,17 @@ window.focusGlobalSearch = function () {
       imgs.forEach(function (im, k) { im.addEventListener('click', function () { if (typeof lbOpen === 'function') lbOpen(imgs, k); }); });
       var w = document.createElement('div'); w.className = 'lsh-card';
       var tag = document.createElement('div'); tag.className = 'lsh-tag';
-      tag.innerHTML = kind === 'fun' ? '<span class="cn">推荐玩乐</span><span class="en">Recommended play</span>' : k < named ? '<span class="cn">行程推荐</span><span class="en">In today’s plan</span>' : (kind === 'mart' ? '<span class="cn">其他超市</span><span class="en">Other supermarket</span>' : '<span class="cn">附近其他（当天中午有开）</span><span class="en">Also nearby, open at midday</span>');
+      tag.innerHTML = kind === 'list' ? '' : kind === 'fun' ? '<span class="cn">推荐玩乐</span><span class="en">Recommended play</span>' : k < named ? '<span class="cn">行程推荐</span><span class="en">In today’s plan</span>' : (kind === 'mart' ? '<span class="cn">其他超市</span><span class="en">Other supermarket</span>' : '<span class="cn">附近其他（当天中午有开）</span><span class="en">Also nearby, open at midday</span>');
       w.appendChild(tag); w.appendChild(c); row.appendChild(w);
     });
     var extraCn = kind === 'mart' ? '其他 ' : '附近 ', extraEn = kind === 'mart' ? ' other' : ' nearby';
+    if (kind === 'list') { tEl.textContent = day; } else
     tEl.textContent = (kind === 'fun' ? (en() ? 'Things to do · ' : '推荐玩乐 · ') : kind === 'mart' ? (en() ? 'Supermarkets · ' : '超市 · ') : (en() ? 'Lunch picks · ' : '午餐候选 · ')) + day + (kind === 'fun' ? (en() ? ' (' + links.length + ')' : '（' + links.length + ' 处）') : '') + (links.length > named ? (en() ? ' (' + named + ' planned + ' + (links.length - named) + extraEn + ')' : '（推荐 ' + named + ' 家＋' + extraCn + (links.length - named) + ' 家）') : '');
     sh.classList.add('open'); document.body.classList.add('lsh-on');
     requestAnimationFrame(function () { go(start, false); });
     if (!pushed) { try { history.pushState({ lsh: 1 }, ''); pushed = true; } catch (e) {} }
   }
+  window.__lshOpen = open;
   function close(fromPop) {
     if (!sh.classList.contains('open')) return;
     sh.classList.remove('open'); document.body.classList.remove('lsh-on'); row.innerHTML = '';
@@ -4543,6 +4569,51 @@ window.focusGlobalSearch = function () {
     });
     open(links, Math.max(0, links.indexOf(a.getAttribute('href'))), d, named, 'food');
   }, true);
+})();
+</script>
+<script>
+(function compactFun() {
+  var sec = document.getElementById('fun'); if (!sec) return;
+  function t(el, lg) { var x = el && el.querySelector('.' + lg); return x ? x.textContent.trim() : (el ? el.textContent.trim() : ''); }
+  sec.querySelectorAll('.grp').forEach(function (g) {
+    var cards = [], el = g.nextElementSibling;
+    while (el && !el.classList.contains('grp')) { if (el.classList.contains('evt') && el.id) cards.push(el); el = el.nextElementSibling; }
+    if (!cards.length) return;
+    var box = document.createElement('div'); box.className = 'cl-list';
+    var ids = cards.map(function (c) { return '#' + c.id; });
+    cards.forEach(function (c, k) {
+      c.classList.add('cl-hide');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'cl-row';
+      var h = c.querySelector('h3'), et = c.querySelector('.et'), ed = c.querySelector('.ed');
+      b.innerHTML = '<b><span class="cn"></span><span class="en"></span></b><small><span class="cn"></span><span class="en"></span></small><i></i>';
+      var bs = b.querySelectorAll('.cn, .en');
+      bs[0].textContent = t(h, 'cn'); bs[1].textContent = t(h, 'en'); bs[2].textContent = t(et, 'cn'); bs[3].textContent = t(et, 'en');
+      b.querySelector('i').textContent = (ed ? '★ ' + ed.textContent.trim() + ' · ' : '') + (document.body.classList.contains('lang-en') ? 'View ›' : '看 ›');
+      b.addEventListener('click', function () { if (window.__lshOpen) window.__lshOpen(ids, k, t(g, document.body.classList.contains('lang-en') ? 'en' : 'cn'), 0, 'list'); });
+      box.appendChild(b);
+    });
+    g.parentNode.insertBefore(box, g.nextSibling);
+  });
+})();
+(function compactDays() {
+  var days = Array.prototype.slice.call(document.querySelectorAll('#itinerary .day[data-date]'));
+  if (!days.length) return;
+  var now = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  var open = days.filter(function (d) { return d.getAttribute('data-date') === today; })[0] || (today < days[0].getAttribute('data-date') ? days[0] : null);
+  days.forEach(function (d) {
+    var dh = d.querySelector('.dh'); if (!dh) return;
+    var tg = document.createElement('div'); tg.className = 'cl-tog';
+    tg.innerHTML = '<span class="c"><span class="cn">点我展开这一天 ▾</span><span class="en">Tap to open this day ▾</span></span><span class="o"><span class="cn">收起 ▴</span><span class="en">Collapse ▴</span></span>';
+    (dh.querySelector('.dt') || dh).appendChild(tg);
+    if (d !== open) d.classList.add('cl-shut');
+    dh.addEventListener('click', function () { d.classList.toggle('cl-shut'); });
+  });
+  // 点到收起那天里面的东西（顶部日期条、「今天」、页内链接）：先展开那一天
+  function openFor(id) { var el = id && document.getElementById(id); if (!el) return; var d = el.classList.contains('day') ? el : el.closest('.day'); if (d) d.classList.remove('cl-shut'); }
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) openFor(a.getAttribute('href').slice(1)); }, true);
+  window.addEventListener('hashchange', function () { openFor(location.hash.slice(1)); });
+  if (location.hash) openFor(location.hash.slice(1));
 })();
 </script>
 </body>
