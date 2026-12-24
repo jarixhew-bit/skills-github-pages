@@ -16,6 +16,7 @@
 # 实跑失败先不吵（2026-12-16 改）：第一次没过，等 3 小时后换一台新 runner（换出口 IP）再跑一次
 # （job retry），两次都失败才开 issue／发 Telegram。起因：GitHub 机房 IP 偶尔被 Google 当机器人
 # 拦下（12-16 "unusual traffic"），隔几小时重跑常常就好，不值得一次就吵人。
+# 每次失败都把日志尾段贴到开着的故障记录里（--comment-existing；Telegram 仍只在状态变化时发）。
 # 失败原因分两类写进通知：被 Google 拦截（退出码 3，页面认得出）／其他（多半页面改版，要修解析器）。
 name: 查航班
 
@@ -193,14 +194,14 @@ jobs:
         run: |
           STATE=ok; [ "$FAILED" = "true" ] && STATE=bad
           if [ "$KIND" = "blocked" ]; then
-            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍被 Google 拦截（unusual traffic，不是改版），详情见 GitHub issue。"
+            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍被 Google 拦截，详情见 GitHub issue。"
           else
             TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍没抓到结果（多半 Google Flights 改版），详情见 GitHub issue。"
           fi
           {
             if [ "$KIND" = "blocked" ]; then
-              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，**都被 Google 拦截了**（页面写 \"unusual traffic\"）。"
-              echo "这是 Google 对 GitHub 机房 IP 的反机器人限制，**不是页面改版，解析器多半没坏**。"
+              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，**都被 Google 拦截了**（拦截页，或页面没出结果／出发地是空的）。"
+              echo "这是 Google 对 GitHub 机房 IP 的反机器人限制，**解析器多半没坏**。"
               echo "先别动解析器：过几天再手动跑一次看看；若连续几周都被拦，才考虑换出口（代理／自托管 runner）。"
             else
               echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，都没抓到正常结果，多半是 Google Flights 改版了。"
@@ -220,7 +221,7 @@ jobs:
             echo "自己重跑：https://github.com/jarixhew-bit/skills-github-pages/actions/workflows/flight-probe.yml"
           } > "$RUNNER_TEMP/body.md"
           python3 tools/ci-notify.py --title "查航班工具失效（每周实跑）" --state "$STATE" \
-            --body-file "$RUNNER_TEMP/body.md" \
+            --body-file "$RUNNER_TEMP/body.md" --comment-existing \
             --tg-bad "$TG_BAD" \
             --tg-ok "查航班工具恢复正常了。" || true
 

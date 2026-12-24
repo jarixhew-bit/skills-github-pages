@@ -17,6 +17,7 @@
 import {
   parseDetail, parseSummary, collectItineraries, toMarkdown, toText, smokeProblems,
   parseDuration, parseClock, dateLabel, buildUrl, fmtDur, isBlockedPage,
+  isSoftBlockedPage,
 } from './flight-probe.mjs';
 
 let pass = 0;
@@ -176,9 +177,20 @@ ok('2 人时网址带人数', buildUrl({ from: 'CGK', to: 'KTI', date: '2026-11-
   ok('拦截页文字认得出', isBlockedPage(BLOCK));
   ok('只看网址 /sgsync 也认得出', isBlockedPage('', 'https://www.google.com/sgsync?url=x'));
   ok('google.com/sorry 网址也认得出', isBlockedPage('', 'https://www.google.com/sorry/index?continue=x'));
-  ok('2026-12-03 的「No results returned / Oops」不是拦截（那是页面没出结果）', !isBlockedPage('Search results\nNo results returned.\n\nOops, something went wrong.\n\nReload', 'https://www.google.com/travel/flights?q=x'));
+  ok('2026-12-03 的「No results returned / Oops」不是 unusual traffic 那种拦截页', !isBlockedPage('Search results\nNo results returned.\n\nOops, something went wrong.\n\nReload', 'https://www.google.com/travel/flights?q=x'));
   ok('正常航班页不是拦截', !isBlockedPage(MH762, 'https://www.google.com/travel/flights?q=x'));
   ok('空字串不是拦截', !isBlockedPage());
+}
+
+// 9. 不报错的拦法（2026-12-23 实跑，run 51304035775：页面开头照常，没有任何拦截字样，出发地是空的）
+{
+  const EMPTY_FORM = 'Skip to main content\nAccessibility feedback\nExplore\nFlights\nHotels\nVacation rentals\nChange appearance\nSign in\nFlights\nOne way\n1\nEconomy\nSearch\nFlexible? Discover the best flight deals with AI';
+  ok('12-23 页面＋出发地空 = 拦截', isSoftBlockedPage(EMPTY_FORM, ''));
+  ok('同样文字但出发地有值 = 不算', !isSoftBlockedPage(EMPTY_FORM, 'Singapore'));
+  ok('没读到出发地框 = 不算（可能是改版）', !isSoftBlockedPage(EMPTY_FORM, null));
+  ok('Oops 页面 = 拦截', isSoftBlockedPage('Search results\nOops, something went wrong.\n\nReload', 'Singapore'));
+  ok('No results returned = 拦截', isSoftBlockedPage('Search results\nNo results returned.', 'Singapore'));
+  ok('空字串不算', !isSoftBlockedPage());
 }
 
 const total = pass + fails.length;

@@ -13,7 +13,8 @@
 // 结果：stdout 印一份纯文字表（get_job_logs 读得到）；$GITHUB_STEP_SUMMARY 写 markdown 表；
 //       --out 目录里放 result.json 与 summary.md。
 // 退出码：0 = 抓到至少一个选项；1 = 一个都没抓到／页面日期对不上（--smoke 时门槛更高）；
-//         3 = 被 Google 反机器人拦截（页面是 "unusual traffic"，不是改版，换个时间／出口 IP 再试）。
+//         3 = 被 Google 反机器人拦截（换个时间／出口 IP 再试）：页面写 "unusual traffic"；或一个航班都没有，
+//             且页面写 "Oops, something went wrong"／"No results returned"，或打开后出发地是空的。
 //
 // 解析逻辑全部是下面导出的纯函数，自检 tools/check-flight-probe.mjs 拿真实页面文字
 // （2026-10-30 那次 CI 日志摘下来的）去验，不开浏览器。
@@ -331,6 +332,12 @@ export function isBlockedPage(text = '', url = '') {
   return /unusual traffic/i.test(text) || /\/sgsync\b/.test(url) || /google\.com\/sorry\//.test(url);
 }
 
+/** 不报错的拦法（2026-12-23 实跑）：页面照常打开，但出发地/目的地是空的，手动搜索显示 Oops。
+ *  只在一个航班都没抓到时才能用——有结果的页面不算。origin = 出发地框的内容；null = 没读到框，不当成空。 */
+export function isSoftBlockedPage(text = '', origin = null) {
+  return /Oops, something went wrong|No results returned/i.test(text) || (origin !== null && !origin.trim());
+}
+
 /** 结果像不像正常（--smoke 用）：回传问题清单，空 = 正常 */
 export function smokeProblems(itins, meta) {
   const p = [];
@@ -379,7 +386,7 @@ async function main() {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ locale: 'en-US', timezoneId: 'UTC', viewport: { width: 1400, height: 2400 } });
   const page = await ctx.newPage();
-  let texts = [], body = '';
+  let texts = [], body = '', origin = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       if (attempt === 1) await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -449,6 +456,7 @@ async function main() {
       if (isBlockedPage(body, page.url())) { meta.blocked = true; break; }
     }
   }
+  origin = await page.locator('input[aria-label^="Where from"]').first().inputValue({ timeout: 3000 }).catch(() => null);
   await browser.close();
 
   const itins = collectItineraries(texts, { airline: args.airline });
@@ -462,11 +470,13 @@ async function main() {
   if (pax && +pax[1] !== args.adults) meta.warnings.push(`页面乘客数是 ${pax[1]}，要的是 ${args.adults}（价格按页面人数）`);
   if (args.airline) meta.warnings.push(`只列航司含「${args.airline}」的选项`);
 
-  const blocked = !itins.length && (meta.blocked || isBlockedPage(body));
-  if (blocked) meta.warnings.push('被 Google 拦截（unusual traffic，反机器人检查）：不是没有航班，也不是页面改版，是 Google 不让这个 IP 查。换个时间再试');
+  // 用没过滤航司的结果判断：--airline 筛到 0 个不代表页面没出航班
+  const blocked = !collectItineraries(texts).length && (meta.blocked || isBlockedPage(body) || isSoftBlockedPage(body, origin));
+  if (blocked) meta.warnings.push('被 Google 拦截（反机器人限制）：不代表没有航班，是 Google 不让这个 IP 查。换个时间再试');
   const md = toMarkdown(itins, meta);
   console.log(toText(itins, meta));
-  if (blocked) console.log('BLOCKED: 被 Google 拦截（unusual traffic），不是页面改版');
+  if (blocked) console.log('BLOCKED: 被 Google 拦截');
+  if (!itins.length) console.log(`出发地框：${origin === null ? '(没读到)' : JSON.stringify(origin)}`);
   if (!itins.length) console.log('PAGE TEXT (前 2000 字):\n' + body.slice(0, 2000));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   if (args.out) {
