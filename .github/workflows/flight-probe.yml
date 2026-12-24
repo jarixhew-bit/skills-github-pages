@@ -1,9 +1,14 @@
-# 查航班：开 Google Flights 查某日某航线，把每个选项的航班号、起降时间、全程、转机地与
-# 等候时间、价格列成表。脚本与解析逻辑在 tools/flight-probe.mjs，解析器自检在
+# 查航班：向 SerpApi 的 Google Flights 接口查某日某航线的单程，把每个选项的航班号、起降时间、
+# 全程、转机地与等候时间、价格列成表。脚本与解析逻辑在 tools/flight-probe.mjs，解析器自检在
 # tools/check-flight-probe.mjs（挂在 checks.yml 与 check-all.py）。
 #
 # 存在原因（2026-10-30）：Claude 的云端沙盒打不开航班网站，聚合站只有旧班表；runner 出得去，
-# 所以查询搬到这里（同 play-lookup.yml 的思路）。
+# 所以查询搬到这里（同 play-lookup.yml 的思路）。2026-12-24 起从 Playwright 开网页改走 SerpApi
+# （GitHub 机房 IP 常被 Google 当机器人拦下）。
+#
+# 密钥：repo secret SERPAPI_API_KEY，只传给「查询」步骤的环境变量，不印、不写进任何文件。
+# 额度：免费方案每月 250 次。一次查询只打一次 SerpApi，脚本里不重试；每周实跑约用 4~5 次，
+# 实跑失败时 3 小时后的那次重跑再多 1 次。
 #
 # 用法（Claude）：GitHub MCP actions_run_trigger，method run_workflow，workflow_id flight-probe.yml，
 #   ref main，inputs {from:"CGK", to:"KTI", date:"2026-11-16"}（adults / airline 可省）。
@@ -11,13 +16,12 @@
 #   完整 JSON 在 artifact flight-probe-result。
 #
 # 每周三还会自己实跑一次 SIN→KUL（日期取当天＋30 天，--smoke：至少 3 个选项且拿得到航班号），
-# 防 Google 改版后工具静默坏掉；坏了用 tools/ci-notify.py 开 issue＋Telegram，恢复了自动关。
+# 防接口改格式或密钥失效后工具静默坏掉；坏了用 tools/ci-notify.py 开 issue＋Telegram，恢复了自动关。
 #
-# 实跑失败先不吵（2026-12-16 改）：第一次没过，等 3 小时后换一台新 runner（换出口 IP）再跑一次
-# （job retry），两次都失败才开 issue／发 Telegram。起因：GitHub 机房 IP 偶尔被 Google 当机器人
-# 拦下（12-16 "unusual traffic"），隔几小时重跑常常就好，不值得一次就吵人。
-# 每次失败都把日志尾段贴到开着的故障记录里（--comment-existing；Telegram 仍只在状态变化时发）。
-# 失败原因分两类写进通知：被 Google 拦截（退出码 3，页面认得出）／其他（多半页面改版，要修解析器）。
+# 实跑失败先不吵（2026-12-16 改）：第一次没过，等 3 小时后再跑一次（job retry），两次都失败才
+# 开 issue／发 Telegram。每次失败都把日志尾段贴到开着的故障记录里（--comment-existing；
+# Telegram 仍只在状态变化时发）。
+# 失败原因分两类写进通知：SerpApi 报错/额度用完（退出码 3）／其他（多半回传格式变了，要修解析器）。
 name: 查航班
 
 on:
@@ -65,17 +69,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: 缓存 Chromium
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
-      - name: 装 playwright
-        run: |
-          npm install --no-audit --no-fund
-          # 缓存命中也要跑：缓存可能缺 headless shell（browser-check-setup 2026-09-05 踩过）
-          npx playwright install --with-deps chromium
-
       - name: 先跑解析器自检（解析器坏了，查出来的表也不能信）
         run: node tools/check-flight-probe.mjs
 
@@ -83,6 +76,7 @@ jobs:
         id: q
         # 输入一律走 env，不直接插进 run: 文字（含引号会把 shell 拆坏）
         env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
           EVENT: ${{ github.event_name }}
           IN_FROM: ${{ inputs.from }}
           IN_TO: ${{ inputs.to }}
@@ -105,8 +99,8 @@ jobs:
             echo "failed=false" >> "$GITHUB_OUTPUT"
           else
             echo "failed=true" >> "$GITHUB_OUTPUT"
-            # 退出码 3 = 被 Google 反机器人拦截；其他 = 没抓到／日期不符／smoke 不过
-            if [ "$RC" = "3" ]; then echo "kind=blocked" >> "$GITHUB_OUTPUT"; else echo "kind=other" >> "$GITHUB_OUTPUT"; fi
+            # 退出码 3 = SerpApi 报错/额度用完；其他 = 没抓到／日期不符／smoke 不过
+            if [ "$RC" = "3" ]; then echo "kind=serpapi" >> "$GITHUB_OUTPUT"; else echo "kind=other" >> "$GITHUB_OUTPUT"; fi
           fi
 
       - name: 存 JSON
@@ -140,26 +134,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - name: 等 3 小时再重跑（新 runner，出口 IP 也会换）
+      - name: 等 3 小时再重跑（给 SerpApi 一时的故障留恢复时间）
         run: sleep 10800
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: 缓存 Chromium
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
-      - name: 装 playwright
-        run: |
-          npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
       - name: 先跑解析器自检
         run: node tools/check-flight-probe.mjs
 
       - name: 重跑查询
         id: q
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         run: |
           OUT="$RUNNER_TEMP/flight"
           set +e
@@ -170,7 +157,7 @@ jobs:
             echo "failed=false" >> "$GITHUB_OUTPUT"
           else
             echo "failed=true" >> "$GITHUB_OUTPUT"
-            if [ "$RC" = "3" ]; then echo "kind=blocked" >> "$GITHUB_OUTPUT"; else echo "kind=other" >> "$GITHUB_OUTPUT"; fi
+            if [ "$RC" = "3" ]; then echo "kind=serpapi" >> "$GITHUB_OUTPUT"; else echo "kind=other" >> "$GITHUB_OUTPUT"; fi
           fi
 
       - name: 存 JSON
@@ -193,30 +180,29 @@ jobs:
           FIRST_KIND: ${{ needs.probe.outputs.kind }}
         run: |
           STATE=ok; [ "$FAILED" = "true" ] && STATE=bad
-          if [ "$KIND" = "blocked" ]; then
-            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍被 Google 拦截，详情见 GitHub issue。"
+          if [ "$KIND" = "serpapi" ]; then
+            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍失败：SerpApi 报错或额度用完，详情见 GitHub issue。"
           else
-            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍没抓到结果（多半 Google Flights 改版），详情见 GitHub issue。"
+            TG_BAD="查航班工具这周实跑隔 3 小时重跑后仍没抓到正常结果，详情见 GitHub issue。"
           fi
           {
-            if [ "$KIND" = "blocked" ]; then
-              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，**都被 Google 拦截了**（拦截页，或页面没出结果／出发地是空的）。"
-              echo "这是 Google 对 GitHub 机房 IP 的反机器人限制，**解析器多半没坏**。"
-              echo "先别动解析器：过几天再手动跑一次看看；若连续几周都被拦，才考虑换出口（代理／自托管 runner）。"
+            if [ "$KIND" = "serpapi" ]; then
+              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑都失败，重跑的原因是 **SerpApi 报错/额度用完**。"
+              echo "**解析器多半没坏**。看下面日志里的 SERPAPI ERROR 那一行：额度用完就等下个月重置；密钥不对就换 repo secret SERPAPI_API_KEY；服务器错误过几天再手动跑一次。"
             else
-              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，都没抓到正常结果，多半是 Google Flights 改版了。"
+              echo "每周实跑「查航班」工具（SIN→KUL，当天＋30 天）第一次和隔 3 小时后重跑，都没抓到正常结果（**其他**原因，多半 SerpApi 回传格式变了）。"
               echo "以后让 Claude 查航班会拿不到东西，先修这个。"
             fi
             echo
-            echo "第一次失败类型：${FIRST_KIND:-未知}（blocked = 被拦截，other = 其他）；重跑失败类型：${KIND:-未知}。"
+            echo "第一次失败类型：${FIRST_KIND:-未知}（serpapi = SerpApi 报错/额度用完，other = 其他）；重跑失败类型：${KIND:-未知}。"
             echo "下面是重跑的日志："
             echo '```'
             tail -c 6000 "$RUNNER_TEMP/probe.log" 2>/dev/null
             echo '```'
             echo
-            if [ "$KIND" != "blocked" ]; then
-              echo "怎么修：跟 Claude 说「修一下查航班工具」。它会对照这段页面文字改 tools/flight-probe.mjs 的解析器，"
-              echo "并把新页面文字补进 tools/check-flight-probe.mjs 的 fixture。"
+            if [ "$KIND" != "serpapi" ]; then
+              echo "怎么修：跟 Claude 说「修一下查航班工具」。它会对照日志里的回应改 tools/flight-probe.mjs 的解析器，"
+              echo "并把新格式补进 tools/check-flight-probe.mjs 的样本。"
             fi
             echo "自己重跑：https://github.com/jarixhew-bit/skills-github-pages/actions/workflows/flight-probe.yml"
           } > "$RUNNER_TEMP/body.md"
