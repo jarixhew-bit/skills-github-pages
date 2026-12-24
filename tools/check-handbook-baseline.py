@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""新手册要以首尔手册为底：首尔这本做出来的功能，之后的手册一样都不能少（2026-12-24 用户：
+「改规定 以首尔这本为底 当然是越做越好的 不然将来做又要退步吗」）。
+
+查谁：`tools/lib/trips.py` 里登记、行程最后一天在首尔那趟（2027-01-08）之后的手册，加上首尔本身。
+  - 跳转页（<meta http-equiv="refresh">）不查。
+  - 特殊页面（例如只有餐厅、没有行程的专页）在 HTML 里写一行
+    `<!-- handbook-baseline: skip 原因 -->` 才放行；原因要写，免得变成随手关掉。
+查什么（做法正本是 skill `new-city-trip` 第 5 节「必做清单」，这里只认得出来的标记）：
+  ① 「今天」首页 `id="today"`
+  ② 名字点了弹出卡 `id="lsh"`＋`lunchSheet`
+  ③ 每天的今日摘要 `daySummary`
+  ④ 行程只展开当天 `compactDays`；有玩乐区（`id="fun"`）就要清单 `compactFun`
+  ⑤ 能点的会发亮：`tapGlow`＋`shineOnce`＋展开按钮呼吸 `clGlow`
+  ⑥ 有登机牌（`class="bpass`）就要能翻面 `initFlipPasses`
+  ⑦ 全手册搜索 `initGlobalSearch`
+  ⑧ 离线：同资料夹有 sw.js 且页面有注册它
+跑法：python3 tools/check-handbook-baseline.py
+自测：python3 tools/check-handbook-baseline.py --selftest（首尔要过、新加坡那本旧版型要被抓出来）
+"""
+import datetime
+import os
+import re
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "tools", "lib"))
+from trips import TRIPS  # noqa: E402
+
+BASE = "seoul-trip/index.html"
+BASE_END = datetime.date(2027, 1, 8)
+RULES = [
+    (lambda s: 'id="today"' in s, "「今天」首页（id=\"today\"）"),
+    (lambda s: 'id="lsh"' in s and "lunchSheet" in s, "名字点了弹出卡（#lsh＋lunchSheet）"),
+    (lambda s: "daySummary" in s, "每天的今日摘要（daySummary）"),
+    (lambda s: "compactDays" in s, "行程只展开当天（compactDays）"),
+    (lambda s: 'id="fun"' not in s or "compactFun" in s, "玩乐区改成清单（compactFun）"),
+    (lambda s: "tapGlow" in s and "shineOnce" in s and "clGlow" in s, "能点的会发亮（tapGlow＋shineOnce＋clGlow）"),
+    (lambda s: 'class="bpass' not in s or "initFlipPasses" in s, "登机牌能翻面（initFlipPasses）"),
+    (lambda s: "initGlobalSearch" in s, "全手册搜索（initGlobalSearch）"),
+]
+
+
+def check_page(path, src):
+    bad = []
+    if re.search(r'http-equiv="refresh"', src):
+        return bad
+    if re.search(r"<!-- handbook-baseline: skip \S", src):
+        return bad
+    for ok, label in RULES:
+        if not ok(src):
+            bad.append(f"{path}: 缺 {label}——新手册要以首尔手册为底（skill new-city-trip 第 5 节必做清单）")
+    folder = os.path.dirname(path)
+    if not os.path.exists(os.path.join(REPO, folder, "sw.js")) or "serviceWorker.register('sw.js')" not in src:
+        bad.append(f"{path}: 缺离线（同资料夹 sw.js＋页面注册）——出发前打开一次就要能离线用")
+    return bad
+
+
+def targets():
+    out = []
+    for p, end in TRIPS.items():
+        if not p.endswith(".html") or not end:
+            continue
+        if p == BASE or datetime.date.fromisoformat(end) > BASE_END:
+            out.append(p)
+    return sorted(set(out))
+
+
+def main():
+    if "--selftest" in sys.argv:
+        good = check_page(BASE, open(os.path.join(REPO, BASE), encoding="utf-8").read())
+        old = "sg-jkt-trip/singapore.html"
+        badl = check_page(old, open(os.path.join(REPO, old), encoding="utf-8").read())
+        if good or len(badl) < 5:
+            print(f"✗ 自测失败：首尔应 0 处（实际 {len(good)}），旧版型应 ≥5 处（实际 {len(badl)}）")
+            return 1
+        print(f"✓ 自测：首尔 0 处、旧版型 {len(badl)} 处")
+        return 0
+    bad = []
+    for p in targets():
+        fp = os.path.join(REPO, p)
+        if not os.path.exists(fp):
+            continue
+        bad += check_page(p, open(fp, encoding="utf-8").read())
+    if bad:
+        print(f"✗ 手册基准 {len(bad)} 处不符：")
+        for b in bad:
+            print("  " + b)
+        return 1
+    print(f"✓ 手册基准：{len(targets())} 本（首尔与之后的手册）都有首尔那套必做功能")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

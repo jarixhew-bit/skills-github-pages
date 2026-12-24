@@ -473,6 +473,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check-trip-hours.py
+      # 新手册要以首尔手册为底（2026-12-24 用户）：跟着所有 html 与 trips.py 跑，不到 1 秒
+      - run: python3 tools/check-handbook-baseline.py
+      - run: python3 tools/check-handbook-baseline.py --selftest
 
   seoultrip:
     name: 首尔手册专项

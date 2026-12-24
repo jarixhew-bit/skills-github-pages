@@ -73,6 +73,7 @@ CHECKS = [
     ("maplinks", ["python3", "tools/check-map-links.py"], False),
     ("triphours", ["python3", "tools/check-trip-hours.py"], False),
     ("seoultrip", ["python3", "tools/check-seoul-trip.py"], False),
+    ("baseline", ["python3", "tools/check-handbook-baseline.py"], False),
     ("refreshphotos", ["python3", "tools/check-refresh-photos.py"], False),
     # 真查要下载图片（只在 CI）；本机只跑离线那一半
     ("photodupes", ["python3", "tools/check-photo-dupes.py", "--selftest"], False),
