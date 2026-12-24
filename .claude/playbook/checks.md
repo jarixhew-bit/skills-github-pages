@@ -65,3 +65,4 @@
 挑图「哪张好看」仍然是人的事）。
 - `check-seoul-trip.py` 第 41 项 `check_upgrade_1222`（2026-12-22）：首尔手册 AI Studio 升级版转正后的功能与用户抓到的错（沙盘写步行、Navigate 没写 Naver、地铁出口指路、搜索链接、CXCX）。2026-12-23 起加 `check_diorama`：3D 沙盘 `seoul-trip/diorama/` 的文件、地点链接、跳回锚点、中英、署名、超市车程都跟手册对账。同日加 `check_today_home`（「今天」首页的时刻／里程／车程跟沙盘一致、地点卡资料齐、首尾两天航线图时刻同飞机卡）；航线图跟实时状态走的九种情况在 `check-flight-live.mjs`与 `check_fun_chip_days`。
 - `check-trip-offline.mjs` 的 `checkSeoulDiorama`（2026-12-23）：首尔 3D 沙盘从没打开过、断网也要打得开（背景预存要先于照片预抓，不然配额被占满）。
+- `check-handbook-baseline.py`（2026-12-24）：行程在首尔那趟之后的新手册（`trips.py` 登记、最后一天晚于 2027-01-08）加首尔本身，要有首尔那套必做功能（今天首页、弹出卡、今日摘要、行程收起与玩乐清单、发亮、翻面登机牌、搜索、离线）；跳转页与写了 `<!-- handbook-baseline: skip 原因 -->` 的专页不查。`--selftest`：首尔要 0 处、新加坡旧版型要 ≥5 处。check-all 的 `baseline`，CI 跟在 triphours 那个 job 里跑。
