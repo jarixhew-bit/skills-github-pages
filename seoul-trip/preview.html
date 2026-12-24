@@ -795,7 +795,18 @@ body.lsh-on { overflow: hidden; }
 .cl-row:active, .cl-row:focus-visible { background: var(--paper); outline: none; }
 .day.cl-shut > .db { display: none; }
 .day.cl-shut > .dh { cursor: pointer; }
-.cl-tog { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--gold-ink); border: 1px solid var(--gold); padding: 3px 10px; }
+/* 「展开这一天」做成一看就知道能点的按钮：金底、会呼吸发亮，按下去更亮（2026-12-24 用户：「要做能发亮可以点开的 很多时候他们都不知道」） */
+.cl-tog { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 40px; padding: 6px 16px; font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--navy); background: var(--gold2, #e9cf8f); border: 1.5px solid var(--gold); border-radius: 999px; box-shadow: 0 0 0 0 rgba(224,185,96,.7); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.day.cl-shut .cl-tog { animation: clGlow 2.2s ease-in-out infinite; }
+.day:not(.cl-shut) .cl-tog { background: transparent; color: var(--gold-ink); font-weight: 500; }
+@keyframes clGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,185,96,.0), 0 0 8px rgba(224,185,96,.35); } 50% { box-shadow: 0 0 0 6px rgba(224,185,96,.25), 0 0 18px rgba(224,185,96,.75); } }
+.day.cl-shut > .dh:active .cl-tog, .cl-tog[data-tapped] { background: var(--gold); filter: brightness(1.12); }
+.day.cl-shut > .dh { border-radius: 4px; transition: background .15s; }
+.day.cl-shut > .dh:active { background: rgba(224,185,96,.18); }
+/* 玩乐清单每一行也要看得出能点：右边金色「看 ›」，按下会亮 */
+.cl-row i { color: var(--navy); background: rgba(224,185,96,.28); border: 1px solid var(--gold); border-radius: 999px; padding: 4px 10px; font-weight: 600; }
+.cl-row:active i { background: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .day.cl-shut .cl-tog { animation: none; box-shadow: 0 0 10px rgba(224,185,96,.6); } }
 .day:not(.cl-shut) .cl-tog .c, .day.cl-shut .cl-tog .o { display: none; }
 </style>
 </head>
@@ -4579,7 +4590,7 @@ window.focusGlobalSearch = function () {
       b.innerHTML = '<b><span class="cn"></span><span class="en"></span></b><small><span class="cn"></span><span class="en"></span></small><i></i>';
       var bs = b.querySelectorAll('.cn, .en');
       bs[0].textContent = t(h, 'cn'); bs[1].textContent = t(h, 'en'); bs[2].textContent = t(et, 'cn'); bs[3].textContent = t(et, 'en');
-      b.querySelector('i').textContent = (ed ? '★ ' + ed.textContent.trim() + '  ' : '') + '›';
+      b.querySelector('i').textContent = (ed ? '★ ' + ed.textContent.trim() + ' · ' : '') + (document.body.classList.contains('lang-en') ? 'View ›' : '看 ›');
       b.addEventListener('click', function () { if (window.__lshOpen) window.__lshOpen(ids, k, t(g, document.body.classList.contains('lang-en') ? 'en' : 'cn'), 0, 'list'); });
       box.appendChild(b);
     });
@@ -4595,7 +4606,7 @@ window.focusGlobalSearch = function () {
   days.forEach(function (d) {
     var dh = d.querySelector('.dh'); if (!dh) return;
     var tg = document.createElement('div'); tg.className = 'cl-tog';
-    tg.innerHTML = '<span class="c"><span class="cn">展开这一天 ▾</span><span class="en">Show this day ▾</span></span><span class="o"><span class="cn">收起 ▴</span><span class="en">Collapse ▴</span></span>';
+    tg.innerHTML = '<span class="c"><span class="cn">点我展开这一天 ▾</span><span class="en">Tap to open this day ▾</span></span><span class="o"><span class="cn">收起 ▴</span><span class="en">Collapse ▴</span></span>';
     (dh.querySelector('.dt') || dh).appendChild(tg);
     if (d !== open) d.classList.add('cl-shut');
     dh.addEventListener('click', function () { d.classList.toggle('cl-shut'); });
