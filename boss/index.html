@@ -194,6 +194,14 @@ body:has(#gate.off):has(#app.app-hidden) #boot{display:flex;position:fixed;inset
 .trip-guide-btn{display:block;margin:0 16px 14px;padding:11px;text-align:center;
   border-radius:10px;background:var(--p);color:#fff;text-decoration:none;
   font-size:14px;font-weight:700}
+/* 手册按钮发亮（2026-12-24 老板不知道那是能点的）：金色光晕缓慢呼吸，一眼看出是按钮。
+   系统开了「减少动态效果」就不动，改成固定的一圈光，仍然看得出。 */
+.trip-guide-btn{border:1.5px solid var(--gold);animation:guideGlow 2.2s ease-in-out infinite}
+@keyframes guideGlow{
+  0%,100%{box-shadow:0 0 6px 1px rgba(201,162,75,.45)}
+  50%{box-shadow:0 0 0 5px rgba(201,162,75,.20),0 0 18px 4px rgba(201,162,75,.85)}}
+@media (prefers-reduced-motion:reduce){
+  .trip-guide-btn{animation:none;box-shadow:0 0 14px 3px rgba(201,162,75,.7)}}
 /* 收起态预览：前几条条目的时间+标题，一眼看出「这趟去哪、做什么」 */
 .trip-preview{padding:0 16px 14px;cursor:pointer}
 .trip-card.expanded .trip-preview{display:none}
@@ -5200,7 +5208,7 @@ function renderAdmin(){
     <!-- 版本号（2026-08-28 加）：今天为了「你改了怎么还是老样子」反复困惑了好几轮，
          每次都要靠猜他手上是哪一版。摆出来，一眼就能对。数字跟 boss-sw.js 的 CACHE
          同源，改版时那边升、这里跟着升。 -->
-    <div class="admin-ver" id="adminVer">boss-app-v80</div>
+    <div class="admin-ver" id="adminVer">boss-app-v81</div>
 
     ${adminTripsSectionHtml()}
 
