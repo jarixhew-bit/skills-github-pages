@@ -807,6 +807,20 @@ body.lsh-on { overflow: hidden; }
 .cl-row:active i { background: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .day.cl-shut .cl-tog { animation: none; box-shadow: 0 0 10px rgba(224,185,96,.6); } }
 .day:not(.cl-shut) .cl-tog .c, .day.cl-shut .cl-tog .o { display: none; }
+
+/* 所有能点的地方都会发亮（2026-12-24 用户：「那些等点的地方你都做成会发亮」）：
+   电脑鼠标移过去亮、手机按下去亮（data-tapped）、第一次滑到画面里亮一下（shineOnce）；收起的那天按钮一直会呼吸发亮（clGlow） */
+.cl-row, .cl-row i, .bpass .bp-face, .kc, .btn-act, .lf-pill, .lf-chip, .lsh-top button, .dm-tbtn, .search-btn { transition: box-shadow .18s, filter .18s, background .18s; }
+@media (hover: hover) {
+  .cl-row:hover i, .kc:hover, .btn-act:hover, .lf-pill:hover, .lf-chip:hover, .lsh-top button:hover, .dm-tbtn:hover, .cl-tog:hover { box-shadow: 0 0 0 3px rgba(224,185,96,.75), 0 0 18px 4px rgba(224,185,96,.6); filter: brightness(1.06); }
+  .cl-row:hover { background: var(--paper); }
+  .bpass:hover .bp-face { box-shadow: 0 0 0 2px rgba(224,185,96,.8), 0 0 22px 4px rgba(224,185,96,.5); }
+}
+.cl-row[data-tapped] { background: var(--paper); }
+.cl-row[data-tapped] i, .kc[data-tapped], .btn-act[data-tapped], .lf-pill[data-tapped], .lf-chip[data-tapped], .lsh-top button[data-tapped], .dm-tbtn[data-tapped], .search-btn[data-tapped], .cl-tog[data-tapped] { box-shadow: 0 0 0 3px rgba(224,185,96,.95), 0 0 22px 6px rgba(224,185,96,.75); filter: brightness(1.12); }
+.bpass[data-tapped] .bp-face { box-shadow: 0 0 0 3px rgba(224,185,96,.95), 0 0 26px 6px rgba(224,185,96,.7); }
+.day.cl-shut > .dh[data-tapped] { background: rgba(224,185,96,.22); }
+@media (prefers-reduced-motion: reduce) { .cl-row, .cl-row i, .bpass .bp-face, .kc, .btn-act, .lf-pill, .lf-chip, .lsh-top button, .dm-tbtn, .search-btn { transition: none; } }
 </style>
 </head>
 <body>
@@ -3794,8 +3808,8 @@ function lbNav(dir) {
 // 能点的第一次滑到画面里就亮一下；「今天」会重画，所以照位置记住亮过哪几颗，不重复亮
 (function shineOnce() {
   if (!window.IntersectionObserver) return;
-  var done = {}, SELS = '#today .td-act .td-b, #today .tap, #today .td-card .go, #today #tdMap, #today .td-link, .dm-cta, .dm-dbtn';
-  function id(el) { var p = el.closest('[data-k], [href], [data-dm-day]'); return (document.getElementById('today').getAttribute('data-date') || '') + '|' + (p ? p.getAttribute('data-k') || p.getAttribute('href') || p.getAttribute('data-dm-day') : '') + '|' + el.className.replace(/ ?shine/, ''); }
+  var done = {}, SELS = '#today .td-act .td-b, #today .tap, #today .td-card .go, #today #tdMap, #today .td-link, .dm-cta, .dm-dbtn, .cl-row i, .bp-flip-tab, .bp-cta-front strong, .btn-act, .kc, .lf-chip, .lsh-next';
+  function id(el) { var p = el.closest('[data-k], [href], [data-dm-day], [id], [data-kc], [data-lf-chip]'); return ((document.getElementById('today') || document.body).getAttribute('data-date') || '') + '|' + (p ? p.getAttribute('data-k') || p.getAttribute('href') || p.getAttribute('data-dm-day') : '') + '|' + el.className.replace(/ ?shine/, ''); }
   var io = new IntersectionObserver(function (es) {
     es.filter(function (e) { return e.isIntersecting; }).forEach(function (e, n) {
       io.unobserve(e.target); var k = id(e.target); if (done[k]) return; done[k] = 1;
@@ -3807,7 +3821,7 @@ function lbNav(dir) {
 })();
 // 按下发亮：pointerdown 挂 data-tapped、放开后再留 0.45 秒（光靠 :active，手指一点就放几乎看不到；iOS 也要有 touch 监听 :active 才生效）
 (function tapGlow() {
-  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-day, .td-b, .td-row, .td-card, .td-days button, .td-step button, .td-link, .dm-dbtn, .dm-open, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow';
+  const SEL = '.wrap a:not([class]), .btn-map, .daystrip a, .botnav a, .lf-pill, .lf-chip, .ov-day, .td-b, .td-row, .td-card, .td-days button, .td-step button, .td-link, .dm-dbtn, .dm-open, .ov-btn, .ov-p, .topbar button.lang, .topbar a.jump, .gal img, .lb-close, .lb-arrow, .cl-row, .cl-tog, .bpass, .kc, .btn-act, .lsh-prev, .lsh-next, .lsh-x, .dm-tbtn, .search-btn, .day.cl-shut > .dh';
   document.addEventListener('touchstart', function () {}, { passive: true });
   document.addEventListener('pointerdown', function (e) {
     const el = e.target.closest && e.target.closest(SEL);
