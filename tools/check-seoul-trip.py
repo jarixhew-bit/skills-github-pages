@@ -1264,7 +1264,7 @@ def check_precheck_moved(page, src):
     """第 15 项：页首「出发前要确认」框拿掉后，里面的事实要搬到对应位置（用户 2026-12-04：「出发前要确认不用了」，但事实不能丢）。
     ① 页面不得再有 id="precheck"／class="precheck"，不得有 href="#pc-…"／href="#precheck" 的死链；
     ② VIP 团（用户 2026-12-04：「这些东西都有人代办」）：订房细节（1/2 晚订单、18:00 通知、押金）不写进手册；入境（K-ETA／e-Arrival／柬埔寨签证）用户要留，放在 #info 第一条；
-    ④ D1（1/3，周日）的 Galaxy Robot Park 站点（#d1-galaxy）要写全：周一休馆、周二至周五 11:00–21:00、周六日 10:00–21:00、表演只在周五六日、1/3 是周日有机会看到、1 月具体场次还没公布
+    ④ D1（1/3，周日）的 Galaxy Robot Park 站点（#d1-galaxy）要写全：周一休馆、周二至周日 10:00–21:00（2026-12-26 复查：平日改 10:00 开）、表演只在周五六日、1/3 是周日有机会看到、1 月具体场次还没公布
        （2026-12-09 老板同意 1/3、1/5 对调，Galaxy 从 1/5 搬到 1/3；旧的「1/5（二）没有机器人表演」说法不准回来）；
     ⑤ Sports Monster 身高 120 cm 以下不能入场仍在页面里。"""
     bad = []
@@ -1288,8 +1288,8 @@ def check_precheck_moved(page, src):
     ga = src.find('<div class="stop" id="d1-galaxy">')
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
-    for need in ("周一休馆", "周二至周五 11:00–21:00", "周六、周日 10:00–21:00", "表演只在周五、周六、周日", "1/3 是周日", "1 月的具体场次还没有公布",
-                 "closed Monday", "Tuesday to Friday 11:00–21:00", "Saturday and Sunday 10:00–21:00", "run only on Fridays, Saturdays and Sundays", "3 Jan is a Sunday", "January show schedule has not been published yet"):
+    for need in ("周一休馆", "周二至周日 10:00–21:00", "表演只在周五、周六、周日", "1/3 是周日", "1 月的具体场次还没有公布",
+                 "closed Monday", "Tuesday to Sunday 10:00–21:00", "run only on Fridays, Saturdays and Sundays", "3 Jan is a Sunday", "January show schedule has not been published yet"):
         if need not in gal:
             bad.append(f"{page}:{line_of(src, ga) if ga >= 0 else 0}  D1 Galaxy Robot Park 站点（#d1-galaxy）缺事实「{need}」（2026-12-09 老板同意 1/3、1/5 对调：Galaxy 在 1/3 周日）")
     if 'id="d3-galaxy"' in src:
