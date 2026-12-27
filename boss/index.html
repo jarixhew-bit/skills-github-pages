@@ -339,6 +339,13 @@ body:has(#gate.off):has(#app.app-hidden) #boot{display:flex;position:fixed;inset
   color:var(--p);font-size:11.5px;font-weight:700;vertical-align:1px;white-space:nowrap}
 .recur-cancel-btn,.recur-restore-btn{margin-top:6px;padding:5px 10px;border:1px solid var(--border);border-radius:8px;
   background:transparent;color:var(--sub);font-size:12.5px;font-family:inherit;cursor:pointer}
+.recur-time-btn,.recur-time-ok,.recur-time-reset,.recur-time-cancel{margin-top:6px;margin-left:6px;padding:5px 10px;border:1px solid var(--border);
+  border-radius:8px;background:transparent;color:var(--sub);font-size:12.5px;font-family:inherit;cursor:pointer}
+.recur-time-btn{margin-left:0;color:var(--p);border-color:var(--p)}
+.recur-time-ok{background:var(--p);color:#fff;border-color:var(--p)}
+.recur-time-wrap{display:inline-block}
+.recur-time-wrap input[type=time]{margin-top:6px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit}
+.recur-row .recur-time-wrap{margin-left:auto}
 .recur-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;padding:14px 16px}
 .recur-card-title{font-size:16px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
 .recur-card-sub{font-size:13px;color:var(--sub);margin-top:3px;overflow-wrap:anywhere}
@@ -1513,15 +1520,20 @@ function awayTripOn(dateIso){
   return (feedData && feedData.trips || []).find(t => t && t.start && dateIso >= t.start
     && dateIso <= (t.end || t.start) && isAwayTrip(t)) || null;
 }
+/** 这一天实际的钟点：管理员「改这次时间」存在 rule.timeOverrides[日期]，没有就是每周原时间。 */
+function recurTimeOn(rule, dateIso){
+  const o = rule && rule.timeOverrides && rule.timeOverrides[dateIso];
+  return /^\d{2}:\d{2}$/.test(o || '') ? o : rule.time;
+}
 function recurringDupOf(rule, dateIso){
   const zh = String(rule.title && rule.title.zh || '').trim();
   // 必须同一天＋同一个钟点：同一个地方当天另有一件事（例如早上法会）不能把每周那条吃掉
   return (feedData && feedData.trips || []).some(t => (t.items || []).some(it => it && it.date === dateIso
-    && String(it.time || '').trim() === rule.time
+    && String(it.time || '').trim() === recurTimeOn(rule, dateIso)
     && ((rule.mapUrl && it.mapUrl === rule.mapUrl) || (zh && String(it.title && it.title.zh || '').trim() === zh))));
 }
 function recurringItem(rule, dateIso){
-  const it = { date: dateIso, time: rule.time, title: rule.title || {zh:'',en:''}, note: rule.note || {zh:'',en:''},
+  const it = { date: dateIso, time: recurTimeOn(rule, dateIso), title: rule.title || {zh:'',en:''}, note: rule.note || {zh:'',en:''},
     mapUrl: rule.mapUrl || '', recurring: true, ruleId: rule.id };
   if(PERIODS.includes(rule.period)) it.period = rule.period;
   return it;
@@ -1555,6 +1567,12 @@ function recurSkipBtnHtml(ruleId, dateIso, cancelled){
   return cancelled
     ? `<button type="button" class="recur-restore-btn" onclick="adminRecurSkip(${a}, false)">↩ ${bl('恢复','Restore')}</button>`
     : `<button type="button" class="recur-cancel-btn" onclick="adminRecurSkip(${a}, true)">✕ ${bl('这次取消','Skip this time')}</button>`;
+}
+/** 「改这次时间」：只改那一天的钟点，每周原时间不动。**只有 admin 画得出来**（老板那边一颗都不进 DOM）。 */
+function recurTimeBtnHtml(ruleId, dateIso){
+  if(role !== 'admin') return '';
+  return `<span class="recur-time-wrap" data-rule="${escapeHtml(ruleId)}" data-date="${escapeHtml(dateIso)}">`
+    + `<button type="button" class="recur-time-btn" onclick="adminRecurTimeOpen(this)">🕐 ${bl('改这次时间','Change time')}</button></span>`;
 }
 /* ---------- 时段：没有钟点的条目选「上午／下午／晚上」（2026-10-31） ----------
  * 排序规则（四处共用 sortItemsByTime：今天页、行程页、分享文字、管理表单）：
@@ -1696,7 +1714,7 @@ function itemRowHtml(it){
       <div class="item-body">
         <div class="item-title">${isHotelItem(it) ? '🏨 ' : ''}${blObj(it.title)}${ it.recurring ? recurTagHtml() : '' }</div>
         ${ hasNote ? `<div class="item-note">${blObj(it.note)}</div>` : '' }
-        ${ it.recurring ? recurSkipBtnHtml(it.ruleId, it.date, false) : '' }
+        ${ it.recurring ? recurSkipBtnHtml(it.ruleId, it.date, false) + recurTimeBtnHtml(it.ruleId, it.date) : '' }
         ${ it.flight ? flightInfoHtml(it) : '' }
         ${ it.flight ? flightLiveBoxHtml(it) : '' }
         ${ hotelInfoHtml(it) }
@@ -4973,8 +4991,9 @@ function adminRecurringSectionHtml(){
     const wd = recurWeekdayBl(r.weekday);
     const dates = occ.filter(o => o.rule.id === r.id).slice(0, 6).map(o => {
       const dw = fmtDateWeekdayBoth(o.date);
-      const why = o.skip === 'cancelled' ? pick('这次取消','Skipped this time') : o.skip === 'away' ? pick('出远门，这周不去','Away on a trip — not this week') : '';
-      return `<div class="recur-row"><span class="recur-date">${escapeHtml(pick(dw.zh, dw.en))}</span>${ why ? `<span class="recur-skip">${escapeHtml(why)}</span>` : '' }${ o.skip === 'away' ? '' : recurSkipBtnHtml(r.id, o.date, o.skip === 'cancelled') }</div>`;
+      const chg = !o.skip && recurTimeOn(r, o.date) !== r.time ? pick(`改到 ${recurTimeOn(r, o.date)}`, `moved to ${recurTimeOn(r, o.date)}`) : '';
+      const why = chg ? chg : o.skip === 'cancelled' ? pick('这次取消','Skipped this time') : o.skip === 'away' ? pick('出远门，这周不去','Away on a trip — not this week') : '';
+      return `<div class="recur-row"><span class="recur-date">${escapeHtml(pick(dw.zh, dw.en))}</span>${ why ? `<span class="recur-skip">${escapeHtml(why)}</span>` : '' }${ o.skip ? '' : recurTimeBtnHtml(r.id, o.date) }${ o.skip === 'away' ? '' : recurSkipBtnHtml(r.id, o.date, o.skip === 'cancelled') }</div>`;
     }).join('');
     return `<div class="admin-memo-row" data-rule="${escapeHtml(r.id)}">
         <div class="admin-memo-body">
@@ -5075,6 +5094,7 @@ async function adminRecurSave(){
     note: { zh: (document.getElementById('admin-recur-note').value || '').trim(), en: (document.getElementById('admin-recur-note-en').value || '').trim() },
     mapUrl: recurPlaceToMapUrl(document.getElementById('admin-recur-place').value),
     skipDates: old ? (old.skipDates || []) : [],
+    timeOverrides: old ? Object.assign({}, old.timeOverrides || {}) : {},
     startDate: start || isoDate(new Date()),
   };
   if(old && PERIODS.includes(old.period)) rule.period = old.period;
@@ -5102,6 +5122,45 @@ async function adminRecurSkip(id, dateIso, cancel){
   await adminRecurPush(rules, cancel ? pick(`${dw.zh} 这次取消了，下周照常`, `${dw.en} skipped; next week as usual`)
                                      : pick(`${dw.zh} 恢复照常`, `${dw.en} restored`));
 }
+
+/** 「改这次时间」：在按钮原地展开一个时间选择＋保存。只改那一天（rule.timeOverrides[日期]），
+ *  每周的原时间不动、其它周不受影响；「恢复原时间」＝删掉那一天的记录。 */
+function adminRecurTimeOpen(btn){
+  const wrap = btn && btn.closest('.recur-time-wrap');
+  if(!wrap || role !== 'admin') return;
+  const id = wrap.dataset.rule, dateIso = wrap.dataset.date;
+  const r = recurringRules().find(x => x.id === id);
+  if(!r) return;
+  const changed = recurTimeOn(r, dateIso) !== r.time;
+  wrap.innerHTML = `<input type="time" class="recur-time-input" value="${escapeHtml(recurTimeOn(r, dateIso))}">`
+    + `<button type="button" class="recur-time-ok" onclick="adminRecurTimeSave(this)">${bl('保存','Save')}</button>`
+    + (changed ? `<button type="button" class="recur-time-reset" onclick="adminRecurTimeReset(this)">↩ ${bl('恢复原时间','Back to usual')} ${escapeHtml(r.time)}</button>` : '')
+    + `<button type="button" class="recur-time-cancel" onclick="refreshFeed()">${bl('取消','Cancel')}</button>`;
+  const inp = wrap.querySelector('input'); if(inp) inp.focus();
+}
+async function adminRecurTimeApply(wrap, time){
+  if(adminRecurBusy || role !== 'admin') return;
+  const id = wrap.dataset.rule, dateIso = wrap.dataset.date;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return;
+  const rules = recurringRules().map(r => Object.assign({}, r));
+  const r = rules.find(x => x.id === id);
+  if(!r) return;
+  const ov = Object.assign({}, r.timeOverrides || {});
+  if(time && time !== r.time) ov[dateIso] = time; else delete ov[dateIso];   // 改回原钟点＝等于没改
+  r.timeOverrides = ov;
+  const dw = fmtDateWeekdayBoth(dateIso);
+  const ok = await adminRecurPush(rules, time && time !== r.time
+    ? pick(`${dw.zh} 改到 ${time}，下周照常 ${r.time}`, `${dw.en} moved to ${time}; next week as usual (${r.time})`)
+    : pick(`${dw.zh} 恢复 ${r.time}`, `${dw.en} back to ${r.time}`));
+  if(!ok) alert(pick('保存失败，请稍后再试', 'Save failed, please try again'));
+}
+function adminRecurTimeSave(btn){
+  const wrap = btn.closest('.recur-time-wrap');
+  const v = (wrap && wrap.querySelector('input') ? wrap.querySelector('input').value : '').trim().slice(0, 5);
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)){ alert(pick('请选一个时间，例如 09:30', 'Please pick a time, e.g. 09:30')); return; }
+  return adminRecurTimeApply(wrap, v);
+}
+function adminRecurTimeReset(btn){ return adminRecurTimeApply(btn.closest('.recur-time-wrap'), ''); }
 
 /* ---------- 收藏餐厅（管理页，只有 admin 画得出来） ----------
  * 2026-09-03 用户问「餐厅要在 app 里自己加能吗」。在这之前只能回 Telegram 说一句。
@@ -5208,7 +5267,7 @@ function renderAdmin(){
     <!-- 版本号（2026-08-28 加）：今天为了「你改了怎么还是老样子」反复困惑了好几轮，
          每次都要靠猜他手上是哪一版。摆出来，一眼就能对。数字跟 boss-sw.js 的 CACHE
          同源，改版时那边升、这里跟着升。 -->
-    <div class="admin-ver" id="adminVer">boss-app-v81</div>
+    <div class="admin-ver" id="adminVer">boss-app-v82</div>
 
     ${adminTripsSectionHtml()}
 

@@ -151,6 +151,10 @@ boss.js 另写一份**）。备注里的长网址摘成 `mapUrl`；读挂给空�
 `trips.json` 顶层 `recurring:[{id, weekday, time, period?, title, note, mapUrl, skipDates, startDate, endDate?}]`，写入走单独的 admin 动作 `recurringSave`；
 `tripsSave` 与 `trips_cleanup.js` **必须原样带过 recurring**。后端 `cleanRecurring()` 洗。前端 `recurringOccurrences()` 展开 56 天（`RECUR_WINDOW_DAYS`），
 条目印「🔁 每周」。**出远门判定** `awayTripOn()`／`isAwayTrip()`：那天落在某一趟里、且那趟地点有填又不含「金边／Phnom Penh」——**建外地行程一定要填地点**。
+**只改这一次的时间**（2026-12-27，用户：「今天去庙改一点，重复的行程要能改时间」）：规则多一个 `timeOverrides:{"YYYY-MM-DD":"HH:MM"}`，
+`recurTimeOn(rule,date)` 取实际钟点（`recurringItem`／`recurringDupOf` 都用它），每周原时间不动；admin 才有「🕐 改这次时间」（`recurTimeBtnHtml`，今天页条目＋管理页每一排，
+原地展开时间选择＋保存＋「恢复原时间」，`adminRecurTimeOpen/Apply`），走 `recurringSave`；✏️ 改整条规则时 `timeOverrides` 要原样带过。
+**butler 端 `cleanRecurringRule` 不认识的字段会被洗掉，所以后端必须先部署**（`src/handlers/boss.js`＋早报用的 `src/boss_schedule.js`）。自检 `check-boss-2` 场景四十五g。
 防重复 `recurringDupOf()`：同一天同钟点、地图或中文标题相同才算重复。「这次取消」只 admin 有（`recurSkipBtnHtml()`）。现有规则 `rec-shifu`（周日 14:00 见师父）。
 未做：butler Telegram 早报还不读 recurring。
 
