@@ -2898,7 +2898,7 @@ const SHIFU_RE = /见师父/;
   ok('★空态的「下一个」算上每周固定行程（11/8）', /2026年11月8日/.test(await nx.page.locator('#tab-today .empty-next').innerText().catch(() => '')));
   await nx.ctx.close();
 }
-const RECUR_CTRL_SEL = '#admin-recur-note-en, .recur-cancel-btn, .recur-restore-btn, #admin-recur-section, #admin-recur-save, .admin-recur-edit, .admin-recur-del, #admin-recur-wd, #admin-recur-time';
+const RECUR_CTRL_SEL = '#admin-recur-note-en, .recur-time-btn, .recur-time-wrap, .recur-cancel-btn, .recur-restore-btn, #admin-recur-section, #admin-recur-save, .admin-recur-edit, .admin-recur-del, #admin-recur-wd, #admin-recur-time';
 {
   console.log('\n【四十五f】老板只读：新控件一个都不进 DOM（＋admin 对照组）');
   const recurring = [ruleShifu({ skipDates: ['2026-11-22'] })];
@@ -2974,6 +2974,63 @@ const RECUR_CTRL_SEL = '#admin-recur-note-en, .recur-cancel-btn, .recur-restore-
   ok('★分享文字有「14:00  见师父 · Wat Monisovann（每周固定）」和地图网址', /14:00  见师父 · Wat Monisovann（每周固定）/.test(txt) && txt.includes(SHIFU_MAP), txt);
   ok('无 JS 报错', a.errs.length === 0, a.errs.slice(0, 3));
   await a.ctx.close();
+}
+
+// ---------- 场景四十五g：每周固定行程「只改这一次的时间」（2026-12-27） ----------
+// 用户：「今天去庙改一点，那个重复的行程要能改时间，不然每次忽然改时间我都改不到」。
+// 每周原时间（14:00）不动，只有那一天换钟点：存在 rule.timeOverrides[日期]。
+{
+  console.log('\n【四十五g】每周固定行程：只改这一次的时间（＋老板那边没有、YANG 这边有）');
+  const setT = { recurring: [ruleShifu({ timeOverrides: { '2026-11-08': '09:30' } })] };
+  const v = await recurOn('2026-11-08', setT);
+  const tv = await v.page.evaluate(() => recurringItemsForDate('2026-11-08')[0].time + '|' + recurringItemsForDate('2026-11-22')[0].time);
+  ok('★老板看到的就是改后的钟点：11/08 是 09:30、下周 11/22 仍是 14:00', tv === '09:30|14:00', tv);
+  ok('★老板「今天」页印的是 09:30', /09:30/.test(await v.page.locator('#tab-today .item-row').first().innerText()));
+  ok('★老板：「改这次时间」一颗都没有', await v.page.locator('.recur-time-btn, .recur-time-wrap').count() === 0);
+  ok('★老板 adminRecurTimeApply 直接调也不发请求', await v.page.evaluate(async () => {
+      const w = document.createElement('span'); w.dataset.rule = 'rec-shifu'; w.dataset.date = '2026-11-22';
+      await adminRecurTimeApply(w, '10:00'); return true; })
+     && !v.rec.calls.some(c => c.action === 'recurringSave'), v.rec.calls.map(c => c.action));
+  await v.ctx.close();
+
+  const a = await recurOn('2026-11-08', { role: 'admin', recurring: [ruleShifu()] });
+  ok('★admin 对照组：今天那条有「改这次时间」', await a.page.locator('#tab-today .recur-time-btn').count() === 1);
+  const nSave = () => a.rec.calls.filter(c => c.action === 'recurringSave').length;
+  await clickHere(a.page, '#tab-today .recur-time-btn', '改这次时间');
+  ok('★展开后时间选择默认是现在的 14:00，没改过就没有「恢复原时间」', await a.page.inputValue('#tab-today .recur-time-input') === '14:00'
+     && await a.page.locator('#tab-today .recur-time-reset').count() === 0);
+  await a.page.fill('#tab-today .recur-time-input', '09:30');
+  await a.page.click('#tab-today .recur-time-ok');
+  await until(() => nSave() > 0, { what: '送出 recurringSave' });
+  const sent = a.rec.calls.filter(c => c.action === 'recurringSave').pop() || { recurring: [] };
+  const r0 = sent.recurring[0] || {};
+  ok('★只改这一天：timeOverrides 只有 11/08=09:30', JSON.stringify(r0.timeOverrides) === '{"2026-11-08":"09:30"}', r0.timeOverrides);
+  ok('★每周原时间 14:00、skipDates、标题、地图都没被动到', r0.time === '14:00' && JSON.stringify(r0.skipDates || []) === '[]'
+     && r0.mapUrl === SHIFU_MAP && r0.title.zh === '见师父 · Wat Monisovann' && sent.recurring.length === 1, r0);
+  await a.ctx.close();
+
+  // 已经改过的：展开能看到「恢复原时间」，按了就把那一天的记录删掉（别的天的不动）
+  const b = await recurOn('2026-11-08', { role: 'admin', recurring: [ruleShifu({ timeOverrides: { '2026-11-08': '09:30', '2026-11-22': '11:00' } })] });
+  ok('★admin：今天显示 09:30', /09:30/.test(await b.page.locator('#tab-today .item-row').first().innerText()));
+  await clickHere(b.page, '#tab-today .recur-time-btn', '改这次时间');
+  ok('★已改过：时间选择预填 09:30、有「恢复原时间 14:00」', await b.page.inputValue('#tab-today .recur-time-input') === '09:30'
+     && /14:00/.test(await b.page.locator('#tab-today .recur-time-reset').innerText()));
+  await b.page.click('#tab-today .recur-time-reset');
+  await until(() => b.rec.calls.some(c => c.action === 'recurringSave'), { what: '恢复送出' });
+  const rs = (b.rec.calls.filter(c => c.action === 'recurringSave').pop() || { recurring: [{}] }).recurring[0];
+  ok('★恢复原时间：只删 11/08，11/22 的 11:00 还在', JSON.stringify(rs.timeOverrides) === '{"2026-11-22":"11:00"}', rs.timeOverrides);
+  ok('无 JS 报错', b.errs.length === 0, b.errs.slice(0, 3));
+  await gotoTab(b.page, 'admin');
+  ok('★管理页那一排印出「改到 11:00」', /改到 11:00/.test(await b.page.locator('#admin-recur-section').innerText()));
+  // 编辑整条规则（✏️）保存时，已设的「只改这一次」不能被抹掉
+  await b.page.click('.admin-recur-edit');
+  await b.page.fill('#admin-recur-time', '15:00');
+  const n0 = b.rec.calls.filter(c => c.action === 'recurringSave').length;
+  await b.page.click('#admin-recur-save');
+  await until(() => b.rec.calls.filter(c => c.action === 'recurringSave').length > n0, { what: '编辑送出' });
+  const ed = (b.rec.calls.filter(c => c.action === 'recurringSave').pop() || { recurring: [{}] }).recurring[0];
+  ok('★改整条规则的时间：每周变 15:00，单次改时间的记录保留', ed.time === '15:00' && ed.timeOverrides && ed.timeOverrides['2026-11-22'] === '11:00', ed);
+  await b.ctx.close();
 }
 
 // ---------- 场景四十六：账单同时印「花费」和「结余」（2026-11-11） ----------
