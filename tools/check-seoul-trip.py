@@ -1289,7 +1289,8 @@ def check_precheck_moved(page, src):
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
     # 2026-12-29 用户：「爱宝确认书补充 这是什么？」——读者看得到的地方不准有制作者用语
-    for _w in ("确认书", "时间照旅行社行程", "旅行社资料写", "agency notes", "booking confirmation", "time per the agency plan", "写起", "continue on D1", "推婴儿车", "pushchair", "号码在老板 App", "boss’s app", "boss app"):
+    for _w in ("确认书", "时间照旅行社行程", "旅行社资料写", "agency notes", "booking confirmation", "time per the agency plan", "写起", "continue on D1", "推婴儿车", "pushchair", "号码在老板 App", "boss’s app", "boss app",
+                "打电话", "由导游安排", "晚上", "Optional at night", "tonight", "call ahead", "call Everland", "arranged by the guide", "日落前后上去", "around sunset"):
         if _w in src:
             bad.append(f"{page}  读者看得到的地方有制作者用语／不合本团的话「{_w}」")
     # 2026-12-29 用户：「有关价钱都别放在里面」「多了价钱还占位置」——团费全包，手册整本不写票价、每局价钱、汇率
@@ -2228,8 +2229,8 @@ def check_d4_berry(page, src):
         bad.append(f"{page}:{l4}  #d4-berry 的 Google 链接要在快照里，且 naver_id 是 2060225922（아라딸기 체험농장，用户给的 Naver 链接）")
     if blk.count("did=2060225922") != 1 or blk.count("place/2060225922/") != 1:
         bad.append(f"{page}:{l4}  #d4-berry 要有 Naver 导航（did=2060225922）与中文介绍（place/2060225922）各一颗")
-    for need in ("1/6（三） 10:00–18:00", "周一 13:00–18:00", "周二至周五 10:00–18:00", "周六、周日 10:00–20:00", "由导游安排", "含在旅行社的行程里", "500 克（1 盒）",
-                 "Wed 1/6: 10:00–18:00", "Monday 13:00–18:00", "Tuesday to Friday 10:00–18:00", "Saturday and Sunday 10:00–20:00", "arranged by the guide", "500 g (1 box)"):
+    for need in ("1/6（三） 10:00–18:00", "周一 13:00–18:00", "周二至周五 10:00–18:00", "周六、周日 10:00–20:00", "含在旅行社的行程里", "500 克（1 盒）",
+                 "Wed 1/6: 10:00–18:00", "Monday 13:00–18:00", "Tuesday to Friday 10:00–18:00", "Saturday and Sunday 10:00–20:00", "500 g (1 box)"):
         if need not in blk:
             bad.append(f"{page}:{l4}  #d4-berry 缺事实「{need}」（营业时间照 Naver 写；采草莓含在旅行社行程里，每人 500 克）")
     for m in re.finditer(r"请确认|可能没开|可能不开|参考价|最低消费|韩元|KRW|周一至周五休息|closed Monday to Friday|每组最多|per group|分两组|two groups|入场费|entry fee|自费|paid extras?|三场|three 2-hour sessions", blk):
@@ -2288,7 +2289,7 @@ FUN_PICK_DAYS = {
     4: [("d4-smob", "Starfield 高阳（SMOB）", "Starfield Goyang (SMOB)", {"fun-funcitygoyang", "fun-zzanggu"})],
     5: [("d5-hyundai", "The Hyundai Seoul", "The Hyundai Seoul", None)],
 }
-FUN_PICK_SHOWS = {"fun-nanta": ("周二至周五 17:00、20:00", ("17:00", "20:00"))}
+FUN_PICK_SHOWS = {"fun-nanta": ("周二至周五 17:00、20:00", ("17:00",))}   # 2026-12-29 用户：本团最多到傍晚，推荐框只写 17:00 那场
 
 
 def _hh(x):
@@ -2622,7 +2623,7 @@ def check_dinner_mart(page, src):
         last_tl = day[tls[-1]: day.find("\n</div>\n", tls[-1])]
         evs = re.findall(r'<div class="ev(?: [a-z]+)?">.*', last_tl)
         # 2026-12-22：1/5 回酒店后可选上 Seoul Sky（酒店旁），这一行排在超市之后
-        if did == "day03" and evs and '<span class="cn">晚上</span>' in evs[-1] and "Seoul Sky" in evs[-1] and "（可选）" in evs[-1]:
+        if did == "day03" and evs and '<span class="cn">傍晚</span>' in evs[-1] and "Seoul Sky" in evs[-1] and "（可选）" in evs[-1]:
             evs = evs[:-1]
         mine = [e for e in evs if "超市买晚餐" in e or "Supermarket for dinner" in e]
         if len(mine) != 1 or not evs or evs[-1] != (mine[0] if mine else None):
@@ -3461,8 +3462,8 @@ def check_agency_1218(page, src):
             if need not in mye[0][2]:
                 bad.append(f"{page}:{l3}  1/5 明洞那条缺「{need}」")
     sky = [e for e in ev[3] if "Seoul Sky" in e[1]]
-    if len(sky) != 1 or "晚上" not in sky[0][0] or "可选" not in sky[0][1] or "optional" not in sky[0][1]:
-        bad.append(f"{page}:{l3}  1/5 的 Seoul Sky 要是「晚上 · …（可选）」／optional，不再排在下午")
+    if len(sky) != 1 or "傍晚" not in sky[0][0] or "可选" not in sky[0][1] or "optional" not in sky[0][1]:
+        bad.append(f"{page}:{l3}  1/5 的 Seoul Sky 要是「傍晚 · …（可选）」（2026-12-29 用户：最多到傍晚，不写晚上）／optional，不再排在下午")
     i = d3.find('<div class="stop" id="d3-seoulsky">')
     for part, what in ((sky[0][2] if sky else "", "晚上那条"), (d3[i:] if i >= 0 else "", "Seoul Sky 卡")):
         mm = re.search(r"门票含在|含在旅行社|门票已含|included in the agency|Ticket included", part)
