@@ -29,6 +29,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   refresh:
@@ -94,7 +95,12 @@ jobs:
             echo "韩国手册（首尔）的 Naver 照片是从 Naver 重抓的（照片以 Naver 为准）；被 Naver 验证码挡住的"
             echo "那几家这轮补不了，日志里会写，要手动跑 fetch-photos.yml 选 source=naver。"
           } > pr.md
-          gh pr create --title "自动补破图（$(date -u +%Y-%m-%d)）" --body-file pr.md --head "$BRANCH"
+          # 仓库设定不让 Actions 开 PR（2026-12-21、12-28 连两周卡在这里、补好的图没人合并）：开不了就改开 issue，
+          # 附上分支，交给 Claude 照 publish-pages 流程开 PR 合并
+          if ! gh pr create --title "自动补破图（$(date -u +%Y-%m-%d)）" --body-file pr.md --head "$BRANCH"; then
+            { echo "Actions 不能开 PR，补好的图在分支 \`$BRANCH\`，请 Claude 检查后开 PR 合并。"; echo; cat pr.md; } > issue.md
+            gh issue create --title "自动补破图待合并（$(date -u +%Y-%m-%d)）" --body-file issue.md
+          fi
 
       - name: 没有破图就说一声
         if: steps.fix.outputs.changed != 'true'
