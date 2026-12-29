@@ -1582,7 +1582,7 @@ function recurTimeBtnHtml(ruleId, dateIso){
  *   放开头（12:00）就会跑到航班前面——正是 11/14 雅加达那天的真实数据。
  * 以前只按 time 字符串比，空字符串永远排最前：11/14「晚上朋友生日宴」跑到 12:30 航班前面。 */
 const PERIODS = ['morning','afternoon','evening'];
-const PERIOD_LABEL = { morning:['上午','Morning'], afternoon:['下午','Afternoon'], evening:['晚上','Evening'] };
+const PERIOD_LABEL = { morning:['上午','Morning'], afternoon:['下午','Afternoon'], evening:['傍晚','Evening'] };
 function itemPeriod(it){ return it && PERIODS.includes(it.period) ? it.period : ''; }
 function itemSortMinutes(it){
   const m = /^(\d{1,2}):(\d{2})$/.exec(String((it && it.time) || '').trim());
@@ -3978,6 +3978,21 @@ function guideHotels(doc, year, firstDate){
   });
   return out;
 }
+/** 两个标题是不是同一站：中文取两字词、英文取 4 个字母以上的词，有一个对得上就算（「明洞商圈」对「明洞街 · 下午逛街」、
+ *  「离开 Everland → Starfield 水原」对「Starfield 水原 · 星空图书馆」）。 */
+function guideSameStop(a, b){
+  const toks = t => {
+    const z = String((t && t.zh) || '').replace(/[（(][^）)]*[）)]/g, ''), e = String((t && t.en) || '');
+    const out = new Set();
+    (z.match(/[\u4e00-\u9fff]+/g) || []).forEach(w => { for(let i = 0; i + 1 < w.length; i++) out.add(w.slice(i, i + 2)); });
+    (z + ' ' + e).split(/[^A-Za-z]+/).filter(w => w.length >= 4).forEach(w => out.add(w.toLowerCase()));
+    ['出发','离开','酒店','午餐','晚餐','超市','hotel','leave','lunch','dinner'].forEach(w => out.delete(w));
+    return out;
+  };
+  const ta = toks(a), tb = toks(b);
+  for(const w of tb) if(ta.has(w)) return true;
+  return false;
+}
 function parseGuideHtml(html, guideUrl){
   const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
   const days = [...doc.querySelectorAll('.day[data-date]')]
@@ -4080,6 +4095,15 @@ function parseGuideHtml(html, guideUrl){
         const sBi = guideNoteFromS(sEl);
         if(sBi.zh || sBi.en) note = { zh: guideJoinNote(note.zh, sBi.zh), en: guideJoinNote(note.en, sBi.en) };
       }else{
+        // 首尔手册（2026-12-29 用户：「老板app里面的行程顺序太乱了」）：时间轴「出发 → 爱宝」后面紧跟爱宝的地点卡，
+        // 两条讲的是同一站——地点卡并进前面那条（补上地图链接），不再另成一条、也不会被排到当天别的时段
+        const prev = dayItems.length ? dayItems[dayItems.length - 1] : null;
+        if(prev && prev.fromEv && guideSameStop(prev.it.title, bi)){
+          const a0 = el.querySelector(GUIDE_MAP_SEL);
+          if(a0 && !prev.it.mapUrl) prev.it.mapUrl = a0.getAttribute('href');
+          prev.merged = true;
+          return;
+        }
         const sp = guideSplitPeriodTitle(bi);
         title = sp.title;
         period = sp.period || curPeriod;
@@ -4092,7 +4116,7 @@ function parseGuideHtml(html, guideUrl){
       const a = el.querySelector(GUIDE_MAP_SEL);
       const it = { date, time, title: { zh: title.zh, en: title.en }, note, mapUrl: a ? a.getAttribute('href') : '' };
       if(period) it.period = period;
-      dayItems.push({ it, label });
+      dayItems.push({ it, label, fromEv: el.classList.contains('ev') });
     });
     // 时段条目排在那个时段的末尾（见 itemSortMinutes）。手册里「早上 早餐」后面紧跟「08:30 出门」时，
     // 照时段排会把早餐排到出门后面——这种就不给时段，留在当天最前面，「早上」写进备注
@@ -5267,7 +5291,7 @@ function renderAdmin(){
     <!-- 版本号（2026-08-28 加）：今天为了「你改了怎么还是老样子」反复困惑了好几轮，
          每次都要靠猜他手上是哪一版。摆出来，一眼就能对。数字跟 boss-sw.js 的 CACHE
          同源，改版时那边升、这里跟着升。 -->
-    <div class="admin-ver" id="adminVer">boss-app-v82</div>
+    <div class="admin-ver" id="adminVer">boss-app-v83</div>
 
     ${adminTripsSectionHtml()}
 

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 /**
  * 老板 App 自检 —— **后半**（场景十九 ~ 场景四十四）：交接红点重置、机票/酒店识别、
  * 行程排序、账单已读、推送、请假、备忘、餐厅、分享、链接带访问码、账单金额。
@@ -2509,6 +2510,24 @@ const SEOUL_FIXTURE = `<!DOCTYPE html><html><head><title>t</title></head><body>
   await ctx.close();
 }
 
+// ---------- 场景三十九d：真首尔手册——「出发 → 某地」和那地的卡片并成一条，地点卡不被排到超市回酒店后面（2026-12-29 用户：「老板app里面的行程顺序太乱了」） ----------
+{
+  const { ctx, page, errs } = await adminImportPage([]);
+  console.log('\n【三十九d】真首尔手册：同一站只一条、顺序跟着时间轴');
+  const html = fs.readFileSync('seoul-trip/index.html', 'utf8');
+  const r = await page.evaluate(h => parseGuideHtml(h, 'https://x/seoul-trip/'), html);
+  const t = r.items.map(i => i.date + ' ' + (i.time || i.period || '') + ' ' + i.title.zh);
+  ok('★1/4 没有单独一条「爱宝乐园 Everland」（并进「出发 → 龙仁 Everland」）', !r.items.some(i => i.date === '2027-01-04' && /^爱宝乐园/.test(i.title.zh)), t);
+  const ev = r.items.find(i => i.date === '2027-01-04' && /出发 → 龙仁 Everland/.test(i.title.zh));
+  ok('★并进去的那条带上地点卡的地图链接', ev && /google\.com\/maps|maps\.google/.test(ev.mapUrl), ev);
+  ok('★1/4 星空图书馆不在傍晚（不排在超市回酒店后面）', !r.items.some(i => i.date === '2027-01-04' && /星空图书馆/.test(i.title.zh) && i.period === 'evening'), t);
+  ok('★1/7 SEOULDAL 在下午', r.items.some(i => i.date === '2027-01-07' && /SEOULDAL/.test(i.title.zh) && i.period === 'afternoon'), t);
+  ok('★1/5 明洞只一条、1/6 草莓只一条', r.items.filter(i => i.date === '2027-01-05' && /明洞/.test(i.title.zh)).length === 1 &&
+     r.items.filter(i => i.date === '2027-01-06' && /草莓/.test(i.title.zh)).length === 1, t);
+  ok('无 JS 报错', errs.length === 0, errs.slice(0, 3));
+  await ctx.close();
+}
+
 // ---------- 场景三十九b：同一本手册已经有一趟 → 问「覆盖还是合并」，不静默重复 ----------
 {
   const existing = [{ id: 'trip-sg', title: { zh: '新加坡', en: '' }, start: '2026-11-11', end: '2026-11-12',
@@ -2664,7 +2683,7 @@ async function viewerOn(day, opts = {}){
   const titles = rows.map(r => r[1]);
   ok('★顺序：没填的 → 上午退房 → 12:30 航班 → 下午入住 → 晚上生日宴',
      JSON.stringify(titles.map(x => x.replace(/^🏨\s*/, ''))) === JSON.stringify(['没填时间的一条', '退房，MBS 送机', 'SQ958 樟宜 → 雅加达', '入住 Swissôtel Jakarta PIK Avenue', '晚上朋友生日宴']), titles);
-  ok('★时间那格印「上午」「下午」「晚上」', rows[1] && rows[1][0] === '上午' && rows[3] && rows[3][0] === '下午' && rows[4] && rows[4][0] === '晚上', rows);
+  ok('★时间那格印「上午」「下午」「傍晚」（2026-12-29 用户：最多到傍晚）', rows[1] && rows[1][0] === '上午' && rows[3] && rows[3][0] === '下午' && rows[4] && rows[4][0] === '傍晚', rows);
   ok('★没填的那格是空的（不编时间）', rows[0] && rows[0][0] === '', rows);
   await page.evaluate(() => { applyLang('en'); });
   ok('★英文界面印 Evening', (await page.locator('#tab-today .item-list').first().locator('.item-row').nth(4).locator('.item-time').innerText()).trim() === 'Evening');
@@ -2693,7 +2712,7 @@ async function viewerOn(day, opts = {}){
   const adm = await viewerOn('2026-11-14', { role: 'admin' });
   const txt = await adm.page.evaluate(() => shareDayText('2026-11-14'));
   ok('★分享文字写两趟', /新加坡 · 11月11–14日（第 4 天 \/ 共 4 天）/.test(txt) && /雅加达 · 11月14–16日（第 1 天 \/ 共 3 天）/.test(txt), txt);
-  ok('★分享文字写今晚住、座位、时段', /今晚住：Swissôtel/.test(txt) && /Tan Chin Hooi 14A/.test(txt) && /晚上  晚上朋友生日宴/.test(txt), txt);
+  ok('★分享文字写今晚住、座位、时段', /今晚住：Swissôtel/.test(txt) && /Tan Chin Hooi 14A/.test(txt) && /傍晚  晚上朋友生日宴/.test(txt), txt);
   ok('★分享文字的顺序跟屏幕一致（生日宴在航班后面）', txt.indexOf('SQ958') < txt.indexOf('生日宴'), txt);
   await adm.ctx.close();
 }
