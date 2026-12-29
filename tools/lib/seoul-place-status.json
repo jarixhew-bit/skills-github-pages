@@ -689,22 +689,6 @@
   "naver_rating": 4.64,
   "naver_reviews": 589
  },
- "https://www.google.com/maps/place/Myeongdong+NANTA+Theatre/data=!3m1!4b1!4m4!3m3!1s0x357ca2f03366ba11:0x1abb7d88fa6a9628!16s%2Fg%2F1tffgq5k!20s8Q98HX7M%2BCCH": {
-  "checked": "2026-11-20",
-  "status": "open",
-  "title": "Myeongdong NANTA Theatre",
-  "naver_id": "13445073",
-  "naver_title": "명동난타극장",
-  "naver_status": "unknown",
-  "naver_note": "Naver 页面没有营业状态／时间字段（住宿、书店、剧场类），以 Google 状态为准，时间若写了则标明来源 Google",
-  "naver_category": "공연장",
-  "naver_lat": "37.563411",
-  "naver_lng": "126.9837813",
-  "google_rating": "4.5",
-  "google_reviews": 5734,
-  "naver_rating": 4.14,
-  "naver_reviews": 34
- },
  "https://maps.google.com/?cid=8741979795697988942": {
   "checked": "2026-11-20",
   "status": "open",
