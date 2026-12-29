@@ -1292,6 +1292,12 @@ def check_precheck_moved(page, src):
     _vis = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S))
     for _m in re.finditer(r"韩元|美元|KRW|USD|\bwon\b|参考价|票价|另收费|按台付费|入场费|收费|[Rr]eference price|ticket price|entry fee|[Ff]ree entry|pay per|charged separately|[₩$]\s?\d|\d[\d,]*\s?원", _vis):
         bad.append(f"{page}  手册不写价钱（团费全包），还有：…{_vis[max(0,_m.start()-30):_m.end()+20].strip()}…")
+    # 2026-12-29 用户：「4、5号的也是约好了」「也没写预约几点」——1/4 爱宝 Select Tour、1/5 乐天世界要标 i.bk（1/6 草莓园用户没说订了，不算），且要写时间
+    for _d, _nx, _kw in (("day02", "day03", "Select Tour"), ("day03", "day04", "Magic Pass")):
+        _seg = src[src.find(f'id="{_d}"'):src.find(f'id="{_nx}"')]
+        _bk = re.findall(r'<i class="bk" hidden data-cn="([^"]*)"', _seg)
+        if not any(_kw in b and re.search(r'\d{1,2}:\d{2}|上午|下午|中午|傍晚|晚上', b) for b in _bk):
+            bad.append(f"{page}  {_d} 的已预约项目（{_kw}）没标进每日摘要，或没写几点")
     # 2026-12-29 读者视角：已预约的项目要进每日摘要（daySummary 的「已预约」行）
     if "rows.push(['已预约', 'Booked'" not in src:
         bad.append(f"{page}  每日摘要少了「已预约」行（已预约的表演要在摘要里一眼看到）")
