@@ -1290,7 +1290,7 @@ def check_precheck_moved(page, src):
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
     # 2026-12-29 用户：「爱宝确认书补充 这是什么？」——读者看得到的地方不准有制作者用语
     for _w in ("确认书", "时间照旅行社行程", "旅行社资料写", "agency notes", "booking confirmation", "time per the agency plan", "写起", "continue on D1", "推婴儿车", "pushchair", "号码在老板 App", "boss’s app", "boss app",
-                "打电话", "由导游安排", "晚上", "Optional at night", "tonight", "call ahead", "call Everland", "arranged by the guide", "日落前后上去", "around sunset"):
+                "打电话", "由导游安排", "晚上", "Optional at night", "tonight", "call ahead", "call Everland", "arranged by the guide", "日落前后上去", "around sunset", "日落前", "Before sunset", "17:00 后只限 12 岁以下", "after 17:00 only under 12"):
         if _w in src:
             bad.append(f"{page}  读者看得到的地方有制作者用语／不合本团的话「{_w}」")
     # 2026-12-29 用户：「有关价钱都别放在里面」「多了价钱还占位置」——团费全包，手册整本不写票价、每局价钱、汇率
@@ -1935,9 +1935,9 @@ RATING_EXCEPTIONS = {
     "fun-pkyongsan": "宝可梦卡牌店 龙山官方店：Google 3.6（16 则）",
     "fun-pktown": "Card Town 天湖：Google 1.0（2 则）",
 }
-NEW_ARCADES = {  # 卡片 id: (Naver 店名, 顺路的日子（2026-12-09 对调后 Galaxy 在 1/3；Guri 只查到周二时间、不写周日，顺路写「离 Galaxy」）, 有没有「未满 18 岁可待到 22:00」)
+NEW_ARCADES = {  # 卡片 id: (Naver 店名, 顺路的日子（2026-12-09 对调后 Galaxy 在 1/3；Guri 2026-12-30 照 Naver 补齐每天时间，顺路写「离 Galaxy」）, 有没有「未满 18 岁可待到 22:00」)
     "fun-zzangsuwon": ("짱오락실 수원역점", "1/4", True), "fun-funcitysuwon": ("펀시티 스타필드 수원점", "1/4", True),
-    "fun-ppyong": ("뿅뿅오락실", "1/3", True), "fun-zzangguri": ("짱오락실 구리돌다리점", "Galaxy", False),
+    "fun-ppyong": ("뿅뿅오락실", "1/3", True), "fun-zzangguri": ("짱오락실 구리돌다리점", "Galaxy", True),
     "fun-zzanggu": ("짱구게임장", "1/6", True), "fun-zzangsangam": ("짱오락실 상암동 메가박스점", "1/6", True),
     "fun-funcitygoyang": ("펀시티 스타필드고양점", "1/6", True), "fun-action": ("액션 영등포 타임스퀘어점", "1/7", True),
 }
@@ -2609,7 +2609,7 @@ def check_dinner_mart(page, src):
            "day03": {"mart-songpa", "mart-hanaro"}, "day04": {"mart-songpa", "mart-hanaro"},
            "day05": {"mart-songpa", "mart-hanaro"}}
     EVE_TEXT = {
-        "mart-songpa": "回酒店路上去<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>（约 6 分钟，开到 23:00）；晚一点也可以去 24 小时的 <a href=\"#mart-hanaro\">Hanaro 良才店</a>。",
+        "mart-songpa": "回酒店路上去<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>（离酒店约 6 分钟，开到 23:00）；晚一点也可以去 24 小时的 <a href=\"#mart-hanaro\">Hanaro 良才店</a>。",
         "mart-myeongil": "Galaxy 旁的<a href=\"#mart-myeongil\">Emart 明逸店</a>顺路（开回酒店约 11 分钟），或 <a href=\"#mart-cheonho\">Emart 千户店</a>（约 6 分钟），也可以回酒店附近的<a href=\"#mart-songpa\">Lotte Mart 松坡店</a>。",
     }
     for did, want in EVE.items():
