@@ -1288,8 +1288,8 @@ def check_precheck_moved(page, src):
     ga = src.find('<div class="stop" id="d1-galaxy">')
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
-    for need in ("周一休馆", "周二至周日 10:00–21:00", "表演只在周五、周六、周日", "1/3 是周日", "1 月的具体场次还没有公布",
-                 "closed Monday", "Tuesday to Sunday 10:00–21:00", "run only on Fridays, Saturdays and Sundays", "3 Jan is a Sunday", "January show schedule has not been published yet"):
+    for need in ("周一休馆", "周二至周日 10:00–21:00", "表演只在周五、周六、周日", "1/3 是周日", "已预约 1/3（日）12:30 那一场",
+                 "closed Monday", "Tuesday to Sunday 10:00–21:00", "run only on Fridays, Saturdays and Sundays", "3 Jan is a Sunday", "the 12:30 show on Sun 3 Jan is booked"):
         if need not in gal:
             bad.append(f"{page}:{line_of(src, ga) if ga >= 0 else 0}  D1 Galaxy Robot Park 站点（#d1-galaxy）缺事实「{need}」（2026-12-09 老板同意 1/3、1/5 对调：Galaxy 在 1/3 周日）")
     if 'id="d3-galaxy"' in src:
