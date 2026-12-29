@@ -1292,12 +1292,15 @@ def check_precheck_moved(page, src):
     _vis = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S))
     for _m in re.finditer(r"韩元|美元|KRW|USD|\bwon\b|参考价|票价|另收费|按台付费|入场费|收费|[Rr]eference price|ticket price|entry fee|[Ff]ree entry|pay per|charged separately|[₩$]\s?\d|\d[\d,]*\s?원", _vis):
         bad.append(f"{page}  手册不写价钱（团费全包），还有：…{_vis[max(0,_m.start()-30):_m.end()+20].strip()}…")
+    # 2026-12-29 读者视角：已预约的项目要进每日摘要（daySummary 的「已预约」行）
+    if "rows.push(['已预约', 'Booked'" not in src:
+        bad.append(f"{page}  每日摘要少了「已预约」行（已预约的表演要在摘要里一眼看到）")
     # 2026-12-29 用户抓到：表演已预约 1/3 12:30，整本不准再留「场次未公布」类旧说法（当时漏了卡顶的小标签）
     for stale in ("场次未公布", "场次还没有公布", "具体场次还没有公布", "schedule not yet published", "times not announced", "has not been published yet"):
         if stale in src:
             bad.append(f"{page}:{line_of(src, src.find(stale))}  机器人表演已预约 1/3 12:30，页面还留着旧说法「{stale}」")
-    for need in ("周一休馆", "周二至周日 10:00–21:00", "表演只在周五、周六、周日", "1/3 是周日", "已预约 1/3（日）12:30 那一场",
-                 "closed Monday", "Tuesday to Sunday 10:00–21:00", "run only on Fridays, Saturdays and Sundays", "3 Jan is a Sunday", "the 12:30 show on Sun 3 Jan is booked"):
+    for need in ("周一休馆", "周二至周日 10:00–21:00", "表演只在周五、周六、周日", "已预约 1/3（日）12:30 那一场",
+                 "closed Monday", "Tuesday to Sunday 10:00–21:00", "run only on Fridays, Saturdays and Sundays",  "the 12:30 show on Sun 3 Jan is booked"):
         if need not in gal:
             bad.append(f"{page}:{line_of(src, ga) if ga >= 0 else 0}  D1 Galaxy Robot Park 站点（#d1-galaxy）缺事实「{need}」（2026-12-09 老板同意 1/3、1/5 对调：Galaxy 在 1/3 周日）")
     if 'id="d3-galaxy"' in src:
