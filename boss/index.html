@@ -1607,12 +1607,14 @@ function sortItemsByTime(items){
 function itemTimeHtml(it){
   const t = String((it && it.time) || '').trim();
   if(t) return escapeHtml(t);
+  if(it && it.midday) return `<span class="item-period">${bl('中午', 'Midday')}</span>`;
   const p = itemPeriod(it);
   return p ? `<span class="item-period">${bl(PERIOD_LABEL[p][0], PERIOD_LABEL[p][1])}</span>` : '';
 }
 function itemTimeText(it){
   const t = String((it && it.time) || '').trim();
   if(t) return t;
+  if(it && it.midday) return pick('中午', 'Midday');
   const p = itemPeriod(it);
   return p ? pick(PERIOD_LABEL[p][0], PERIOD_LABEL[p][1]) : '';
 }
@@ -4116,6 +4118,7 @@ function parseGuideHtml(html, guideUrl){
       const a = el.querySelector(GUIDE_MAP_SEL);
       const it = { date, time, title: { zh: title.zh, en: title.en }, note, mapUrl: a ? a.getAttribute('href') : '' };
       if(period) it.period = period;
+      if(midday) it.midday = true;   // 时间格印「中午」，排序照上午之后（2026-12-29：原本印成「上午 午餐」）
       dayItems.push({ it, label, fromEv: el.classList.contains('ev') });
     });
     // 时段条目排在那个时段的末尾（见 itemSortMinutes）。手册里「早上 早餐」后面紧跟「08:30 出门」时，
@@ -5291,7 +5294,7 @@ function renderAdmin(){
     <!-- 版本号（2026-08-28 加）：今天为了「你改了怎么还是老样子」反复困惑了好几轮，
          每次都要靠猜他手上是哪一版。摆出来，一眼就能对。数字跟 boss-sw.js 的 CACHE
          同源，改版时那边升、这里跟着升。 -->
-    <div class="admin-ver" id="adminVer">boss-app-v83</div>
+    <div class="admin-ver" id="adminVer">boss-app-v84</div>
 
     ${adminTripsSectionHtml()}
 
