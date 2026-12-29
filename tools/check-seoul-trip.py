@@ -3003,13 +3003,17 @@ def check_hotel_club(page, src):
         if need not in plain:
             bad.append(f"{page}:{hl}  酒店一节缺「{need}」")
     # 早餐时间（2026-12-30 用户：「这些你要写进去哦 别出错」；Sofitel 官网 Fait Maison 页：周一至五 06:30–10:30，周末与假日三场）
-    for need in ("06:30–07:45", "08:00–09:15", "09:30–10:45", "06:30–10:30"):
-        if src.count(need) < 2:
-            bad.append(f"{page}:{hl}  早餐时间缺 {need}（中英都要写）")
+    for need in ("1/3（日）分三场：06:30–07:45、08:00–09:15、09:30–10:45<br>", "1/4–1/7（一至四）：06:30–10:30，不分场<br>", "1/8（五）：06:30 就出发去机场，早餐是三明治和饮料",
+                 "Sun 3 Jan, three sittings: 06:30–07:45, 08:00–09:15, 09:30–10:45<br>", "Mon–Thu 4–7 Jan: 06:30–10:30, no sittings<br>", "you leave for the airport at 06:30, so breakfast is a sandwich and a drink"):
+        if need not in hot:
+            bad.append(f"{page}:{hl}  住宿节早餐时间要写「{need}」")
+    d1 = src[src.find('id="day01"'):src.find('id="day02"')]
+    if "最晚一场 09:30–10:45" not in d1 or "the last one is 09:30–10:45" not in d1:
+        bad.append(f"{page}: 1/3 要写周日早餐最晚一场 09:30–10:45（中英）")
     for d in range(2, 6):
         blk = src[src.find(f'id="day0{d}"'):src.find(f'id="day0{d + 1}"')]
-        if "Fait Maison，06:30–10:30" not in blk or "4th floor, 06:30–10:30" not in blk or not 0 < blk.find('<span class="cn">早餐</span>') < blk.find('<div class="t">10:00</div>'):
-            bad.append(f"{page}: 1/{d + 2} 出发前要有「早餐」一条，写 4 楼 Fait Maison，06:30–10:30（中英）")
+        if "在 4 楼 Fait Maison（06:30 开始供应），10:00 出发前吃完" not in blk or "4th floor (from 06:30); finish before you leave at 10:00" not in blk or not 0 < blk.find('<span class="cn">早餐</span>') < blk.find('<div class="t">10:00</div>'):
+            bad.append(f"{page}: 1/{d + 2} 出发前要有「早餐」一条，写 4 楼 Fait Maison、06:30 开始、10:00 前吃完（中英）")
     # 早餐地点（Sofitel 官网，2026-12-10）：Fait Maison 在 4 楼；中英都要写到「4 楼」／「4th floor」且和 Fait Maison 挨在一起
     if not re.search(r"(?<!\d)4 楼[^。]{0,12}Fait Maison|Fait Maison[^。]{0,12}(?<!\d)4 楼", plain):
         bad.append(f"{page}:{hl}  酒店一节要写明早餐在 4 楼 Fait Maison 餐厅（中文「4 楼」＋「Fait Maison」）")
