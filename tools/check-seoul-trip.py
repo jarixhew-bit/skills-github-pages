@@ -1953,7 +1953,7 @@ def check_fun_ratings(page, src):
     sec = src[fa:fb]
     grp = [(m.start(), m.group(1), m.group(0)) for m in re.finditer(r'<div class="grp"><span class="cn">([^<]*)</span><span class="en">([^<]*)</span></div>', sec)]
     cards = list(re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)\n</div>\n</div>', sec, re.S))
-    if len(grp) != 3 or len(cards) < 32:
+    if len(grp) != 3 or len(cards) < 31:
         return [f"{page}: 玩乐区只读到 {len(grp)} 个分组、{len(cards)} 张卡，第 20 项检查本身可能失效"]
     arcade_n = 0
     for m in cards:
@@ -2284,12 +2284,12 @@ FUN_ARCADES = {"fun-ppyong", "fun-zzangguri", "fun-funcitygoyang", "fun-zzanggu"
 # 每天的锚点：{日: [(锚点站点 id, 锚点中文名, 锚点英文名, [适用的玩乐卡])]}
 FUN_PICK_DAYS = {
     1: [("d1-galaxy", "Galaxy", "Galaxy", None)],
-    # 2026-12-22 旅行社新版：明洞改到 1/5 下午，钟路电玩城、NANTA、CardGem 跟着搬到 D3（用户选 1）
-    3: [("d3-myeongdong", "明洞街", "Myeongdong Street", {"fun-zzangjongno", "fun-pkgem", "fun-nanta"})],
+    # 2026-12-22 旅行社新版：明洞改到 1/5 下午，钟路电玩城、CardGem 跟着搬到 D3（用户选 1）；NANTA 2026-12-29 用户拿掉
+    3: [("d3-myeongdong", "明洞街", "Myeongdong Street", {"fun-zzangjongno", "fun-pkgem"})],
     4: [("d4-smob", "Starfield 高阳（SMOB）", "Starfield Goyang (SMOB)", {"fun-funcitygoyang", "fun-zzanggu"})],
     5: [("d5-hyundai", "The Hyundai Seoul", "The Hyundai Seoul", None)],
 }
-FUN_PICK_SHOWS = {"fun-nanta": ("周二至周五 17:00、20:00", ("17:00",))}   # 2026-12-29 用户：本团最多到傍晚，推荐框只写 17:00 那场
+FUN_PICK_SHOWS = {}   # 只有固定场次的店才放这里：{卡 id: (卡上场次原文, (推荐框要写的场次,))}
 
 
 def _hh(x):
@@ -2365,6 +2365,10 @@ def check_lotte_fun_picks(page, src):
     if dm and re.search(r"13 岁以下|under-13", dm.group(1)):
         bad.append(f"{page}:{ln}  乐天世界卡说明不再按年龄写（「13 岁以下」），改成按身高，见 #d3-lotte-guide")
 
+    # 2026-12-29 用户：「那个乱打移除吧 估计去不成的那个时间」
+    mm = re.search(r"乱打|NANTA|fun-nanta", src, re.I)
+    if mm:
+        bad.append(f"{page}:{line_of(src, mm.start())}  NANTA 乱打秀已整张拿掉（用户：那个时间去不成），不准加回")
     # ---------- ② 推荐玩乐框 ----------
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
     fa_, fb_ = src.find('<section id="fun">'), src.find('<section id="mart">')
