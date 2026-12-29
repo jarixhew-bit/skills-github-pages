@@ -1288,6 +1288,10 @@ def check_precheck_moved(page, src):
     ga = src.find('<div class="stop" id="d1-galaxy">')
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
+    # 2026-12-29 用户：「有关价钱都别放在里面」「多了价钱还占位置」——团费全包，手册整本不写票价、每局价钱、汇率
+    _vis = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S))
+    for _m in re.finditer(r"韩元|美元|KRW|USD|\bwon\b|参考价|票价|另收费|按台付费|入场费|收费|[Rr]eference price|ticket price|entry fee|[Ff]ree entry|pay per|charged separately|[₩$]\s?\d|\d[\d,]*\s?원", _vis):
+        bad.append(f"{page}  手册不写价钱（团费全包），还有：…{_vis[max(0,_m.start()-30):_m.end()+20].strip()}…")
     # 2026-12-29 用户抓到：表演已预约 1/3 12:30，整本不准再留「场次未公布」类旧说法（当时漏了卡顶的小标签）
     for stale in ("场次未公布", "场次还没有公布", "具体场次还没有公布", "schedule not yet published", "times not announced", "has not been published yet"):
         if stale in src:

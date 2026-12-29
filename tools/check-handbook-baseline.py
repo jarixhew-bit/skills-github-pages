@@ -15,6 +15,7 @@
   ⑥ 有登机牌（`class="bpass`）就要能翻面 `initFlipPasses`
   ⑦ 全手册搜索 `initGlobalSearch`
   ⑧ 离线：同资料夹有 sw.js 且页面有注册它
+不准什么：⑨ 写价钱（票价、每局价钱、汇率）。2026-12-29 用户：「有关价钱都别放在里面」「多了价钱还占位置」。
 跑法：python3 tools/check-handbook-baseline.py
 自测：python3 tools/check-handbook-baseline.py --selftest（首尔要过、新加坡那本旧版型要被抓出来）
 """
@@ -40,6 +41,8 @@ RULES = [
     (lambda s: "initGlobalSearch" in s, "全手册搜索（initGlobalSearch）"),
 ]
 
+PRICE = re.compile(r"韩元|美元|KRW|USD|\bwon\b|参考价|票价|另收费|按台付费|入场费|[Rr]eference price|ticket price|entry fee|[Ff]ree entry|pay per|charged separately|[₩$]\s?\d|\d[\d,]*\s?원")
+
 
 def check_page(path, src):
     bad = []
@@ -50,6 +53,10 @@ def check_page(path, src):
     for ok, label in RULES:
         if not ok(src):
             bad.append(f"{path}: 缺 {label}——新手册要以首尔手册为底（skill new-city-trip 第 5 节必做清单）")
+    vis = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S))
+    m = PRICE.search(vis)
+    if m:
+        bad.append(f"{path}: 手册不写价钱，还有：…{vis[max(0, m.start() - 30):m.end() + 20].strip()}…")
     folder = os.path.dirname(path)
     if not os.path.exists(os.path.join(REPO, folder, "sw.js")) or "serviceWorker.register('sw.js')" not in src:
         bad.append(f"{path}: 缺离线（同资料夹 sw.js＋页面注册）——出发前打开一次就要能离线用")
