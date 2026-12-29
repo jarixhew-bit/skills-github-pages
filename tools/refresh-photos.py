@@ -205,7 +205,10 @@ def main() -> int:
     for path in targets:
         html = open(path, encoding="utf-8").read()
         # (HTML 里原样的写法, 浏览器真正请求的网址, 位置)：替换要用原样的写法才对得上
-        imgs = [(m.group(1), m.group(1).replace("&amp;", "&"), m.start()) for m in IMG_LINE.finditer(html)]
+        # <script> 里拼字串的 '<img src="' + esc(x) + '"' 不是照片（2026-12-28 曾把首尔「今天」首页的 4 段程序码当死图换掉，幸好没合并）
+        spans = [(m.start(), m.end()) for m in re.finditer(r"<script\b.*?</script>", html, re.S | re.I)]
+        imgs = [(m.group(1), m.group(1).replace("&amp;", "&"), m.start()) for m in IMG_LINE.finditer(html)
+                if not any(a <= m.start() < b for a, b in spans)]
         if not imgs:
             continue
         dead, seen = [], set()

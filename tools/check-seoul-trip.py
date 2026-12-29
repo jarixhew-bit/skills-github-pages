@@ -1288,6 +1288,10 @@ def check_precheck_moved(page, src):
     ga = src.find('<div class="stop" id="d1-galaxy">')
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
+    # 2026-12-29 用户：「爱宝确认书补充 这是什么？」——读者看得到的地方不准有制作者用语
+    for _w in ("确认书", "时间照旅行社行程", "旅行社资料写", "agency notes", "booking confirmation", "time per the agency plan", "写起", "continue on D1", "推婴儿车", "pushchair"):
+        if _w in src:
+            bad.append(f"{page}  读者看得到的地方有制作者用语／不合本团的话「{_w}」")
     # 2026-12-29 用户：「有关价钱都别放在里面」「多了价钱还占位置」——团费全包，手册整本不写票价、每局价钱、汇率
     _vis = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S))
     for _m in re.finditer(r"韩元|美元|KRW|USD|\bwon\b|参考价|票价|另收费|按台付费|入场费|收费|[Rr]eference price|ticket price|entry fee|[Ff]ree entry|pay per|charged separately|[₩$]\s?\d|\d[\d,]*\s?원", _vis):

@@ -288,6 +288,14 @@ check(code == 1 and N_B_DEAD in report,
 check("source=naver" in report,
       "check-images：失效清单里有 Naver 照片时要写明「重抓用 fetch-photos.yml 的 source=naver」（这段会进 issue）")
 
+# ---- 10. <script> 里拼 <img> 的程序码不是照片，不准当死图去换（2026-12-28 真实事故：首尔「今天」首页 4 段 JS 被换成图片网址） ----
+JS = "<script>\nvar h = '<img src=\"' + esc(o.i) + '\" alt=\"\">';\n</script>\n"
+page10 = make_page(one).replace("</body>", JS + "</body>")
+mod_dead = {B_DEAD, "' + esc(o.i) + '"}
+out10, log10 = run(page10, mod_dead, {Q1: [NEW1, NEW2, C]})
+check("'<img src=\"' + esc(o.i) + '\"" in out10, "script 里的 '<img src=\"' + esc(o.i) + '\"' 程序码要原样留着")
+check("有 1 张失效" in log10 and "找不到所属店家" not in log10, "script 里的程序码不能算进失效图（只该有甲餐厅那 1 张）")
+
 print(f"通过 {len(ok)} 项")
 if fails:
     print(f"\n未通过 {len(fails)} 项：")
