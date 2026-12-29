@@ -3002,6 +3002,14 @@ def check_hotel_club(page, src):
                  "07:00–10:00", "12:00–17:00", "14:00–16:00", "17:30–19:30", "21:30", "1 小时", "12 岁以下", "12 岁及以上算大人"):
         if need not in plain:
             bad.append(f"{page}:{hl}  酒店一节缺「{need}」")
+    # 早餐时间（2026-12-30 用户：「这些你要写进去哦 别出错」；Sofitel 官网 Fait Maison 页：周一至五 06:30–10:30，周末与假日三场）
+    for need in ("06:30–07:45", "08:00–09:15", "09:30–10:45", "06:30–10:30"):
+        if src.count(need) < 2:
+            bad.append(f"{page}:{hl}  早餐时间缺 {need}（中英都要写）")
+    for d in range(2, 6):
+        blk = src[src.find(f'id="day0{d}"'):src.find(f'id="day0{d + 1}"')]
+        if "Fait Maison，06:30–10:30" not in blk or "4th floor, 06:30–10:30" not in blk or not 0 < blk.find('<span class="cn">早餐</span>') < blk.find('<div class="t">10:00</div>'):
+            bad.append(f"{page}: 1/{d + 2} 出发前要有「早餐」一条，写 4 楼 Fait Maison，06:30–10:30（中英）")
     # 早餐地点（Sofitel 官网，2026-12-10）：Fait Maison 在 4 楼；中英都要写到「4 楼」／「4th floor」且和 Fait Maison 挨在一起
     if not re.search(r"(?<!\d)4 楼[^。]{0,12}Fait Maison|Fait Maison[^。]{0,12}(?<!\d)4 楼", plain):
         bad.append(f"{page}:{hl}  酒店一节要写明早餐在 4 楼 Fait Maison 餐厅（中文「4 楼」＋「Fait Maison」）")
