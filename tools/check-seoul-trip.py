@@ -1289,7 +1289,8 @@ def check_precheck_moved(page, src):
     gb = src.find("\n</div>\n", ga) if ga >= 0 else -1
     gal = src[ga:gb] if ga >= 0 and gb >= 0 else ""
     # 2026-12-29 用户：「爱宝确认书补充 这是什么？」——读者看得到的地方不准有制作者用语
-    for _w in ("确认书", "时间照旅行社行程", "旅行社资料写", "agency notes", "booking confirmation", "time per the agency plan", "写起", "continue on D1", "推婴儿车", "pushchair", "号码在老板 App", "boss’s app", "boss app"):
+    for _w in ("确认书", "时间照旅行社行程", "旅行社资料写", "agency notes", "booking confirmation", "time per the agency plan", "写起", "continue on D1", "推婴儿车", "pushchair", "号码在老板 App", "boss’s app", "boss app",
+                "打电话", "由导游安排", "call ahead", "call Everland", "arranged by the guide", "日落前后上去", "around sunset"):
         if _w in src:
             bad.append(f"{page}  读者看得到的地方有制作者用语／不合本团的话「{_w}」")
     # 2026-12-29 用户：「有关价钱都别放在里面」「多了价钱还占位置」——团费全包，手册整本不写票价、每局价钱、汇率
@@ -2228,8 +2229,8 @@ def check_d4_berry(page, src):
         bad.append(f"{page}:{l4}  #d4-berry 的 Google 链接要在快照里，且 naver_id 是 2060225922（아라딸기 체험농장，用户给的 Naver 链接）")
     if blk.count("did=2060225922") != 1 or blk.count("place/2060225922/") != 1:
         bad.append(f"{page}:{l4}  #d4-berry 要有 Naver 导航（did=2060225922）与中文介绍（place/2060225922）各一颗")
-    for need in ("1/6（三） 10:00–18:00", "周一 13:00–18:00", "周二至周五 10:00–18:00", "周六、周日 10:00–20:00", "由导游安排", "含在旅行社的行程里", "500 克（1 盒）",
-                 "Wed 1/6: 10:00–18:00", "Monday 13:00–18:00", "Tuesday to Friday 10:00–18:00", "Saturday and Sunday 10:00–20:00", "arranged by the guide", "500 g (1 box)"):
+    for need in ("1/6（三） 10:00–18:00", "周一 13:00–18:00", "周二至周五 10:00–18:00", "周六、周日 10:00–20:00", "含在旅行社的行程里", "500 克（1 盒）",
+                 "Wed 1/6: 10:00–18:00", "Monday 13:00–18:00", "Tuesday to Friday 10:00–18:00", "Saturday and Sunday 10:00–20:00", "500 g (1 box)"):
         if need not in blk:
             bad.append(f"{page}:{l4}  #d4-berry 缺事实「{need}」（营业时间照 Naver 写；采草莓含在旅行社行程里，每人 500 克）")
     for m in re.finditer(r"请确认|可能没开|可能不开|参考价|最低消费|韩元|KRW|周一至周五休息|closed Monday to Friday|每组最多|per group|分两组|two groups|入场费|entry fee|自费|paid extras?|三场|three 2-hour sessions", blk):
