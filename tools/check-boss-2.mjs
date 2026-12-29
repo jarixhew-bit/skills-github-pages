@@ -2522,6 +2522,7 @@ const SEOUL_FIXTURE = `<!DOCTYPE html><html><head><title>t</title></head><body>
   ok('★并进去的那条带上地点卡的地图链接', ev && /google\.com\/maps|maps\.google/.test(ev.mapUrl), ev);
   ok('★1/4 星空图书馆不在傍晚（不排在超市回酒店后面）', !r.items.some(i => i.date === '2027-01-04' && /星空图书馆/.test(i.title.zh) && i.period === 'evening'), t);
   ok('★1/7 SEOULDAL 在下午', r.items.some(i => i.date === '2027-01-07' && /SEOULDAL/.test(i.title.zh) && i.period === 'afternoon'), t);
+  ok('★1/4 离园后午餐标「中午」（midday），不印成上午', r.items.some(i => i.date === '2027-01-04' && /^午餐/.test(i.title.zh) && i.midday === true), t);
   ok('★1/5 明洞只一条、1/6 草莓只一条', r.items.filter(i => i.date === '2027-01-05' && /明洞/.test(i.title.zh)).length === 1 &&
      r.items.filter(i => i.date === '2027-01-06' && /草莓/.test(i.title.zh)).length === 1, t);
   ok('无 JS 报错', errs.length === 0, errs.slice(0, 3));
