@@ -2210,7 +2210,7 @@ def check_d4_berry(page, src):
         return [f"{page}: 找不到 D4（1/6），第 26 项检查失效"]
     d4 = d.group(0)
     l4 = line_of(src, d.start())
-    old_farms = r"南杨州|Namyangju|Maeum|Kkotboda|꽃보다딸기|%EA%BD%83%EB%B3%B4%EB%8B%A4|37842586|flowerberry|아라딸기|2060225922|Hwangeo|\bAra (?:草莓|Strawberry)|33595730\\b(?=[/&\"])|仁川桂阳|Gyeyang"
+    old_farms = r"南杨州|Namyangju|Maeum|Kkotboda|꽃보다딸기|%EA%BD%83%EB%B3%B4%EB%8B%A4|37842586|flowerberry|아라딸기|2060225922|Hwangeo|\bAra (?:草莓|Strawberry)|33595730\b(?=[/&\"])|仁川桂阳|Gyeyang"
     for name, text in ((page, src), ("tools/lib/seoul-place-status.json", open(SNAP, encoding="utf-8").read()),
                        ("tools/lib/seoul-drive-times.json", open(DRIVE_JSON, encoding="utf-8").read())):
         for m in re.finditer(old_farms, text):
@@ -2229,10 +2229,10 @@ def check_d4_berry(page, src):
         bad.append(f"{page}:{l4}  #d4-berry 的 Google 链接要在快照里，且 naver_id 是 834069558（성연딸기2농장，这一季开的农场）")
     if blk.count("did=834069558") != 1 or blk.count("place/834069558/") != 1:
         bad.append(f"{page}:{l4}  #d4-berry 要有 Naver 导航（did=834069558）与中文介绍（place/834069558）各一颗")
-    for need in ("164-64 Gotsan-gil", "1/6（三） 11:00–15:00，15:00 停止入场", "含在旅行社的行程里", "Wed 1/6: 11:00–15:00, last entry 15:00"):
+    for need in ("164-64 Gotsan-gil", "1/6（三） 11:00–15:00，平常 15:00 停止入场", "含在旅行社的行程里", "Wed 1/6: 11:00–15:00, last entry normally 15:00"):
         if need not in blk:
             bad.append(f"{page}:{l4}  #d4-berry 缺事实「{need}」（地址、营业时间照 Naver 与店家公告写）")
-    for m in re.finditer(r"请确认|可能没开|可能不开|参考价|最低消费|韩元|KRW|周一至周五休息|closed Monday to Friday|每组最多|per group|分两组|two groups|入场费|entry fee|自费|paid extras?|三场|three 2-hour sessions|\\d+ ?克|\\d+ ?g\\b|公斤", blk):
+    for m in re.finditer(r"请确认|可能没开|可能不开|参考价|最低消费|韩元|KRW|周一至周五休息|closed Monday to Friday|每组最多|per group|分两组|two groups|入场费|entry fee|自费|paid extras?|三场|three 2-hour sessions|\d+ ?克|\d+ ?g\b|公斤", blk):
         bad.append(f"{page}:{l4}  #d4-berry 不准写「{m.group(0)}」（价格含在行程里、团费全包，2026-12-22 用户：「手册就别写了」；换农场后每人几克没核实，也不写）")
     arr = re.search(r'"e": ([\d.]+), "p": "d4-berry"', src)
     if not arr or float(arr.group(1)) >= 15:
