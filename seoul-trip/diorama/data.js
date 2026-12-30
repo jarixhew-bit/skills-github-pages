@@ -26,7 +26,7 @@ export const SPOTS = {
     n:'https://m.place.naver.com/place/1363762877/home?locale=zh_CN',g:'https://maps.google.com/?cid=6158970381120181760'},
   smob:{cn:'Sports Monster 高阳',real:[37.64606,126.89294],at:[-7.2,-19.4],top:3.4,meta:'Google 4.2 · 离酒店车程约 45 分钟',
     n:'https://m.place.naver.com/place/1859523278/home?locale=zh_CN',g:'https://www.google.com/maps/place/Sports+Monster+Goyang/data=!3m1!4b1!4m4!3m3!1s0x357c9714feb85147:0xa25a9bc5a09d7fa8!16s%2Fg%2F11f11p9dk_!20s8Q98JVWV%2BC55'},
-  berry:{cn:'Seongyeon 草莓 2 农场',real:[37.6819,126.7068],at:[-23.7,-23.5],top:2.9,meta:'Google 4.3 · 离 SMOB 车程约 35 分钟',
+  berry:{cn:'Seongyeon 草莓农场',real:[37.6819,126.7068],at:[-23.7,-23.5],top:2.9,meta:'Google 4.3 · 离 SMOB 车程约 35 分钟',
     n:'https://m.place.naver.com/place/834069558/home?locale=zh_CN',g:'https://www.google.com/maps/place/Seongyeon+strawberry+farm+experience/data=!3m1!4b1!4m4!3m3!1s0x357c85ef8d6bb9eb:0xdfa7d7fb969b4558!16s%2Fg%2F11g6rh4pxt!20s8Q98MPJ4%2BPRH'},
   hyundai:{cn:'汝矣岛现代百货',real:[37.5259,126.9284],at:[-3.9,-4.6],top:3.2,meta:'Google 4.6 · 离酒店车程约 25 分钟',
     n:'https://m.place.naver.com/place/1386302181/home?locale=zh_CN',g:'https://maps.google.com/?cid=16935389788396067446'},
@@ -68,7 +68,7 @@ export const DAYS = [
  {d:'1/6 周三',t:'高阳运动乐园 · 采草莓',s:[
   ['stay','hotel',9,10,'酒店早餐'],['go','smob',10,10.75,'10:00 出发去高阳，车程约 45 分钟'],
   ['stay','smob',10.75,12.5,'约 10:45 到，玩 Sports Monster'],['stay','smob',12.5,14,'12:30 午餐'],
-  ['go','berry',14,14.583,'去草莓园，车程约 35 分钟',1],['stay','berry',14.583,16.25,'约 14:35 到，采草莓（15:00 停止入场）',1],
+  ['go','berry',14,14.583,'去草莓园，车程约 35 分钟',1],['stay','berry',14.583,16.25,'采草莓，农场会配合我们的时间',1],
   ['go','shop4',16.25,17.25,'去 Lotte Mart 松坡店',1],['stay','mart',17.25,18.0,'买晚餐，约留 45 分钟（开到 23:00）',1],['go','fin4',18.0,18.1,'回酒店，车程约 6 分钟',1],['stay','hotel',18.1,22,'约 18:05 回到酒店，吃晚餐休息',1]]},
  {d:'1/7 周四',t:'汝矣岛',s:[
   ['stay','hotel',9,10,'酒店早餐'],['go','hyundai',10,10.417,'10:00 出发去汝矣岛，车程约 25 分钟'],
