@@ -682,6 +682,7 @@ import math
 # 距离取两者较近的那个（양산도 分当离爱宝 11.3、미케 离 Starfield 水原 5.2 才都排得进 1/4）。基准点因此是「一组快照 title」，不是单个。
 # Starfield 水原的坐标取自 #d2-suwon 站点的快照（title 是 Google 的韩文名）。
 HOTEL_TITLE = "Sofitel Ambassador Seoul"
+PILL5_NAME = ("酒店一带（乐天世界就在旁边）", "the hotel area (Lotte World is next door)")
 SUWON_TITLE = "별마당 도서관 수원 스타필드"
 # 2026-12-22 用户：「1,2做」——1/6 午餐往草莓园方向找，基准是 SMOB 与草莓农场两个、取较近的（做法照 1/4）
 BERRY_TITLE = "Seongyeon strawberry farm experience"   # 2026-12-30 用户换农场：성연딸기2농장（高阳一山）
@@ -689,7 +690,8 @@ BERRY_TITLE = "Seongyeon strawberry farm experience"   # 2026-12-30 用户换农
 MEAL_REF = {1: (3, ("Galaxy Robot Park",), 12.0), 2: (4, ("Everland", SUWON_TITLE), 15.0), 3: (5, (HOTEL_TITLE,), 12.0),
             4: (6, ("Sports Monster Goyang", BERRY_TITLE), 12.0), 5: (7, ("The Hyundai Seoul",), 12.0)}
 # 日期钮上给人看的基准点名称（data-ref-cn／data-ref-en）：单个基准点只要求名称对得上，1/4 两个基准点要写成「爱宝或 Starfield 水原」
-REF_LABEL = {4: ("爱宝或 Starfield 水原", "Everland or Starfield Suwon"),
+REF_LABEL = {5: PILL5_NAME,
+             4: ("爱宝或 Starfield 水原", "Everland or Starfield Suwon"),
              6: ("SMOB 或草莓园", "SMOB or the strawberry farm")}
 
 
@@ -1250,7 +1252,7 @@ def check_overview_nav_filter(page, src):
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选的说明小字要是大白话版（中英都要）：「{LF_NOTE_CN}」（或还留着 Westin）")
     if "trip: true" not in src.split("(function lunchFilter", 1)[-1] or "noTrip" in src:
         bad.append(f"{page}: 午餐筛选脚本里「离当天行程近」要默认 trip: true，且不再有 1/4 无基准的 noTrip 分支")
-    for need in ("data-trip-km", "data-nrev", "data-cat", "data-g", "离今天行程直线约"):
+    for need in ("data-trip-km", "data-nrev", "data-cat", "data-g", "行程直线约"):
         if need not in src.split("(function lunchFilter", 1)[-1]:
             bad.append(f"{page}: 午餐筛选脚本没用到 {need}（新增筛选项没接线）")
     if "function lunchFilter" not in src or "lf-off" not in src or "data-lunch-days" not in src.split("</style>", 1)[1].split("(function lunchFilter", 1)[-1]:
@@ -1817,11 +1819,20 @@ def check_everland_guide(page, src):
     for name in ej["indoor"]:
         if not has_li(ind, "cn", name) or not has_li(ind, "en", name):
             bad.append(f"{page}:{ln}  室内清单缺「{name}」（中英都要写）")
-    for lang, t in (("中", " ".join(lis(ind, "cn"))), ("英", " ".join(lis(ind, "en")))):
-        tp = ej["twin_pandas"]
-        miss = [n for n in tp["names"] if n not in t] + ([] if (tp["leave"] if lang == "中" else tp["en"]) in t else ["离开时间"])
-        if miss:
-            bad.append(f"{page}:{ln}  室内清单（{lang}）要写双胞胎熊猫 {'／'.join(tp['names'])} 已定 {tp['leave']} 去中国：缺 {miss}")
+    # 2026-12-30 读者视角：照片大图、韩文卡开着时按手机返回键会整本退出去——两个 open 都要 ovPush()
+    for fn in ("lbOpen", "kcOpen"):
+        m = re.search(rf"\nfunction {fn}\(.*?\n}}", src, re.S)
+        if not m or "ovPush()" not in m.group(0):
+            bad.append(f"{page}: {fn} 没有 ovPush()，手机返回键会直接离开手册")
+    # 2026-12-30 读者视角：英文侧日期写「3 Jan」，不写 1/3（马来西亚读者会读成 3 月 1 日）
+    for m in re.finditer(r'<span class="en">((?:(?!<span class="cn">|<div|</div>).)*?)</span>', src):
+        x = re.search(r"(?<![\d/])1/[2-8](?![\d/])", re.sub(r"<[^>]+>", "", m.group(1)))
+        if x:
+            bad.append(f"{page}:{line_of(src, m.start())}  英文日期写了 {x.group(0)}，要写「{x.group(0)[2:]} Jan」")
+    # 2026-12-30 用户：「我的经验他们肯定不会去动物园」「动物园区就算没有详细解释都可以 少点话」——动物园区只留一句，不准写回熊猫馆、野生动物园等细节
+    for w in ("熊猫", "Panda", "Safari", "Tiger Valley", "Lost Valley", "海豹"):
+        if w in src[st:end]:
+            bad.append(f"{page}:{ln}  爱宝卡又写了动物园细节「{w}」（用户 2026-12-30：不去动物园，少点话）")
     for lang, unit, t in (("中", " 厘米", " ".join(lis(ind, "cn"))), ("英", " cm", " ".join(lis(ind, "en")))):
         gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
         m = re.search(rf"Space Tour{gap}(\d+){re.escape(unit)}", t)
@@ -2001,7 +2012,7 @@ def check_fun_ratings(page, src):
         cn, en = d_cn.group(1), d_cn.group(2)
         near = re.search(r"<strong>顺路：</strong>([^<]*)", cn)
         near_en = re.search(r"<strong>Fits the day:</strong>([^<]*)", en)
-        if not near or day not in near.group(1) or not near_en or day not in near_en.group(1):
+        if not near or day not in near.group(1) or not near_en or (f"{day[2:]} Jan" if day.startswith("1/") else day) not in near_en.group(1):
             bad.append(f"{page}:{ln}  {cid} 要写顺路的日子 {day}（中：顺路／英：Fits the day）")
         hr = re.search(r"<strong>营业时间：</strong>([^<]*)", cn)
         if not hr or not re.search(r"\d{1,2}/\d{1,2}", hr.group(1)) or not re.search(r"\d{1,2}:\d{2}\s*[–\-]\s*(?:次日\s*)?\d{1,2}:\d{2}", hr.group(1)):
@@ -2186,7 +2197,7 @@ def check_food_naengmyeon(page, src):
             bad.append(f"{page}:{ln}  {cid} 菜单有冷面，英文说明没写 naengmyeon／cold noodles")
         has_mul = any("물" in x for x in items)
         has_bibim = any(("비빔" in x or "반반" in x) for x in items)
-        for has, zh, enp, enw, nm in ((has_mul, "水冷面", r"\bmul\b", "mul", "水（물）"), (has_bibim, "拌冷面", r"\bbibim\b", "bibim", "拌（비빔）")):
+        for has, zh, enp, enw, nm in ((has_mul, "水冷面", r"\bcold broth\b", "cold broth", "水（물）"), (has_bibim, "拌冷面", r"\bspicy mixed\b", "spicy mixed", "拌（비빔）")):
             if has and (zh not in cn or not re.search(enp, en)):
                 bad.append(f"{page}:{ln}  {cid} 品项有{nm}冷面，说明中英文要分别写「{zh}」和 {enw}")
             if not has and (zh in cn or re.search(enp, en)):
@@ -2628,9 +2639,7 @@ def check_dinner_mart(page, src):
             continue
         last_tl = day[tls[-1]: day.find("\n</div>\n", tls[-1])]
         evs = re.findall(r'<div class="ev(?: [a-z]+)?">.*', last_tl)
-        # 2026-12-22：1/5 回酒店后可选上 Seoul Sky（酒店旁），这一行排在超市之后
-        if did == "day03" and evs and '<span class="cn">傍晚</span>' in evs[-1] and "Seoul Sky" in evs[-1] and "（可选）" in evs[-1]:
-            evs = evs[:-1]
+        # 2026-12-30 用户：「超市肯定是最后一站了」——1/5 可选的 Seoul Sky 也排在超市之前，没有例外
         mine = [e for e in evs if "超市买晚餐" in e or "Supermarket for dinner" in e]
         if len(mine) != 1 or not evs or evs[-1] != (mine[0] if mine else None):
             bad.append(f"{page}:{ln}  #{did} 时间轴最后一个站点要是「傍晚 · 超市买晚餐 → 回酒店」，且只有这一行（现有 {len(mine)} 行，最后一行{'是' if mine and evs and evs[-1] == mine[0] else '不是'}它）")
@@ -2849,14 +2858,14 @@ def check_swap_d1_d3(page, src):
     date3, d3, l3 = day(3)
     if date1 != "2027-01-03" or date3 != "2027-01-05":
         bad.append(f"{page}: D1／D3 的日期要是 2027-01-03／2027-01-05，实际 {date1}／{date3}")
-    # 骨架（2026-12-22 旅行社 12-18 版）：D1 ＝ Galaxy → 午餐 → 超市；D3 ＝ 乐天世界 → 午餐 → 明洞 → 超市 → 晚上 Seoul Sky（可选）
+    # 骨架（2026-12-22 旅行社 12-18 版）：D1 ＝ Galaxy → 午餐 → 超市；D3 ＝ 乐天世界 → 午餐 → 明洞 → Seoul Sky（可选）→ 超市最后
     def order(body, marks):
         pos = [body.find(x) for x in marks]
         return all(p >= 0 for p in pos) and pos == sorted(pos)
     if not order(d1, ['id="d1-galaxy"', "午餐 · Galaxy 附近", "超市买晚餐"]):
         bad.append(f"{page}:{l1}  D1（1/3）要是 Galaxy（#d1-galaxy）→ 午餐 · Galaxy 附近 → 傍晚超市")
-    if not order(d3, ['id="d3-lotte"', "午餐 · 蚕室", "明洞商圈</span>", 'id="d3-myeongdong"', "超市买晚餐", "乐天世界塔 Seoul Sky 展望台（可选）", 'id="d3-seoulsky"']):
-        bad.append(f"{page}:{l3}  D3（1/5）要是 乐天世界（#d3-lotte）→ 午餐 · 蚕室 → 下午明洞（#d3-myeongdong）→ 傍晚超市 → 晚上 Seoul Sky（可选，#d3-seoulsky）")
+    if not order(d3, ['id="d3-lotte"', "午餐 · 蚕室", "明洞商圈</span>", 'id="d3-myeongdong"', "乐天世界塔 Seoul Sky 展望台（可选）", 'id="d3-seoulsky"', "超市买晚餐"]):
+        bad.append(f"{page}:{l3}  D3（1/5）要是 乐天世界（#d3-lotte）→ 午餐 · 蚕室 → 下午明洞（#d3-myeongdong）→ 傍晚 Seoul Sky（可选，#d3-seoulsky）→ 超市最后")
     # 各自不准出现对方的内容
     for pat, where in ((r"d1-lotte|d1-seoulsky|Lotte World Adventure|乐天世界探险|Seoul Sky|d3-lotte", "D1"),):
         for m in re.finditer(pat, d1):
@@ -2892,8 +2901,9 @@ def check_swap_d1_d3(page, src):
     pill5 = re.search(r'data-lf-day="5" data-ref-cn="([^"]*)" data-ref-en="([^"]*)"', src)
     if not pill3 or pill3.groups() != ("Galaxy Robot Park", "Galaxy Robot Park"):
         bad.append(f"{page}: 日期钮 1/3 的基准要是 Galaxy Robot Park，实际 {pill3.groups() if pill3 else None}")
-    if not pill5 or pill5.groups() != ("Sofitel Ambassador Seoul", "Sofitel Ambassador Seoul"):
-        bad.append(f"{page}: 日期钮 1/5 的基准要是 Sofitel Ambassador Seoul（乐天世界就在酒店旁），实际 {pill5.groups() if pill5 else None}")
+    # 2026-12-30 读者视角：只写酒店名读者看不懂（那天去乐天世界），改写「酒店一带（乐天世界就在旁边）」，基准点坐标仍是酒店
+    if not pill5 or pill5.groups() != PILL5_NAME:
+        bad.append(f"{page}: 日期钮 1/5 的基准要是 {PILL5_NAME[0]}（乐天世界就在酒店旁），实际 {pill5.groups() if pill5 else None}")
     # 旧的「顺路」说法
     for m in re.finditer(r"1/5 顺路|Fits 1/5|1/5 备用方案|5 Jan backup|1/5 离 Galaxy 最近|Closest to Galaxy on 1/5|顺路 · 1/5|On the way · 5 Jan|1/5 从 Galaxy|1/5（二）从酒店去 Galaxy|1/5（二）去 Galaxy|Tue 1/5 it works before or after Galaxy|On Tue 1/5, before or after Galaxy|on the way back to the hotel on 5 Jan|1/3 刚好在乐天世界", src):
         bad.append(f"{page}:{line_of(src, m.start())}  1/3、1/5 对调后这句旧说法不准回来：{m.group(0)}")
