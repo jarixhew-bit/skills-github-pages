@@ -1817,11 +1817,15 @@ def check_everland_guide(page, src):
     for name in ej["indoor"]:
         if not has_li(ind, "cn", name) or not has_li(ind, "en", name):
             bad.append(f"{page}:{ln}  室内清单缺「{name}」（中英都要写）")
-    for lang, t in (("中", " ".join(lis(ind, "cn"))), ("英", " ".join(lis(ind, "en")))):
-        tp = ej["twin_pandas"]
-        miss = [n for n in tp["names"] if n not in t] + ([] if (tp["leave"] if lang == "中" else tp["en"]) in t else ["离开时间"])
-        if miss:
-            bad.append(f"{page}:{ln}  室内清单（{lang}）要写双胞胎熊猫 {'／'.join(tp['names'])} 已定 {tp['leave']} 去中国：缺 {miss}")
+    # 2026-12-30 读者视角：英文侧日期写「3 Jan」，不写 1/3（马来西亚读者会读成 3 月 1 日）
+    for m in re.finditer(r'<span class="en">((?:(?!<span class="cn">|<div|</div>).)*?)</span>', src):
+        x = re.search(r"(?<![\d/])1/[2-8](?![\d/])", re.sub(r"<[^>]+>", "", m.group(1)))
+        if x:
+            bad.append(f"{page}:{line_of(src, m.start())}  英文日期写了 {x.group(0)}，要写「{x.group(0)[2:]} Jan」")
+    # 2026-12-30 用户：「我的经验他们肯定不会去动物园」「动物园区就算没有详细解释都可以 少点话」——动物园区只留一句，不准写回熊猫馆、野生动物园等细节
+    for w in ("熊猫", "Panda", "Safari", "Tiger Valley", "Lost Valley", "海豹"):
+        if w in src[st:end]:
+            bad.append(f"{page}:{ln}  爱宝卡又写了动物园细节「{w}」（用户 2026-12-30：不去动物园，少点话）")
     for lang, unit, t in (("中", " 厘米", " ".join(lis(ind, "cn"))), ("英", " cm", " ".join(lis(ind, "en")))):
         gap = r"[^厘]*?" if lang == "中" else r"(?:(?!\d+ cm).)*?"
         m = re.search(rf"Space Tour{gap}(\d+){re.escape(unit)}", t)
@@ -2001,7 +2005,7 @@ def check_fun_ratings(page, src):
         cn, en = d_cn.group(1), d_cn.group(2)
         near = re.search(r"<strong>顺路：</strong>([^<]*)", cn)
         near_en = re.search(r"<strong>Fits the day:</strong>([^<]*)", en)
-        if not near or day not in near.group(1) or not near_en or day not in near_en.group(1):
+        if not near or day not in near.group(1) or not near_en or (f"{day[2:]} Jan" if day.startswith("1/") else day) not in near_en.group(1):
             bad.append(f"{page}:{ln}  {cid} 要写顺路的日子 {day}（中：顺路／英：Fits the day）")
         hr = re.search(r"<strong>营业时间：</strong>([^<]*)", cn)
         if not hr or not re.search(r"\d{1,2}/\d{1,2}", hr.group(1)) or not re.search(r"\d{1,2}:\d{2}\s*[–\-]\s*(?:次日\s*)?\d{1,2}:\d{2}", hr.group(1)):
@@ -2186,7 +2190,7 @@ def check_food_naengmyeon(page, src):
             bad.append(f"{page}:{ln}  {cid} 菜单有冷面，英文说明没写 naengmyeon／cold noodles")
         has_mul = any("물" in x for x in items)
         has_bibim = any(("비빔" in x or "반반" in x) for x in items)
-        for has, zh, enp, enw, nm in ((has_mul, "水冷面", r"\bmul\b", "mul", "水（물）"), (has_bibim, "拌冷面", r"\bbibim\b", "bibim", "拌（비빔）")):
+        for has, zh, enp, enw, nm in ((has_mul, "水冷面", r"\bcold broth\b", "cold broth", "水（물）"), (has_bibim, "拌冷面", r"\bspicy mixed\b", "spicy mixed", "拌（비빔）")):
             if has and (zh not in cn or not re.search(enp, en)):
                 bad.append(f"{page}:{ln}  {cid} 品项有{nm}冷面，说明中英文要分别写「{zh}」和 {enw}")
             if not has and (zh in cn or re.search(enp, en)):
