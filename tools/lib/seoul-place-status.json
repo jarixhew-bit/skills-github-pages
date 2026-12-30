@@ -1646,21 +1646,21 @@
   "naver_reviews": 8240,
   "naengmyeon_checked": "2026-12-22"
  },
- "https://www.google.com/maps/place/171-13+Hwangeo-ro,+Gyeyang-gu,+Incheon,+South+Korea/data=!3m1!4b1!4m4!3m3!1s0x357c83a76270dff3:0xef02b21ceda9bfaa!16s%2Fg%2F11bzk1nv0g!20s8Q98HPJQ%2BRJF": {
-  "checked": "2026-12-22",
+ "https://www.google.com/maps/place/Seongyeon+strawberry+farm+experience/data=!3m1!4b1!4m4!3m3!1s0x357c85ef8d6bb9eb:0xdfa7d7fb969b4558!16s%2Fg%2F11g6rh4pxt!20s8Q98MPJ4%2BPRH": {
+  "checked": "2026-12-30",
   "status": "open",
-  "title": "아라딸기 체험농장",
-  "naver_id": "2060225922",
-  "naver_title": "아라딸기 체험농장",
+  "title": "Seongyeon strawberry farm experience",
+  "naver_id": "834069558",
+  "naver_title": "성연딸기2농장",
   "naver_status": "open",
-  "naver_category": "주말농장",
-  "naver_lat": "37.5817384",
-  "naver_lng": "126.7391119",
-  "google_rating": null,
-  "google_reviews": 0,
+  "naver_category": "과실재배",
+  "naver_lat": "37.6819165",
+  "naver_lng": "126.7067686",
+  "google_rating": "4.3",
+  "google_reviews": 125,
   "naver_rating": null,
-  "naver_reviews": 475,
-  "rating_override_note": "旅行社安排，用户 2026-12-22 指定。Google 地图上没有这家农场的店家页（8 种搜法只出别处的农场），Google 按钮指到农场地址 171-13 Hwangeo-ro 的地图点，评分写「未显示」"
+  "naver_reviews": 169,
+  "note": "用户 2026-12-30 给的是 1 农场（Naver 33595730，송산로 420-13）；店家 2026-11 公告这一季（到 2027-05）开的是 2 农场（곳산길 164-64），1、2 农场轮流开，所以手册用 2 农场"
  },
  "https://www.google.com/maps/place/%EC%82%BC%EA%B0%95%EC%9E%A5%EC%96%B4+%2F+Samgang+Eel+(Grilled+Eel+Specialty+Restaurant)%2F+%E4%B8%89%E6%B1%9F%E9%B3%97%E9%B1%BC%EF%BC%88%E7%83%A4%E9%B3%97%E9%B1%BC%E4%B8%93%E9%97%A8%E5%BA%97%EF%BC%89%2F+%E4%B8%89%E6%B1%9F%E3%82%A6%E3%83%8A%E3%82%AE%EF%BC%88%E3%81%86%E3%81%AA%E3%81%8E%E5%B0%82%E9%96%80%E5%BA%97%EF%BC%89/data=!3m1!4b1!4m4!3m3!1s0x357ca5103ccc11ad:0xfcbbe81c7a4d0c43!16s%2Fg%2F11yk61sytk!20s8Q99G364%2B34J": {
   "checked": "2026-12-15",
