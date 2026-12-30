@@ -3150,7 +3150,7 @@ def _haversine_km(a, b):
 # ---- 37. 玩乐区「宝可梦卡」一组 8 家（2026-12-21，用户：「都放进去」，含 Google 评分不到 4.2 的龙山官方店 3.6 与 Card Town 1.0）----
 # 8 张卡都在、顺序固定；每张 4 张照片（店面＋商品，逐张看过）、Google＋Naver 两种评分、Google＋Naver 导航＋Naver 中文介绍三颗按钮、分享按钮；
 # 不写价钱；中文说明不超过 302 字（跟餐厅卡同一条线）；公休与营业时间对得上 Naver；龙山官方店写清排队规则（约 200 个号码、中午前发完、每系列限买一盒）；
-# 组前有一句「很热门、不保证买得到」；1/3、1/6、1/7 的「推荐玩乐」框各连一家（Card Town／CardGem／Play in the Box），1/5 乐天世界那天提一句 Toys"R"Us 蚕室。
+# 组前有一句「很热门、不保证买得到」；1/7 的「推荐玩乐」框连 Play in the Box（1/3 的 Card Town 2026-12-30 用户拿掉），1/5 乐天世界那天提一句 Toys"R"Us 蚕室。
 POKE_IDS = ["fun-pkyongsan", "fun-pkgem", "fun-pktoys", "fun-pknyang", "fun-pkkindle", "fun-pkroom", "fun-pkpitb", "fun-pktown"]
 POKE_PRICE_RE = re.compile(r"₩|韩元|\bKRW\b|\bwon\b|价钱|价格|票价|多少钱|\bprices?\b|\bcosts?\b|\d,\d{3} ?(?:元|won)|\d+ ?元")
 POKE_PICKS = {5: "fun-pkpitb"}   # 1/5 的 CardGem 写在明洞那条里（第 39 项守）；逐日 D 号（1/3＝D1）→ 推荐框里要连的卡
