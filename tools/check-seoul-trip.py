@@ -2266,8 +2266,8 @@ def check_d4_berry(page, src):
     if not bk:
         return bad + [f"{page}: D1（1/3）缺「推荐玩乐」框"]
     a_cn, a_en = re.findall(r'href="#(fun-[a-z0-9]+)"', bk.group(1)), re.findall(r'href="#(fun-[a-z0-9]+)"', bk.group(2))
-    if a_cn != a_en or a_cn != ["fun-ppyong", "fun-legend", "fun-lumieres", "fun-pktown"]:
-        bad.append(f"{page}: D1「推荐玩乐」要中英依序连 fun-ppyong、fun-legend、fun-lumieres、fun-pktown，实际 {a_cn}／{a_en}")
+    if a_cn != a_en or a_cn != ["fun-ppyong", "fun-legend", "fun-lumieres"]:   # 2026-12-30 用户：「Card Town 从 1/3 推荐里拿掉，卡片留着」
+        bad.append(f"{page}: D1「推荐玩乐」要中英依序连 fun-ppyong、fun-legend、fun-lumieres（Card Town 用户要拿掉），实际 {a_cn}／{a_en}")
     fa_, fb_ = src.find('<section id="fun">'), src.find('<section id="mart">')
     fun = src[fa_:fb_]
     for cid in a_cn:
@@ -3153,7 +3153,7 @@ def _haversine_km(a, b):
 # 组前有一句「很热门、不保证买得到」；1/3、1/6、1/7 的「推荐玩乐」框各连一家（Card Town／CardGem／Play in the Box），1/5 乐天世界那天提一句 Toys"R"Us 蚕室。
 POKE_IDS = ["fun-pkyongsan", "fun-pkgem", "fun-pktoys", "fun-pknyang", "fun-pkkindle", "fun-pkroom", "fun-pkpitb", "fun-pktown"]
 POKE_PRICE_RE = re.compile(r"₩|韩元|\bKRW\b|\bwon\b|价钱|价格|票价|多少钱|\bprices?\b|\bcosts?\b|\d,\d{3} ?(?:元|won)|\d+ ?元")
-POKE_PICKS = {1: "fun-pktown", 5: "fun-pkpitb"}   # 1/5 的 CardGem 写在明洞那条里（第 39 项守）；逐日 D 号（1/3＝D1）→ 推荐框里要连的卡
+POKE_PICKS = {5: "fun-pkpitb"}   # 1/5 的 CardGem 写在明洞那条里（第 39 项守）；逐日 D 号（1/3＝D1）→ 推荐框里要连的卡
 
 
 
