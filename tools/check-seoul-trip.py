@@ -2639,9 +2639,7 @@ def check_dinner_mart(page, src):
             continue
         last_tl = day[tls[-1]: day.find("\n</div>\n", tls[-1])]
         evs = re.findall(r'<div class="ev(?: [a-z]+)?">.*', last_tl)
-        # 2026-12-22：1/5 回酒店后可选上 Seoul Sky（酒店旁），这一行排在超市之后
-        if did == "day03" and evs and '<span class="cn">傍晚</span>' in evs[-1] and "Seoul Sky" in evs[-1] and "（可选）" in evs[-1]:
-            evs = evs[:-1]
+        # 2026-12-30 用户：「超市肯定是最后一站了」——1/5 可选的 Seoul Sky 也排在超市之前，没有例外
         mine = [e for e in evs if "超市买晚餐" in e or "Supermarket for dinner" in e]
         if len(mine) != 1 or not evs or evs[-1] != (mine[0] if mine else None):
             bad.append(f"{page}:{ln}  #{did} 时间轴最后一个站点要是「傍晚 · 超市买晚餐 → 回酒店」，且只有这一行（现有 {len(mine)} 行，最后一行{'是' if mine and evs and evs[-1] == mine[0] else '不是'}它）")
@@ -2860,14 +2858,14 @@ def check_swap_d1_d3(page, src):
     date3, d3, l3 = day(3)
     if date1 != "2027-01-03" or date3 != "2027-01-05":
         bad.append(f"{page}: D1／D3 的日期要是 2027-01-03／2027-01-05，实际 {date1}／{date3}")
-    # 骨架（2026-12-22 旅行社 12-18 版）：D1 ＝ Galaxy → 午餐 → 超市；D3 ＝ 乐天世界 → 午餐 → 明洞 → 超市 → 晚上 Seoul Sky（可选）
+    # 骨架（2026-12-22 旅行社 12-18 版）：D1 ＝ Galaxy → 午餐 → 超市；D3 ＝ 乐天世界 → 午餐 → 明洞 → Seoul Sky（可选）→ 超市最后
     def order(body, marks):
         pos = [body.find(x) for x in marks]
         return all(p >= 0 for p in pos) and pos == sorted(pos)
     if not order(d1, ['id="d1-galaxy"', "午餐 · Galaxy 附近", "超市买晚餐"]):
         bad.append(f"{page}:{l1}  D1（1/3）要是 Galaxy（#d1-galaxy）→ 午餐 · Galaxy 附近 → 傍晚超市")
-    if not order(d3, ['id="d3-lotte"', "午餐 · 蚕室", "明洞商圈</span>", 'id="d3-myeongdong"', "超市买晚餐", "乐天世界塔 Seoul Sky 展望台（可选）", 'id="d3-seoulsky"']):
-        bad.append(f"{page}:{l3}  D3（1/5）要是 乐天世界（#d3-lotte）→ 午餐 · 蚕室 → 下午明洞（#d3-myeongdong）→ 傍晚超市 → 晚上 Seoul Sky（可选，#d3-seoulsky）")
+    if not order(d3, ['id="d3-lotte"', "午餐 · 蚕室", "明洞商圈</span>", 'id="d3-myeongdong"', "乐天世界塔 Seoul Sky 展望台（可选）", 'id="d3-seoulsky"', "超市买晚餐"]):
+        bad.append(f"{page}:{l3}  D3（1/5）要是 乐天世界（#d3-lotte）→ 午餐 · 蚕室 → 下午明洞（#d3-myeongdong）→ 傍晚 Seoul Sky（可选，#d3-seoulsky）→ 超市最后")
     # 各自不准出现对方的内容
     for pat, where in ((r"d1-lotte|d1-seoulsky|Lotte World Adventure|乐天世界探险|Seoul Sky|d3-lotte", "D1"),):
         for m in re.finditer(pat, d1):
