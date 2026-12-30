@@ -203,6 +203,10 @@ r3 = subprocess.run([sys.executable, os.path.join(REPO, "tools", "build-shortlis
 check(r3.returncode == 1 and "没有 places" in r3.stdout,
       "候选是空的要干净报错，不要生出一张空页让人以为没找到地方")
 
+# ---- 韩国候选把关工具（2026-12-30 用户抓到：把已停业的店发给他）----
+r4 = subprocess.run([sys.executable, os.path.join(REPO, "tools", "vet-restaurants.py"), "--selftest"], capture_output=True, text=True)
+check(r4.returncode == 0, f"vet-restaurants.py 自测要过：{r4.stdout.strip()}")
+
 print(f"通过 {len(ok)} 项")
 if fails:
     print(f"\n未通过 {len(fails)} 项：")

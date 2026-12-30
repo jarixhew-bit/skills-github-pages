@@ -122,8 +122,8 @@
      站点说明里不准有 12:30（也不准有「12:30–13:00」「12:30 入座」这类写死的钟点）；D4–D5 仍写 12:30。原先依赖吃饭栏的第 8、16 项与 check_lunch_slot 都改查时间轴午餐站点。
      对修改前的页面（吃饭栏还在、D1／D2 写 12:30）跑红，改完绿。详见 check_no_mealbar_midday。
  26. 1/6 草莓农场（#d4-berry）是 성연딸기2농장（高阳一山，Naver 834069558，2026-12-30 用户换的）；导航不准指到这一季没开的 1 农场，
-    周三 11:00–15:00、15:00 停止入场，旧农场不准回来。详见 check_d4_berry。
-    1/6 午餐（第 40 项 check_d4_lunch）：不准点名市区 6 家日料与麻谷／黔丹 3 家，必须点名幸州万里；筛选基准是 SMOB 与草莓园取较近。
+    时间写「农场会配合我们的时间」不写死，旧农场不准回来。详见 check_d4_berry。
+    1/6 午餐（第 40 项 check_d4_lunch）：不准点名市区 6 家日料与黔丹 1 家，必须点名幸州万里、Una、一品；筛选基准是 SMOB 与草莓园取较近。
  31. 每张地点卡都要有 Naver 导航＋中文介绍／菜单按钮和「离酒店」一行（2026-12-08 用户抓到：「G-Plex 新村卡片是不是少了 Naver 和介绍？怎么会出现这种情况？距离也没写」）：
      G-Plex 当年 Naver 搜不到，建卡时只放了 Google 按钮、评分行写「Naver 无收录」，快照没有 Naver 坐标于是「离酒店」整行也被省掉；
      而原有检查只查「有 naver_id 的卡按钮对不对」「有『离酒店』的卡数字对不对」，缺的地方没人点名，一路绿灯。
@@ -235,14 +235,14 @@ def check_status(page, src):
     return bad
 
 
-D4_LUNCH_NEW = ("food-haengju",)   # 2026-12-30 农场从仁川换到高阳一山，麻谷（Una、一品）与黔丹（食事）变成反方向，不再点名；卡保留
-D4_LUNCH_AWAY = ("food-una", "food-ilpum", "food-shokuji")
+D4_LUNCH_NEW = ("food-haengju", "food-una", "food-ilpum")   # 2026-12-30 农场从仁川换到高阳一山；Una、一品只多绕约 20 分钟，用户要加回（「5，6加回」）
+D4_LUNCH_AWAY = ("food-shokuji",)   # 黔丹那家绕太远，不点名；卡保留
 D4_LUNCH_CITY = ("food-teien", "food-tamai", "food-hikarimono", "food-tawa", "food-hamru", "food-hibari")
 
 
 def check_d4_lunch(page, src):
-    """第 40 项（2026-12-22，用户：「餐厅1,2,4，7」「1,2做」）：1/6 下午往高阳一山采草莓（2026-12-30 换农场，原是仁川），午餐不准点名市区 6 家日料与麻谷／黔丹 3 家（方向相反），
-    要点名幸州万里＋SMOB 附近 3 家烤肉；没点名的卡保留。
+    """第 40 项（2026-12-22，用户：「餐厅1,2,4，7」「1,2做」）：1/6 下午往高阳一山采草莓（2026-12-30 换农场，原是仁川），午餐不准点名市区 6 家日料与黔丹 1 家（绕太远），
+    要点名幸州万里、Una、一品＋SMOB 附近 3 家烤肉；没点名的卡保留。
     食事这家 Naver 与 Google 的周三时间不一样，卡上两种说法要并列。"""
     bad = []
     d = re.search(r'<div class="day" data-date="2027-01-06".*?(?=<div class="day" data-date="2027-01-07")', src, re.S)
@@ -1424,7 +1424,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 4, 2: 6, 3: 3, 4: 4, 5: 9}   # 2026-12-30：农场换到高阳一山，1/6 拿掉反方向的 Una、一品、食事（7→4），合计 27 → 24；2026-12-22：1/6 午餐拿掉市区 6 家日料、换成往草莓园方向的 4 家（9→7），其中 Hikarimono、Hamru 别天不点名，合计 25 → 27；以下是之前的沿革：2026-12-09 夜：用户把 Yangsando、Mike 放回 D2（标「15:00 前点餐」，午休正好 15:00），D2 4→6，合计 23 → 25；以下是之前的沿革：2026-12-09 晚：用户说爱宝、乐天世界 13–14 点离园、最晚 15 点，午餐落在 13:00–16:00，D2 剔掉午休 15:00 的 Yangsando／Mike（6→4）、D3 剔掉午休 15:00／14:00 的 Migang／Pyohyeon（5→3），合计 27 → 23；以下是之前的沿革：2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 4, 2: 6, 3: 3, 4: 6, 5: 9}   # 2026-12-30：农场换到高阳一山，1/6 拿掉食事（7→6），合计 27 → 26；2026-12-22：1/6 午餐拿掉市区 6 家日料、换成往草莓园方向的 4 家（9→7），其中 Hikarimono、Hamru 别天不点名，合计 25 → 27；以下是之前的沿革：2026-12-09 夜：用户把 Yangsando、Mike 放回 D2（标「15:00 前点餐」，午休正好 15:00），D2 4→6，合计 23 → 25；以下是之前的沿革：2026-12-09 晚：用户说爱宝、乐天世界 13–14 点离园、最晚 15 点，午餐落在 13:00–16:00，D2 剔掉午休 15:00 的 Yangsando／Mike（6→4）、D3 剔掉午休 15:00／14:00 的 Migang／Pyohyeon（5→3），合计 27 → 23；以下是之前的沿革：2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1442,8 +1442,8 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 24:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 24 家（各不重复），实际 {len(named)} 家")
+    if len(named) != 26:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 26 家（各不重复），实际 {len(named)} 家")
     d2, l2 = day(2)
     if "离园后在附近吃" not in d2 or "after you leave" not in d2 or "outside the park" not in d2 or "inside the park" not in d2:
         bad.append(f"{page}:{l2}  D2 午餐要写「离园后在附近吃（也可以在园内先吃）」，并点名园外的店（用户 2026-12-09：正常 1–2 点就走、最晚 3 点）")
@@ -2202,7 +2202,8 @@ def check_d4_berry(page, src):
     """第 26 项（2026-12-30 用户换农场：「采草莓改去这家 商家说可以配合我们的时间」，给的 Naver 链接是 성연딸기 1 农场）：
     ① 店家 2026-11 公告：1、2 农场轮流开，这一季（到 2027-05）开的是 2 农场（곳산길 164-64，Naver 834069558）。导航一定要指 2 农场，
        1 农场（33595730，송산로 420-13）不准出现在按钮上；更早的 아라딸기（仁川）等旧农场不准回来；
-    ② 营业时间照 Naver：周三 11:00–15:00，公告写 15:00 停止入场；1/6 要在 15:00 前到（#todayData 对账）；不写价钱、不写每人几克（换农场后没核实）；
+    ② 时间（2026-12-30 用户：「时间你别这样写 那边刚跟我说时间商家可以配合我们的时间」）：不写营业时间、不写停止入场、不写几点到，只写「下午，农场会配合我们的时间」；
+       1、2 农场去哪一处，农场前一天或当天才通知（用户转述），卡上写明两处、会再定；不写价钱、不写每人几克；
     ③「离 SMOB」车程＝seoul-drive-times.json 的 legs.smob_berry。"""
     bad = []
     d = re.search(r'<div class="day" data-date="2027-01-06".*?(?=<div class="day" data-date="2027-01-07")', src, re.S)
@@ -2229,14 +2230,13 @@ def check_d4_berry(page, src):
         bad.append(f"{page}:{l4}  #d4-berry 的 Google 链接要在快照里，且 naver_id 是 834069558（성연딸기2농장，这一季开的农场）")
     if blk.count("did=834069558") != 1 or blk.count("place/834069558/") != 1:
         bad.append(f"{page}:{l4}  #d4-berry 要有 Naver 导航（did=834069558）与中文介绍（place/834069558）各一颗")
-    for need in ("164-64 Gotsan-gil", "1/6（三） 11:00–15:00，平常 15:00 停止入场", "含在旅行社的行程里", "Wed 1/6: 11:00–15:00, last entry normally 15:00"):
+    for need in ("164-64 Gotsan-gil", "含在旅行社的行程里", "农场会配合我们的时间", "去哪一处前一天或当天会定", "will fit around your schedule", "The farm has two sites"):
         if need not in blk:
             bad.append(f"{page}:{l4}  #d4-berry 缺事实「{need}」（地址、营业时间照 Naver 与店家公告写）")
     for m in re.finditer(r"请确认|可能没开|可能不开|参考价|最低消费|韩元|KRW|周一至周五休息|closed Monday to Friday|每组最多|per group|分两组|two groups|入场费|entry fee|自费|paid extras?|三场|three 2-hour sessions|\d+ ?克|\d+ ?g\b|公斤", blk):
         bad.append(f"{page}:{l4}  #d4-berry 不准写「{m.group(0)}」（价格含在行程里、团费全包，2026-12-22 用户：「手册就别写了」；换农场后每人几克没核实，也不写）")
-    arr = re.search(r'"e": ([\d.]+), "p": "d4-berry"', src)
-    if not arr or float(arr.group(1)) >= 15:
-        bad.append(f"{page}:{l4}  1/6 要在 15:00 停止入场前到草莓农场（#todayData 的 e）")
+    for m in re.finditer(r"停止入场|last entry (?:is|normally)|11:00–15:00", blk):
+        bad.append(f"{page}:{l4}  #d4-berry 不准写「{m.group(0)}」（农场配合我们的时间，不写死）")
     try:
         sb = json.load(open(DRIVE_JSON, encoding="utf-8"))["legs"]["smob_berry"]["minutes"]
     except (OSError, KeyError, ValueError):
@@ -3491,8 +3491,8 @@ def check_agency_1218(page, src):
         bad.append(f"{page}:{l3}  1/5 要有明洞街卡（#d3-myeongdong）")
     # 1/6：采草莓，不再去明洞
     berry = [e for e in ev[4] if "下午" in e[0] and "采草莓" in e[1]]
-    if len(berry) != 1 or any(n not in berry[0][1] + berry[0][2] for n in ("旅行社行程", "15:00 停止入场", "last entry is 15:00", "室内")):
-        bad.append(f"{page}:{l4}  1/6 要有「下午 · 采草莓（旅行社行程）」：室内草莓园，写明 15:00 停止入场，中英都写")
+    if len(berry) != 1 or any(n not in berry[0][1] + berry[0][2] for n in ("旅行社行程", "农场会配合我们的时间", "fit around your schedule", "室内")):
+        bad.append(f"{page}:{l4}  1/6 要有「下午 · 采草莓（旅行社行程）」：室内草莓园，写明农场会配合我们的时间，中英都写")
     if 'id="d4-berry"' not in d4:
         bad.append(f"{page}:{l4}  1/6 要有草莓农场卡（#d4-berry）")
     if any("明洞" in e[1] for e in ev[4]) or "d4-myeongdong" in src or 'id="d4-myeongdong"' in d4:
