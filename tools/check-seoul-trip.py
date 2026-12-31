@@ -696,8 +696,8 @@ REF_LABEL = {5: PILL5_NAME,
 
 
 # 午餐筛选区的说明小字（2026-12-05 用户读不懂旧句「距离按酒店 Sofitel Ambassador Seoul 计算（直线距离）」，改成这两句；两边都是静态 HTML，脚本不改写它）
-LF_NOTE_CN = "「离酒店 1 公里内」按酒店算；「离当天行程近」按当天要去的地方算（1/4 按爱宝或 Starfield 水原、1/6 按 SMOB 或草莓园，哪边近算哪边）。两种都是地图上的直线距离，不是开车时间。1/4、1/5 约 14:00 才吃午餐，14:00 前后就午休的店不列入。"
-LF_NOTE_EN = "“Within 1 km of the hotel” is measured from the hotel; “Near that day’s plan” is measured from the places you go that day (on 4 Jan, from Everland or Starfield Suwon; on 6 Jan, from SMOB or the strawberry farm; whichever is closer). Both are straight-line distances on the map, not driving time. On 4 and 5 Jan lunch is at about 14:00, so places that close for a break around then are left out."
+LF_NOTE_CN = "「离酒店 1 公里内」按酒店算；「离当天行程近」按当天要去的地方算（1/4 按爱宝或 Starfield 水原、1/6 按 SMOB 或草莓园，哪边近算哪边）。两种都是地图上的直线距离，不是开车时间。1/4、1/5 玩到 13:00–14:00 才离园吃午餐，14:00 前后就午休的店不列入。"
+LF_NOTE_EN = "“Within 1 km of the hotel” is measured from the hotel; “Near that day’s plan” is measured from the places you go that day (on 4 Jan, from Everland or Starfield Suwon; on 6 Jan, from SMOB or the strawberry farm; whichever is closer). Both are straight-line distances on the map, not driving time. On 4 and 5 Jan you leave the park at 13:00–14:00 and eat after that, so places that close for a break at around 14:00 are left out."
 
 
 def min_km(refs, info, by_title):
