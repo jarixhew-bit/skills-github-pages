@@ -5,6 +5,9 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>槟城新年 · 5–15 Feb 2027 | Penang Chinese New Year</title>
 <!-- handbook-baseline: na daySummary,compactDays 自由行不排每天行程，没有逐日区可摘要、可收起 -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;text=%E6%A7%9F%E5%9F%8E%E8%BF%87%E6%96%B0%E5%B9%B4%E4%B8%89%E7%BE%8A%E5%BC%80%E6%B3%B0%E5%9B%A2%E5%9C%86&amp;display=swap" media="print" onload="this.media='all'"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&amp;display=swap" media="print" onload="this.media='all'"/>
 <style>
   /* ============================================================
      Penang New Year Handbook — 版型照 penang-trip/index.html（2026 年 10 月），主题换新年：
@@ -573,6 +576,43 @@ body.lsh-on { overflow: hidden; }
   .seatmap .sm-k { color: var(--marigold-ink); }
   .seatmap .st { border-radius: 6px; }
   .seatmap .st.on .who { font-size: 10.5px; }
+
+  /* ===== 主题 C「羊年剪纸」（2026-12-31 用户从三个方向里挑的）：红纸剪羊、梅花、春联、槟城天际线，全部 SVG／CSS 画 =====
+     春联是装饰画的一部分，中英两版都保留中文。字体：Ma Shan Zheng（只取封面用到的字）＋Noto Serif SC，抓不到就退回系统宋体。 */
+  :root { --indigo: #c2261f; --indigo-d: #a81c1a; --indigo-dd: #8e1414; --indigo-soft: #fdeae2; --marigold: #e3a336; --paper: #fff8ec; --paper-2: #f8ead0; --line: #f0dcb8; --line-2: #e0c48e; --terracotta: #a35206;
+    --serif: "Noto Serif SC", "Songti SC", "Palatino Linotype", Georgia, serif; --brush: "Ma Shan Zheng", "STKaiti", "Kaiti SC", "KaiTi", serif; }
+  .cover { background: #cf2a21; color: #ffe9bd; text-align: center; }
+  .cv-art { position: relative; width: 100%; max-width: 420px; margin: 0 auto; padding-top: 6px; }
+  .cv-art svg { display: block; width: 100%; height: auto; }
+  .cv-art .cp { position: absolute; top: 22px; font: 400 clamp(21px, 6.9vw, 27px)/1.17 var(--brush); background: #a81816; color: #f7cf7c; padding: 11px 7px; border: 1px solid #f0b953; }
+  .cv-art .cp.l { left: 4.6%; } .cv-art .cp.r { right: 4.6%; }
+  .cover h1 { font: 400 clamp(50px, 16.2vw, 66px)/1 var(--brush); letter-spacing: 0; color: #ffdf94; white-space: nowrap; margin-top: 12px; text-shadow: 0 3px 0 rgba(110,10,10,.55); }
+  body.lang-en .cover h1 { font: 700 clamp(26px, 8.4vw, 44px)/1.2 Georgia, var(--serif); }
+  .cover .te { font: 600 11.5px/1 Georgia, serif; letter-spacing: .34em; margin: 11px 0 -4px; color: #fff1cc; position: relative; z-index: 1; }
+  .cv-city { display: block; width: 100%; height: 150px; }
+  .cv-b { background: #8e1414; padding: 10px 18px 20px; font-size: 14px; line-height: 1.75; }
+  .cover .dates { margin: 0 0 3px; font: 700 20px/1.5 var(--serif); color: #ffe9bd; letter-spacing: .03em; }
+  .cv-s { font-size: 13px; color: #f7d3a4; }
+  .cover .cd { display: inline-block; margin-top: 9px; border: 0; padding: 0; font-size: 13.5px; font-weight: 400; color: #ffe9bd; }
+  .cover .cd b { font-size: 22px; color: #ffdf94; }
+  /* 剪纸质感：方角、细金边、双线红头，不用阴影卡与胶囊 */
+  .rcard, .td-box, .bpass, .bp-face, .gsearch, .tip, .wx, .wxd, .airbox, .note, .cl-list, .tbl, .gsearch input, .bpass .flive, .bpass .seatmap { border-radius: 4px !important; box-shadow: none !important; }
+  .rcard, .td-box { border: 1px solid #e9c98d; border-top: 3px double #c2261f; }
+  .td-next, .td-days button, .td-b, .btn-map, .btn-web, .btn-act, .chip, .rcard h3 .star, .lf-chip, .pchip, .navstrip a, .topbar button.lang, .bp-flip-cta strong, .bpass .pax .seat, .bpass .pax .cls, .cl-row i, .gal-hint { border-radius: 3px !important; }
+  .sec-head .no { border-radius: 50%; box-shadow: none; }
+  .sec-head .rule { height: 12px; color: transparent; background: radial-gradient(circle at 50% 0, transparent 5px, #e3a336 5.5px 6.5px, transparent 7px) 0 0/16px 12px repeat-x; }
+  .rcard .addr::before { content: none; }
+  .air.bad, .airplan.bad .airnow { color: #a3271f; }
+  .cny-em { display: flex; justify-content: center; margin: 4px 0 16px; }
+  .cny-em svg { width: 100%; max-width: 350px; height: auto; }
+  .bp-front .craft { display: none; }   /* 机型在背面有，正面让位给「可翻面」角标 */
+  .botnav a { color: rgba(255,232,190,.92); }
+  .botnav a.active { color: #fff; }
+  .botnav a .bn-l { letter-spacing: .06em; }
+  body.lang-en .botnav a .bn-l { letter-spacing: 0; font-size: 10.5px; }
+  .seatmap .st.on .who { overflow-wrap: anywhere; }
+  .note.green { background: #f1f5e9; border-color: #c5d3ae; border-left-color: #6d8a45; color: #3d5226; }
+  footer .band { display: none; }
 </style>
 <script>
 /* 图片加载失败 → 加 .img-fail（藏 alt 与破图图标）；灯箱大图 #lbImg 除外 */
@@ -599,25 +639,28 @@ document.addEventListener('error', function(e){
 </nav>
 <div class="wrap">
 <div class="cover">
-<img alt="夜里亮灯的乔治市邱公司 Khoo Kongsi lit up at night, George Town" class="bg" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WhXwUQ2-E5rDWX_Tq38oOEnmYbW8WVxMHKjN8AfktYidwYFJxNeuXi7UYc-CQrE7YYtkSoZ9r_6osPNR3zFhI_miCtYqDdUtQwEFKcr0DGdM3LJd5yAhIF6ukogxrE1pYwWG6I6=s4800-w1600-h1200"/>
-<div class="inner">
-<div class="kicker"><span class="cn">新年家庭自由行 · 推荐地点</span><span class="en">New Year Family Trip · Recommended Places</span></div>
-<h1><span class="cn">槟城过新年</span><span class="en">New Year in Penang</span><span class="sub">Pulau Pinang · Malaysia</span></h1>
-<div class="dates"><span class="cn">老板：11天10夜 · 2027年2月5日（五）– 2月15日（一）<br>家人：5天4夜 · 2月5日（五）– 2月9日（二）</span><span class="en">Full stay: 11 Days 10 Nights · Fri 5 Feb – Mon 15 Feb 2027<br>Family: 5 Days 4 Nights · Fri 5 Feb – Tue 9 Feb</span></div>
-<div class="meta-row">
-<span class="meta-chip"><span class="cn">新航 · 经新加坡转机</span><span class="en">SQ · via Singapore</span></span>
-<span class="meta-chip"><span class="cn">老板自宅</span><span class="en">Family home</span></span>
-<span class="meta-chip"><span class="cn">6人同行</span><span class="en">6 pax</span></span>
-<span class="meta-chip"><span class="cn">司机：Aqil</span><span class="en">Driver: Aqil</span></span>
+<div class="cv-art" aria-hidden="true">
+<svg viewBox="0 0 390 296"><defs><filter id="pcs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5a0505" flood-opacity=".5"/></filter></defs><g opacity=".55"><g stroke="#ffb469" stroke-linecap="round" stroke-width="1.6" transform="translate(74 266)"><line x1="9.1" y1="0.0" x2="24.0" y2="0.0"/><line x1="8.4" y1="3.5" x2="16.0" y2="6.6"/><line x1="6.4" y1="6.4" x2="17.0" y2="17.0"/><line x1="3.5" y1="8.4" x2="6.6" y2="16.0"/><line x1="0.0" y1="9.1" x2="0.0" y2="24.0"/><line x1="-3.5" y1="8.4" x2="-6.6" y2="16.0"/><line x1="-6.4" y1="6.4" x2="-17.0" y2="17.0"/><line x1="-8.4" y1="3.5" x2="-16.0" y2="6.6"/><line x1="-9.1" y1="0.0" x2="-24.0" y2="0.0"/><line x1="-8.4" y1="-3.5" x2="-16.0" y2="-6.6"/><line x1="-6.4" y1="-6.4" x2="-17.0" y2="-17.0"/><line x1="-3.5" y1="-8.4" x2="-6.6" y2="-16.0"/><line x1="-0.0" y1="-9.1" x2="-0.0" y2="-24.0"/><line x1="3.5" y1="-8.4" x2="6.6" y2="-16.0"/><line x1="6.4" y1="-6.4" x2="17.0" y2="-17.0"/><line x1="8.4" y1="-3.5" x2="16.0" y2="-6.6"/></g><g stroke="#ffcb7d" stroke-linecap="round" stroke-width="1.6" transform="translate(322 260)"><line x1="10.6" y1="0.0" x2="28.0" y2="0.0"/><line x1="9.8" y1="4.1" x2="18.6" y2="7.7"/><line x1="7.5" y1="7.5" x2="19.8" y2="19.8"/><line x1="4.1" y1="9.8" x2="7.7" y2="18.6"/><line x1="0.0" y1="10.6" x2="0.0" y2="28.0"/><line x1="-4.1" y1="9.8" x2="-7.7" y2="18.6"/><line x1="-7.5" y1="7.5" x2="-19.8" y2="19.8"/><line x1="-9.8" y1="4.1" x2="-18.6" y2="7.7"/><line x1="-10.6" y1="0.0" x2="-28.0" y2="0.0"/><line x1="-9.8" y1="-4.1" x2="-18.6" y2="-7.7"/><line x1="-7.5" y1="-7.5" x2="-19.8" y2="-19.8"/><line x1="-4.1" y1="-9.8" x2="-7.7" y2="-18.6"/><line x1="-0.0" y1="-10.6" x2="-0.0" y2="-28.0"/><line x1="4.1" y1="-9.8" x2="7.7" y2="-18.6"/><line x1="7.5" y1="-7.5" x2="19.8" y2="-19.8"/><line x1="9.8" y1="-4.1" x2="18.6" y2="-7.7"/></g></g><circle cx="195" cy="150" r="122" fill="#b81d1a" filter="url(#pcs)"/><circle cx="195" cy="150" r="106" fill="#f6c566" filter="url(#pcs)"/><circle cx="195" cy="150" r="98" fill="none" stroke="#c2261f" stroke-width="1.4" stroke-dasharray="2 5"/><g transform="translate(100 70)" filter="url(#pcs)"><g fill="#b81d1a"><path d="M34 118c-6-22 2-44 22-52 16-7 40-4 58-2 10 1 16-4 20-14l6-15c-5-1-9-5-10-10 7 2 12 1 15-2 6-7 18-7 24 0l14 14c4 4 2 9-3 10l-12 2c-3 12-6 24-14 32-3 14-6 24-6 37v44h-11l-4-40-10-10c-14 6-32 7-46 3l-8 16 4 31H63l-9-34c-6 12-7 22-6 34H37c-5-16-6-30-3-44z"/>
+<path fill="none" stroke="#b81d1a" stroke-width="7" stroke-linecap="round" d="M150 20c-6-14-24-18-34-7-9 10-3 24 8 24 9 0 12-9 7-13"/><path d="M35 78C22 74 18 62 24 52c4 8 12 12 22 12zM168 48c1 8-1 14-6 20-3-6-4-12-3-19z"/></g>
+<g fill="none" stroke="#f6c566" stroke-width="2.6" stroke-linecap="round"><path d="M56 84c0-10 14-12 16-3 1 7-8 9-9 3M84 80c0-10 14-12 16-3 1 7-8 9-9 3M68 102c0-10 14-12 16-3 1 7-8 9-9 3M96 100c0-10 14-12 16-3 1 7-8 9-9 3M122 78c4 4 10 4 14 0M126 90c3 3 7 3 10 0"/></g><circle cx="160" cy="28" r="2.6" fill="#f6c566"/></g><g filter="url(#pcs)" transform="translate(0 -8)"><path d="M92 262C140 246 190 262 214 246S280 236 302 208" fill="none" stroke="#7d1010" stroke-width="4" stroke-linecap="round"/><g transform="translate(120 254) scale(1.25)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(172 255) scale(1)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(222 240) scale(1.35)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(262 236) scale(0.95)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#ffd9d2" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(300 210) scale(1.2)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#fff1e6" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g></g></svg>
+<div class="cp l">三<br>羊<br>开<br>泰</div><div class="cp r">槟<br>城<br>团<br>圆</div>
 </div>
+<h1><span class="cn">槟城过新年</span><span class="en">New Year in Penang</span></h1>
+<div class="te"><span class="cn">NEW YEAR IN PENANG</span><span class="en">YEAR OF THE GOAT</span></div>
+<svg class="cv-city" aria-hidden="true"><defs><pattern id="pcity" width="390" height="250" patternUnits="userSpaceOnUse" patternTransform="translate(0 -72)"><path fill="#b81d1a" d="M0 250V170q40-26 86-22 40-34 92-16 50-30 100 2 52-14 112 36v90z"/>
+<g fill="#a31715"><path d="M58 250V96h34V250zM62 92h26v4H62zM70 80h10v12H70z"/><path d="M104 250v-62h26v62zM300 250V150h20v100zM326 250v-78h24v78z"/><path d="M186 250v-54l8-10 8 10v54z"/></g>
+<g stroke="#a31715" fill="none" stroke-width="2.4"><path d="M232 214V128M268 214V128M205 212 232 130 260 212M241 212 268 130 296 212M190 213H310"/></g>
+<rect x="0" y="214" width="390" height="40" fill="#8e1414"/><path fill="#8e1414" d="M12 216q5.28 -4.6000000000000005 2.64 -19.32q15.84 11.04 39.6 9.200000000000001h47.519999999999996q23.759999999999998 1.84 39.6 -9.200000000000001q-2.64 14.72 2.64 19.32z"/><path fill="#8e1414" d="M150 220q3.84 -3.6 1.92 -15.12q11.52 8.64 28.799999999999997 7.2h34.56q17.28 1.44 28.799999999999997 -7.2q-1.92 11.52 1.92 15.12z"/><path fill="#8e1414" d="M252 216q5.2 -4.6000000000000005 2.6 -19.32q15.6 11.04 39 9.200000000000001h46.8q23.4 1.84 39 -9.200000000000001q-2.6 14.72 2.6 19.32z"/></pattern></defs><rect width="100%" height="150" fill="url(#pcity)"/></svg>
+<div class="cv-b">
+<div class="dates"><span class="cn">2027年2月5日 — 2月15日</span><span class="en">5 — 15 February 2027</span></div>
+<p><span class="cn">老板 11天10夜 · 家人 5天4夜（2月9日先回）</span><span class="en">Full stay 11 Days 10 Nights · Family 5 Days 4 Nights (home on 9 Feb)</span></p>
+<p class="cv-s"><span class="cn">新航经新加坡 · 老板自宅 · 6人 · 司机：Aqil</span><span class="en">SQ via Singapore · Family home · 6 pax · Driver: Aqil</span></p>
 <div class="cd" id="countdown"><span class="cn"></span><span class="en"></span></div>
 </div>
-<div class="lanterns" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="band tiles" aria-hidden="true"></div>
 </div>
 <div class="tip">
-<span class="cn"><strong>用法：</strong>红色按钮开地图，浅红按钮开官网；照片可横滑，点开放大；机票点一下翻面看座位；打开过一次，没网也能看。</span>
-<span class="en"><strong>How to use:</strong> red button = map, light-red = website; swipe photos sideways, tap to enlarge; tap a ticket to flip it for seats; opened once, it also works offline.</span>
+<span class="cn"><strong>用法：</strong>红色按钮开地图，浅色按钮开官网；照片可横滑，点开放大；机票点一下翻面看座位；打开过一次，没网也能看。</span>
+<span class="en"><strong>How to use:</strong> red button = map, light button = website; swipe photos sideways, tap to enlarge; tap a ticket to flip it for seats; opened once, it also works offline.</span>
 </div>
 
 <!-- ===== TODAY ===== -->
@@ -841,6 +884,9 @@ document.addEventListener('error', function(e){
 <!-- ===== CHINESE NEW YEAR ===== -->
 <section id="events">
 <div class="sec-head"><span class="no">02</span><h2><span class="cn">新年活动</span><span class="en">Chinese New Year</span></h2><span class="rule tiles" aria-hidden="true"></span></div>
+<div class="cny-em" aria-hidden="true"><svg viewBox="0 0 350 92"><path d="M8 74C70 62 96 80 142 70M342 74C280 62 254 80 208 70" fill="none" stroke="#a81c1a" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(34 68) scale(1)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(74 68) scale(1.25)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(116 73) scale(0.9)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(316 68) scale(1)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(276 68) scale(1.25)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#c2261f" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><g transform="translate(234 73) scale(0.9)"><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(0)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(72)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(144)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(216)"/><ellipse cx="0" cy="-6.6" rx="5" ry="5.8" fill="#e2574a" transform="rotate(288)"/><circle r="2.6" fill="#f6c453"/></g><circle cx="175" cy="46" r="43" fill="#c2261f"/><circle cx="175" cy="46" r="38" fill="none" stroke="#f6c566" stroke-width="1" stroke-dasharray="1.6 3.4"/><g transform="translate(141 15) scale(.355)"><g fill="#f6c566"><path d="M34 118c-6-22 2-44 22-52 16-7 40-4 58-2 10 1 16-4 20-14l6-15c-5-1-9-5-10-10 7 2 12 1 15-2 6-7 18-7 24 0l14 14c4 4 2 9-3 10l-12 2c-3 12-6 24-14 32-3 14-6 24-6 37v44h-11l-4-40-10-10c-14 6-32 7-46 3l-8 16 4 31H63l-9-34c-6 12-7 22-6 34H37c-5-16-6-30-3-44z"/>
+<path fill="none" stroke="#f6c566" stroke-width="7" stroke-linecap="round" d="M150 20c-6-14-24-18-34-7-9 10-3 24 8 24 9 0 12-9 7-13"/><path d="M35 78C22 74 18 62 24 52c4 8 12 12 22 12zM168 48c1 8-1 14-6 20-3-6-4-12-3-19z"/></g>
+<g fill="none" stroke="#c2261f" stroke-width="2.6" stroke-linecap="round"><path d="M56 84c0-10 14-12 16-3 1 7-8 9-9 3M84 80c0-10 14-12 16-3 1 7-8 9-9 3M68 102c0-10 14-12 16-3 1 7-8 9-9 3M96 100c0-10 14-12 16-3 1 7-8 9-9 3M122 78c4 4 10 4 14 0M126 90c3 3 7 3 10 0"/></g><circle cx="160" cy="28" r="2.6" fill="#c2261f"/></g></svg></div>
 <table class="tbl">
 <tr><th><span class="cn">日期</span><span class="en">Date</span></th><th><span class="cn">农历羊年</span><span class="en">Year of the Goat</span></th></tr>
 <tr><td><span class="cn">2/5（五）</span><span class="en">Fri 5 Feb</span></td><td><span class="cn">除夕</span><span class="en">New Year's Eve</span></td></tr>
@@ -869,7 +915,7 @@ document.addEventListener('error', function(e){
 <span class="chip ok"><span class="cn">2月14日（日）一天</span><span class="en">One day only: Sun 14 Feb</span></span>
 <span class="chip verify"><span class="cn">开始与结束时间：未查证</span><span class="en">Start and end times: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16372638840535894617" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.buletinmutiara.com/penang-miaohui-set-for-feb-14-next-year/" target="_blank">🌐 <span class="cn">官方消息</span><span class="en">Official news</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16372638840535894617" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.buletinmutiara.com/penang-miaohui-set-for-feb-14-next-year/" target="_blank"><span class="cn">官方消息</span><span class="en">Official news</span></a></div>
 </div>
 </div>
 </section>
@@ -895,13 +941,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">樂田 RUTIN</span><span class="en">RUTIN</span> <span class="star">⭐4.4</span></h3>
+<h3><span class="cn">樂田 RUTIN</span><span class="en">RUTIN</span> <span class="star">★ 4.4</span></h3>
 <div class="addr">11A &amp; 15, Jalan Sentral Jaya, Bukit Mertajam, Penang</div>
 <div class="desc"><span class="cn">中西合璧家常菜，招牌<strong>鱼汤米粉</strong>（酸辣汤、大骨浓汤两种汤底可选），另有披萨、意大利面、椰浆饭套餐。座位宽敞，适合家庭聚餐。<br><strong>平日营业：</strong>每日 8:30–22:00。</span><span class="en">Chinese-Western comfort food; signature <strong>fish soup noodles</strong> (sour-spicy or milky broth), plus pizza, pasta and nasi lemak sets. Spacious, good for families.<br><strong>Regular hours:</strong> daily 8:30 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=6645298319328116800" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=6645298319328116800" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -916,13 +962,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Miraku 味樂</span><span class="en">Miraku Japanese Cuisine</span> <span class="star">⭐4.1</span></h3>
+<h3><span class="cn">Miraku 味樂</span><span class="en">Miraku Japanese Cuisine</span> <span class="star">★ 4.1</span></h3>
 <div class="addr">1F, G Hotel Central Gurney, 168A Persiaran Gurney, George Town</div>
 <div class="desc"><span class="cn">G Hotel Gurney 1 楼的日本料理，有寿司、刺身、天妇罗和定食，环境安静。<br><strong>平日营业：</strong>每日 12:00–14:30、18:00–22:00。</span><span class="en">Japanese restaurant on Level 1 of G Hotel Gurney — sushi, sashimi, tempura and set meals in a quiet setting.<br><strong>Regular hours:</strong> daily 12:00–2:30 PM, 6:00–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=7948710932161211900" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=7948710932161211900" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -937,13 +983,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">七廊粿條湯</span><span class="en">7 Village Noodle House</span> <span class="star">⭐4.1</span></h3>
+<h3><span class="cn">七廊粿條湯</span><span class="en">7 Village Noodle House</span> <span class="star">★ 4.1</span></h3>
 <div class="addr">6, 8 &amp; 10, Lorong Ceri 6, Taman Aman Jaya, Butterworth<span class="cn">（总店）</span><span class="en"> (flagship branch)</span></div>
 <div class="desc"><span class="cn">槟城著名<strong>粿条汤</strong>连锁总店，猪肉汤底，另有卤肉卷、鸡脚、炸鱼等小食。清晨开门，适合早餐或简单一餐。<br><strong>平日营业：</strong>周一至六 7:30–17:00；周日 7:30–13:00。</span><span class="en">Flagship of Penang's famous <strong>koay teow soup</strong> chain; pork-based broth, plus braised pork rolls, chicken feet and fried fish. Opens early — good for breakfast.<br><strong>Regular hours:</strong> Mon–Sat 7:30 AM–5:00 PM; Sun 7:30 AM–1:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16316090451728697683" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="http://www.7villagenoodlehouse.com/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16316090451728697683" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="http://www.7villagenoodlehouse.com/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -959,13 +1005,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">筑地寿司</span><span class="en">Tsukiji Sushi Bar</span> <span class="star">⭐4.9</span></h3>
+<h3><span class="cn">筑地寿司</span><span class="en">Tsukiji Sushi Bar</span> <span class="star">★ 4.9</span></h3>
 <div class="addr">City Junction, Persiaran Lengkuas, Tanjung Tokong</div>
 <div class="desc"><span class="cn">开放式寿司吧，握寿司现点现做，也有生鱼片拼盘。评分是本页餐厅里最高的。<br><strong>平日营业：</strong>每日 11:00–15:00、18:00–22:00。</span><span class="en">Open sushi bar with made-to-order nigiri and sashimi platters. The highest-rated restaurant on this page.<br><strong>Regular hours:</strong> daily 11:00 AM–3:00 PM, 6:00–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=17287566682074786653" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.tsukijisushi.com/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=17287566682074786653" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.tsukijisushi.com/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -981,13 +1027,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">大漁日本料理</span><span class="en">Tairyo Japanese Restaurant</span> <span class="star">⭐4.6</span></h3>
+<h3><span class="cn">大漁日本料理</span><span class="en">Tairyo Japanese Restaurant</span> <span class="star">★ 4.6</span></h3>
 <div class="addr">71, Jalan Icon City, Bukit Tengah, Bukit Mertajam</div>
 <div class="desc"><span class="cn">菜单大而全的日式居酒屋，<strong>刺身、日式炸鸡、寿司、盖饭</strong>一应俱全，适合一家人单点分着吃。<br><strong>平日营业：</strong>周一至四 11:30–14:30、17:30–22:00；周五 11:30–14:30、17:30–22:30；周六 11:30–15:30、17:30–22:30；周日 11:30–15:30、17:30–22:00。</span><span class="en">Large izakaya-style menu with <strong>sashimi, fried chicken, sushi and rice bowls</strong> — good for sharing à la carte.<br><strong>Regular hours:</strong> Mon–Thu 11:30 AM–2:30 PM, 5:30–10:00 PM; Fri 11:30 AM–2:30 PM, 5:30–10:30 PM; Sat 11:30 AM–3:30 PM, 5:30–10:30 PM; Sun 11:30 AM–3:30 PM, 5:30–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=17783906310819733530" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=17783906310819733530" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1002,13 +1048,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">鸡饭店</span><span class="en">The Chicken Rice Shop</span> <span class="star">⭐3.4</span></h3>
+<h3><span class="cn">鸡饭店</span><span class="en">The Chicken Rice Shop</span> <span class="star">★ 3.4</span></h3>
 <div class="addr">LG-70, Sunway Carnival Mall, Seberang Jaya</div>
 <div class="desc"><span class="cn">连锁鸡饭快餐，在 <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> 里，适合逛街途中简单一餐。出餐偏慢，避开用餐高峰较好。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Chain chicken rice restaurant inside <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> — convenient while shopping. Service can be slow, so avoid peak hours.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=10648324139628194840" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="http://www.thechickenriceshop.com/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=10648324139628194840" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="http://www.thechickenriceshop.com/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -1024,13 +1070,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">三希樓</span><span class="en">San Xi Lou</span> <span class="star">⭐4.7</span></h3>
+<h3><span class="cn">三希樓</span><span class="en">San Xi Lou</span> <span class="star">★ 4.7</span></h3>
 <div class="addr">Level 6, Gurney Paragon Mall, George Town</div>
 <div class="desc"><span class="cn">香港品牌，粤菜、川菜、点心三合一，招牌菜有烧鹅、脆皮鸡、点心。<br><strong>平日营业：</strong>每日 11:00–15:30、17:30–22:00。</span><span class="en">Hong Kong brand blending Cantonese, Sichuan and dim sum — roasted goose and crispy chicken are signatures.<br><strong>Regular hours:</strong> daily 11:00 AM–3:30 PM, 5:30–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=15939087510710375959" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=15939087510710375959" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1045,13 +1091,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">鼎泰豐</span><span class="en">Din Tai Fung</span> <span class="star">⭐4.7</span></h3>
+<h3><span class="cn">鼎泰豐</span><span class="en">Din Tai Fung</span> <span class="star">★ 4.7</span></h3>
 <div class="addr">LG-28/29, Sunway Carnival Mall, Seberang Jaya</div>
 <div class="desc"><span class="cn">台湾知名连锁，招牌是小笼包、葱油拌面和虾仁炒饭，出品稳定。<br><strong>平日营业：</strong>周一至五 11:00–21:30；周六、日 10:00–21:30。</span><span class="en">Famous Taiwanese chain — xiaolongbao, scallion noodles and shrimp fried rice are the signatures.<br><strong>Regular hours:</strong> Mon–Fri 11:00 AM–9:30 PM; Sat–Sun 10:00 AM–9:30 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=8039283718126773766" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.dintaifung.com.my/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=8039283718126773766" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.dintaifung.com.my/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -1067,13 +1113,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">笼的传人</span><span class="en">Dragon-i Peking Duck Restaurant</span> <span class="star">⭐4.5</span></h3>
+<h3><span class="cn">笼的传人</span><span class="en">Dragon-i Peking Duck Restaurant</span> <span class="star">★ 4.5</span></h3>
 <div class="addr">2F, Queensbay Mall, Bayan Lepas</div>
 <div class="desc"><span class="cn">以<strong>北京烤鸭</strong>为招牌的中餐厅，也有小笼包、糖醋鱼等大众菜，环境宽敞适合家庭聚餐。<strong>晚餐时段排队较长</strong>，早点到比较好。<br><strong>平日营业：</strong>每日 11:00–21:30。</span><span class="en">Chinese restaurant known for <strong>Peking duck</strong>, plus xiaolongbao and sweet-and-sour fish; spacious, good for family meals. <strong>Dinner queues can be long</strong> — go early.<br><strong>Regular hours:</strong> daily 11:00 AM–9:30 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=14810997833472458554" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=14810997833472458554" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1089,13 +1135,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Tono Matsuri 日式自助餐</span><span class="en">Tono Matsuri PG</span> <span class="star">⭐4.7</span></h3>
+<h3><span class="cn">Tono Matsuri 日式自助餐</span><span class="en">Tono Matsuri PG</span> <span class="star">★ 4.7</span></h3>
 <div class="addr">86, Lebuh Bishop, George Town</div>
 <div class="desc"><span class="cn">乔治市人气日式自助餐，有刺身、寿司、烧烤串和热食小碗。前身是 Tono Izakaya 居酒屋，现在开在 Lebuh Bishop。<br><strong>平日营业：</strong>周三 11:30–15:00、17:00–22:30；周五 11:30–24:00；其他日子 11:30–14:30、17:00–22:30。</span><span class="en">Popular Japanese buffet in George Town with sashimi, sushi, grilled skewers and small hot dishes. Formerly Tono Izakaya, now on Lebuh Bishop.<br><strong>Regular hours:</strong> Wed 11:30 AM–3:00 PM, 5:00–10:30 PM; Fri 11:30 AM–midnight; other days 11:30 AM–2:30 PM, 5:00–10:30 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=11019786699336800443" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=11019786699336800443" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1111,13 +1157,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Kaze 日本料理</span><span class="en">Kaze Japanese Restaurant</span> <span class="star">⭐4.3</span></h3>
+<h3><span class="cn">Kaze 日本料理</span><span class="en">Kaze Japanese Restaurant</span> <span class="star">★ 4.3</span></h3>
 <div class="addr">22, Jalan Icon City, Bukit Mertajam</div>
 <div class="desc"><span class="cn">日本料理，刺身寿司新鲜，也有定食和石锅饭。周六人多，容易客满。<br><strong>平日营业：</strong>周一至五 11:30–14:30、18:00–22:00；周六、日 11:30–22:00。</span><span class="en">Japanese restaurant with fresh sashimi and sushi, plus set meals and stone-pot rice. Saturdays get busy.<br><strong>Regular hours:</strong> Mon–Fri 11:30 AM–2:30 PM, 6:00–10:00 PM; Sat–Sun 11:30 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=17102666725830265280" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=17102666725830265280" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1132,13 +1178,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">膳户 Sushi Zento</span><span class="en">Sushi Zento Seberang Jaya</span> <span class="star">⭐4.1</span></h3>
+<h3><span class="cn">膳户 Sushi Zento</span><span class="en">Sushi Zento Seberang Jaya</span> <span class="star">★ 4.1</span></h3>
 <div class="addr">31G, 33 &amp; 35G Jalan Todak 6, Sunway Perdana, Bandar Seberang Jaya, Perai</div>
 <div class="desc"><span class="cn">寿司日本料理店，也有定食和炸物。和 <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> 同在 Jalan Todak 一带（直线约 300 米），可以和商场排在同一天。<br><strong>平日营业：</strong>周一至四 11:30–14:15、18:00–21:45；周五至日 11:30–22:00。</span><span class="en">Japanese sushi restaurant with set meals and fried dishes, on the same Jalan Todak strip as <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> (about 300 m away), so the two fit on the same day.<br><strong>Regular hours:</strong> Mon–Thu 11:30 AM–2:15 PM, 6:00–9:45 PM; Fri–Sun 11:30 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=18172314537448883100" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=18172314537448883100" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 </div>
@@ -1174,14 +1220,14 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Neo Akedo</span><span class="en">Neo Akedo</span> <span class="star">⭐4.5</span></h3>
+<h3><span class="cn">Neo Akedo</span><span class="en">Neo Akedo</span> <span class="star">★ 4.5</span></h3>
 <div class="addr">Sunway Carnival Shopping Complex, Seberang Jaya</div>
 <div class="desc"><span class="cn">主题电玩城，霓虹灯装潢，机台种类多。<strong>储值卡偶有重复扣款</strong>，用完当场核对余额。和<a class="nm" href="#food-chickenrice">鸡饭店</a>、<a class="nm" href="#food-dintaifung">鼎泰豐</a>同在 <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a>。</span><span class="en">Themed arcade with neon decor and a wide game selection. The <strong>prepaid card can occasionally double-charge</strong> — check the balance on the spot. Same mall as <a class="nm" href="#food-chickenrice">The Chicken Rice Shop</a> and <a class="nm" href="#food-dintaifung">Din Tai Fung</a>.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">营业时间：未查证</span><span class="en">Opening hours: unconfirmed</span></span>
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16491656774087039190" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16491656774087039190" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1197,13 +1243,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Pado Fantasyland</span><span class="en">Pado Fantasyland</span> <span class="star">⭐4.8</span></h3>
+<h3><span class="cn">Pado Fantasyland</span><span class="en">Pado Fantasyland</span> <span class="star">★ 4.8</span></h3>
 <div class="addr">Level 4, 1st Avenue Mall, George Town</div>
 <div class="desc"><span class="cn">室内游乐场，VR、射箭、碰碰车、桌球等设施齐全，评价很高。<strong>需穿袜子入场</strong>，有寄物柜。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Indoor amusement centre with VR, archery, bumper cars, pool tables and more — very highly rated. <strong>Socks required</strong>; lockers available.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=11966902015449968690" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=11966902015449968690" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1218,13 +1264,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">槟城科技探索馆</span><span class="en">Tech Dome Penang</span> <span class="star">⭐4.4</span></h3>
+<h3><span class="cn">槟城科技探索馆</span><span class="en">Tech Dome Penang</span> <span class="star">★ 4.4</span></h3>
 <div class="addr">Level 4 &amp; 5, KOMTAR, George Town</div>
 <div class="desc"><span class="cn">KOMTAR 4–5 楼的互动科学馆，有攀岩墙、VR、G-Drop 高空体验，寓教于乐，适合亲子。<br><strong>平日营业：</strong>每日 10:00–19:00（周四可能提早到 18:00）。</span><span class="en">Interactive science museum on Levels 4–5 of KOMTAR — climbing wall, VR and the G-Drop free-fall; educational and fun for families.<br><strong>Regular hours:</strong> daily 10:00 AM–7:00 PM (Thu may close at 6:00 PM).</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=18330303951363231144" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="http://www.techdomepenang.org/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=18330303951363231144" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="http://www.techdomepenang.org/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -1239,13 +1285,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">K.B. Fun @ 1st Avenue</span><span class="en">K.B. Fun @ 1st Avenue</span> <span class="star">⭐1.4</span></h3>
+<h3><span class="cn">K.B. Fun @ 1st Avenue</span><span class="en">K.B. Fun @ 1st Avenue</span> <span class="star">★ 1.4</span></h3>
 <div class="addr">1st Avenue Mall, 182 Jalan Magazine, George Town</div>
 <div class="desc"><span class="cn">电玩城，在 1st Avenue Mall，和 <a class="nm" href="#fun-pado">Pado Fantasyland</a> 同一座商场，可以排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Video arcade in 1st Avenue Mall — the same mall as <a class="nm" href="#fun-pado">Pado Fantasyland</a>, so the two are easy to pair.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=2996911273390255740" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=2996911273390255740" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1260,14 +1306,14 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">East Sound Arcade</span><span class="en">East Sound Arcade</span> <span class="star">⭐2.8</span></h3>
+<h3><span class="cn">East Sound Arcade</span><span class="en">East Sound Arcade</span> <span class="star">★ 2.8</span></h3>
 <div class="addr">Jalan Dr Lim Chwee Leong, George Town</div>
 <div class="desc"><span class="cn">电玩城，在 KOMTAR 一带，离 1st Avenue Mall 和<a class="nm" href="#fun-techdome">槟城科技探索馆</a>都只有一两百米，可以顺路。</span><span class="en">Video arcade in the KOMTAR area, only a block or two from 1st Avenue Mall and <a class="nm" href="#fun-techdome">Tech Dome Penang</a>.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">营业时间：未查证</span><span class="en">Opening hours: unconfirmed</span></span>
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16779912982672871373" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=16779912982672871373" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 
@@ -1282,13 +1328,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Big Monster Ball @ 1st Avenue</span><span class="en">Big Monster Ball @ 1st Avenue</span> <span class="star">⭐4.8</span></h3>
+<h3><span class="cn">Big Monster Ball @ 1st Avenue</span><span class="en">Big Monster Ball @ 1st Avenue</span> <span class="star">★ 4.8</span></h3>
 <div class="addr">8-K1, Level 8, 1st Avenue Mall, George Town</div>
 <div class="desc"><span class="cn">弹珠机主题的游戏店，在 1st Avenue Mall 8 楼，和 <a class="nm" href="#fun-pado">Pado Fantasyland</a>、<a class="nm" href="#fun-kbfun">K.B. Fun</a> 同一座商场，评分很高。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Marble-machine game shop on Level 8 of 1st Avenue Mall — the same mall as <a class="nm" href="#fun-pado">Pado Fantasyland</a> and <a class="nm" href="#fun-kbfun">K.B. Fun</a>. Very highly rated.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=6052983859694123251" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=6052983859694123251" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
 </div>
 </div>
@@ -1308,14 +1354,14 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">极乐寺</span><span class="en">Kek Lok Si Temple</span> <span class="star">⭐4.4</span></h3>
+<h3><span class="cn">极乐寺</span><span class="en">Kek Lok Si Temple</span> <span class="star">★ 4.4</span></h3>
 <div class="addr">Air Itam, Penang</div>
 <div class="desc"><span class="cn">东南亚数一数二的大型佛寺，<strong>约 30 米高观音像</strong>与万佛塔是主要地标，逛完全程约 1.5–2 小时。往年新春期间晚上会亮灯，整座寺挂满灯笼。<br><strong>平日营业：</strong>每日 8:30–17:30。</span><span class="en">One of Southeast Asia's largest Buddhist temples; the <strong>~30 m Guan Yin statue</strong> and the Pagoda of Ten Thousand Buddhas are the highlights. Allow 1.5–2 hours. In past years the temple was lit with lanterns on New Year evenings.<br><strong>Regular hours:</strong> daily 8:30 AM–5:30 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 <span class="chip verify"><span class="cn">2027 年新春亮灯日期：未查证</span><span class="en">2027 light-up dates: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=3211212677007490756" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://kekloksitemple.com/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=3211212677007490756" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://kekloksitemple.com/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -1330,13 +1376,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">升旗山缆车</span><span class="en">Penang Hill Funicular</span> <span class="star">⭐4.2</span></h3>
+<h3><span class="cn">升旗山缆车</span><span class="en">Penang Hill Funicular</span> <span class="star">★ 4.2</span></h3>
 <div class="addr">Jalan Bukit Bendera, Air Itam</div>
 <div class="desc"><span class="cn">缆车几分钟就到山顶，比市区凉快，可俯瞰乔治市全景。<strong>周末和假期排队久</strong>，早上去较好。山顶美食中心正在改建，先吃过再上山。<br><strong>平日营业：</strong>每日 6:30–23:00（23:00 是最后一班下山车，山下售票到 21:15）。</span><span class="en">A few minutes by funicular to a cooler summit with panoramic views over George Town. <strong>Long queues on weekends and holidays</strong> — go in the morning. The hilltop food court is being rebuilt, so eat before you go up.<br><strong>Regular hours:</strong> daily 6:30 AM–11:00 PM (11:00 PM is the last car down; ticket counters close at 9:15 PM).</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=9139778477464223867" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://penanghill.gov.my/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=9139778477464223867" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://penanghill.gov.my/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 </div>
@@ -1356,13 +1402,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">The TOP Penang</span><span class="en">The TOP Penang</span> <span class="star">⭐4.3</span></h3>
+<h3><span class="cn">The TOP Penang</span><span class="en">The TOP Penang</span> <span class="star">★ 4.3</span></h3>
 <div class="addr">Komtar Tower, Jalan Penang, George Town</div>
 <div class="desc"><span class="cn">KOMTAR 塔顶的多层娱乐综合体：彩虹天空步道、观景台、水族馆、侏罗纪主题展、4D 动感剧院等，可以玩一整天。<strong>与<a class="nm" href="#fun-techdome">槟城科技探索馆</a>同一栋大楼</strong>。下雨时户外的天空步道会暂停。<br><strong>平日营业：</strong>天空步道每日 10:00–22:00、观景台至 21:00（周二两处都至 19:00）；水族馆等多数项目至 19:00。</span><span class="en">Multi-level entertainment complex in KOMTAR tower — Rainbow Skywalk, observation deck, aquarium, Jurassic exhibit, 4D theatre and more; easily a full day. <strong>Same tower as <a class="nm" href="#fun-techdome">Tech Dome Penang</a></strong>. The outdoor skywalk pauses when it rains.<br><strong>Regular hours:</strong> Skywalk daily 10:00 AM–10:00 PM, observation deck until 9:00 PM (both until 7:00 PM on Tue); aquarium and most attractions until 7:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=8676810005730272390" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://thetop.com.my/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=8676810005730272390" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://thetop.com.my/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 </div>
@@ -1381,13 +1427,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Gurney Plaza</span><span class="en">Gurney Plaza</span> <span class="star">⭐4.4</span></h3>
+<h3><span class="cn">Gurney Plaza</span><span class="en">Gurney Plaza</span> <span class="star">★ 4.4</span></h3>
 <div class="addr">170, Persiaran Gurney, Pulau Tikus</div>
 <div class="desc"><span class="cn">乔治市老牌大型商场，紧邻 Gurney Drive 海边，内有电影院与美食广场。<strong>隔壁就是 <a class="nm" href="#food-miraku">Miraku</a> 所在的 G Hotel</strong>，逛街用餐可安排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Established large mall right by Gurney Drive, with a cinema and food court. <strong>Next door to G Hotel, where <a class="nm" href="#food-miraku">Miraku</a> is</strong> — easy to pair shopping and dining.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=3730796889489573290" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://gurneyplaza.com.my/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=3730796889489573290" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://gurneyplaza.com.my/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -1402,13 +1448,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Queensbay Mall</span><span class="en">Queensbay Mall</span> <span class="star">⭐4.4</span></h3>
+<h3><span class="cn">Queensbay Mall</span><span class="en">Queensbay Mall</span> <span class="star">★ 4.4</span></h3>
 <div class="addr">100, Persiaran Bayan Indah, Bayan Lepas</div>
 <div class="desc"><span class="cn">槟城最大的商场之一，在海边，有 AEON 超市、电影院和大型美食广场。<strong>与<a class="nm" href="#food-dragoni">笼的传人</a>同商场</strong>，可安排在一起。<br><strong>平日营业：</strong>每日 10:30–22:30。</span><span class="en">One of Penang's largest malls, on the waterfront, with an AEON supermarket, cinema and large food hall. <strong>Same mall as <a class="nm" href="#food-dragoni">Dragon-i Peking Duck</a></strong>.<br><strong>Regular hours:</strong> daily 10:30 AM–10:30 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=18074308093244101445" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://queensbaymallmalaysia.com/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=18074308093244101445" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://queensbaymallmalaysia.com/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 
@@ -1423,13 +1469,13 @@ document.addEventListener('error', function(e){
 <span class="gal-hint"><span class="cn">← 滑动 · 点图放大</span><span class="en">← swipe · tap to zoom</span></span>
 </div>
 <div class="rb">
-<h3><span class="cn">Sunway Carnival Mall</span><span class="en">Sunway Carnival Mall</span> <span class="star">⭐4.3</span></h3>
+<h3><span class="cn">Sunway Carnival Mall</span><span class="en">Sunway Carnival Mall</span> <span class="star">★ 4.3</span></h3>
 <div class="addr">Jalan Todak, Seberang Jaya</div>
 <div class="desc"><span class="cn">对岸大陆 Seberang Jaya 的大型商场，<strong><a class="nm" href="#food-chickenrice">鸡饭店</a>、<a class="nm" href="#fun-neoakedo">Neo Akedo</a>、<a class="nm" href="#food-dintaifung">鼎泰豐</a>都在里面</strong>，可安排一起逛。周末停车位较紧张。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Large mall in Seberang Jaya on the mainland — <strong><a class="nm" href="#food-chickenrice">The Chicken Rice Shop</a>, <a class="nm" href="#fun-neoakedo">Neo Akedo</a> and <a class="nm" href="#food-dintaifung">Din Tai Fung</a> are all inside</strong>. Weekend parking can be tight.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=4621355258783297564" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.sunwaycarnival.com/" target="_blank">🌐 <span class="cn">官网</span><span class="en">Website</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=4621355258783297564" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a><a class="btn-web" href="https://www.sunwaycarnival.com/" target="_blank"><span class="cn">官网</span><span class="en">Website</span></a></div>
 </div>
 </div>
 </div>
@@ -1441,14 +1487,14 @@ document.addEventListener('error', function(e){
 <section id="weather">
 <div class="sec-head"><span class="no">05</span><h2><span class="cn">天气</span><span class="en">Weather</span></h2><span class="rule tiles" aria-hidden="true"></span></div>
 <div class="airbox">
-<div class="air" id="air"><span class="cn">🌫 空气质量载入中…</span><span class="en">🌫 Loading air quality…</span></div>
+<div class="air" id="air"><span class="cn">空气质量载入中…</span><span class="en">Loading air quality…</span></div>
 <div class="airplan" hidden><div class="airnow"></div>
 <div class="airact" hidden><span class="cn">今天改这样走：户外的<strong>升旗山缆车、极乐寺、The TOP 观景台</strong>往后挪，改去室内的 <strong>Gurney Plaza／Queensbay Mall／Sunway Carnival／Tech Dome／Neo Akedo／Pado Fantasyland</strong>（都在本手册里）。老人小孩戴 N95，一般外科口罩挡不住 PM2.5。</span><span class="en">What to change today: push back the outdoor items — <strong>Penang Hill funicular, Kek Lok Si, The TOP observation deck</strong> — and head indoors instead: <strong>Gurney Plaza / Queensbay Mall / Sunway Carnival / Tech Dome / Neo Akedo / Pado Fantasyland</strong> (all in this handbook). N95 masks for kids and older family members; surgical masks do not stop PM2.5.</span></div></div>
 <div class="airnote"><span class="cn">槟城的烟霾多在 6–10 月，二月较少。上面是<strong>实时读数</strong>（open-meteo，每小时更新，美国 AQI 口径）：100 以内照常；<strong>超过 100 时老人小孩少排户外</strong>；<strong>超过 150 就整团改室内</strong>（旅途期间会在这下面直接告诉你改去哪）。烟霾天建议戴 N95（一般外科口罩挡不住 PM2.5）。马来西亚官方用的是 API 指数，正式读数以环境局 <a href="https://eqms.doe.gov.my/APIMS/main" target="_blank">APIMS</a> 为准。</span><span class="en">Haze in Penang mostly comes in Jun–Oct and is less common in February. Above is a <strong>live reading</strong> (open-meteo, hourly, US AQI scale): under 100, carry on; <strong>above 100, keep the kids and older family members off long outdoor stretches</strong>; <strong>above 150, move the whole group indoors</strong> (during the trip, the line below tells you exactly where). Wear N95 masks on hazy days (surgical masks do not stop PM2.5). Malaysia&#39;s official measure is the API index — see the DOE&#39;s <a href="https://eqms.doe.gov.my/APIMS/main" target="_blank">APIMS</a> for the official figure.</span></div>
 </div>
 <div class="note amber" id="wxNote">
-<span class="cn">⚠ 天气载入中…</span>
-<span class="en">⚠ Loading weather info…</span>
+<span class="cn">天气载入中…</span>
+<span class="en">Loading weather info…</span>
 </div>
 <div class="wxdaily" id="wxdaily" hidden></div>
 <div class="wx-grid">
@@ -1464,7 +1510,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 <div class="note green">
-<span class="cn">☀ 二月是槟城<strong>雨量较少的月份</strong>（平均约 86mm，约为十月的四分之一），适合户外。中午日晒强，户外去处排早上或傍晚，记得防晒和多喝水。</span><span class="en">☀ February is one of Penang's <strong>drier months</strong> (about 86 mm on average, roughly a quarter of October), good for the outdoors. The midday sun is strong: go out in the morning or late afternoon, with sunscreen and plenty of water.</span>
+<span class="cn">二月是槟城<strong>雨量较少的月份</strong>（平均约 86mm，约为十月的四分之一），适合户外。中午日晒强，户外去处排早上或傍晚，记得防晒和多喝水。</span><span class="en">February is one of Penang's <strong>drier months</strong> (about 86 mm on average, roughly a quarter of October), good for the outdoors. The midday sun is strong: go out in the morning or late afternoon, with sunscreen and plenty of water.</span>
 </div>
 </section>
 
@@ -1720,11 +1766,11 @@ document.addEventListener('keydown', function(e){
     var extraEn = reason ? ' (' + reason.en + ')' : '';
     var cn, en;
     if (n > 0) {
-      cn = '⚠ 距出发还有 ' + n + ' 天，暂无逐日天气预报' + extraCn + '，以下为槟城2月<strong>历史平均气候</strong>数据，非实时预报，出发前约2周会自动改成逐日预报。';
-      en = '⚠ ' + n + ' days to departure — no day-by-day forecast yet' + extraEn + '. Figures below are <strong>historical climate averages</strong> for Penang in February, not a live forecast; a daily forecast appears automatically about 2 weeks out.';
+      cn = '距出发还有 ' + n + ' 天，暂无逐日天气预报' + extraCn + '，以下为槟城2月<strong>历史平均气候</strong>数据，非实时预报，出发前约2周会自动改成逐日预报。';
+      en = '' + n + ' days to departure — no day-by-day forecast yet' + extraEn + '. Figures below are <strong>historical climate averages</strong> for Penang in February, not a live forecast; a daily forecast appears automatically about 2 weeks out.';
     } else {
-      cn = '⚠ 暂无逐日天气预报' + extraCn + '，以下为槟城2月<strong>历史平均气候</strong>数据，非实时预报。';
-      en = '⚠ No day-by-day forecast available' + extraEn + '. Figures below are <strong>historical climate averages</strong> for Penang in February, not a live forecast.';
+      cn = '暂无逐日天气预报' + extraCn + '，以下为槟城2月<strong>历史平均气候</strong>数据，非实时预报。';
+      en = 'No day-by-day forecast available' + extraEn + '. Figures below are <strong>historical climate averages</strong> for Penang in February, not a live forecast.';
     }
     fill(note, cn, en);
     daily.hidden = true;
@@ -1764,8 +1810,8 @@ document.addEventListener('keydown', function(e){
     if (!haveAny) throw new Error('none-in-range');
     daily.innerHTML = html;
     daily.hidden = false;
-    fill(note, '☀ 以下是槟城2月5–15日<strong>逐日天气预报</strong>（open-meteo，出发前约16天内可查），灰色「常态」格是还没进预报窗口的日子，用历史气候平均垫底；再往下是整月的历史平均参考。',
-      '☀ Day-by-day <strong>forecast</strong> for 5–15 Feb in Penang below (open-meteo, available within ~16 days of each date); gray "avg" cards are days not in the forecast window yet, filled with historical climate averages; the figures further down are the full-month historical averages for reference.');
+    fill(note, '以下是槟城2月5–15日<strong>逐日天气预报</strong>（open-meteo，出发前约16天内可查），灰色「常态」格是还没进预报窗口的日子，用历史气候平均垫底；再往下是整月的历史平均参考。',
+      'Day-by-day <strong>forecast</strong> for 5–15 Feb in Penang below (open-meteo, available within ~16 days of each date); gray "avg" cards are days not in the forecast window yet, filled with historical climate averages; the figures further down are the full-month historical averages for reference.');
   }).catch(function () {
     showCountdown({ cn: '暂时取不到实时预报', en: 'live forecast unavailable right now' });
   });
@@ -1798,15 +1844,15 @@ document.addEventListener('keydown', function(e){
       if (b.cls) box.classList.add(b.cls);
       var pm = (typeof c.pm2_5 === 'number') ? Math.round(c.pm2_5) : null;
       var t = (c.time || '').slice(11, 16);
-      fill('🌫 空气质量 ' + b.cn + ' · 乔治市 AQI <strong>' + aqi + '</strong>'
+      fill('空气质量 ' + b.cn + ' · 乔治市 AQI <strong>' + aqi + '</strong>'
              + (pm !== null ? ' · PM2.5 ' + pm + ' µg/m³' : '') + (t ? ' · ' + t + ' 更新' : ''),
-           '🌫 Air quality: ' + b.en + ' · George Town AQI <strong>' + aqi + '</strong>'
+           'Air quality: ' + b.en + ' · George Town AQI <strong>' + aqi + '</strong>'
              + (pm !== null ? ' · PM2.5 ' + pm + ' µg/m³' : '') + (t ? ' · updated ' + t : ''));
       today(b, aqi, pm, t);
     })
     .catch(function () {
-      fill('🌫 空气质量暂时抓不到（可能没网）——请看官方 APIMS 网站',
-           '🌫 Air quality unavailable (offline?) — check the official APIMS site');
+      fill('空气质量暂时抓不到（可能没网）——请看官方 APIMS 网站',
+           'Air quality unavailable (offline?) — check the official APIMS site');
       today(null);
     });
 
@@ -1826,9 +1872,9 @@ document.addEventListener('keydown', function(e){
     var now = plan.querySelector('.airnow');
     var act = plan.querySelector('.airact');
     if (!b) {
-      now.innerHTML = '<span class="cn">🌫 今天的空气质量抓不到（可能没网）——'
+      now.innerHTML = '<span class="cn">今天的空气质量抓不到（可能没网）——'
         + '出门前看一眼官方 APIMS</span>'
-        + '<span class="en">🌫 Could not fetch today\'s air quality (offline?) — '
+        + '<span class="en">Could not fetch today\'s air quality (offline?) — '
         + 'check APIMS before heading out</span>';
       act.hidden = false;                        // 没数字时把替代方案摊开备用
       plan.hidden = false;
@@ -1836,10 +1882,10 @@ document.addEventListener('keydown', function(e){
     }
     var bad = aqi > 100;
     now.innerHTML =
-      '<span class="cn">🌫 今天空气' + b.cn + ' · 乔治市 AQI ' + aqi
+      '<span class="cn">今天空气' + b.cn + ' · 乔治市 AQI ' + aqi
         + (pm !== null ? '（PM2.5 ' + pm + '）' : '') + (t ? ' · ' + t + ' 更新' : '')
         + (bad ? ' · 建议改室内 ↓' : ' · 照常出门') + '</span>' +
-      '<span class="en">🌫 Air today: ' + b.en + ' · George Town AQI ' + aqi
+      '<span class="en">Air today: ' + b.en + ' · George Town AQI ' + aqi
         + (pm !== null ? ' (PM2.5 ' + pm + ')' : '') + (t ? ' · updated ' + t : '')
         + (bad ? ' · move indoors ↓' : ' · plans unchanged') + '</span>';
     act.hidden = !bad;
@@ -1892,7 +1938,7 @@ function toY(el) { window.scrollTo({ top: el.getBoundingClientRect().top + windo
   function label(d) {
     var n = +d.slice(8), w = new Date(d + 'T12:00:00Z').getUTCDay(), k = n - 5, H = HOL[k];
     return [('2月' + n + '日（' + WC[w] + '）· 第 ' + (k + 1) + ' 天 · ' + (k ? '年' : '') + LUNAR[k][0] + (H ? ' · ' + H[0] : '')),
-      (WE[w] + ' ' + n + ' Feb · Day ' + (k + 1) + ' of the trip · New Year ' + LUNAR[k][1] + (H ? ' · ' + H[1] : ''))];
+      (WE[w] + ' ' + n + ' Feb · Day ' + (k + 1) + ' of the trip · ' + (k ? 'New Year ' + LUNAR[k][1] : 'New Year\u2019s Eve') + (H ? ' · ' + H[1] : ''))];
   }
   function draw() {
     var now = Date.now(), today = localDay(), cur = picked || (DAYS.indexOf(today) >= 0 ? today : DAYS[0]);
@@ -1999,7 +2045,7 @@ document.querySelectorAll('.rcard .acts').forEach(function (a) { a.insertAdjacen
       c.classList.add('cl-hide');
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cl-row'; b.setAttribute('data-k', c.id);
       var h = c.querySelector('h3');
-      b.innerHTML = '<b>' + h.querySelector('.cn').outerHTML + h.querySelector('.en').outerHTML + '</b><small>' + c.querySelector('.addr').innerHTML + '</small><i>★ ' + c.querySelector('.star').textContent.replace('⭐', '') + ' · ' + biH('看 ›', 'View ›') + '</i>';
+      b.innerHTML = '<b>' + h.querySelector('.cn').outerHTML + h.querySelector('.en').outerHTML + '</b><small>' + c.querySelector('.addr').innerHTML + '</small><i>★ ' + c.querySelector('.star').textContent.replace(/[^\d.]/g, '') + ' · ' + biH('看 ›', 'View ›') + '</i>';
       b.addEventListener('click', function () { window.__lshOpen(ids, k, title); });
       list.appendChild(b);
     });
