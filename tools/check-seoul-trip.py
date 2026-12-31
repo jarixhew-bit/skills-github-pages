@@ -1279,7 +1279,8 @@ def check_precheck_moved(page, src):
     if not first or '<span class="cn">入境</span><span class="en">Entry</span>' not in first.group(0):
         bad.append(f"{page}: #info 实用资讯第一条要是「入境 Entry」（K-ETA、小孩免办、e-Arrival、柬埔寨护照另办签证）")
     else:
-        for need in ("K-ETA", "17 岁以下", "e-Arrival", "柬埔寨护照", "签证", "Cambodian passports", "visa"):
+        # 2026-12-31 用户：「改成纸本卡」——官方公告 e-Arrival 2026-12-14 起停机维护（结束日 1/6 与 1/25 两说），1/3 入境填纸本
+        for need in ("纸本入境卡", "paper arrival card", "K-ETA", "17 岁以下", "e-Arrival", "柬埔寨护照", "签证", "Cambodian passports", "visa"):
             if need not in first.group(0):
                 bad.append(f"{page}: 入境条缺「{need}」")
     # VIP 团：订房手续有人代办，手册不写（用户 2026-12-04）
