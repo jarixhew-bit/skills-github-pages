@@ -686,7 +686,7 @@ def main():
         if perf_raw and nav_now:
             state["twr_base"] = {"date": now.strftime("%Y-%m-%d"), "nav": nav_now,
                                  "ytd": perf_raw.get("ytd"), "mtd": perf_raw.get("mtd")}
-        print(f"[sync] 持仓底数 {len(state['positions'])} 项、现金 {state['cash']}、TWR 基准已刷新")
+        print(f"[sync] 持仓底数 {len(state['positions'])} 项、现金与 TWR 基准已刷新")
 
     # ---- Flex 对账（CI 每日自动，零 Claude）：MCP 对账缺席时刷新底数 ----
     flex = None if sync_mode else read_raw("flex_account.json")
@@ -697,7 +697,7 @@ def main():
             state["cash"] = flex["cash"]
         state["flex_nav"] = {"date": flex.get("date"), "net_liq": flex.get("net_liq")}
         merge_trades(flex.get("trades", []), "flex")
-        print(f"[flex] 持仓底数 {len(state['positions'])} 项、现金 {state['cash']}、NAV {flex.get('net_liq')}")
+        print(f"[flex] 持仓底数 {len(state['positions'])} 项、现金与 NAV 已刷新")
 
     # ---- 用最新收盘价重算持仓与净值 ----
     sig_by_sym = {t["symbol"]: t for t in tickers}
@@ -857,7 +857,7 @@ def main():
              if write_encrypted(p, o, password)]
     print(f"[private] 重写：{', '.join(wrote) or '无（明文未变）'}")
     mode = "对账" if sync_mode else "日常"
-    print(f"[private/{mode}] 持仓 {len(positions)} 项、净资产 {net_liq and round(net_liq)}、台账 {len(state['trades'])} 笔、净值 {len(navs)} 天")
+    print(f"[private/{mode}] 持仓 {len(positions)} 项、台账 {len(state['trades'])} 笔、净值 {len(navs)} 天")
     if warnings:
         print("[warnings]", *warnings, sep="\n  ")
 

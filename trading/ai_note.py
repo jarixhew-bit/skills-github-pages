@@ -148,7 +148,7 @@ def incomplete_reason(text):
         # 指令、写了一篇长文」的情况——那种内容塞进页面卡片里没法看
         return f"内容过长（{len(text)} 字，要求 200 字以内），模型没按指令写"
     if text[-1] not in "。！？.!?":
-        return f"结尾不是完整句子，疑似截断（结尾：…{text[-15:]}）"
+        return "结尾不是完整句子，疑似截断"  # 不带原文：这句会印进公开日志
     return None
 
 
@@ -273,8 +273,9 @@ def main():
     # 上线当天发生的事（「你的账户总净值为1」被截断后照样显示成最新内容）。
     # 这一步排在「有没有密钥」之前：没密钥也要清，否则坏点评会一直挂着
     old = state.get("ai_note")
-    if old and incomplete_reason(old):
-        print(f"[ai_note] 已存的点评不合格（{incomplete_reason(old)}），清除")
+    reason = incomplete_reason(old) if old else None
+    if reason:
+        print(f"[ai_note] 已存的点评不合格（{reason}），清除")
         set_note(None, None, None)
         write_back()
 
@@ -302,17 +303,17 @@ def main():
     text = " ".join(text.split())
     problem = incomplete_reason(text)
     if problem:
-        print(f"[ai_note] {problem}，丢弃（保留旧点评）：{text[:60]!r}")
+        print(f"[ai_note] {problem}，丢弃（保留旧点评）")
         return 0
 
     bad = bad_numbers(text, allowed_numbers(facts))
     if bad:
-        print(f"[ai_note] 输出含事实中不存在的数字 {bad}，整段丢弃（保留旧点评）")
+        print(f"[ai_note] 输出含 {len(bad)} 个事实中不存在的数字，整段丢弃（保留旧点评）")
         return 0
 
     set_note(text, today, (private.get("account") or {}).get("net_liq"))
     write_back()
-    print(f"[ai_note] 已生成（{len(text)} 字）：{text[:60]}...")
+    print(f"[ai_note] 已生成（{len(text)} 字）")
     return 0
 
 
