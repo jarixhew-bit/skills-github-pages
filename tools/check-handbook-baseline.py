@@ -113,7 +113,7 @@ def main():
         lost = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x"))
         cheat = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x").replace("na daySummary", "na initGlobalSearch,daySummary"))
         skip = check_page("penang-cny-trip/index.html", cny.replace("baseline: na daySummary,compactDays", "baseline: skip"))
-        swap = cny.replace('64A</span><span class="who">Kuan Ze', '64A</span><span class="who">Yong Liang')
+        swap = cny.replace('49A</span><span class="who">Kuan Ze', '49A</span><span class="who">Yong Liang')
         if swap == cny or not check_page("penang-cny-trip/index.html", swap):
             print("✗ 自测失败：座位图名字写错人应该要红")
             return 1
