@@ -375,12 +375,13 @@ def selftest():
         expect("累积期年费", abs(acc["annual_fee"] - 0.0025) < 1e-12)
         expect("累积期下限 20%", abs(acc["lower_alert"] - 0.20) < 1e-12)
         expect("累积期上限关闭", acc["upper_alert"] is None)
-        expect("补仓价位约等于 3 万美元的 IBIT 价", abs(acc["topup_ibit_price", "topup_max_share", "sell_btc_usd", "sell_ibit_price", "sell_to_share"] - acc["topup_btc_usd"] * acc["btc_per_ibit_share"]) < 0.02,
+        expect("补仓价位约等于 3 万美元的 IBIT 价", abs(acc["topup_ibit_price"] - acc["topup_btc_usd"] * acc["btc_per_ibit_share"]) < 0.02,
                f"{acc['topup_ibit_price']}")
         expect("补仓价位 17.08", abs(acc["topup_ibit_price"] - 17.08) < 1e-9)
         expect("累积期无多余字段（防混入持仓）",
                not (set(acc) - {"_说明", "goal_btc", "btc_per_ibit_share", "reference_date", "annual_fee",
-                                "lower_alert", "upper_alert", "topup_btc_usd", "topup_ibit_price"}))
+                                "lower_alert", "upper_alert", "topup_btc_usd", "topup_ibit_price",
+                                    "topup_max_share", "sell_btc_usd", "sell_ibit_price", "sell_to_share"}))
         expect("evaluate 吃真政策文件", evaluate({"CSPX": 75000, "IBIT": 25000}, pol, Q_ACC, D0)["status"] == "ok")
         expect("真政策累积期 19.9% 提醒", evaluate({"CSPX": 80100, "IBIT": 19900}, pol, Q_ACC, D0)["status"] == "breach")
         expect("SGOV 不计入", "SGOV" in pol.get("excluded", []))
