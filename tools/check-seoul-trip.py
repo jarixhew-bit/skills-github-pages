@@ -3304,6 +3304,8 @@ def check_film(page, src):
         if not os.path.exists(os.path.join(p, n)):
             return [f"seoul-trip/film/{n}: 动图缺这个文件"]
     h = open(os.path.join(p, "index.html"), encoding="utf-8").read()
+    if '<a id="back" href="../index.html">' not in h:
+        bad.append("seoul-trip/film/index.html: 要有一直看得到的「回手册」按钮（2026-12-31 用户：「这个打开了你要给个按钮回去手册」）")
     if 'href="film/index.html"' not in src:
         bad.append(f"{page}: 3D 沙盘卡片里要有动图入口（film/index.html）")
     st = re.findall(r"\{ day: (\d), leg: '([\w-]+)', at: '(\w+)', pic: '(\w+)', name: (\[.*?\]), when: (\[.*?\]), say: (\[.*?\]), go: (\[.*?\]) \}", h)

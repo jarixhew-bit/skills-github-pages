@@ -51,6 +51,8 @@ html:lang(en) #say { font-size: 18px; line-height: 1.4; min-height: 7em; }
 #ctl button { flex: 1; min-height: 50px; display: grid; place-items: center; font-size: 15px; }
 #ctl svg { width: 24px; height: 24px; fill: currentColor; }
 #ctl #play { color: var(--thread); }
+/* 回手册：一直在，从手册点进来的就退回原来看到的地方 */
+#back { position: fixed; z-index: 3; left: max(14px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 50px); min-height: 44px; padding: 0 16px 0 12px; line-height: 44px; border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
 #src { position: fixed; z-index: 1; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 50px); font: 10px/1.3 system-ui, sans-serif; color: #ffffffb8; text-align: right; }
 @media (min-width: 900px) {
   #dock { right: auto; width: 456px; padding: 0 0 28px 28px; }
@@ -64,8 +66,9 @@ html:lang(en) #say { font-size: 18px; line-height: 1.4; min-height: 7em; }
 <body>
 <canvas id="map" aria-label="首尔地图，红线沿路线走过每一站"></canvas>
 <div id="days"></div>
+<a id="back" href="../index.html">‹ 回手册</a>
 <div id="cover"><h1 id="ttl">一根红线，走完首尔六天</h1><p id="sub">正在铺地图… · Laying out the map…</p><a id="book" href="../index.html" hidden></a></div>
-<p id="src">© OpenStreetMap contributors<br>Contains modified Copernicus Sentinel data 2026</p>
+<p id="src">© OpenStreetMap contributors<br>Contains modified<br>Copernicus Sentinel data 2026</p>
 <div id="dock">
   <section id="card" class="off" aria-live="polite">
     <p id="when"></p><h2 id="name"></h2><p id="say"></p><img id="pic" alt="">
@@ -125,7 +128,7 @@ const STOPS = [
 ];
 const LABEL = { hotel: ['酒店', 'Hotel'], galaxy: ['机器人公园', 'Robot Park'], mart1: ['Emart', 'Emart'], everland: ['爱宝乐园', 'Everland'], suwon: ['星空图书馆', 'Library'], mart: ['Lotte Mart', 'Lotte Mart'], lotte: ['乐天世界', 'Lotte World'], myeong: ['明洞', 'Myeongdong'], tower: ['Seoul Sky', 'Seoul Sky'], smob: ['Sports Monster', 'Sports Monster'], berry: ['草莓农场', 'Strawberry farm'], hyundai: ['现代百货', 'The Hyundai'], seouldal: ['气球', 'Balloon'] };
 let E = 0;                                     // 0 中文、1 英文，跟手册共用 siteLangUser
-const TX = { view: ['从高处看首尔', 'Seoul from above'], open: ['一根红线，走完首尔六天', 'Six days in Seoul, one red thread'], date: ['2027 年 1 月 3 日至 8 日', '3–8 January 2027'], again: ['按播放，再走一遍', 'Press play to go round again'], book: ['看完整手册', 'Open the handbook'], next: ['下一站', 'Next stop'], air: ['← 仁川机场', '← Incheon Airport'], fail: ['地图没载入，请重新打开这一页', 'The map did not load. Please open this page again'], x: [['半倍速', '1 倍速', '2 倍速'], ['0.5×', '1×', '2×']] };
+const TX = { view: ['从高处看首尔', 'Seoul from above'], open: ['一根红线，走完首尔六天', 'Six days in Seoul, one red thread'], date: ['2027 年 1 月 3 日至 8 日', '3–8 January 2027'], again: ['按播放，再走一遍', 'Press play to go round again'], book: ['看完整手册', 'Open the handbook'], back: ['‹ 回手册', '‹ Handbook'], next: ['下一站', 'Next stop'], air: ['← 仁川机场', '← Incheon Airport'], fail: ['地图没载入，请重新打开这一页', 'The map did not load. Please open this page again'], x: [['半倍速', '1 倍速', '2 倍速'], ['0.5×', '1×', '2×']] };
 
 const cv = $('map'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -191,7 +194,7 @@ function draw() {
   const seen = new Map(); STOPS.forEach((q, k) => { if (q.at !== 'icn' && (k <= i || mode === 'end' || mode === 'open')) seen.set(q.at, Math.max(seen.get(q.at) ?? -1, q.day)); });
   g.font = `600 ${full ? 13 : 15}px "Noto Serif SC", "Songti SC", serif`; g.textBaseline = 'middle';
   // 先画完所有绳结，再放名字：当前这站优先，挤不下的名字就不写
-  const spot = [...seen].map(([k, d]) => ({ k, d, x: X(R.at[k][0]), y: Y(R.at[k][1]), now: i >= 0 && STOPS[i].at === k && mode !== 'end' })).sort((a, b) => a.now - b.now), used = spot.map(q => [q.x - 9, q.y - 9, q.x + 9, q.y + 9, q.k]); if (!wide()) used.push([W - 246, 58, W, 90, '']);   // 右上角是地图署名
+  const spot = [...seen].map(([k, d]) => ({ k, d, x: X(R.at[k][0]), y: Y(R.at[k][1]), now: i >= 0 && STOPS[i].at === k && mode !== 'end' })).sort((a, b) => a.now - b.now), used = spot.map(q => [q.x - 9, q.y - 9, q.x + 9, q.y + 9, q.k]); used.push([0, 56, 140, 108, '']); if (!wide()) used.push([W - 170, 58, W, 104, '']);   // 左上是回手册，右上是地图署名
   for (const q of spot) {
     const hit = q.now && mode === 'stay', r = full ? 4 : hit ? 9 : 6.5;
     if (hit && !calm) { const u = (arrived % 1.8) / 1.8; g.beginPath(); g.arc(q.x, q.y, 9 + u * 26, 0, 7); g.strokeStyle = `rgba(255,255,255,${.75 * (1 - u)})`; g.lineWidth = 2.5; g.stroke(); }
@@ -218,7 +221,7 @@ function paint() {                            // 卡片、日期、按钮
     const src = PIC[s.pic]; if ($('pic').getAttribute('src') !== src) { $('pic').src = src; $('pic').alt = s.at === 'icn' ? TX.view[E] : s.name[E]; }
   }
   const km = Math.round(total / 10) * 10; $('ttl').textContent = mode === 'end' ? [`六天，约 ${km} 公里`, `Six days, about ${km} km`][E] : TX.open[E]; $('sub').textContent = mode === 'end' ? TX.again[E] : TX.date[E];
-  $('book').hidden = mode !== 'end'; $('book').textContent = TX.book[E]; $('lang').textContent = E ? '中' : 'EN'; $('fast').textContent = TX.x[E][speed === .5 ? 0 : speed]; document.documentElement.lang = E ? 'en' : 'zh'; document.title = TX.open[E];
+  $('book').hidden = mode !== 'end'; $('book').textContent = TX.book[E]; $('back').textContent = TX.back[E]; $('lang').textContent = E ? '中' : 'EN'; $('fast').textContent = TX.x[E][speed === .5 ? 0 : speed]; document.documentElement.lang = E ? 'en' : 'zh'; document.title = TX.open[E];
   [...$('days').children].forEach((b, d) => { const of = STOPS.map((q, k) => k).filter(k => STOPS[k].day === d), done = mode === 'end' ? of.length : of.filter(k => k < i || k === i && mode === 'stay').length; b.firstChild.style.setProperty('--p', done / of.length * 100 + '%'); b.classList.toggle('on', !full && s.day === d); b.lastChild.textContent = DAYS[d][E]; });
   $('ico').setAttribute('d', playing && mode !== 'end' ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.5v15l12-7.5z'); $('play').setAttribute('aria-label', playing && mode !== 'end' ? '暂停' : '播放');
 }
@@ -240,6 +243,7 @@ $('days').innerHTML = DAYS.map((d, k) => `<button id="day${k}"><i></i><span></sp
 $('days').onclick = e => { const b = e.target.closest('button'); if (!b || mode === 'load') return; const d = [...$('days').children].indexOf(b); playing = !calm; to(STOPS.findIndex(s => s.day === d)); };
 // 前后跳站直接停到那一站
 const jump = n => { if (mode === 'load') return; if (mode === 'end') return n < 0 && to(STOPS.length - 1, 'stay'); const k = n > 0 && mode === 'go' ? i : n > 0 ? i + 1 : i - 1; to(Math.max(0, k), 'stay'); };
+$('back').onclick = e => { if (/\/seoul-trip\/(index\.html)?([?#]|$)/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } };
 $('prev').onclick = () => jump(-1); $('next').onclick = () => jump(1);
 const flip = () => { if (mode === 'load') return; if (mode === 'end') { playing = !calm; to(0); return; } if (calm) return jump(1); playing = !playing; paint(); };
 $('play').onclick = flip; $('fast').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? .5 : 1; paint(); };
