@@ -696,8 +696,8 @@ REF_LABEL = {5: PILL5_NAME,
 
 
 # 午餐筛选区的说明小字（2026-12-05 用户读不懂旧句「距离按酒店 Sofitel Ambassador Seoul 计算（直线距离）」，改成这两句；两边都是静态 HTML，脚本不改写它）
-LF_NOTE_CN = "「离酒店 1 公里内」按酒店算；「离当天行程近」按当天要去的地方算（1/4 按爱宝或 Starfield 水原、1/6 按 SMOB 或草莓园，哪边近算哪边）。两种都是地图上的直线距离，不是开车时间。"
-LF_NOTE_EN = "“Within 1 km of the hotel” is measured from the hotel; “Near that day’s plan” is measured from the places you go that day (on 4 Jan, from Everland or Starfield Suwon; on 6 Jan, from SMOB or the strawberry farm; whichever is closer). Both are straight-line distances on the map, not driving time."
+LF_NOTE_CN = "「离酒店 1 公里内」按酒店算；「离当天行程近」按当天要去的地方算（1/4 按爱宝或 Starfield 水原、1/6 按 SMOB 或草莓园，哪边近算哪边）。两种都是地图上的直线距离，不是开车时间。1/4、1/5 约 14:00 才吃午餐，14:00 前后就午休的店不列入。"
+LF_NOTE_EN = "“Within 1 km of the hotel” is measured from the hotel; “Near that day’s plan” is measured from the places you go that day (on 4 Jan, from Everland or Starfield Suwon; on 6 Jan, from SMOB or the strawberry farm; whichever is closer). Both are straight-line distances on the map, not driving time. On 4 and 5 Jan lunch is at about 14:00, so places that close for a break around then are left out."
 
 
 def min_km(refs, info, by_title):
@@ -1824,6 +1824,10 @@ def check_everland_guide(page, src):
         m = re.search(rf"\nfunction {fn}\(.*?\n}}", src, re.S)
         if not m or "ovPush()" not in m.group(0):
             bad.append(f"{page}: {fn} 没有 ovPush()，手机返回键会直接离开手册")
+    # 2026-12-31 用户：「照你的建议，雪夜加每章不同小图」——八章各有自己的图，不准重复
+    ico = re.findall(r'\n#(\w+) \.sec-head \.rule \{ background-image: (url\([^\n]+\)) !important', src)
+    if len(ico) != 8 or len({u for _, u in ico}) != 8 or any(f'<section id="{k}"' not in src for k, _ in ico):
+        bad.append(f"{page}: 八个章节标题要各有一张不同的小图，现有 {len(ico)} 张")
     # 2026-12-31 用户：「好 就照这个版本上线」——冬天雪景在页首；旅行期间要缩矮（不挡当天行程），减少动态效果时雪要停
     for need, why in (('class="wsc"', "页首雪景"), ('class="wsn"', "飘雪层"), (".td.live .wsc", "旅行期间缩矮"), (".wsn::before, .wsn::after { animation: none; }", "减少动态效果时停雪")):
         if need not in src:
@@ -3018,7 +3022,7 @@ def check_hotel_club(page, src):
     for m in re.finditer(r"Deluxe|one king bed\)|37 ㎡，一张 King", plain):
         bad.append(f"{page}:{hl}  酒店一节不准出现「{m.group(0)}」（③ 是 Luxury Room，确认信 2026-12-10；Deluxe／King 床是旧版）")
     for need in ("29 楼", "29th floor", "Luxury Room", "Club Millésime", "Fait Maison", "不含酒廊", "does not include the lounge",
-                 "07:00–10:00", "12:00–17:00", "14:00–16:00", "17:30–19:30", "21:30", "1 小时", "12 岁以下", "12 岁及以上算大人"):
+                 "07:00–10:00", "12:00–17:00", "14:00–16:00", "17:30–19:30", "21:30", "1 小时", "未满 12 岁", "12 岁及以上算大人"):
         if need not in plain:
             bad.append(f"{page}:{hl}  酒店一节缺「{need}」")
     # 早餐时间（2026-12-30 用户：「这些你要写进去哦 别出错」；Sofitel 官网 Fait Maison 页：周一至五 06:30–10:30，周末与假日三场）
