@@ -131,6 +131,21 @@ jobs:
             --tg-bad "$(python3 tools/check-drawdown.py --text topup-tg-bad)" \
             --tg-ok "$(python3 tools/check-drawdown.py --text topup-tg-ok)" || true
 
+      # 高位卖出提醒（2026-12-31 加）：IBIT 收盘 >= 政策价位就开 issue，跌回以下自动关；文案不含数字
+      - name: 卖出价位提醒（涨到价位开 issue；回到价位以下自动关）
+        if: always() && steps.dd.outputs.sell != '' && steps.dd.outputs.sell != 'skip'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STATE: ${{ steps.dd.outputs.sell }}
+        run: |
+          python3 tools/ci-notify.py \
+            --title "$(python3 tools/check-drawdown.py --text sell-title)" \
+            --state "$STATE" --body-file "$RUNNER_TEMP/drawdown/sell-body.md" \
+            --tg-bad "$(python3 tools/check-drawdown.py --text sell-tg-bad)" \
+            --tg-ok "$(python3 tools/check-drawdown.py --text sell-tg-ok)" || true
+
       - name: 补仓价位检查缺行情通知（不含数字）
         if: always() && steps.dd.outputs.topupmissing != ''
         env:

@@ -5,7 +5,7 @@
 现行规则（用户 2026-12-06 拍板，细节在 trading/allocation-policy.json 的 btc_accumulation）：
   - 比特币累积期（持有比特币总数未满目标个数）：比特币一边低于下限才提醒「卖 CSPX 补回目标」；
     超过上限不提醒、不卖（目标是累积）。
-  - 满目标个数之后：比特币一边不再参与再平衡提醒（不补、不卖），新钱全买标普那一边。
+  - 满目标个数之后：比特币一边不再参与再平衡提醒（不补），新钱全买标普那一边；高位卖出另见 check-drawdown.py。
   - 持有比特币数 = IBIT 股数 × 每股代表的比特币数，后者以参考日为基准按年费逐年递减。
 人不会每天去算，所以交给 GitHub Actions 定期查，要提醒就开 issue（并走 Telegram）。零 Claude 用量。
 补仓价位提醒（IBIT 收盘跌到预设价位）不在这里，在 check-drawdown.py（每个交易日跑）。
@@ -51,13 +51,13 @@ PAGE = "https://jarixhew-bit.github.io/skills-github-pages/trading/"
 TEXT = {
     "breach-title": "配置偏离超过门槛，请查看",
     "breach-body": (
-        "比特币累积期：比特币一边（IBIT）的市值占比已低于下限，按规则该卖 CSPX 补回目标了。\n\n"
+        "比特币累积期：比特币一边（IBIT）的市值占比已低于下限。先查下跌原因：若是比特币的加密技术出事，先不要补；不是才卖 CSPX 补回目标。\n\n"
         "请打开页面查看当前占比，并对照政策书决定怎么补：\n"
         f"{PAGE}\n\n"
         "规则提示：累积期超过上限不提醒、不卖；持有的比特币满目标个数之后，比特币一边不再参与再平衡提醒。\n\n"
         "（本 issue 刻意不写任何数字，因为仓库是公开的。回到下限以上后会自动关闭。）\n"
     ),
-    "breach-tg-bad": "比特币一边低于下限：照规则卖 CSPX 补回目标，请打开交易页面查看（数字不外发）。",
+    "breach-tg-bad": "比特币一边低于下限：先查下跌原因，若是加密技术出事就先不补，不是才卖 CSPX 补回目标，请打开交易页面查看（数字不外发）。",
     "breach-tg-ok": "比特币一边已回到下限以上。",
     "missing-title": "配置检查缺数据，请查看",
     "missing-body": (
@@ -375,7 +375,7 @@ def selftest():
         expect("累积期年费", abs(acc["annual_fee"] - 0.0025) < 1e-12)
         expect("累积期下限 20%", abs(acc["lower_alert"] - 0.20) < 1e-12)
         expect("累积期上限关闭", acc["upper_alert"] is None)
-        expect("补仓价位约等于 3 万美元的 IBIT 价", abs(acc["topup_ibit_price"] - acc["topup_btc_usd"] * acc["btc_per_ibit_share"]) < 0.02,
+        expect("补仓价位约等于 3 万美元的 IBIT 价", abs(acc["topup_ibit_price", "topup_max_share", "sell_btc_usd", "sell_ibit_price", "sell_to_share"] - acc["topup_btc_usd"] * acc["btc_per_ibit_share"]) < 0.02,
                f"{acc['topup_ibit_price']}")
         expect("补仓价位 17.08", abs(acc["topup_ibit_price"] - 17.08) < 1e-9)
         expect("累积期无多余字段（防混入持仓）",

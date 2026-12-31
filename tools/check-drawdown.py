@@ -20,7 +20,9 @@
     读 issue 失败时整轮罢工（退出码 1），绝不当成「没有」——否则会在回落区间里误关提醒。
 补仓价位提醒（2026-12-06 加，用户拍板）：同一个脚本顺带看 IBIT 收盘价（trading/history/IBIT.json），
 <= 政策里的 topup_ibit_price（trading/allocation-policy.json 的 btc_accumulation，约等于比特币 30000 美元）
-就开「比特币跌到预设的补仓价位」issue＋Telegram，提示照规则卖 CSPX 补满到目标个数的比特币；回到价位以上自动关。
+就开「比特币跌到预设的补仓价位」issue＋Telegram，提示先查下跌原因，再决定卖 CSPX 补到政策上限；回到价位以上自动关。
+高位卖出提醒（2026-12-31 加，用户拍板）：同一份 IBIT 行情 >= 政策里的 sell_ibit_price 就开 issue，
+提示卖回目标占比并把剩下的换成非美国比特币产品；跌回价位以下自动关。缺行情沿用补仓那张缺行情 issue。
 不读持仓，文案不含任何数字。IBIT 行情缺失/过期开独立的缺行情 issue（不动已开的补仓 issue）。
 级别 → issue：level>=1 时一级 issue 应开着，level==2 时二级 issue 也应开着（标题不同，
 所以二级能在一级之后再开一次）；回到 <15% 两个都自动关。一步跌穿 30% 会两个一起开。
@@ -57,21 +59,35 @@ TEXT = {
     "missing-tg-ok": "大跌检查的行情数据已恢复。",
     "topup-title": "比特币跌到预设的补仓价位，请查看",
     "topup-missing-title": "补仓价位检查缺行情数据，请查看",
-    "topup-tg-bad": "比特币跌到预设的补仓价位：照规则卖 CSPX 补满到一个比特币。（持仓数字不外发）",
+    "topup-tg-bad": "比特币跌到预设的补仓价位：先查下跌原因，若是加密技术出事就不补；不是才照政策书卖 CSPX 补到占比上限。（持仓数字不外发）",
     "topup-tg-ok": "比特币已回到补仓价位以上，补仓提醒解除。",
     "topup-missing-tg-bad": "补仓价位检查拿不到可用的 IBIT 行情，没法判断，请看仓库 issue。",
     "topup-missing-tg-ok": "补仓价位检查的行情数据已恢复。",
     "topup-body": (
         "比特币跌到预设的补仓价位（用 IBIT 收盘价近似判断）。\n\n"
-        "按规则：卖出 CSPX，补满到一个比特币的目标。\n"
+        "按规则，先查下跌原因：若是比特币的加密技术出事，先不要补。\n"
+        "没有这种事，才卖出 CSPX 补仓，补到政策书写的占比上限为止，总数不超过一个比特币。\n"
+        "提醒：伦敦卖出的钱比美股晚一天交收，要隔一个交易日才能买 IBIT。\n"
         "做法前先打开交易页面核对当前持仓与比特币占比：\n"
         "https://jarixhew-bit.github.io/skills-github-pages/trading/\n\n"
         "价格回到补仓价位以上后，本提醒会自动关闭。\n\n"
         "（本 issue 刻意不写任何数字、持仓或金额，因为仓库是公开的。）\n"
     ),
+    "sell-title": "比特币涨到预设的卖出价位，请查看",
+    "sell-tg-bad": "比特币涨到预设的卖出价位：照政策书把比特币一边卖回目标占比，钱转 CSPX，剩下的换成非美国的比特币产品。（持仓数字不外发）",
+    "sell-tg-ok": "比特币已回到卖出价位以下，卖出提醒解除。",
+    "sell-body": (
+        "比特币涨到预设的卖出价位（用 IBIT 收盘价近似判断）。\n\n"
+        "按规则：比特币一边若高于目标占比，就卖出 IBIT 回到目标占比，钱转进 CSPX；\n"
+        "剩下的 IBIT 换成非美国的比特币产品，避开美国遗产税。\n"
+        "做之前先打开交易页面核对当前占比，并对照政策书：\n"
+        "https://jarixhew-bit.github.io/skills-github-pages/trading/\n\n"
+        "价格回到卖出价位以下后，本提醒会自动关闭。\n\n"
+        "（本 issue 刻意不写任何数字、持仓或金额，因为仓库是公开的。）\n"
+    ),
     "topup-missing-body": (
-        "补仓价位检查这次读不到可用的 IBIT 行情（文件缺失、格式不对或已过期），\n"
-        "所以没法判断有没有跌到补仓价位。常见原因：行情抓取（trading-daily）连续失败。\n\n"
+        "补仓／卖出价位检查这次读不到可用的 IBIT 行情（文件缺失、格式不对或已过期），\n"
+        "所以没法判断有没有到价位。常见原因：行情抓取（trading-daily）连续失败。\n\n"
         "（本 issue 刻意不写任何数字。数据恢复后会自动关闭。）\n"
     ),
     "missing-body": (
@@ -122,6 +138,12 @@ def evaluate_topup(last_close, threshold):
     if not (c == c and c > 0 and c != float("inf") and t == t and t > 0):
         return None
     return c <= t + EPS
+
+
+def evaluate_sell(last_close, threshold):
+    """IBIT 收盘价 >= 卖出价位 → True；以下 False；价格不合法回 None。"""
+    below = evaluate_topup(last_close, threshold)   # 借它做合法性检查
+    return None if below is None else float(last_close) >= float(threshold) - EPS
 
 
 def build_text(res, high_date, last_date):
@@ -186,23 +208,24 @@ def write_outputs(states, outdir, files):
 
 
 def topup_states(today=None):
-    """补仓价位判定。回传 ({topup: ok|bad|skip, topupmissing: ok|bad}, 文件)。只读 IBIT 行情与政策，不读持仓。"""
+    """补仓与卖出价位判定。回传 ({topup: ok|bad|skip, topupmissing: ok|bad, sell: ok|bad|skip}, 文件)。
+    只读 IBIT 行情与政策，不读持仓。"""
+    files = {f"{k}.md": TEXT[k] for k in ("topup-body", "topup-missing-body", "sell-body")}
     try:
         with open(POLICY_PATH, encoding="utf-8") as f:
-            thr = json.load(f)["btc_accumulation"]["topup_ibit_price"]
+            acc = json.load(f)["btc_accumulation"]
         dates, closes = load_bars(IBIT_PATH)
-        hit = evaluate_topup(closes[-1], thr)
-        if hit is None or len(closes) < 1:
+        hit = evaluate_topup(closes[-1], acc["topup_ibit_price"])
+        high = evaluate_sell(closes[-1], acc["sell_ibit_price"])
+        if hit is None or high is None:
             raise ValueError("收盘价或价位不合法")
         if stale_days(dates[-1], today) > MAX_STALE_DAYS:
             raise ValueError("行情过期")
     except Exception as e:
         print(f"补仓价位：读行情失败（{type(e).__name__}），判为数据缺失")
-        return ({"topup": "skip", "topupmissing": "bad"},
-                {"topup-body.md": TEXT["topup-body"], "topup-missing-body.md": TEXT["topup-missing-body"]})
-    print(f"补仓价位：{'已到价位' if hit else '未到价位'}")
-    return ({"topup": "bad" if hit else "ok", "topupmissing": "ok"},
-            {"topup-body.md": TEXT["topup-body"], "topup-missing-body.md": TEXT["topup-missing-body"]})
+        return {"topup": "skip", "topupmissing": "bad", "sell": "skip"}, files
+    print(f"补仓价位：{'已到价位' if hit else '未到价位'}；卖出价位：{'已到价位' if high else '未到价位'}")
+    return {"topup": "bad" if hit else "ok", "topupmissing": "ok", "sell": "bad" if high else "ok"}, files
 
 
 def run(outdir, prev_fn=prev_level_from_issues, today=None):
@@ -405,8 +428,8 @@ def selftest():
                 run(os.path.join(d, "o"), prev_fn=lambda: 0, today=today)
                 got = open(gh, encoding="utf-8").read().replace("\n", "；")
                 expect(name, want in got, got)
-                if want.startswith("topup=bad"):
-                    for fn in ("topup-body.md",):
+                if "=bad" in want:
+                    for fn in ("topup-body.md", "sell-body.md"):
                         txt = open(os.path.join(d, "o", fn), encoding="utf-8").read()
                         expect(name + " 正文无数字", not any(c.isdigit() for c in txt), txt)
             finally:
@@ -419,10 +442,24 @@ def selftest():
     topup_e2e(10, "端到端 补仓 远低于价位提醒", "topup=bad")
     topup_e2e(30, "端到端 补仓 行情文件缺失判缺数据（不动已开 issue）", "topup=skip；topupmissing=bad", mk=False)
     topup_e2e(30, "端到端 补仓 行情过期判缺数据", "topup=skip；topupmissing=bad", today=datetime.date(2026, 12, 20))
-    for k in ("topup-title", "topup-missing-title"):
+    # 7c. 卖出价位（IBIT 收盘 >= 85.35 提醒；150000 × 0.000569 = 85.35）
+    acc = json.load(open(POLICY_PATH, encoding="utf-8"))["btc_accumulation"]
+    st = acc["sell_ibit_price"]
+    expect("卖出价位与比特币价换算一致", abs(acc["sell_btc_usd"] * acc["btc_per_ibit_share"] - st) < 0.01, str(st))
+    expect("卖出价位高于补仓价位", st > acc["topup_ibit_price"])
+    expect("补仓上限与卖回占比", acc["topup_max_share"] == 0.30 and acc["sell_to_share"] == 0.25)
+    expect("收盘 85.34 不提醒", evaluate_sell(85.34, st) is False)
+    expect("收盘 85.35 提醒", evaluate_sell(85.35, st) is True)
+    expect("卖出收盘非法判缺失", evaluate_sell(None, st) is None and evaluate_sell(0, st) is None)
+    topup_e2e(85.34, "端到端 卖出 85.34 不提醒", "topup=ok；topupmissing=ok；sell=ok")
+    topup_e2e(85.35, "端到端 卖出 85.35 提醒", "topup=ok；topupmissing=ok；sell=bad")
+    topup_e2e(17.08, "端到端 到补仓价位时不会同时叫卖", "topup=bad；topupmissing=ok；sell=ok")
+    topup_e2e(90, "端到端 卖出 缺行情跳过", "topup=skip；topupmissing=bad；sell=skip", mk=False)
+    expect("卖出文案", "CSPX" in TEXT["sell-tg-bad"] and "非美国" in TEXT["sell-body"])
+    for k in ("topup-title", "topup-missing-title", "sell-title"):
         expect(f"{k} 与其他标题不同", TEXT[k] not in {TEXT["l1-title"], TEXT["l2-title"], TEXT["missing-title"]})
     expect("补仓两个标题不同", TEXT["topup-title"] != TEXT["topup-missing-title"])
-    expect("补仓文案提到卖 CSPX 补满一个比特币", "CSPX" in TEXT["topup-tg-bad"] and "补满到一个比特币" in TEXT["topup-tg-bad"])
+    expect("补仓文案要先查原因、有上限", all(w in TEXT[k] for k in ("topup-tg-bad", "topup-body") for w in ("CSPX", "先查下跌原因", "上限")))
 
     # 8. 真实行情文件可读且格式对（不判级别，行情天天变）
     try:
