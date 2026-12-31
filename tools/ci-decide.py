@@ -84,9 +84,9 @@ RULES = {
                 "seoul-trip/index.html", "penang-trip/index.html", "penang-trip/v2.html",
                 "penang-trip/v3.html", "penang-trip/v4.html", "penang-cny-trip/index.html", "tools/check-weather.mjs"],
     # 手册没网也打得开（sg-jkt-trip/sw.js、seoul-trip/sw.js）：只有真浏览器断网才验得了
-    "tripoffline": ["sg-jkt-trip/**", "seoul-trip/**", "tools/check-trip-offline.mjs"],
+    "tripoffline": ["sg-jkt-trip/**", "seoul-trip/**", "penang-cny-trip/**", "tools/check-trip-offline.mjs"],
     # 机票卡／老板 App 航班项的实时状态框：前端现抓 /flight-status 再画，时区最容易错，只有真浏览器验得了
-    "flightlive": ["sg-jkt-trip/singapore.html", "sg-jkt-trip/jakarta.html", "seoul-trip/index.html",
+    "flightlive": ["sg-jkt-trip/singapore.html", "sg-jkt-trip/jakarta.html", "seoul-trip/index.html", "penang-cny-trip/index.html",
                    "boss/index.html", "tools/check-flight-live.mjs", "tools/lib/boss-check-kit.mjs"],
     # 槟城 v3／v4 新版面（票券/今日模式/滑卡/给司机看；v4 是 v3 换皮）：全是 JS 现算，只有真浏览器验得了
     "penangv3": ["penang-trip/v3.html", "penang-trip/v4.html", "tools/check-penang-v3.mjs"],
