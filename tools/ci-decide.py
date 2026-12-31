@@ -82,7 +82,7 @@ RULES = {
     # 只有真浏览器验得了（check-weather.mjs 一支同时验新加坡、雅加达、首尔、槟城）
     "weather": ["singapore-trip/index.html", "sg-jkt-trip/singapore.html", "sg-jkt-trip/jakarta.html",
                 "seoul-trip/index.html", "penang-trip/index.html", "penang-trip/v2.html",
-                "penang-trip/v3.html", "penang-trip/v4.html", "tools/check-weather.mjs"],
+                "penang-trip/v3.html", "penang-trip/v4.html", "penang-cny-trip/index.html", "tools/check-weather.mjs"],
     # 手册没网也打得开（sg-jkt-trip/sw.js、seoul-trip/sw.js）：只有真浏览器断网才验得了
     "tripoffline": ["sg-jkt-trip/**", "seoul-trip/**", "tools/check-trip-offline.mjs"],
     # 机票卡／老板 App 航班项的实时状态框：前端现抓 /flight-status 再画，时区最容易错，只有真浏览器验得了

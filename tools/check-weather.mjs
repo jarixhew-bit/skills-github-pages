@@ -41,6 +41,7 @@ const JKT_URL = `http://localhost:${PORT}/sg-jkt-trip/jakarta.html`;   // 2026-1
 const PGT_URL = `http://localhost:${PORT}/penang-trip/`;
 const PGT_V2_URL = `http://localhost:${PORT}/penang-trip/v2.html`;   // 新设计版，天气与空气质量条要同样验一遍
 const PGT_V3_URL = `http://localhost:${PORT}/penang-trip/v3.html`;   // 第三版，同样要验（另加逐日面板里的天气副本，见 check-penang-v3.mjs）
+const PGT_CNY_URL = `http://localhost:${PORT}/penang-cny-trip/`;   // 2027 年 2 月过新年那本，版型照 10 月版，天气与空气质量条同样要验
 const PGT_V4_URL = `http://localhost:${PORT}/penang-trip/v4.html`;   // 第四版（当地招牌风，v3 换皮），天气与空气质量条同样要验
 const API = 'https://api.open-meteo.com/**';
 const PSI_API = 'https://api.data.gov.sg/**';
@@ -608,17 +609,19 @@ check(errors.length === seErrBefore, `[seoul] 不应有 JS 错误（实得：${e
 /* 槟城有两个版本（旧版 index.html／新设计版 v2.html），JS 是同一份逻辑但各自一份档案，
  * 所以整段逐页各跑一遍；失败讯息里的 [penang] 会换成 [penang-v2] 以便认出是哪一页。 */
 const baseCheck = check;
-for (const PGT_PAGE of [{ tag: 'penang', url: PGT_URL }, { tag: 'penang-v2', url: PGT_V2_URL }, { tag: 'penang-v3', url: PGT_V3_URL }, { tag: 'penang-v4', url: PGT_V4_URL }]) {
+for (const PGT_PAGE of [{ tag: 'penang', url: PGT_URL }, { tag: 'penang-v2', url: PGT_V2_URL }, { tag: 'penang-v3', url: PGT_V3_URL }, { tag: 'penang-v4', url: PGT_V4_URL },
+  { tag: 'penang-cny', url: PGT_CNY_URL, start: '2027-02-05', days: 11 }]) {
 const check = (cond, label) => baseCheck(cond, label.replace('[penang]', `[${PGT_PAGE.tag}]`));
-const PGT_DATES = ['2026-10-09', '2026-10-10', '2026-10-11', '2026-10-12', '2026-10-13',
-  '2026-10-14', '2026-10-15', '2026-10-16', '2026-10-17'];
+/* 每页各自的行程日期（预设 10 月那趟 9 天）；下面的断言一律用「第几天」，不写死日期 */
+const pgtDay = n => new Date(Date.parse(PGT_PAGE.start || '2026-10-09') + n * 86400000).toISOString().slice(0, 10);
+const PGT_DATES = Array.from({ length: PGT_PAGE.days || 9 }, (_, n) => pgtDay(n));
 const PGT_FULL = {
   daily: {
     time: PGT_DATES,
-    weather_code: [0, 3, 61, 80, 95, 2, 51, 63, 45],
-    temperature_2m_max: [31.4, 32.1, 29.8, 30.5, 31.0, 32.6, 30.2, 29.5, 31.8],
-    temperature_2m_min: [24.6, 25.0, 24.1, 24.8, 24.3, 25.2, 24.0, 23.9, 24.7],
-    precipitation_probability_max: [20, 35, 55, 70, 40, 15, 45, 25, 50],
+    weather_code: [0, 3, 61, 80, 95, 2, 51, 63, 45, 1, 2].slice(0, PGT_DATES.length),
+    temperature_2m_max: [31.4, 32.1, 29.8, 30.5, 31.0, 32.6, 30.2, 29.5, 31.8, 31.2, 30.8].slice(0, PGT_DATES.length),
+    temperature_2m_min: [24.6, 25.0, 24.1, 24.8, 24.3, 25.2, 24.0, 23.9, 24.7, 24.4, 24.2].slice(0, PGT_DATES.length),
+    precipitation_probability_max: [20, 35, 55, 70, 40, 15, 45, 25, 50, 30, 10].slice(0, PGT_DATES.length),
   },
 };
 /* 只回前 3 天：模拟「API 只回了窗口内那几天，其余的还没进 16 天窗口」 */
@@ -689,7 +692,7 @@ async function loadPGT(handler, now, airHandler) {
 }
 
 /* ---- 1. 整趟都在 16 天窗口外（现在就是：距 10/9 约 49 天）→ 不发请求，只显示倒数 ---- */
-const PGT_TOO_EARLY = '2026-08-21T09:00:00+08:00';
+const PGT_TOO_EARLY = pgtDay(-49) + 'T09:00:00+08:00';
 const pgtEarly = await loadPGT(r => r.fulfill({ json: PGT_FULL }), PGT_TOO_EARLY);
 check(!pgtEarly.called, '[penang] 整趟都在 16 天窗口外时不该去打 API（打了会拿到 400）');
 check(/距出发还有\s*49\s*天|49 days to departure/.test(pgtEarly.noteText),
@@ -699,27 +702,27 @@ check(!/暂时取不到|unavailable right now/.test(pgtEarly.noteText),
   '[penang] 窗口外不该误报成「取不到实时预报」（那是 API 失败才有的文案）');
 
 /* ---- 2. 进窗口、抓到完整 9 天 → 渲染 9 张卡片，按日期对齐，降雨≥60% 标红 ---- */
-const PGT_IN_WINDOW = '2026-10-05T09:00:00+08:00'; // 出发前 4 天：10/9–10/17 全部落在 16 天窗口内
+const PGT_IN_WINDOW = pgtDay(-4) + 'T09:00:00+08:00'; // 出发前 4 天：10/9–10/17 全部落在 16 天窗口内
 const pgtFull = await loadPGT(r => r.fulfill({ json: PGT_FULL }), PGT_IN_WINDOW);
 check(pgtFull.called, '[penang] 进窗口后应该真的去打 API');
 check(pgtFull.dailyHidden === false, '[penang] 抓到预报后 #wxdaily 应该显示出来');
-check(pgtFull.cardDates.length === 9 && PGT_DATES.every(d => pgtFull.cardDates.includes(d)),
-  `[penang] 应渲染 9 张卡片，日期与行程一致（实得 ${JSON.stringify(pgtFull.cardDates)}）`);
-check(/25–31/.test(pgtFull.cards['2026-10-09']), `[penang] 10/9 应显示 25–31°（实得：${pgtFull.cards['2026-10-09']}）`);
-check(/20%/.test(pgtFull.cards['2026-10-09']), `[penang] 10/9 降雨机率应为 20%（实得：${pgtFull.cards['2026-10-09']}）`);
-check(/25–33/.test(pgtFull.cards['2026-10-14']), `[penang] 10/14 应显示 25–33°（实得：${pgtFull.cards['2026-10-14']}）`);
-check(/70%/.test(pgtFull.cards['2026-10-12']), `[penang] 10/12 降雨机率应为 70%（实得：${pgtFull.cards['2026-10-12']}）`);
+check(pgtFull.cardDates.length === PGT_DATES.length && PGT_DATES.every(d => pgtFull.cardDates.includes(d)),
+  `[penang] 应渲染 ${PGT_DATES.length} 张卡片，日期与行程一致（实得 ${JSON.stringify(pgtFull.cardDates)}）`);
+check(/25–31/.test(pgtFull.cards[PGT_DATES[0]]), `[penang] 10/9 应显示 25–31°（实得：${pgtFull.cards[PGT_DATES[0]]}）`);
+check(/20%/.test(pgtFull.cards[PGT_DATES[0]]), `[penang] 10/9 降雨机率应为 20%（实得：${pgtFull.cards[PGT_DATES[0]]}）`);
+check(/25–33/.test(pgtFull.cards[PGT_DATES[5]]), `[penang] 10/14 应显示 25–33°（实得：${pgtFull.cards[PGT_DATES[5]]}）`);
+check(/70%/.test(pgtFull.cards[PGT_DATES[3]]), `[penang] 10/12 降雨机率应为 70%（实得：${pgtFull.cards[PGT_DATES[3]]}）`);
 // 每天读的是自己那一格，不是整排错位（10/14 的 32.6°高温不该跑到别天头上）
-PGT_DATES.filter(d => d !== '2026-10-14').forEach(d => {
+PGT_DATES.filter(d => d !== PGT_DATES[5]).forEach(d => {
   check(!/32–33|33°/.test(pgtFull.cards[d]), `[penang] ${d} 不该混进 10/14 的高温（实得：${pgtFull.cards[d]}）`);
 });
-check(pgtFull.wetDates.length === 1 && pgtFull.wetDates[0] === '2026-10-12',
+check(pgtFull.wetDates.length === 1 && pgtFull.wetDates[0] === PGT_DATES[3],
   `[penang] 只有降雨≥60% 的 10/12 该标 .wet（实得 ${JSON.stringify(pgtFull.wetDates)}）`);
 
 /* ---- 3. 进窗口但 API 只回前 3 天 → 有的天显示预报，缺的天退回「常态」而不是空白 ---- */
 const pgtPartial = await loadPGT(r => r.fulfill({ json: PGT_PARTIAL }), PGT_IN_WINDOW);
 check(pgtPartial.dailyHidden === false, '[penang] 有部分预报时 #wxdaily 仍应显示');
-check(/25–31/.test(pgtPartial.cards['2026-10-09']), '[penang] 有预报的那天照常显示温度');
+check(/25–31/.test(pgtPartial.cards[PGT_DATES[0]]), '[penang] 有预报的那天照常显示温度');
 PGT_DATES.slice(3).forEach(d => {
   check(/常态|avg/i.test(pgtPartial.cards[d]) && pgtPartial.cards[d].trim().length > 0,
     `[penang] ${d} 无预报时要退回「常态」文案、不能是空卡片（实得：${JSON.stringify(pgtPartial.cards[d])}）`);
@@ -773,7 +776,7 @@ check(/抓不到|unavailable/i.test(pgtAirDown.air.text),
 check(!/载入中|Loading/.test(pgtAirDown.air.text), '[penang] API 挂掉时不该卡在「载入中」');
 
 /* ---- 6. 当天那块：只在行程期间、抓到读数之后才出现 ---- */
-const PGT_DAY = '2026-10-11T09:00:00+08:00';   // 行程第三天
+const PGT_DAY = pgtDay(2) + 'T09:00:00+08:00';   // 行程第三天
 
 // 6a. 不在行程期间（出发前 4 天）→ 整块隐藏
 const notTrip = await loadPGT(r => r.fulfill({ json: PGT_FULL }), PGT_IN_WINDOW,

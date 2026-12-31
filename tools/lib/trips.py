@@ -43,6 +43,7 @@ TRIPS = {
     "penang-trip/v3.html": "2026-10-17",         # 同一趟的第三个设计版（蓝屋靛蓝配色）
     "penang-trip/v4.html": "2026-10-17",         # 同一趟的第四个设计版（当地招牌风：漆木＋金＋朱红）
     "penang-trip/with-map.html": "2026-10-17",   # 同一趟的「带总地图」试装版，2026-09-30 地图并入 index.html 后改成跳转页
+    "penang-cny-trip/index.html": "2027-02-15",  # 5–15 Feb 2027，槟城过新年（家人 2/9 先回），版型照 2026-10 那本
     # 选图页跟着它服务的手册；手册没结束就还要能看
     "penang-trip/photo-picker.html": "2026-10-17",
     "singapore-trip/photo-picker.html": "2026-09-27",
