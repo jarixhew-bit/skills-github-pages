@@ -914,10 +914,10 @@ def check_ratings(page, src):
             nr = info["naver_rating"]
             if nr is None:
                 want_cn += f"Naver 未显示星级（{nn:,} 则评论）"
-                want_en += f"Naver rating not shown ({nn:,} reviews)"
+                want_en += f"Naver rating not shown ({nn:,} review{'' if nn == 1 else 's'})"
             else:
                 want_cn += f"Naver {nr}（{nn:,} 则评论）"
-                want_en += f"Naver {nr} ({nn:,} reviews)"
+                want_en += f"Naver {nr} ({nn:,} review{'' if nn == 1 else 's'})"
         else:
             want_cn += "Naver 无收录"
             want_en += "Not listed on Naver"
@@ -1945,7 +1945,7 @@ RATING_EXCEPTIONS = {
     # 用户 2026-12-21 原话：「都放进去」——宝可梦卡 8 家里 Google 不到 4.2 的两家也放：龙山官方直营店 3.6（16 则）、Card Town 1.0（2 则，评论太少没有参考性）。
     "fun-pkyongsan": "宝可梦卡牌店 龙山官方店：Google 3.6（16 则）",
     "fun-pktown": "Card Town 天湖：Google 1.0（2 则）",
-    # 用户 2026-12-31 原话：「另外三家球星卡店也放进手册」（MAPI 不在 Naver、没有店家照片，写进同一栋的 BS 那张卡）
+    # 用户 2026-12-31 原话：「另外三家球星卡店也放进手册」（MAPI 不在 Naver、没有店家照片，写进同一园区的 BS 那张卡）
     "fun-fourcards": "4CARDS 狎鸥亭：Google 4.1（12 则）",
     "fun-bscards": "BS Sports Cards：Google 无评分",
 }
