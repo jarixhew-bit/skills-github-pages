@@ -103,7 +103,7 @@ python3 tools/build-shortlist.py 候选.json --photos .photos/latest.txt \
 3. 每天开头「今日摘要」（`daySummary`）：出发＋车程、去哪、午餐与超市「推荐几家＋附近几家（共几家）」，家数跟餐厅区筛选对得上
 4. 行程只展开当天（`compactDays`）；玩乐区一行一家清单（`compactFun`），点了弹出卡
 5. 能点的都会发亮（`tapGlow`＋`shineOnce`），收起那天的「点我展开这一天」一直呼吸发亮（`clGlow`）
-6. 登机牌可翻面看全团座位（`initFlipPasses`，有「可翻面」角标）＋**座位图**（`.seatmap`，名字写在格子里，先查实机型排法）＋实时状态框（`.flive`，不放 FlightAware 之类外部追踪链接；新行程的航班要登记进 butler-bot `data/flights.json`）
+6. 登机牌可翻面看全团座位（`initFlipPasses`，有「可翻面」角标）＋**座位图**（`.seatmap`，名字写在格子里，先查实机型排法）＋实时状态框（`.flive`，不放 FlightAware 之类外部追踪链接；新行程的航班要登记进 butler-bot 仓库的航班清单 flights.json）
 7. 全手册搜索（`initGlobalSearch`）
 8. 离线：同资料夹 `sw.js`，出发前打开一次就能离线；有大份地图资料时**先存地图再预抓照片**（照片的不透明响应会占满配额）
 
