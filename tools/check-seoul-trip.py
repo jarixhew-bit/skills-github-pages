@@ -1824,6 +1824,10 @@ def check_everland_guide(page, src):
         m = re.search(rf"\nfunction {fn}\(.*?\n}}", src, re.S)
         if not m or "ovPush()" not in m.group(0):
             bad.append(f"{page}: {fn} 没有 ovPush()，手机返回键会直接离开手册")
+    # 2026-12-31 用户：「好 就照这个版本上线」——冬天雪景在页首；旅行期间要缩矮（不挡当天行程），减少动态效果时雪要停
+    for need, why in (('class="wsc"', "页首雪景"), ('class="wsn"', "飘雪层"), (".td.live .wsc", "旅行期间缩矮"), (".wsn::before, .wsn::after { animation: none; }", "减少动态效果时停雪")):
+        if need not in src:
+            bad.append(f"{page}: 冬天设计缺「{why}」（{need}）")
     # 2026-12-30 读者视角：英文侧日期写「3 Jan」，不写 1/3（马来西亚读者会读成 3 月 1 日）
     for m in re.finditer(r'<span class="en">((?:(?!<span class="cn">|<div|</div>).)*?)</span>', src):
         x = re.search(r"(?<![\d/])1/[2-8](?![\d/])", re.sub(r"<[^>]+>", "", m.group(1)))
