@@ -655,6 +655,20 @@
    "straight_km": 7.34,
    "title": "HOBBY KOREA"
   },
+  "https://www.google.com/maps/place/%ED%8F%AC%EC%B9%B4%EB%93%9C+%EC%8A%A4%ED%8F%AC%EC%B8%A0%EC%B9%B4%EB%93%9C+(Four+Card+Sports+Store)/data=!3m1!4b1!4m4!3m3!1s0x357ca3a35fcc9b17:0xb824ae950ebe349b!16s%2Fg%2F11vcv52_zk!20s8Q99G2FC%2B4P6": {
+   "id": "fun-fourcards",
+   "seconds": 642,
+   "minutes": 15,
+   "straight_km": 7.53,
+   "title": "포카드 스포츠카드 (Four Card Sports Store)"
+  },
+  "https://www.google.com/maps/place/BS+SPORTS+CARDS/data=!3m1!4b1!4m4!3m3!1s0x357ca5001b49835b:0x9eb1d1ab9d6e1af9!16s%2Fg%2F11w391rz25!20s8Q99F4HF%2B32X": {
+   "id": "fun-bscards",
+   "seconds": 363,
+   "minutes": 10,
+   "straight_km": 4.23,
+   "title": "BS SPORTS CARDS"
+  },
   "https://www.google.com/maps/place/Thecardroom+TCG+Hongdae/data=!3m1!4b1!4m4!3m3!1s0x357c99de91be8d81:0x22ab0d1df9c45b8c!16s%2Fg%2F11nqv2_t1q!20s8Q98HW6C%2B66V": {
    "id": "fun-pkroom",
    "seconds": 1367,

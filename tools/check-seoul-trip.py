@@ -914,10 +914,10 @@ def check_ratings(page, src):
             nr = info["naver_rating"]
             if nr is None:
                 want_cn += f"Naver 未显示星级（{nn:,} 则评论）"
-                want_en += f"Naver rating not shown ({nn:,} reviews)"
+                want_en += f"Naver rating not shown ({nn:,} review{'' if nn == 1 else 's'})"
             else:
                 want_cn += f"Naver {nr}（{nn:,} 则评论）"
-                want_en += f"Naver {nr} ({nn:,} reviews)"
+                want_en += f"Naver {nr} ({nn:,} review{'' if nn == 1 else 's'})"
         else:
             want_cn += "Naver 无收录"
             want_en += "Not listed on Naver"
@@ -1945,6 +1945,9 @@ RATING_EXCEPTIONS = {
     # 用户 2026-12-21 原话：「都放进去」——宝可梦卡 8 家里 Google 不到 4.2 的两家也放：龙山官方直营店 3.6（16 则）、Card Town 1.0（2 则，评论太少没有参考性）。
     "fun-pkyongsan": "宝可梦卡牌店 龙山官方店：Google 3.6（16 则）",
     "fun-pktown": "Card Town 天湖：Google 1.0（2 则）",
+    # 用户 2026-12-31 原话：「另外三家球星卡店也放进手册」（MAPI 不在 Naver、没有店家照片，写进同一园区的 BS 那张卡）
+    "fun-fourcards": "4CARDS 狎鸥亭：Google 4.1（12 则）",
+    "fun-bscards": "BS Sports Cards：Google 无评分",
 }
 NEW_ARCADES = {  # 卡片 id: (Naver 店名, 顺路的日子（2026-12-09 对调后 Galaxy 在 1/3；Guri 2026-12-30 照 Naver 补齐每天时间，顺路写「离 Galaxy」）, 有没有「未满 18 岁可待到 22:00」)
     "fun-zzangsuwon": ("짱오락실 수원역점", "1/4", True), "fun-funcitysuwon": ("펀시티 스타필드 수원점", "1/4", True),
@@ -1964,7 +1967,7 @@ def check_fun_ratings(page, src):
     sec = src[fa:fb]
     grp = [(m.start(), m.group(1), m.group(0)) for m in re.finditer(r'<div class="grp"><span class="cn">([^<]*)</span><span class="en">([^<]*)</span></div>', sec)]
     cards = list(re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)\n</div>\n</div>', sec, re.S))
-    if len(grp) != 3 or len(cards) < 31:
+    if len(grp) != 4 or len(cards) < 31:
         return [f"{page}: 玩乐区只读到 {len(grp)} 个分组、{len(cards)} 张卡，第 20 项检查本身可能失效"]
     arcade_n = 0
     for m in cards:
