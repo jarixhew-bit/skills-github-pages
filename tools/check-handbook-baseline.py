@@ -4,6 +4,10 @@
 
 查谁：`tools/lib/trips.py` 里登记、行程最后一天在首尔那趟（2027-01-08）之后的手册，加上首尔本身。
   - 跳转页（<meta http-equiv="refresh">）不查。
+  - 某几样功能真的不适用（例如自由行没有逐日行程）：写 `<!-- handbook-baseline: na 功能1,功能2 原因 -->`，
+    只放行点名的那几样，其余照查；**价钱与离线不能点名放行**。2026-12-31 用户：「你就不要参考了旧的，
+    然后把新的那些功能忘记啊」——槟城新年手册照旧版型做、整本写 skip，首尔的新功能全漏了。
+    所以「照某本旧手册做」只能照版型，不能再用 skip。
   - 特殊页面（例如只有餐厅、没有行程的专页）在 HTML 里写一行
     `<!-- handbook-baseline: skip 原因 -->` 才放行；原因要写，免得变成随手关掉。
 查什么（做法正本是 skill `new-city-trip` 第 5 节「必做清单」，这里只认得出来的标记）：
@@ -41,6 +45,9 @@ RULES = [
     (lambda s: "initGlobalSearch" in s, "全手册搜索（initGlobalSearch）"),
 ]
 
+# 准许标「不适用」的只有跟逐日行程绑死的这两样；别的功能任何手册都用得上
+NA_OK = ("daySummary", "compactDays")
+
 PRICE = re.compile(r"韩元|美元|KRW|USD|\bwon\b|参考价|票价|另收费|按台付费|入场费|[Rr]eference price|ticket price|entry fee|[Ff]ree entry|pay per|charged separately|[₩$]\s?\d|\d[\d,]*\s?원")
 
 
@@ -50,8 +57,10 @@ def check_page(path, src):
         return bad
     if re.search(r"<!-- handbook-baseline: skip \S", src):
         return bad
+    m = re.search(r"<!-- handbook-baseline: na ([\w,]+) \S", src)
+    na = [x for x in m.group(1).split(",") if x in NA_OK] if m else []
     for ok, label in RULES:
-        if not ok(src):
+        if not ok(src) and not any(x in label for x in na):
             bad.append(f"{path}: 缺 {label}——新手册要以首尔手册为底（skill new-city-trip 第 5 节必做清单）")
     vis = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S))
     m = PRICE.search(vis)
@@ -78,6 +87,11 @@ def main():
         good = check_page(BASE, open(os.path.join(REPO, BASE), encoding="utf-8").read())
         old = "sg-jkt-trip/singapore.html"
         badl = check_page(old, open(os.path.join(REPO, old), encoding="utf-8").read())
+        cny = open(os.path.join(REPO, "penang-cny-trip/index.html"), encoding="utf-8").read()
+        lost = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x"))
+        if check_page("penang-cny-trip/index.html", cny) or len(lost) != 1:
+            print(f"✗ 自测失败：自由行手册应 0 处、拿掉搜索应刚好 1 处（实际 {lost}）")
+            return 1
         if good or len(badl) < 5:
             print(f"✗ 自测失败：首尔应 0 处（实际 {len(good)}），旧版型应 ≥5 处（实际 {len(badl)}）")
             return 1

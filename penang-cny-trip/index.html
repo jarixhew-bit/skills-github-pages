@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>槟城新年 · 5–15 Feb 2027 | Penang Chinese New Year</title>
-<!-- handbook-baseline: skip 用户指定照 2026 年 10 月那本 penang-trip/index.html 的版型做，不以首尔那本为底（2026-12-31） -->
+<!-- handbook-baseline: na daySummary,compactDays 自由行不排每天行程，没有逐日区可摘要、可收起 -->
 <style>
   /* ============================================================
      Penang New Year Handbook — 版型照 penang-trip/index.html（2026 年 10 月），主题换新年：
@@ -405,6 +405,188 @@
     .cover img.bg { height: 400px; }
     .cover h1 { font-size: 44px; }
   }
+  /* 以下几组规则取自 seoul-trip/index.html */
+.bpass .flive { --fl: var(--gold); margin: 0 2px 14px; padding: 10px 14px 9px; background: var(--ivory); border: 1px solid var(--hair); border-left: 2px solid var(--fl); text-align: left; line-height: 1.6; }
+.flive .fl-k { font-family: var(--latin); font-size: 10.5px; font-weight: 500; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; }
+.flive .fl-k .cn { font-family: var(--serif); font-size: 10.5px; letter-spacing: .2em; }
+.flive .fl-st { margin-top: 3px; font-size: 15px; font-weight: 500; color: var(--fl); letter-spacing: .04em; }
+.flive .fl-st::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fl); margin-right: 8px; vertical-align: 2px; }
+.flive .fl-t { font-family: var(--latin); font-size: 15px; color: var(--ink); }
+.flive .fl-t .cn { font-family: var(--serif); font-size: 13px; }
+.flive .fl-was { margin-left: 12px; color: var(--muted); }
+.flive .fl-was s { color: var(--faint); }
+.flive .fl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.flive .fl-gate i { display: inline-block; width: 12px; }
+.flive .fl-up { font-style: italic; }
+.flive .fl-up.off { color: var(--warn); }
+.flive.fl-ok { --fl: #3f7d5c; } .flive.fl-late { --fl: #8a5a12; } .flive.fl-cxl { --fl: #a3271f; } .flive.fl-air { --fl: #36689c; }
+.flive.fl-wait { --fl: var(--hair); }
+.flive.fl-wait .fl-note { font-size: 12px; color: var(--faint); }
+
+.note { font-size: 12.5px; color: var(--ink2); padding: 12px 0; margin-top: 0 !important; border-top: 1px solid var(--hair); }
+.note.amber, .note.red, .note.green { background: none; }
+
+.gal { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 14px 0 6px; }
+.gal::-webkit-scrollbar { display: none; }
+.gal img { scroll-snap-align: start; width: 76%; max-width: 340px; aspect-ratio: 4/3; object-fit: cover; flex: none; background: var(--hair); cursor: zoom-in; }
+.gal-hint { text-align: center; font-family: var(--latin); font-size: 11px; letter-spacing: .2em; color: var(--faint); margin-bottom: 6px; }
+.gal-hint .cn { font-family: var(--serif); letter-spacing: .12em; font-size: 10.5px; }
+
+.lb { position: fixed; inset: 0; background: rgba(14,22,40,.96); display: none; align-items: center; justify-content: center; z-index: 970; flex-direction: column; }   /* 要高过午餐弹窗 .lsh 的 950，不然照片开在弹窗后面 */
+.lb.open { display: flex; } .lb img { max-width: 94%; max-height: 80vh; object-fit: contain; }
+.lb-counter { color: var(--gold2); font-family: var(--latin); margin-top: 10px; }
+.lb-close, .lb-arrow { position: absolute; background: none; color: var(--gold2); border: 1px solid rgba(184,154,94,.5); width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
+.lb-close { top: 14px; right: 14px; } .lb-arrow { top: 50%; transform: translateY(-50%); } .lb-arrow.prev { left: 10px; } .lb-arrow.next { right: 10px; }
+
+.hotel { background: #fff; border: 1px solid var(--hair); padding: 0 18px 18px; margin-bottom: 14px; }
+.hotel .stay { display: flex; justify-content: space-between; font-family: var(--latin); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); padding: 12px 0 10px; border-bottom: 1px solid var(--hair); }
+.hotel .stay .cn { font-family: var(--serif); letter-spacing: .12em; }
+.hotel .bd { padding-top: 18px; text-align: center; }
+.hotel h3 { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: .06em; line-height: 1.45; color: var(--navy); }
+.hotel h3 span[style] { display: block; font-family: var(--latin) !important; font-size: 13px !important; letter-spacing: .2em; color: var(--gold) !important; }
+.hotel .addr, .hotel .tel { font-family: var(--latin); font-size: 15px; color: var(--ink2); line-height: 1.5; letter-spacing: .03em; }
+.hotel .addr { margin-top: 8px; }
+.hotel .note { text-align: left; }
+
+
+.botnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 280; display: flex; background: var(--navy); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
+.botnav a { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: 6px 2px 5px; color: rgba(216,196,154,.72); text-decoration: none; -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); }
+.botnav a svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.botnav a .bn-l { font-family: var(--serif); font-size: 11px; letter-spacing: .14em; line-height: 1.2; margin-right: -.14em; white-space: nowrap; }
+.botnav a::before { content: ""; position: absolute; left: 22%; right: 22%; top: -1px; height: 2px; background: var(--gold2); transform: scaleX(0); transition: transform .2s; }
+.botnav a.active { color: #f6efdf; }
+.botnav a.active::before { transform: scaleX(1); }
+.botnav a:active, .botnav a[data-tapped] { background: rgba(var(--gold-rgb), .45); color: #fff; }
+.gsearch { margin-top: 14px; background: #fff; border: 1px solid var(--hair); border-top: 1px solid var(--gold); padding: 12px 14px; }
+.gsearch-row { display: flex; align-items: center; gap: 8px; }
+.gsearch-row svg { width: 17px; height: 17px; flex: none; fill: none; stroke: var(--gold-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gsearch input { flex: 1; min-width: 0; min-height: 38px; padding: 6px 10px; border: 1px solid var(--gold2); background: var(--ivory); color: var(--ink); font: inherit; font-size: 13.5px; border-radius: 0; }
+.gsearch input:focus { outline: 2px solid rgba(var(--gold-rgb), .45); outline-offset: 0; border-color: var(--gold); }
+.gsearch-clear { min-height: 38px; padding: 0 10px; border: 1px solid var(--hair); background: #fff; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.gsearch-clear[hidden] { display: none; }
+.gsearch-hits { margin-top: 8px; border-top: 1px solid var(--hair); max-height: 280px; overflow-y: auto; }
+.gsearch-hits[hidden] { display: none; }
+.gs-hit { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 4px; background: none; border: 0; border-bottom: 1px solid var(--hair); text-align: left; font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+.gs-hit:last-child { border-bottom: 0; }
+.gs-hit:hover, .gs-hit:active { background: var(--paper); }
+.gs-hit b { font-weight: 500; color: var(--navy); min-width: 0; }
+.gs-hit span { flex: none; font-size: 11px; color: var(--gold-ink); white-space: nowrap; }
+.gs-empty { padding: 10px 2px 4px; font-size: 12px; color: var(--muted); text-align: center; }
+.search-flash { animation: gsFlash 1.8s ease-out; }
+.shine { animation: tapShine 1.3s ease-out 1; }
+.lsh { position: fixed; inset: 0; z-index: 950; display: none; }
+.lsh.open { display: block; }
+.lsh-bg { position: absolute; inset: 0; background: rgba(10,16,32,.55); }
+.lsh-box { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; background: var(--paper, #faf6ee); display: flex; flex-direction: column; border-top: 3px solid var(--gold); box-shadow: 0 -10px 30px rgba(0,0,0,.25); }
+.lsh-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--navy); color: #f4ecdc; }
+.lsh-top b { flex: 1; font-weight: 500; font-size: 14px; letter-spacing: .04em; }
+.lsh-top button { appearance: none; border: 1px solid rgba(224,185,96,.6); background: transparent; color: #f4ecdc; min-width: 44px; min-height: 40px; font: inherit; font-size: 15px; cursor: pointer; }
+.lsh-n { font-size: 12.5px; color: var(--gold2); min-width: 3.5em; text-align: center; }
+.lsh-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.lsh-row > .lsh-card { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow-y: auto; max-height: calc(88vh - 62px); padding: 10px 10px 18px; box-sizing: border-box; }
+.lsh-row > .lsh-card > .evt { margin: 0; display: block !important; }
+body.lsh-on { overflow: hidden; }
+.lsh-tag { font-size: 12px; letter-spacing: .06em; color: var(--gold-ink, #8a6a2a); padding: 0 4px 6px; }
+.lsh-top b { font-size: 13px; }
+.lsh-card .lf-trip { display: none !important; }   /* 那行跟着餐厅区筛选的日期走，弹出卡里会对不上当天 */
+.cl-list { display: grid; gap: 0; margin: 6px 0 18px; border-top: 1px solid var(--hair); }
+.cl-row { appearance: none; background: #fff; border: 0; border-bottom: 1px solid var(--hair); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; text-align: left; padding: 11px 12px; font: inherit; color: var(--navy); cursor: pointer; min-height: 56px; }
+.cl-row b { font-weight: 500; font-size: 15px; }
+.cl-row small { grid-column: 1; color: var(--muted); font-size: 12.5px; }
+.cl-row i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; color: var(--gold-ink); font-size: 13px; white-space: nowrap; }
+.cl-row:active, .cl-row:focus-visible { background: var(--paper); outline: none; }
+.cl-row i { color: var(--navy); background: rgba(224,185,96,.28); border: 1px solid var(--gold); border-radius: 999px; padding: 4px 10px; font-weight: 600; }
+.cl-row:active i { background: var(--gold); }
+.cl-row, .cl-row i, .bpass .bp-face, .kc, .btn-act, .lf-pill, .lf-chip, .lsh-top button, .dm-tbtn, .search-btn { transition: box-shadow .18s, filter .18s, background .18s; }
+.cl-row[data-tapped] { background: var(--paper); }
+.cl-row[data-tapped] i, .kc[data-tapped], .btn-act[data-tapped], .lf-pill[data-tapped], .lf-chip[data-tapped], .lsh-top button[data-tapped], .dm-tbtn[data-tapped], .search-btn[data-tapped], .cl-tog[data-tapped] { box-shadow: 0 0 0 3px rgba(224,185,96,.95), 0 0 22px 6px rgba(224,185,96,.75); filter: brightness(1.12); }
+@keyframes gsFlash {
+  0%, 25% { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(var(--gold-rgb), .65); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0); }
+}
+@keyframes tapShine { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,185,96,0); } 35% { box-shadow: 0 0 0 4px rgba(224,185,96,.95), 0 0 24px 8px rgba(224,185,96,.8); } }
+@keyframes bpPeek { 0% { transform: rotateY(0); } 35% { transform: rotateY(-28deg); } 60% { transform: rotateY(-28deg); } 100% { transform: rotateY(0); } }
+  /* ===== 从首尔手册移植的功能（2026-12-31 用户：「把手册的优点能用在这个新年手册的都移植过去」）===== */
+  :root { --navy: var(--indigo-dd); --gold2: #ffd98a; --gold-ink: var(--marigold-ink); --hair: var(--line); --ivory: var(--paper); --latin: var(--serif); --warn: #8a3a12; --gold-rgb: 249,166,32; }
+  html { scroll-padding-top: calc(var(--topH) + var(--navH) + 8px); }
+  .wrap { padding-bottom: 108px; }
+  .cover img.bg { height: 400px; }
+  @media (min-width: 620px) { .cover img.bg { height: 430px; } }
+  .search-btn { flex: none; width: 40px; margin: 5px 0; background: none; border: 0; color: #fff; cursor: pointer; border-radius: 8px; }
+  .search-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; display: block; margin: 0 auto; }
+  /* 今天 */
+  #today { padding-top: 18px; padding-bottom: 0; }
+  .td-box { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 16px; padding: 14px 16px 16px; box-shadow: var(--shadow); }
+  .td-k { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--marigold-ink); }
+  .td-h { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.35; margin-top: 2px; }
+  .td-wx { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .td-next { background: var(--indigo-dd); color: #fff; border-radius: 12px; padding: 11px 14px; margin-top: 11px; }
+  .td-next small { display: block; font-size: 12px; font-weight: 700; color: var(--gold2); }
+  .td-next b { display: block; font-size: 16px; line-height: 1.45; }
+  .td-next em { font-style: normal; font-size: 13px; color: rgba(255,255,255,.86); }
+  .td-ls { list-style: none; margin-top: 10px; }
+  .td-ls li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+  .td-ls li:first-child { border-top: 0; }
+  .td-ls li b { font-family: var(--serif); color: var(--coral); font-variant-numeric: tabular-nums; }
+  .td-ls li.past { opacity: .5; }
+  .td-ls li.now { font-weight: 800; }
+  .td-p { font-size: 14px; line-height: 1.65; margin-top: 8px; color: var(--ink-2); }
+  .td-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .td-b { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--indigo-d); background: var(--gold-soft); border: 1px solid var(--gold); }
+  .td-days { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 11px -16px 0; padding: 4px 16px 6px; }
+  .td-days::-webkit-scrollbar { display: none; }
+  .td-days button { flex: none; min-width: 58px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--ink-2); font: inherit; font-size: 11.5px; line-height: 1.4; cursor: pointer; text-align: center; }
+  .td-days button b { display: block; font-family: var(--serif); font-size: 16px; }
+  .td-days button.mark { border-color: var(--gold); }
+  .td-days button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .td-box .flive { margin: 10px 0 0; }
+  /* 搜索 */
+  .gsearch { margin: 14px 16px 0 !important; border-radius: 14px; }
+  .gsearch input { border-radius: 9px; font-size: 16px !important; -webkit-appearance: none; }
+  /* 餐厅筛选 */
+  .lfilter { margin: -4px 0 14px; }
+  .lfilter .row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; }
+  .lf-chip { border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); border-radius: 999px; padding: 0 13px; line-height: 34px; font: 700 13px/34px var(--sans); cursor: pointer; }
+  .lf-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .rcard.lf-off { display: none; }
+  /* 名字点了弹出卡、分享 */
+  a.nm { color: var(--indigo-d); font-weight: 700; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .btn-act { display: inline-flex; align-items: center; min-height: 40px; margin: 12px 0 0; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--marigold-ink); font: 700 13px var(--sans); cursor: pointer; }
+  .acts { gap: 0; }
+  .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 1000; background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; white-space: nowrap; }
+  .toast[hidden] { display: none; }
+  .cl-list { border: 1px solid var(--line) !important; border-radius: 14px; overflow: hidden; }
+  .cl-row { width: 100%; }
+  .cl-row:last-child { border-bottom: 0 !important; }
+  .cl-hide { display: none; }
+  .lsh { z-index: 850 !important; }
+  .lsh-card .rcard { margin: 0; display: block !important; }
+  .lsh-row { background: var(--paper); }
+  .botnav a { min-width: 0; }
+
+  /* 登机牌翻面 */
+  .bpass.bp-flippable { background: transparent; border: 0; box-shadow: none; overflow: visible; perspective: 1200px; cursor: pointer; }
+  .bp-inner { display: grid; transform-style: preserve-3d; transition: transform .58s cubic-bezier(.16,1,.3,1); }
+  .bpass.is-flipped .bp-inner { transform: rotateY(180deg); }
+  .bp-face { grid-area: 1 / 1; min-width: 0; position: relative; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; }
+  .bp-back { transform: rotateY(180deg); }
+  .bpass:not(.is-flipped) .bp-back, .bpass.is-flipped .bp-front { pointer-events: none; }
+  .bp-back-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 16px; background: var(--indigo-dd); color: #fff; font-size: 12.5px; }
+  .bp-back-head b { font-size: 15px; letter-spacing: .04em; }
+  .bp-flip-tab { position: absolute; top: 0; right: 0; z-index: 1; background: var(--gold); color: var(--on-marigold); font-size: 11px; font-weight: 800; padding: 3px 9px 4px 11px; border-bottom-left-radius: 11px; pointer-events: none; }
+  .bp-flip-cta { text-align: center; padding: 0 14px 13px; }
+  .bp-flip-cta strong { display: block; background: var(--gold-soft); border: 1px solid var(--gold); color: var(--marigold-ink); padding: 8px 10px; font-size: 13px; border-radius: 999px; }
+  .bpass.bp-peek .bp-inner { animation: bpPeek 1.3s cubic-bezier(.3,.7,.3,1); }
+  .bpass .flive { margin: 0 14px 12px; border-radius: 10px; }
+  /* 能点的都会亮 */
+  .cl-row, .cl-row i, .bp-face, .btn-act, .lf-chip, .pchip, .td-b, .td-days button, .lsh-top button, .search-btn, .btn-map, .btn-web { transition: box-shadow .18s, filter .18s, background .18s; }
+  @media (hover: hover) { .cl-row:hover i, .btn-act:hover, .lf-chip:hover, .pchip:hover, .td-b:hover, .td-days button:hover, .btn-map:hover, .btn-web:hover, .bpass:hover .bp-face { box-shadow: 0 0 0 3px rgba(249,166,32,.6), 0 0 16px 3px rgba(249,166,32,.4); } }
+  .cl-row[data-tapped] i, .btn-act[data-tapped], .lf-chip[data-tapped], .pchip[data-tapped], .td-b[data-tapped], .td-days button[data-tapped], .lsh-top button[data-tapped], .search-btn[data-tapped], .btn-map[data-tapped], .btn-web[data-tapped], a.nm[data-tapped], .bpass[data-tapped] .bp-face { box-shadow: 0 0 0 3px rgba(249,166,32,.95), 0 0 20px 6px rgba(249,166,32,.7); filter: brightness(1.08); }
+  .clg { animation: clGlow 2.2s ease-in-out infinite; }
+  @keyframes clGlow { 0%, 100% { box-shadow: 0 0 6px rgba(249,166,32,.3); } 50% { box-shadow: 0 0 0 5px rgba(249,166,32,.25), 0 0 16px rgba(249,166,32,.7); } }
+  @media (min-width: 761px) { .lsh-box { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .shine, .clg, .search-flash, .bpass.bp-peek .bp-inner { animation: none; } .bp-inner { transition: none; } }
+  @media print { .botnav, .search-btn, .bp-flip-tab, .bp-flip-cta, .td-days, .gsearch { display: none; } .bp-inner { display: block; transform: none !important; } .bp-back { transform: none; } .cl-hide { display: block; } .cl-list { display: none; } }
 </style>
 <script>
 /* 图片加载失败 → 加 .img-fail（藏 alt 与破图图标）；灯箱大图 #lbImg 除外 */
@@ -418,9 +600,11 @@ document.addEventListener('error', function(e){
 <a class="sr-only" href="#flights">跳到正文 / Skip to content</a>
 <header class="topbar">
 <div class="brand"><span class="dot tiles" aria-hidden="true"></span><span class="t"><b>PENANG</b> <span class="cn">· 新年 · 2027年2月</span><span class="en">· New Year · Feb 2027</span></span></div>
+<button class="search-btn" type="button" onclick="focusGlobalSearch()" aria-label="搜索手册 / Search handbook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
 <button class="lang" id="langBtn" onclick="toggleLang()" aria-label="切换语言 / Switch language">EN</button>
 </header>
 <nav class="navstrip" id="navstrip" aria-label="章节导航 / Section navigation">
+<a href="#today"><span class="cn">今天</span><span class="en">Today</span></a>
 <a href="#flights"><span class="cn">航班</span><span class="en">Flights</span></a>
 <a href="#events"><span class="cn">新年</span><span class="en">New Year</span></a>
 <a href="#dining"><span class="cn">餐厅</span><span class="en">Dining</span><span class="n" data-count="dining"></span></a>
@@ -446,8 +630,23 @@ document.addEventListener('error', function(e){
 <div class="band tiles" aria-hidden="true"></div>
 </div>
 <div class="tip">
-<span class="cn"><strong>用法：</strong>红色按钮开地图，浅红按钮开官网；照片可横滑，点开放大。</span>
-<span class="en"><strong>How to use:</strong> red button = map, light-red = website; swipe photos sideways, tap to enlarge.</span>
+<span class="cn"><strong>用法：</strong>红色按钮开地图，浅红按钮开官网；照片可横滑，点开放大；机票点一下翻面看座位；打开过一次，没网也能看。</span>
+<span class="en"><strong>How to use:</strong> red button = map, light-red = website; swipe photos sideways, tap to enlarge; tap a ticket to flip it for seats; opened once, it also works offline.</span>
+</div>
+
+<!-- ===== TODAY ===== -->
+<section id="today" aria-label="今天 / Today">
+<div class="td-box" id="tdBox" aria-live="polite"></div>
+<div class="td-days" id="tdDays" role="group" aria-label="选一天 / Pick a day"></div>
+</section>
+
+<div class="gsearch" id="globalSearch">
+<div class="gsearch-row">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+<input type="search" id="gSearchInput" placeholder="搜索餐厅、去处、菜名、航班…" aria-label="全手册搜索 / Search handbook"/>
+<button type="button" class="gsearch-clear" id="gSearchClear" hidden><span class="cn">清除</span><span class="en">Clear</span></button>
+</div>
+<div class="gsearch-hits" id="gSearchHits" hidden></div>
 </div>
 
 <!-- ===== FLIGHTS ===== -->
@@ -488,6 +687,7 @@ document.addEventListener('error', function(e){
 <div class="mid"><div class="dur">2h 25m</div><div class="line"></div></div>
 <div class="apt"><div class="iata">SIN</div><div class="city"><span class="cn">新加坡 Changi</span><span class="en">Singapore</span></div><div class="time">18:05</div></div>
 </div>
+<div class="flive" data-flight="SQ155" data-date="2027-02-05" hidden></div>
 <div class="perf"></div>
 <div class="pax">
 <span class="cls">BUSINESS</span>
@@ -509,6 +709,7 @@ document.addEventListener('error', function(e){
 <div class="mid"><div class="dur">1h 35m</div><div class="line"></div></div>
 <div class="apt"><div class="iata">PEN</div><div class="city"><span class="cn">槟城</span><span class="en">Penang</span></div><div class="time">20:40</div></div>
 </div>
+<div class="flive" data-flight="SQ142" data-date="2027-02-05" hidden></div>
 <div class="perf"></div>
 <div class="pax">
 <span class="cls">BUSINESS</span>
@@ -550,6 +751,7 @@ document.addEventListener('error', function(e){
 <div class="mid"><div class="dur">1h 30m</div><div class="line"></div></div>
 <div class="apt"><div class="iata">SIN</div><div class="city"><span class="cn">新加坡 Changi</span><span class="en">Singapore</span></div><div class="time">11:35</div></div>
 </div>
+<div class="flive" data-flight="SQ131" data-date="2027-02-09" hidden></div>
 <div class="perf"></div>
 <div class="pax">
 <span class="cls">ECONOMY</span>
@@ -571,6 +773,7 @@ document.addEventListener('error', function(e){
 <div class="mid"><div class="dur">2h 00m</div><div class="line"></div></div>
 <div class="apt"><div class="iata">KTI</div><div class="city"><span class="cn">金边 Techo</span><span class="en">Phnom Penh</span></div><div class="time">13:45</div></div>
 </div>
+<div class="flive" data-flight="SQ156" data-date="2027-02-09" hidden></div>
 <div class="perf"></div>
 <div class="pax">
 <span class="cls">ECONOMY</span>
@@ -612,6 +815,7 @@ document.addEventListener('error', function(e){
 <div class="mid"><div class="dur">1h 30m</div><div class="line"></div></div>
 <div class="apt"><div class="iata">SIN</div><div class="city"><span class="cn">新加坡 Changi</span><span class="en">Singapore</span></div><div class="time">11:35</div></div>
 </div>
+<div class="flive" data-flight="SQ131" data-date="2027-02-15" hidden></div>
 <div class="perf"></div>
 <div class="pax">
 <span class="cls">BUSINESS</span>
@@ -635,6 +839,7 @@ document.addEventListener('error', function(e){
 <div class="mid"><div class="dur">2h 00m</div><div class="line"></div></div>
 <div class="apt"><div class="iata">KTI</div><div class="city"><span class="cn">金边 Techo</span><span class="en">Phnom Penh</span></div><div class="time">13:45</div></div>
 </div>
+<div class="flive" data-flight="SQ156" data-date="2027-02-15" hidden></div>
 <div class="perf"></div>
 <div class="pax">
 <span class="cls">BUSINESS</span>
@@ -660,7 +865,7 @@ document.addEventListener('error', function(e){
 </table>
 <div class="note amber"><span class="cn">年初一前后，许多华人开的餐馆、小贩和商店会休息几天，出门吃饭多留一家备选。</span><span class="en">Around Day 1, many Chinese-owned restaurants, hawkers and shops close for a few days, so keep a second option in mind for meals.</span></div>
 <div class="bp-group-label"><span class="cn">2月14日（日）</span><span class="en">Sunday 14 February</span></div>
-<div class="rcard">
+<div class="rcard" id="ev-miaohui">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="乔治市古迹区 照片 1 / George Town heritage zone photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WhXwUQ2-E5rDWX_Tq38oOEnmYbW8WVxMHKjN8AfktYidwYFJxNeuXi7UYc-CQrE7YYtkSoZ9r_6osPNR3zFhI_miCtYqDdUtQwEFKcr0DGdM3LJd5yAhIF6ukogxrE1pYwWG6I6=s4800-w800-h600"/>
@@ -686,8 +891,14 @@ document.addEventListener('error', function(e){
 <!-- ===== DINING ===== -->
 <section id="dining">
 <div class="sec-head"><span class="no">03</span><h2><span class="cn">餐厅</span><span class="en">Restaurants</span></h2><span class="rule tiles" aria-hidden="true"></span></div>
+<div class="lfilter" role="group" aria-label="筛选餐厅 / Filter restaurants">
+<div class="row"><button type="button" class="lf-chip" data-lf="food" data-v="all" aria-pressed="true"><span class="cn">全部菜式</span><span class="en">All cuisines</span></button><button type="button" class="lf-chip" data-lf="food" data-v="jp" aria-pressed="false"><span class="cn">日本料理</span><span class="en">Japanese</span></button><button type="button" class="lf-chip" data-lf="food" data-v="cn" aria-pressed="false"><span class="cn">中餐 · 粉面 · 鸡饭</span><span class="en">Chinese · noodles · rice</span></button></div>
+<div class="row"><button type="button" class="lf-chip" data-lf="area" data-v="all" aria-pressed="true"><span class="cn">全部地区</span><span class="en">All areas</span></button><button type="button" class="lf-chip" data-lf="area" data-v="island" aria-pressed="false"><span class="cn">槟城岛</span><span class="en">Penang Island</span></button><button type="button" class="lf-chip" data-lf="area" data-v="main" aria-pressed="false"><span class="cn">对岸大陆</span><span class="en">Mainland</span></button><button type="button" class="lf-chip" data-lf="sort" data-v="rate" aria-pressed="false"><span class="cn">评分高的在前</span><span class="en">Top rated first</span></button></div>
+<div class="pcount" id="lfCount" aria-live="polite"></div>
+</div>
+<div id="foodList">
 
-<div class="rcard">
+<div class="rcard" id="food-rutin" data-food="cn" data-area="main">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="樂田 RUTIN 照片 1 / RUTIN photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WiOHw_J-72-K2nnGzcBcv0X79CNa4ut8t-P1zXSjeQcP0rs2HHcKwzOJLPASJYO0oGGd-WpkzLThTAp3bUCgwl2w1QVzhxLVlX-3wJ6eoYZAwoONHnfnqCRARdQu7A4tcEHUjIQwMxt3p7d=s4800-w800-h600"/>
@@ -708,7 +919,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-miraku" data-food="jp" data-area="island">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Miraku 味樂 照片 1 / Miraku Japanese Cuisine photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WjV3zrIc1Zex_VwYpCh9y-WuqM97o63-vojrtvZU6irtc675HQjvZSAAsA5ZF-mTYyiIsqKzZxa5ErzBeSLPVEf3aH9YUDIbB1Zxz4N0wWxgWsUWTfAmOQ8T1F7EkPpW3w6f3LQNqTPD6Bu=s4800-w800-h600"/>
@@ -729,7 +940,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-7village" data-food="cn" data-area="main">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="七廊粿條湯 照片 1 / 7 Village Noodle House photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WjkZq5nqrq8L77a3cPz4qA846WyxBggCjfroUfZ9NkXSOfSg5FdkG7Er6I1C7f-VIGrxTP4YR3u4HupEW0Fz7g__PxiRtO7iPnxgm70sOC_uEXB8O-OlV0AOlT6wsIRizBC7ygwTt87v7Q=s4800-w800-h600"/>
@@ -750,7 +961,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-tsukiji" data-food="jp" data-area="island">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="筑地寿司 照片 1 / Tsukiji Sushi Bar photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WjjIdOOInPRJIfyPd2-bQi_y7ZtFzYXs4pKvhJdFbQq8LntnKRyOmjwa_IZ8TyscXNT78hVYcnSYWdDGthLHZp003CXhNR8hUYXbPH8wZu8bspY5cpqCQW5GB77XecntnATJ-sD=s4800-w800-h600"/>
@@ -772,7 +983,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-tairyo" data-food="jp" data-area="main">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="大漁日本料理 照片 1 / Tairyo Japanese Restaurant photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8Wg71tG9ilJwffeWT8jDylOFaoaKTNXoCNGgCafOsQUh9RenDmUAAEsBQfbsHc6_z6XtekvSf9jlHqSfMZdjrz6ECgIhHguYv42ijOBaDpCSUQHOiQCU7ygrpmtJ7hjnchBv0PDdeUd4COYH=s4800-w800-h600"/>
@@ -794,7 +1005,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-chickenrice" data-food="cn" data-area="main">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="鸡饭店 照片 1 / The Chicken Rice Shop photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8Wi9IEVBfLZQZxz91UvSZ-TNvdhYgHy_JrO4iaz9skN7-VLcfW7O1pMcT2hZV3FJitFhMzVvdfzAnCLSodmdllmnIjmBHcbzrHIHhWC5wLFuiXsC_Iu95psz1Y8zeYenR5IcBC6hBH7KNqEW=s4800-w800-h600"/>
@@ -807,7 +1018,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">鸡饭店</span><span class="en">The Chicken Rice Shop</span> <span class="star">⭐3.4</span></h3>
 <div class="addr">LG-70, Sunway Carnival Mall, Seberang Jaya</div>
-<div class="desc"><span class="cn">连锁鸡饭快餐，在 Sunway Carnival Mall 里，适合逛街途中简单一餐。出餐偏慢，避开用餐高峰较好。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Chain chicken rice restaurant inside Sunway Carnival Mall — convenient while shopping. Service can be slow, so avoid peak hours.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
+<div class="desc"><span class="cn">连锁鸡饭快餐，在 <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> 里，适合逛街途中简单一餐。出餐偏慢，避开用餐高峰较好。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Chain chicken rice restaurant inside <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> — convenient while shopping. Service can be slow, so avoid peak hours.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -815,7 +1026,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-sanxilou" data-food="cn" data-area="island">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="三希樓 照片 1 / San Xi Lou photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WiRnJFNYoWGppwqPA_ndY9B6FRuzNIaOlJ5LnmDlBoybmcX2ZvZi68qE7igWoAB8wy0Ej5YY9gxJhUTFkvUqcoE6y0n8bVzyEDiLfSQ_Jqnjb81nvLEHJtJOWI5do4qpSR3PZRTkwlrQqL9=s4800-w800-h600"/>
@@ -837,7 +1048,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-dintaifung" data-food="cn" data-area="main">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="鼎泰豐 照片 1 / Din Tai Fung photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WhXoe5I7fbA7E5CgHOwaDRp8uJerhHZqYQWFKiiCEraIob7inb01MywHVGN8EVSn0iZfTrvtTsAZ7y81CSsNkePlvMGC4ppC-nDhxwTCPHs1JwDPJ5hYRifBgrO9IyUvKjOGruj447UfOo=s4800-w800-h600"/>
@@ -858,7 +1069,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-dragoni" data-food="cn" data-area="island">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="笼的传人 照片 1 / Dragon-i Peking Duck Restaurant photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WjRZmzKkD53j0uINDLQUp0eMIHrvXCUNb-sIGP0O63Syw4RGxQziKtpjys1E6tl6DhomnlXL_-weAib1v-Skh320m4dCxuVxv-5FSp8rgELfbW4O41TpEcJAQJPYxyL8vsvbTj7=s4800-w800-h600"/>
@@ -880,7 +1091,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-tono" data-food="jp" data-area="island">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Tono Matsuri 照片 1 / Tono Matsuri photo 1" src="https://lh3.googleusercontent.com/gps-cs-s/ALf8eb74GUF2m9F4Lu4zc_mPAAtaJ4ixOfC6Pu3x2DmDPi6RAWeYopfsjJZQkwfO7enS7B309X7jUkCdx-HpJqstoL-o6p5413r4wtrv0aulttJwp8U27HDvmUoPESax9XdQLyhU9ebfUxWOOTn4=s4800-w800-h600"/>
@@ -902,7 +1113,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-kaze" data-food="jp" data-area="main">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Kaze 日本料理 照片 1 / Kaze Japanese Restaurant photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8Wi5WqWQ4hmIzzaK-Xcs2uV9IHksIIalo7kfeE7Fpsf6u41Y26ziSOAPbE7Cg3Em6DzER89piu610KKy5WLTws3alXTi2IF0gRjJW7dijuMqD4FedpRDfRV1QUX0zt77DQZhEkjFPQ=s4800-w800-h600"/>
@@ -924,7 +1135,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard">
+<div class="rcard" id="food-zento" data-food="jp" data-area="main">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="膳户 Sushi Zento 照片 1 / Sushi Zento Seberang Jaya photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WiUJdFs_c_AUunABvNSfo_YclrKp3gjP8iMHYOGw_GhKOpJKpvdjG5DX9WbtoM-EjOWbxAAuVxrt1HklwPcl1Y0pi7kR2pk9DvDwJykCxXBRaUrIo9mVb9v9W5CUwpxdyiweacr=s4800-w800-h600"/>
@@ -937,11 +1148,12 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">膳户 Sushi Zento</span><span class="en">Sushi Zento Seberang Jaya</span> <span class="star">⭐4.1</span></h3>
 <div class="addr">31G, 33 &amp; 35G Jalan Todak 6, Sunway Perdana, Bandar Seberang Jaya, Perai</div>
-<div class="desc"><span class="cn">寿司日本料理店，也有定食和炸物。和 Sunway Carnival Mall 同在 Jalan Todak 一带（直线约 300 米），可以和商场排在同一天。<br><strong>平日营业：</strong>周一至四 11:30–14:15、18:00–21:45；周五至日 11:30–22:00。</span><span class="en">Japanese sushi restaurant with set meals and fried dishes, on the same Jalan Todak strip as Sunway Carnival Mall (about 300 m away), so the two fit on the same day.<br><strong>Regular hours:</strong> Mon–Thu 11:30 AM–2:15 PM, 6:00–9:45 PM; Fri–Sun 11:30 AM–10:00 PM.</span></div>
+<div class="desc"><span class="cn">寿司日本料理店，也有定食和炸物。和 <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> 同在 Jalan Todak 一带（直线约 300 米），可以和商场排在同一天。<br><strong>平日营业：</strong>周一至四 11:30–14:15、18:00–21:45；周五至日 11:30–22:00。</span><span class="en">Japanese sushi restaurant with set meals and fried dishes, on the same Jalan Todak strip as <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a> (about 300 m away), so the two fit on the same day.<br><strong>Regular hours:</strong> Mon–Thu 11:30 AM–2:15 PM, 6:00–9:45 PM; Fri–Sun 11:30 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
 <div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=18172314537448883100" target="_blank">📍 <span class="cn">地图</span><span class="en">Map</span></a></div>
+</div>
 </div>
 </div>
 </section>
@@ -964,7 +1176,7 @@ document.addEventListener('error', function(e){
 <div class="pgroup" data-cat="arcade">
 <div class="bp-group-label" id="pg-arcade"><span class="cn">电玩 · 亲子游乐</span><span class="en">Arcades &amp; Family Fun</span><span class="gn" data-groupcount="arcade"></span></div>
 
-<div class="rcard" data-cat="arcade">
+<div class="rcard" id="fun-neoakedo" data-cat="arcade">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Neo Akedo 照片 1 / Neo Akedo photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8Wg2gabB7-pqGsOPCHzyi20i6pLM3DC8PeG-QwrfLMA4_cpPzQ-oyguRbo9q1mlf1UYvA4wcN6bcfOuWOGir9mMQTH5FJjVIU40BExScNL1jbAXj9UQACr7Y1fGCNWX4wboo6fd9SqeR1B0=s4800-w800-h600"/>
@@ -978,7 +1190,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Neo Akedo</span><span class="en">Neo Akedo</span> <span class="star">⭐4.5</span></h3>
 <div class="addr">Sunway Carnival Shopping Complex, Seberang Jaya</div>
-<div class="desc"><span class="cn">主题电玩城，霓虹灯装潢，机台种类多。<strong>储值卡偶有重复扣款</strong>，用完当场核对余额。和鸡饭店、鼎泰豐同在 Sunway Carnival Mall。</span><span class="en">Themed arcade with neon decor and a wide game selection. The <strong>prepaid card can occasionally double-charge</strong> — check the balance on the spot. Same mall as The Chicken Rice Shop and Din Tai Fung.</span></div>
+<div class="desc"><span class="cn">主题电玩城，霓虹灯装潢，机台种类多。<strong>储值卡偶有重复扣款</strong>，用完当场核对余额。和<a class="nm" href="#food-chickenrice">鸡饭店</a>、<a class="nm" href="#food-dintaifung">鼎泰豐</a>同在 <a class="nm" href="#fun-sunway">Sunway Carnival Mall</a>。</span><span class="en">Themed arcade with neon decor and a wide game selection. The <strong>prepaid card can occasionally double-charge</strong> — check the balance on the spot. Same mall as <a class="nm" href="#food-chickenrice">The Chicken Rice Shop</a> and <a class="nm" href="#food-dintaifung">Din Tai Fung</a>.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">营业时间：未查证</span><span class="en">Opening hours: unconfirmed</span></span>
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
@@ -987,7 +1199,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="arcade">
+<div class="rcard" id="fun-pado" data-cat="arcade">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Pado Fantasyland 照片 1 / Pado Fantasyland photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8Wh0Wa7qiw5TkFzG9oAKiRAAMI2UpU58kCzMtXyqfZETbcFir9HqK-C7FEoflGGvSiJOqQDUYU1Kd7Mx8nvNPFwbK6niM_hliEsGyJxxxFT0FZvccTI1n9E2eXWmZjiA9qlEgU7PCnj3XIY=s4800-w800-h600"/>
@@ -1009,7 +1221,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="arcade">
+<div class="rcard" id="fun-techdome" data-cat="arcade">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="槟城科技探索馆 照片 1 / Tech Dome Penang photo 1" src="https://lh3.googleusercontent.com/gps-cs-s/ALf8eb4N8ACI-SbU6N_EIFbfi2XPoyJSwb04MHEjG9j9bA-nQuK1Dvdti_BEFqIHk8reaF8vcLKG9bxAJQGjqh1d8FYlJfPvHvGUS0ujO67hGpF-XEicAf_Xy1-JqzllBkxAhuPWr6la=s4800-w800-h600"/>
@@ -1030,7 +1242,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="arcade">
+<div class="rcard" id="fun-kbfun" data-cat="arcade">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="K.B. Fun @ 1st Avenue 照片 1 / K.B. Fun @ 1st Avenue photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WgZJcp9FaWQCKLJVEnT55BWjj9yJsx7qDA5Kbp1pKJMu3DEQ_9GMo8GmhtMCs88dNjiyHFuOS8vUwDmexl3ryPa_VjQ5JN1ws6SrKe5ahMsA66aPUj80rrrB5Tq2plG-WG81VfIrQ=s4800-w800-h600"/>
@@ -1043,7 +1255,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">K.B. Fun @ 1st Avenue</span><span class="en">K.B. Fun @ 1st Avenue</span> <span class="star">⭐1.4</span></h3>
 <div class="addr">1st Avenue Mall, 182 Jalan Magazine, George Town</div>
-<div class="desc"><span class="cn">电玩城，在 1st Avenue Mall，和 Pado Fantasyland 同一座商场，可以排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Video arcade in 1st Avenue Mall — the same mall as Pado Fantasyland, so the two are easy to pair.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
+<div class="desc"><span class="cn">电玩城，在 1st Avenue Mall，和 <a class="nm" href="#fun-pado">Pado Fantasyland</a> 同一座商场，可以排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Video arcade in 1st Avenue Mall — the same mall as <a class="nm" href="#fun-pado">Pado Fantasyland</a>, so the two are easy to pair.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -1051,7 +1263,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="arcade">
+<div class="rcard" id="fun-eastsound" data-cat="arcade">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="East Sound Arcade 照片 1 / East Sound Arcade photo 1" src="https://lh3.googleusercontent.com/gps-cs-s/ALf8eb4XqL9mwdIQupebHG4ot3Ib88K6mvcA1SSn9gIFwZVr272fkB3HvdOUFjttveweWLLtgiEEIvh4WI-L5MrkNKSX8GaNCJixubNN27J_hZKUafCBnOCO6BcWxhmf52PIaaHmpKTd=s4800-w800-h600"/>
@@ -1064,7 +1276,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">East Sound Arcade</span><span class="en">East Sound Arcade</span> <span class="star">⭐2.8</span></h3>
 <div class="addr">Jalan Dr Lim Chwee Leong, George Town</div>
-<div class="desc"><span class="cn">电玩城，在 KOMTAR 一带，离 1st Avenue Mall 和槟城科技探索馆都只有一两百米，可以顺路。</span><span class="en">Video arcade in the KOMTAR area, only a block or two from 1st Avenue Mall and Tech Dome Penang.</span></div>
+<div class="desc"><span class="cn">电玩城，在 KOMTAR 一带，离 1st Avenue Mall 和<a class="nm" href="#fun-techdome">槟城科技探索馆</a>都只有一两百米，可以顺路。</span><span class="en">Video arcade in the KOMTAR area, only a block or two from 1st Avenue Mall and <a class="nm" href="#fun-techdome">Tech Dome Penang</a>.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">营业时间：未查证</span><span class="en">Opening hours: unconfirmed</span></span>
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
@@ -1073,7 +1285,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="arcade">
+<div class="rcard" id="fun-bigmonster" data-cat="arcade">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Big Monster Ball @ 1st Avenue 照片 1 / Big Monster Ball @ 1st Avenue photo 1" src="https://lh3.googleusercontent.com/gps-cs-s/ALf8eb573DOftwNjaGBoGNb692RqPulUsEQJax2XB7DllAaVfkNtuY9HH96Iouw96PlVIKDpHhU6KRePqTSb6aysYDE1Exoh1QAeZRV8j36y1Hzx0x-fYFvGDLQq-VJlZwH_ylAu-8cfDFrjU4uK=s4800-w800-h600"/>
@@ -1086,7 +1298,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Big Monster Ball @ 1st Avenue</span><span class="en">Big Monster Ball @ 1st Avenue</span> <span class="star">⭐4.8</span></h3>
 <div class="addr">8-K1, Level 8, 1st Avenue Mall, George Town</div>
-<div class="desc"><span class="cn">弹珠机主题的游戏店，在 1st Avenue Mall 8 楼，和 Pado Fantasyland、K.B. Fun 同一座商场，评分很高。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Marble-machine game shop on Level 8 of 1st Avenue Mall — the same mall as Pado Fantasyland and K.B. Fun. Very highly rated.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
+<div class="desc"><span class="cn">弹珠机主题的游戏店，在 1st Avenue Mall 8 楼，和 <a class="nm" href="#fun-pado">Pado Fantasyland</a>、<a class="nm" href="#fun-kbfun">K.B. Fun</a> 同一座商场，评分很高。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Marble-machine game shop on Level 8 of 1st Avenue Mall — the same mall as <a class="nm" href="#fun-pado">Pado Fantasyland</a> and <a class="nm" href="#fun-kbfun">K.B. Fun</a>. Very highly rated.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -1098,7 +1310,7 @@ document.addEventListener('error', function(e){
 <div class="pgroup" data-cat="culture">
 <div class="bp-group-label" id="pg-culture"><span class="cn">文化古迹</span><span class="en">Culture &amp; Heritage</span><span class="gn" data-groupcount="culture"></span></div>
 
-<div class="rcard" data-cat="culture">
+<div class="rcard" id="fun-kekloksi" data-cat="culture">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="极乐寺 照片 1 / Kek Lok Si Temple photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WiQAgIdtbIQPV27HuV9AgilMU4oQVzNfUWoXqEbJJDjqvMyM2Bl_H3r_v32Tzpkb74IAeD905kP2QQvBOuoOzWYSxFDb5Txg1OMwWtjOBZZWTWWlJxhJ4XmTzPJTsyqa3EukpH2=s4800-w800-h600"/>
@@ -1121,7 +1333,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="culture">
+<div class="rcard" id="fun-penanghill" data-cat="culture">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="升旗山缆车 照片 1 / Penang Hill Funicular photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WiIqbramY8L7PuWhMYJwP7nJv0rVjwytN8ye5R4-EssVrwy5SE8M3gI4H4C74hHZyGrd8i3gsgY71HzhjFN5FZXfDBYVPIoof4WmlDzEraclPnCDMFLYu8ji7PLpVF__Ljl7_bW=s4800-w800-h600"/>
@@ -1146,7 +1358,7 @@ document.addEventListener('error', function(e){
 <div class="pgroup" data-cat="outdoor">
 <div class="bp-group-label" id="pg-outdoor"><span class="cn">户外观景</span><span class="en">Outdoors &amp; Views</span><span class="gn" data-groupcount="outdoor"></span></div>
 
-<div class="rcard" data-cat="outdoor">
+<div class="rcard" id="fun-thetop" data-cat="outdoor">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="The TOP Penang 照片 1 / The TOP Penang photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WhaN0gbrEwIoAh8bBmoOaZ7J_hW7yiyzn4xuWO2TuxN3gtPY716BWhCjpJVqcqb9Qu35aHc-qWjsr4DwNjC0migYq3FvYo5cRQ3FKyFvGPWsx7uHIIuDBe8FQ4m79y6pL_vywwUuA=s4800-w800-h600"/>
@@ -1160,7 +1372,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">The TOP Penang</span><span class="en">The TOP Penang</span> <span class="star">⭐4.3</span></h3>
 <div class="addr">Komtar Tower, Jalan Penang, George Town</div>
-<div class="desc"><span class="cn">KOMTAR 塔顶的多层娱乐综合体：彩虹天空步道、观景台、水族馆、侏罗纪主题展、4D 动感剧院等，可以玩一整天。<strong>与槟城科技探索馆同一栋大楼</strong>。下雨时户外的天空步道会暂停。<br><strong>平日营业：</strong>天空步道每日 10:00–22:00、观景台至 21:00（周二两处都至 19:00）；水族馆等多数项目至 19:00。</span><span class="en">Multi-level entertainment complex in KOMTAR tower — Rainbow Skywalk, observation deck, aquarium, Jurassic exhibit, 4D theatre and more; easily a full day. <strong>Same tower as Tech Dome Penang</strong>. The outdoor skywalk pauses when it rains.<br><strong>Regular hours:</strong> Skywalk daily 10:00 AM–10:00 PM, observation deck until 9:00 PM (both until 7:00 PM on Tue); aquarium and most attractions until 7:00 PM.</span></div>
+<div class="desc"><span class="cn">KOMTAR 塔顶的多层娱乐综合体：彩虹天空步道、观景台、水族馆、侏罗纪主题展、4D 动感剧院等，可以玩一整天。<strong>与<a class="nm" href="#fun-techdome">槟城科技探索馆</a>同一栋大楼</strong>。下雨时户外的天空步道会暂停。<br><strong>平日营业：</strong>天空步道每日 10:00–22:00、观景台至 21:00（周二两处都至 19:00）；水族馆等多数项目至 19:00。</span><span class="en">Multi-level entertainment complex in KOMTAR tower — Rainbow Skywalk, observation deck, aquarium, Jurassic exhibit, 4D theatre and more; easily a full day. <strong>Same tower as <a class="nm" href="#fun-techdome">Tech Dome Penang</a></strong>. The outdoor skywalk pauses when it rains.<br><strong>Regular hours:</strong> Skywalk daily 10:00 AM–10:00 PM, observation deck until 9:00 PM (both until 7:00 PM on Tue); aquarium and most attractions until 7:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -1172,7 +1384,7 @@ document.addEventListener('error', function(e){
 <div class="pgroup" data-cat="mall">
 <div class="bp-group-label" id="pg-mall"><span class="cn">购物商场</span><span class="en">Shopping Malls</span><span class="gn" data-groupcount="mall"></span></div>
 
-<div class="rcard" data-cat="mall">
+<div class="rcard" id="fun-gurneyplaza" data-cat="mall">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Gurney Plaza 照片 1 / Gurney Plaza photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WjUmQyWYS1OdYkUnEftNMfR0XxnVQcIpIhiPfErFrkx4_j8iDp8S-Av85mxuqDiesojV8akCg_73vb6lq4qDnvfgp-wW5rE4apTjKwN-lXo8svqzC0eKgyvijelST4sR-j9d6N6UOvm-IHF=s4800-w800-h600"/>
@@ -1185,7 +1397,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Gurney Plaza</span><span class="en">Gurney Plaza</span> <span class="star">⭐4.4</span></h3>
 <div class="addr">170, Persiaran Gurney, Pulau Tikus</div>
-<div class="desc"><span class="cn">乔治市老牌大型商场，紧邻 Gurney Drive 海边，内有电影院与美食广场。<strong>隔壁就是 Miraku 所在的 G Hotel</strong>，逛街用餐可安排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Established large mall right by Gurney Drive, with a cinema and food court. <strong>Next door to G Hotel, where Miraku is</strong> — easy to pair shopping and dining.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
+<div class="desc"><span class="cn">乔治市老牌大型商场，紧邻 Gurney Drive 海边，内有电影院与美食广场。<strong>隔壁就是 <a class="nm" href="#food-miraku">Miraku</a> 所在的 G Hotel</strong>，逛街用餐可安排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Established large mall right by Gurney Drive, with a cinema and food court. <strong>Next door to G Hotel, where <a class="nm" href="#food-miraku">Miraku</a> is</strong> — easy to pair shopping and dining.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -1193,7 +1405,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="mall">
+<div class="rcard" id="fun-queensbay" data-cat="mall">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Queensbay Mall 照片 1 / Queensbay Mall photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WgUY0BSLq2MU-PTaaNmR3bVbgZ3Lt35VeUSq83da4ETUVKSQzqPqevhiyFd48A08Tt-FN36lKs_Op_Gz4hb-ZkjHKXcjKNADnqUn7w487bnJUyg4yMMCVyiU2rVUHz6YFJAaU5tHaWobA=s4800-w800-h600"/>
@@ -1206,7 +1418,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Queensbay Mall</span><span class="en">Queensbay Mall</span> <span class="star">⭐4.4</span></h3>
 <div class="addr">100, Persiaran Bayan Indah, Bayan Lepas</div>
-<div class="desc"><span class="cn">槟城最大的商场之一，在海边，有 AEON 超市、电影院和大型美食广场。<strong>与笼的传人同商场</strong>，可安排在一起。<br><strong>平日营业：</strong>每日 10:30–22:30。</span><span class="en">One of Penang's largest malls, on the waterfront, with an AEON supermarket, cinema and large food hall. <strong>Same mall as Dragon-i Peking Duck</strong>.<br><strong>Regular hours:</strong> daily 10:30 AM–10:30 PM.</span></div>
+<div class="desc"><span class="cn">槟城最大的商场之一，在海边，有 AEON 超市、电影院和大型美食广场。<strong>与<a class="nm" href="#food-dragoni">笼的传人</a>同商场</strong>，可安排在一起。<br><strong>平日营业：</strong>每日 10:30–22:30。</span><span class="en">One of Penang's largest malls, on the waterfront, with an AEON supermarket, cinema and large food hall. <strong>Same mall as <a class="nm" href="#food-dragoni">Dragon-i Peking Duck</a></strong>.<br><strong>Regular hours:</strong> daily 10:30 AM–10:30 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -1214,7 +1426,7 @@ document.addEventListener('error', function(e){
 </div>
 </div>
 
-<div class="rcard" data-cat="mall">
+<div class="rcard" id="fun-sunway" data-cat="mall">
 <div class="galwrap">
 <div class="gal">
 <img loading="lazy" decoding="async" alt="Sunway Carnival Mall 照片 1 / Sunway Carnival Mall photo 1" src="https://lh3.googleusercontent.com/grass-cs/AL4_8WgwqUpaVZxUZYpKJVhJWSp1VvTR_BxshwftAs85diCAYq7OegyImyhUwCh-quND4DZAw-FMHAWko3aVG3mXyf9wUCVjlLYMasfCQkhtimpM-jIGgQMQhgmOhDSV4lpgmAdnkNckV6J-brW_=s4800-w800-h600"/>
@@ -1227,7 +1439,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Sunway Carnival Mall</span><span class="en">Sunway Carnival Mall</span> <span class="star">⭐4.3</span></h3>
 <div class="addr">Jalan Todak, Seberang Jaya</div>
-<div class="desc"><span class="cn">对岸大陆 Seberang Jaya 的大型商场，<strong>鸡饭店、Neo Akedo、鼎泰豐都在里面</strong>，可安排一起逛。周末停车位较紧张。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Large mall in Seberang Jaya on the mainland — <strong>The Chicken Rice Shop, Neo Akedo and Din Tai Fung are all inside</strong>. Weekend parking can be tight.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
+<div class="desc"><span class="cn">对岸大陆 Seberang Jaya 的大型商场，<strong><a class="nm" href="#food-chickenrice">鸡饭店</a>、<a class="nm" href="#fun-neoakedo">Neo Akedo</a>、<a class="nm" href="#food-dintaifung">鼎泰豐</a>都在里面</strong>，可安排一起逛。周末停车位较紧张。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Large mall in Seberang Jaya on the mainland — <strong><a class="nm" href="#food-chickenrice">The Chicken Rice Shop</a>, <a class="nm" href="#fun-neoakedo">Neo Akedo</a> and <a class="nm" href="#food-dintaifung">Din Tai Fung</a> are all inside</strong>. Weekend parking can be tight.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -1276,6 +1488,19 @@ document.addEventListener('error', function(e){
 </footer>
 </div>
 
+<nav class="botnav" id="botnav" aria-label="底部导航 / Bottom navigation">
+<a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span class="bn-l"><span class="cn">今天</span><span class="en">Today</span></span></a>
+<a href="#flights"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 13l18-7-6 14-3-6z"/></svg><span class="bn-l"><span class="cn">航班</span><span class="en">Flights</span></span></a>
+<a href="#events"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v3M8 6h8M7 9c0-2 2-3 5-3s5 1 5 3v5c0 2-2 3-5 3s-5-1-5-3zM12 17v4M12 6v11"/></svg><span class="bn-l"><span class="cn">新年</span><span class="en">New Year</span></span></a>
+<a href="#dining"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3v7M9 3v7M12 3v7M6 10h6M9 10v11M18 3c-2.2 1.6-3 4-3 7h3v11"/></svg><span class="bn-l"><span class="cn">餐厅</span><span class="en">Dining</span></span></a>
+<a href="#places"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/></svg><span class="bn-l"><span class="cn">去处</span><span class="en">Places</span></span></a>
+<a href="#weather"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg><span class="bn-l"><span class="cn">天气</span><span class="en">Weather</span></span></a>
+</nav>
+<div class="lsh" id="lsh" role="dialog" aria-modal="true" aria-label="地点卡 / Place cards">
+<div class="lsh-bg"></div>
+<div class="lsh-box"><div class="lsh-top"><b class="lsh-t"></b><button type="button" class="lsh-prev" aria-label="上一张 / Previous">‹</button><span class="lsh-n"></span><button type="button" class="lsh-next" aria-label="下一张 / Next">›</button><button type="button" class="lsh-x" aria-label="关闭 / Close">✕</button></div><div class="lsh-row"></div></div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span class="cn">已复制，可以直接贴给对方</span><span class="en">Copied. You can paste it now</span></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="图片放大 / Photo viewer">
 <button class="lb-close" onclick="closeLb()" aria-label="关闭 / Close">✕</button>
 <button class="lb-arrow prev" onclick="lbNav(-1)" aria-label="上一张 / Previous">‹</button>
@@ -1437,8 +1662,19 @@ function openLb(){
   im.alt = it.alt || '放大显示的地点照片 / Enlarged photo';
   document.getElementById('lbCounter').textContent = (lbIndex + 1) + ' / ' + lbImages.length;
   document.getElementById('lb').classList.add('open');
+  ovPush();
 }
-function closeLb(){ document.getElementById('lb').classList.remove('open'); }
+function closeLb(){ ovClose(); }
+/* 照片大图：手机返回键只关这一层，不离开手册；下面的弹出卡留着 */
+var ovOn = false, ovY = 0;
+function ovPush(){ if (ovOn) return; ovY = window.pageYOffset; try { history.pushState({ ov: 1 }, ''); ovOn = true; } catch (e) {} }
+function ovClose(){ var l = document.getElementById('lb'), up = l.classList.contains('open'); l.classList.remove('open'); if (ovOn && up) { try { history.back(); } catch (e) { ovOn = false; } } }
+window.addEventListener('popstate', function(e){
+  if (!ovOn) return;
+  ovOn = false; document.getElementById('lb').classList.remove('open'); e.stopImmediatePropagation();
+  var y = ovY; if (!document.body.classList.contains('lsh-on')) requestAnimationFrame(function(){ if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo({ top: y, behavior: 'instant' }); });
+}, true);
+function lbOpen(imgs, i){ lbImages = imgs.map(function(im){ return { src: im.src, alt: im.alt }; }); lbIndex = i; openLb(); }
 function lbNav(d){
   lbIndex = (lbIndex + d + lbImages.length) % lbImages.length;
   openLb();
@@ -1489,7 +1725,7 @@ document.addEventListener('keydown', function(e){
   function dayLabel(dateStr) {
     var mm = parseInt(dateStr.slice(5, 7), 10), dd = parseInt(dateStr.slice(8, 10), 10);
     var dow = new Date(dateStr + 'T00:00:00').getDay();
-    return '<div class="wxd-d">' + mm + '/' + dd + '<br><span class="cn">' + WD_CN[dow]
+    return '<div class="wxd-d"><span class="cn">' + mm + '/' + dd + '</span><span class="en">' + dd + ' Feb</span><br><span class="cn">' + WD_CN[dow]
       + '</span><span class="en">' + WD_EN[dow] + '</span></div>';
   }
   function showCountdown(reason) {
@@ -1625,6 +1861,441 @@ document.addEventListener('keydown', function(e){
     plan.hidden = false;
   }
 })();
+</script>
+<script>
+/* ===== 以下功能移植自首尔手册（seoul-trip/index.html），改成适合「不排每天行程」的自由行 ===== */
+function biH(cn, en) { return '<span class="cn">' + cn + '</span><span class="en">' + en + '</span>'; }
+function isEn() { return document.body.classList.contains('lang-en'); }
+function barsH() { return document.querySelector('.topbar').offsetHeight + document.getElementById('navstrip').offsetHeight + 8; }
+function toY(el) { window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - barsH(), behavior: 'smooth' }); }
+
+/* 今天：出发前显示第一站与倒数；旅行中按日期显示今天，飞行日列出每一段并标出下一站；下面 11 天随便点来看。
+   时刻一律带时区存（金边 +07:00、新加坡与槟城 +08:00），用绝对时间比，手机在哪个时区都不会错。 */
+(function todayHome() {
+  var box = document.getElementById('tdBox'), daysEl = document.getElementById('tdDays');
+  var LUNAR = [['除夕', 'Eve'], ['初一', 'Day 1'], ['初二', 'Day 2'], ['初三', 'Day 3'], ['初四', 'Day 4'], ['初五', 'Day 5'], ['初六', 'Day 6'], ['初七', 'Day 7'], ['初八', 'Day 8'], ['初九', 'Day 9'], ['初十', 'Day 10']];
+  var HOL = { 1: ['公共假期', 'public holiday'], 2: ['公共假期', 'public holiday'], 3: ['补假', 'replacement holiday'] };
+  var WC = ['日', '一', '二', '三', '四', '五', '六'], WE = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function back(d, id, wc, we) {
+    return [
+      { t: d + 'T07:15+08:00', cn: wc + '从槟城家里出发去机场', en: we + ' home in Penang for the airport' },
+      { t: d + 'T10:05+08:00', cn: 'SQ 131 起飞 · 槟城 → 新加坡', en: 'SQ 131 departs · Penang → Singapore', bp: 'bp-sq131-' + id, fl: 'SQ131' },
+      { t: d + 'T11:35+08:00', cn: '到新加坡，转机 1h 10m', en: 'Arrive in Singapore, 1h 10m transit' },
+      { t: d + 'T12:45+08:00', cn: 'SQ 156 从 T2 起飞 · 新加坡 → 金边', en: 'SQ 156 departs T2 · Singapore → Phnom Penh', bp: 'bp-sq156-' + id, fl: 'SQ156' },
+      { t: d + 'T13:45+07:00', cn: '抵达金边', en: 'Arrive in Phnom Penh' }];
+  }
+  var FLY = {
+    '2027-02-05': { cn: '出发 · 金边 → 槟城', en: 'Fly out · Phnom Penh → Penang', s: [
+      { t: '2027-02-05T12:00+07:00', cn: '从金边家里出发去机场', en: 'Leave home in Phnom Penh for the airport' },
+      { t: '2027-02-05T14:40+07:00', cn: 'SQ 155 起飞 · 金边 → 新加坡', en: 'SQ 155 departs · Phnom Penh → Singapore', bp: 'bp-sq155', fl: 'SQ155' },
+      { t: '2027-02-05T18:05+08:00', cn: '到新加坡，转机 1h', en: 'Arrive in Singapore, 1h transit' },
+      { t: '2027-02-05T19:05+08:00', cn: 'SQ 142 从 T2 起飞 · 新加坡 → 槟城', en: 'SQ 142 departs T2 · Singapore → Penang', bp: 'bp-sq142', fl: 'SQ142' },
+      { t: '2027-02-05T20:40+08:00', cn: '抵达槟城', en: 'Arrive in Penang' }] },
+    '2027-02-09': { cn: '家人回金边', en: 'Family flies home', s: back('2027-02-09', '0209', '家人', 'Family leaves') },
+    '2027-02-15': { cn: '老板回金边', en: 'Final return to Phnom Penh', s: back('2027-02-15', '0215', '', 'Leave') }
+  };
+  var ALL = []; Object.keys(FLY).forEach(function (d) { FLY[d].s.forEach(function (x) { x.ms = Date.parse(x.t); x.d = d; ALL.push(x); }); });
+  var DAYS = []; for (var i = 5; i <= 15; i++) DAYS.push('2027-02-' + (i < 10 ? '0' : '') + i);
+  var END = ALL[ALL.length - 1].ms, picked = null, last = '';
+  function localDay() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }   // 槟城当地的日期
+  function left(ms) {
+    var m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), n = m % 60;
+    if (d) return ['还有 ' + d + ' 天' + (h ? ' ' + h + ' 小时' : ''), 'in ' + d + (d === 1 ? ' day' : ' days') + (h ? ' ' + h + ' h' : '')];
+    return ['还有 ' + (h ? h + ' 小时 ' : '') + (n || !h ? n + ' 分钟' : ''), 'in ' + (h ? h + ' h ' : '') + (n || !h ? n + ' min' : '')];
+  }
+  function label(d) {
+    var n = +d.slice(8), w = new Date(d + 'T12:00:00Z').getUTCDay(), k = n - 5, H = HOL[k];
+    return [('2月' + n + '日（' + WC[w] + '）· 第 ' + (k + 1) + ' 天 · ' + (k ? '年' : '') + LUNAR[k][0] + (H ? ' · ' + H[0] : '')),
+      (WE[w] + ' ' + n + ' Feb · Day ' + (k + 1) + ' of the trip · New Year ' + LUNAR[k][1] + (H ? ' · ' + H[1] : ''))];
+  }
+  function draw() {
+    var now = Date.now(), today = localDay(), cur = picked || (DAYS.indexOf(today) >= 0 ? today : DAYS[0]);
+    var next = ALL.filter(function (x) { return x.ms > now; })[0], h = '', over = now > END && !picked;
+    document.getElementById('today').setAttribute('data-date', cur);
+    if (over) h = '<div class="td-h">' + biH('行程已结束，谢谢一路同行', 'Trip completed. Thank you for travelling together') + '</div>';
+    else {
+      var L = label(cur), F = FLY[cur], isToday = cur === today;
+      h = '<div class="td-k">' + (isToday ? biH('今天 · ' + L[0], 'Today · ' + L[1]) : biH(L[0], L[1])) + '</div><div class="td-h">' +
+        (F ? biH(F.cn, F.en) : cur === '2027-02-14' ? biH('槟城庙会', 'Penang Miaohui') : biH('自由行', 'Free day in Penang')) + '</div>';
+      var wx = document.querySelector('#wxdaily .wxd[data-wx="' + cur + '"]');
+      if (wx && !document.getElementById('wxdaily').hidden && !/常态/.test(wx.textContent)) h += '<div class="td-wx">' + wx.querySelector('.wxd-i').textContent + ' ' + wx.querySelector('.wxd-t').textContent + ' · ' + biH('降雨机率 ', 'rain ') + wx.querySelector('.wxd-p').textContent + '</div>';
+      // 下一站：只在看「今天」或出发前时显示；看别天就只列那天
+      if (next && (isToday || (!picked && today < DAYS[0]))) { var l = left(next.ms - now), nd = +next.d.slice(8);
+        h += '<div class="td-next"><small>' + biH('下一站 · ', 'Next · ') + biH(l[0], l[1]) + '</small><b>' + biH(next.cn, next.en) + '</b><em>' + biH('2月' + nd + '日 ' + next.t.slice(11, 16), nd + ' Feb, ' + next.t.slice(11, 16)) + biH('（当地时间）', ' (local time)') + '</em></div>'; }
+      if (F) {
+        h += '<ul class="td-ls">' + F.s.map(function (x) { return '<li class="' + (x.ms <= now ? 'past' : x === next ? 'now' : '') + '"><b>' + x.t.slice(11, 16) + '</b><span>' + biH(x.cn, x.en) + '</span></li>'; }).join('') + '</ul>';
+        F.s.forEach(function (x) { if (x.fl) h += '<div class="flive" data-flight="' + x.fl + '" data-date="' + cur + '" hidden></div>'; });
+        h += '<div class="td-act">' + F.s.filter(function (x) { return x.bp; }).map(function (x) { var c = x.cn.slice(0, 6); return '<a class="td-b" href="#' + x.bp + '">' + biH(c + ' 座位', c + ' seats') + '</a>'; }).join('') + '</div>';
+      } else {
+        if (cur === '2027-02-14') h += '<p class="td-p">' + biH('乔治市古迹区 12 条街，约 17 个舞台和街头表演区。', '12 streets in the George Town heritage zone, with about 17 stages and performance areas.') + '</p>';
+        else if (cur < '2027-02-10') h += '<p class="td-p">' + biH('年初几天许多华人餐馆休息，出门前多选一家备着。', 'Many Chinese-owned restaurants close in the first few days, so pick a second option before heading out.') + '</p>';
+        h += '<div class="td-act">' + (cur === '2027-02-14' ? '<a class="td-b" href="#ev-miaohui">' + biH('看庙会', 'See the Miaohui') + '</a>' : '') +
+          '<a class="td-b" href="#dining">' + biH('挑餐厅', 'Pick a restaurant') + '</a><a class="td-b" href="#places">' + biH('挑去处', 'Pick a place') + '</a></div>';
+      }
+      if (picked && picked !== (DAYS.indexOf(today) >= 0 ? today : '')) h += '<div class="td-act"><button type="button" class="td-b clg" data-td-now>' + biH('↺ 回到现在', '↺ Back to now') + '</button></div>';
+    }
+    if (h !== last) { box.innerHTML = h; last = h; }
+    Array.prototype.forEach.call(daysEl.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-td') === cur && !over)); });
+  }
+  daysEl.innerHTML = DAYS.map(function (d, k) { var n = k + 5; return '<button type="button" data-td="' + d + '" aria-pressed="false"' + (FLY[d] || n === 14 ? ' class="mark"' : '') + '><b>' + biH('2/' + n, n + ' Feb') + '</b>' + (FLY[d] ? biH(k ? '回程' : '出发', k ? 'Return' : 'Fly out') : n === 14 ? biH('庙会', 'Miaohui') : biH(LUNAR[k][0], LUNAR[k][1])) + '</button>'; }).join('');
+  daysEl.addEventListener('click', function (e) { var b = e.target.closest('[data-td]'); if (!b) return; picked = b.getAttribute('data-td'); draw(); });
+  box.addEventListener('click', function (e) { if (e.target.closest('[data-td-now]')) { picked = null; draw(); } });
+  if (window.MutationObserver) new MutationObserver(draw).observe(document.getElementById('wxdaily'), { childList: true, attributes: true });
+  draw(); setInterval(draw, 20000); document.addEventListener('visibilitychange', function () { if (!document.hidden) draw(); });
+  var on = daysEl.querySelector('[aria-pressed="true"]'); if (on) daysEl.scrollLeft = on.offsetLeft - daysEl.offsetWidth / 2 + 30;
+})();
+
+/* 分享地点：店名＋地址＋地图，手机弹出系统分享，电脑复制 */
+function showToast() { var t = document.getElementById('toast'); t.hidden = false; clearTimeout(t._t); t._t = setTimeout(function () { t.hidden = true; }, 2200); }
+function shareCard(btn) {
+  var c = btn.closest('.rcard'), en = isEn(), h = c.querySelector('h3 .' + (en ? 'en' : 'cn')).textContent.trim();
+  var ad = c.querySelector('.addr').cloneNode(true); Array.prototype.forEach.call(ad.querySelectorAll(en ? '.cn' : '.en'), function (x) { x.remove(); });
+  var text = [h, ad.textContent.trim(), c.querySelector('.btn-map').href].join('\n');
+  function copy() {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(showToast, function () { window.prompt(en ? 'Copy this' : '复制这段', text); });
+    else window.prompt(en ? 'Copy this' : '复制这段', text);
+  }
+  if (navigator.share) navigator.share({ title: h, text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); }); else copy();
+}
+document.querySelectorAll('.rcard .acts').forEach(function (a) { a.insertAdjacentHTML('beforeend', '<button type="button" class="btn-act" onclick="shareCard(this)">' + biH('↗ 分享地点', '↗ Share place') + '</button>'); });
+
+/* 弹出卡：说明里的店名、去处清单、搜索结果点了，在底部弹出整张卡；左右滑看下一张；✕、背景、返回键都关，页面停在原处 */
+(function lunchSheet() {
+  var sh = document.getElementById('lsh'), row = sh.querySelector('.lsh-row'), tEl = sh.querySelector('.lsh-t'), nEl = sh.querySelector('.lsh-n');
+  var n = 0, cur = 0, pushed = false, keepY = 0;
+  function go(i, smooth) { cur = Math.max(0, Math.min(n - 1, i)); row.scrollTo({ left: row.clientWidth * cur, behavior: smooth ? 'smooth' : 'auto' }); nEl.textContent = (cur + 1) + ' / ' + n; }
+  function open(ids, start, title) {
+    if (!sh.classList.contains('open')) keepY = window.pageYOffset;
+    row.innerHTML = ''; n = ids.length; tEl.innerHTML = title;
+    ids.forEach(function (id) {
+      var c = document.getElementById(id).cloneNode(true); c.removeAttribute('id'); c.classList.remove('lf-off', 'hide', 'cl-hide', 'search-flash');
+      var imgs = Array.prototype.slice.call(c.querySelectorAll('.gal img'));
+      imgs.forEach(function (im, k) { im.addEventListener('click', function () { lbOpen(imgs, k); }); });
+      var w = document.createElement('div'); w.className = 'lsh-card'; w.appendChild(c); row.appendChild(w);
+    });
+    sh.classList.add('open'); document.body.classList.add('lsh-on');
+    requestAnimationFrame(function () { go(start, false); });
+    if (!pushed) { try { history.pushState({ lsh: 1 }, ''); pushed = true; } catch (e) {} }
+  }
+  window.__lshOpen = open;
+  function close(fromPop) {
+    if (!sh.classList.contains('open')) return;
+    sh.classList.remove('open'); document.body.classList.remove('lsh-on'); row.innerHTML = '';
+    if (pushed && !fromPop) { pushed = false; try { history.back(); } catch (e) {} } else pushed = false;
+    var y = keepY, put = function () { if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo({ top: y, behavior: 'instant' }); };
+    put(); requestAnimationFrame(put); setTimeout(put, 120);
+  }
+  row.addEventListener('scroll', function () { var i = Math.round(row.scrollLeft / Math.max(1, row.clientWidth)); if (i !== cur && i < n) { cur = i; nEl.textContent = (cur + 1) + ' / ' + n; } }, { passive: true });
+  sh.querySelector('.lsh-prev').addEventListener('click', function () { go(cur - 1, true); });
+  sh.querySelector('.lsh-next').addEventListener('click', function () { go(cur + 1, true); });
+  sh.querySelector('.lsh-x').addEventListener('click', function () { close(false); });
+  sh.querySelector('.lsh-bg').addEventListener('click', function () { close(false); });
+  window.addEventListener('popstate', function () { close(true); });
+  document.addEventListener('keydown', function (e) {
+    if (document.getElementById('lb').classList.contains('open') || !sh.classList.contains('open')) return;
+    if (e.key === 'Escape') close(false); else if (e.key === 'ArrowRight') go(cur + 1, true); else if (e.key === 'ArrowLeft') go(cur - 1, true);
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.nm'); if (!a) return;
+    e.preventDefault();
+    var ids = []; a.closest('.desc').querySelectorAll((a.closest('.en') ? '.en' : '.cn') + ' a.nm').forEach(function (x) { var h = x.getAttribute('href').slice(1); if (ids.indexOf(h) < 0) ids.push(h); });
+    open(ids, ids.indexOf(a.getAttribute('href').slice(1)), biH('就在附近', 'Close by'));
+  });
+})();
+
+/* 去处：收成一行一家的清单，点了弹出整张卡，可左右滑看同类 */
+(function compactFun() {
+  document.querySelectorAll('#places .pgroup').forEach(function (g) {
+    var cards = Array.prototype.slice.call(g.querySelectorAll('.rcard')), ids = cards.map(function (c) { return c.id; });
+    var lab = g.querySelector('.bp-group-label'), title = lab.querySelector('.cn').outerHTML + lab.querySelector('.en').outerHTML;
+    var list = document.createElement('div'); list.className = 'cl-list';
+    cards.forEach(function (c, k) {
+      c.classList.add('cl-hide');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'cl-row'; b.setAttribute('data-k', c.id);
+      var h = c.querySelector('h3');
+      b.innerHTML = '<b>' + h.querySelector('.cn').outerHTML + h.querySelector('.en').outerHTML + '</b><small>' + c.querySelector('.addr').innerHTML + '</small><i>★ ' + c.querySelector('.star').textContent.replace('⭐', '') + ' · ' + biH('看 ›', 'View ›') + '</i>';
+      b.addEventListener('click', function () { window.__lshOpen(ids, k, title); });
+      list.appendChild(b);
+    });
+    lab.insertAdjacentElement('afterend', list);
+  });
+})();
+
+/* 餐厅筛选：菜式、地区、评分排序 */
+(function foodFilter() {
+  var box = document.getElementById('foodList'), cards = Array.prototype.slice.call(box.querySelectorAll('.rcard')), st = { food: 'all', area: 'all', sort: false };
+  function rate(c) { return parseFloat(c.querySelector('.star').textContent.replace(/[^\d.]/g, '')); }
+  function apply() {
+    var shown = 0;
+    cards.forEach(function (c) { var ok = (st.food === 'all' || c.dataset.food === st.food) && (st.area === 'all' || c.dataset.area === st.area); c.classList.toggle('lf-off', !ok); if (ok) shown++; });
+    (st.sort ? cards.slice().sort(function (a, b) { return rate(b) - rate(a) || cards.indexOf(a) - cards.indexOf(b); }) : cards).forEach(function (c) { box.appendChild(c); });
+    var i = 0; Array.prototype.forEach.call(box.querySelectorAll('.rcard:not(.lf-off) .idx'), function (x) { i++; x.textContent = (i < 10 ? '0' : '') + i; });
+    document.querySelectorAll('[data-lf]').forEach(function (b) { var k = b.dataset.lf; b.setAttribute('aria-pressed', String(k === 'sort' ? st.sort : st[k] === b.dataset.v)); });
+    document.getElementById('lfCount').innerHTML = biH('显示 ' + shown + ' 家餐厅', 'Showing ' + shown + ' restaurant' + (shown === 1 ? '' : 's'));
+  }
+  document.querySelector('.lfilter').addEventListener('click', function (e) { var b = e.target.closest('[data-lf]'); if (!b) return; if (b.dataset.lf === 'sort') st.sort = !st.sort; else st[b.dataset.lf] = b.dataset.v; apply(); });
+  window.__foodReset = function () { st.food = st.area = 'all'; apply(); };
+  apply();
+})();
+
+/* 登机牌翻面看座位 */
+(function initFlipPasses() {
+  document.querySelectorAll('.bpass').forEach(function (card) {
+    var head = card.querySelector('.head'), route = card.querySelector('.route'), live = card.querySelector('.flive'), pax = card.querySelector('.pax'), track = card.querySelector('.track');
+    var n = pax.querySelectorAll('.seat').length, code = head.querySelector('.airline').lastChild.textContent.trim();
+    var inner = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
+    inner.className = 'bp-inner'; front.className = 'bp-face bp-front'; back.className = 'bp-face bp-back';
+    front.innerHTML = '<div class="bp-flip-tab">' + biH('可翻面 ↻', 'Tap to flip ↻') + '</div>';
+    front.appendChild(head); front.appendChild(route); if (live) front.appendChild(live);
+    front.insertAdjacentHTML('beforeend', '<div class="bp-flip-cta bp-cta-front"><strong>' + biH('↻ 点机票翻面，看 ' + n + ' 人座位', '↻ Tap the ticket to see ' + n + ' seats') + '</strong></div>');
+    var ap = route.querySelectorAll('.iata');
+    back.innerHTML = '<div class="bp-back-head"><b>' + code + '</b><span>' + ap[0].textContent + ' → ' + ap[1].textContent + '</span></div>';
+    back.appendChild(pax); if (track) back.appendChild(track);
+    back.insertAdjacentHTML('beforeend', '<div class="bp-flip-cta"><strong>' + biH('↺ 翻回航线', '↺ Flip back') + '</strong></div>');
+    card.innerHTML = ''; inner.appendChild(front); inner.appendChild(back); card.appendChild(inner);
+    card.classList.add('bp-flippable'); card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0'); card.setAttribute('aria-pressed', 'false');
+    function set(on) { card.classList.toggle('is-flipped', on); card.setAttribute('aria-pressed', String(on)); if (track) track.tabIndex = on ? 0 : -1; }
+    set(false); card._flip = set;
+    card.addEventListener('click', function (e) { if (!e.target.closest('a, button')) set(!card.classList.contains('is-flipped')); });
+    card.addEventListener('keydown', function (e) { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); set(!card.classList.contains('is-flipped')); } });
+  });
+  // 从「座位」链接跳过来的，直接翻到座位那面
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#bp-"]'); if (!a) return; var c = document.getElementById(a.getAttribute('href').slice(1)); if (c && c._flip) setTimeout(function () { c._flip(true); }, 450); });
+  var first = document.querySelector('.bpass'), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (first && !calm && window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (!en.isIntersecting) return; io.disconnect(); setTimeout(function () { if (first.classList.contains('is-flipped')) return; first.classList.add('bp-peek'); setTimeout(function () { first.classList.remove('bp-peek'); }, 1400); }, 500); }); }, { threshold: .6 }); io.observe(first); }
+})();
+
+/* 全手册搜索 */
+window.focusGlobalSearch = function () { var inp = document.getElementById('gSearchInput'); toY(document.getElementById('globalSearch')); setTimeout(function () { inp.focus({ preventScroll: true }); }, 280); };
+(function initGlobalSearch() {
+  var inp = document.getElementById('gSearchInput'), clr = document.getElementById('gSearchClear'), hits = document.getElementById('gSearchHits'), idx = [];
+  function add(el, cn, en, tc, te, hay) { idx.push({ el: el, cn: cn, en: en, tc: tc, te: te, hay: (cn + ' ' + en + ' ' + tc + ' ' + te + ' ' + hay).toLowerCase() }); }
+  document.querySelectorAll('.wrap .rcard[id]').forEach(function (c) {
+    var k = c.id.split('-')[0], h = c.querySelector('h3'), jp = c.dataset.food === 'jp', lab = c.closest('.pgroup');
+    var tc = k === 'food' ? '餐厅 · ' + (jp ? '日料' : '中餐') : k === 'ev' ? '新年活动' : lab.querySelector('.bp-group-label .cn').textContent, te = k === 'food' ? 'Dining · ' + (jp ? 'Japanese' : 'Chinese') : k === 'ev' ? 'New Year' : lab.querySelector('.bp-group-label .en').textContent;
+    add(c, h.querySelector('.cn').textContent.trim(), h.querySelector('.en').textContent.trim(), tc, te, c.querySelector('.addr').textContent + ' ' + c.querySelector('.desc').textContent);
+  });
+  document.querySelectorAll('.bpass').forEach(function (b) {
+    var n = b.querySelector('.bp-back-head b').textContent, r = b.querySelector('.bp-back-head span').textContent, d = +b.querySelector('.flive').dataset.date.slice(8);
+    add(b, n + ' · ' + r, n + ' · ' + r, '航班 · 2月' + d + '日', 'Flight · ' + d + ' Feb', n.replace(' ', '') + ' ' + b.querySelector('.route').textContent + ' ' + b.querySelector('.pax').textContent);
+  });
+  function jump(it) {
+    if (it.el.classList.contains('cl-hide')) { window.__lshOpen([it.el.id], 0, biH(it.tc, it.te)); return; }
+    if (it.el.classList.contains('lf-off')) window.__foodReset();
+    toY(it.el); if (it.el._flip) setTimeout(function () { it.el._flip(true); }, 450);
+    it.el.classList.remove('search-flash'); void it.el.offsetWidth; it.el.classList.add('search-flash');
+  }
+  function render() {
+    var q = inp.value.trim().toLowerCase(), en = isEn(); clr.hidden = !q; hits.innerHTML = ''; hits.hidden = !q; if (!q) return;
+    var tk = q.split(/\s+/), m = idx.filter(function (it) { return tk.every(function (t) { return it.hay.indexOf(t) >= 0; }); }).slice(0, 14);
+    if (!m.length) { var em = document.createElement('div'); em.className = 'gs-empty'; em.textContent = en ? 'No matching places found' : '没有找到匹配的餐厅或地点'; hits.appendChild(em); return; }
+    m.forEach(function (it) { var b = document.createElement('button'), x = document.createElement('b'), y = document.createElement('span'); b.type = 'button'; b.className = 'gs-hit'; x.textContent = en ? it.en : it.cn; y.textContent = en ? it.te : it.tc; b.appendChild(x); b.appendChild(y); b.addEventListener('click', function () { jump(it); }); hits.appendChild(b); });
+  }
+  inp.addEventListener('input', render); clr.addEventListener('click', function () { inp.value = ''; render(); inp.focus(); });
+  function ph() { inp.placeholder = isEn() ? 'Search dining, places, dishes, flights…' : '搜索餐厅、去处、菜名、航班…'; render(); }
+  ph(); if (window.MutationObserver) new MutationObserver(ph).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+
+/* 底部导航高亮 */
+(function botNav() {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#botnav a'));
+  function set() {
+    var pos = window.pageYOffset + barsH() + 40, cur = links[0];
+    links.forEach(function (a) { var el = document.querySelector(a.getAttribute('href')); if (el && el.getBoundingClientRect().top + window.pageYOffset <= pos) cur = a; });
+    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) cur = links[links.length - 1];
+    links.forEach(function (a) { a.classList.toggle('active', a === cur); if (a === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', set, { passive: true }); window.addEventListener('resize', set); set();
+})();
+
+/* 能点的都会亮：第一次滑进画面亮一下，按下去也亮 */
+(function shineOnce() {
+  if (!window.IntersectionObserver) return;
+  var io = new IntersectionObserver(function (es) { es.filter(function (e) { return e.isIntersecting; }).forEach(function (e, n) { io.unobserve(e.target); setTimeout(function () { e.target.classList.add('shine'); setTimeout(function () { e.target.classList.remove('shine'); }, 1400); }, 250 + n * 130); }); }, { threshold: .9, rootMargin: '-90px 0px -70px 0px' });
+  document.querySelectorAll('.cl-row i, .bp-cta-front strong, .btn-act, .lf-chip, .td-days button, a.nm').forEach(function (el) { io.observe(el); });
+})();
+(function tapGlow() {
+  var SEL = '.btn-map, .btn-web, .btn-act, .botnav a, .navstrip a, .lf-chip, .pchip, .td-b, .td-days button, .cl-row, .bpass, a.nm, .lsh-top button, .search-btn, .gs-hit';
+  document.addEventListener('touchstart', function () {}, { passive: true });
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest && e.target.closest(SEL); if (!el) return;
+    clearTimeout(el._tapT); el.setAttribute('data-tapped', '');
+    var off = function () { el._tapT = setTimeout(function () { el.removeAttribute('data-tapped'); }, 450); };
+    document.addEventListener('pointerup', off, { once: true }); document.addEventListener('pointercancel', off, { once: true });
+  });
+})();
+
+/* ===== FLIGHT-LIVE BEGIN =====
+   航班实时状态框（2026-11-05 建）。这一段在三处**一字不差**：sg-jkt-trip/singapore.html、
+   sg-jkt-trip/jakarta.html、boss/index.html——tools/check-flight-live.mjs 会比对，改一处就要三处一起改。
+   页面上只要放 <div class="flive" data-flight="SQ958" data-date="2026-11-14" hidden></div>，
+   这里就会去 butler-bot 的 /flight-status 抓（一次请求取整页所有航班，每次最多 10 个），
+   每 5 分钟、以及页面回到前台时再抓一次。老板 App 会反复重画行程，新画出来的框由
+   MutationObserver 接手，直接用手上已有的状态填，不会闪一下空白。
+   时间一律按 ISO 字符串自带的时区偏移显示，**绝不用浏览器时区**：老板人在金边看新加坡起飞的
+   航班，看到的必须是新加坡当地时刻（跟机票卡上印的一致）。
+   抓不到（没网／接口挂了／没在追踪）就拿 localStorage 里上次的状态，标「离线」；连缓存都没有就整框隐藏。
+   已落地超过 6 小时的不再抓，直接显示缓存。 */
+(function flightLive() {
+  var API = 'https://butler-bot.jarixhew.workers.dev/flight-status';
+  var CACHE_KEY = 'flightLiveCache';
+  var EVERY = 5 * 60000, LANDED_STOP = 6 * 3600000, MAX_PER_CALL = 10, KEEP = 14 * 86400000;
+  var state = {}, asked = {}, inflight = false, again = false;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function bi(cn, en) { return '<span class="cn">' + cn + '</span><span class="en">' + en + '</span>'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function norm(no) { return String(no || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }
+  function keyOf(el) {
+    var no = norm(el.getAttribute('data-flight')), d = String(el.getAttribute('data-date') || '');
+    return (no && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? no + '@' + d : '';
+  }
+  function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function saveCache(c) {
+    var now = Date.now();
+    Object.keys(c).forEach(function (k) { if (!c[k] || now - (c[k].at || 0) > KEEP) delete c[k]; });
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+  }
+  // "2026-11-14T12:55:00+08:00" → { ms: 真实时刻, off: 这串自带的偏移（分钟）}
+  function parse(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})$/.exec(String(iso || '').trim());
+    if (!m) return null;
+    var off = 0;
+    if (m[7] !== 'Z') {
+      var s = m[7].replace(':', '');
+      off = (s.charAt(0) === '-' ? -1 : 1) * (parseInt(s.slice(1, 3), 10) * 60 + parseInt(s.slice(3, 5), 10));
+    }
+    return { ms: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) - off * 60000, off: off };
+  }
+  // 显示成 HH:MM：默认按这串自己的偏移；给了 offMin 就换算到那个时区（更新时间用出发机场的）
+  function hm(iso, offMin) {
+    var p = parse(iso);
+    if (!p) return '';
+    var d = new Date(p.ms + (offMin == null ? p.off : offMin) * 60000);
+    return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  }
+  function waiting(f) { var w = parse(f.window_start); return !!w && Date.now() < w.ms; }
+  function known(f) { return /^(scheduled|delayed|departed|landed|cancelled)$/.test(f.state || ''); }
+  function landedLongAgo(f) {
+    if (!f || f.state !== 'landed') return false;
+    var a = parse(f.act_arr || f.est_arr || f.sched_arr);
+    return !!a && Date.now() - a.ms > LANDED_STOP;
+  }
+  function html(s) {
+    var f = s.f, head = '<div class="fl-k">LIVE · ' + bi('实时状态', 'Flight status') + '</div>';
+    if (waiting(f)) return { cls: 'fl-wait', h: head + '<div class="fl-note">' + bi('起飞前 2 天开始显示实时状态', 'Live status starts 2 days before departure') + '</div>' };
+    if (!known(f)) return null;
+    var dep = parse(f.sched_dep), depOff = dep ? dep.off : null;
+    var sd = hm(f.sched_dep), ed = hm(f.est_dep) || sd, cls, label, line, gate = true;
+    if (f.state === 'cancelled') {
+      cls = 'fl-cxl'; label = bi('已取消', 'Cancelled'); gate = false;
+      line = sd ? bi('原定 ' + sd + ' 起飞', 'Was due to depart ' + sd) : '';
+    } else if (f.state === 'landed') {
+      var la = hm(f.act_arr) || hm(f.est_arr) || hm(f.sched_arr);
+      cls = 'fl-air'; label = bi('已落地', 'Landed'); gate = false;
+      line = bi('已落地 ' + la, 'Landed ' + la);
+    } else if (f.state === 'departed') {
+      var ad = hm(f.act_dep) || ed, ea = hm(f.est_arr) || hm(f.sched_arr);
+      cls = 'fl-air'; label = bi('已起飞', 'Departed'); gate = false;
+      line = bi('实际起飞 ' + ad, 'Departed ' + ad) + (ea ? ' · ' + bi('预计到达 ' + ea, 'Est. arrival ' + ea) : '');
+    } else if (f.state === 'delayed') {
+      var dm = f.delay_min;
+      if (dm == null) { var a1 = parse(f.est_dep); dm = (a1 && dep) ? Math.round((a1.ms - dep.ms) / 60000) : null; }
+      cls = 'fl-late';
+      label = dm > 0 ? bi('延误 ' + dm + ' 分钟', 'Delayed ' + dm + ' min') : bi('延误', 'Delayed');
+      line = bi('预计起飞 ' + ed, 'Est. departure ' + ed) +
+        (sd && sd !== ed ? '<span class="fl-was">' + bi('原定 <s>' + sd + '</s>', 'Sched. <s>' + sd + '</s>') + '</span>' : '');
+    } else {
+      cls = 'fl-ok'; label = bi('准点', 'On time');
+      line = bi('预计起飞 ' + ed, 'Est. departure ' + ed);
+    }
+    var foot = [];
+    if (gate) {
+      var t = String(f.terminal == null ? '' : f.terminal).trim();
+      if (t) foot.push(bi('航站楼 ' + esc(/^t/i.test(t) ? t.toUpperCase() : 'T' + t), 'Terminal ' + esc(t.replace(/^t/i, ''))));
+      foot.push(f.gate ? bi('登机口 ' + esc(f.gate), 'Gate ' + esc(f.gate)) : bi('登机口 未公布', 'Gate not yet announced'));
+    }
+    var up = hm(f.last_polled || (s.at ? new Date(s.at).toISOString() : ''), depOff);
+    var upHtml = up ? (s.offline ? bi('上次更新 ' + up + '（离线）', 'Last updated ' + up + ' (offline)') : bi(up + ' 更新', 'Updated ' + up)) : '';
+    return { cls: cls, h: head + '<div class="fl-st">' + label + '</div>' + (line ? '<div class="fl-t">' + line + '</div>' : '') +
+      '<div class="fl-foot"><span class="fl-gate">' + foot.join('<i></i>') + '</span><span class="fl-up' + (s.offline ? ' off' : '') + '">' + upHtml + '</span></div>' };
+  }
+  function paint(el) {
+    var s = state[keyOf(el)], r = s ? html(s) : null;
+    el.setAttribute('data-fl-painted', '1');
+    if (!r) { el.hidden = true; el.innerHTML = ''; el.className = 'flive'; return; }
+    el.className = 'flive ' + r.cls;
+    el.innerHTML = r.h;
+    el.hidden = false;
+  }
+  function boxes() { return Array.prototype.slice.call(document.querySelectorAll('.flive[data-flight][data-date]')); }
+  function fromCache(k, cache) { var c = cache[k]; state[k] = c ? { f: c.f, at: c.at, offline: true } : null; }
+  function refresh() {
+    if (inflight) { again = true; return; }
+    var cache = loadCache(), want = [], seen = {};
+    boxes().forEach(function (el) {
+      var k = keyOf(el);
+      if (!k || seen[k]) return;
+      seen[k] = 1; asked[k] = 1;
+      var c = cache[k];
+      if (c && landedLongAgo(c.f)) { state[k] = { f: c.f, at: c.at, offline: false }; return; }
+      want.push(k);
+    });
+    boxes().forEach(paint);
+    if (!want.length) return;
+    inflight = true;
+    var calls = [];
+    for (var i = 0; i < want.length; i += MAX_PER_CALL) calls.push(want.slice(i, i + MAX_PER_CALL));
+    Promise.all(calls.map(function (ks) {
+      return fetch(API + '?f=' + ks.join(','), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          var got = {};
+          ((j && j.flights) || []).forEach(function (f) { if (f) got[norm(f.no) + '@' + f.date] = f; });
+          ks.forEach(function (k) {
+            var f = got[k];
+            if (f && f.tracked && (waiting(f) || known(f))) {
+              state[k] = { f: f, offline: false };
+              if (known(f) && !waiting(f)) cache[k] = { f: f, at: Date.now() };
+            } else fromCache(k, cache);
+          });
+        })
+        .catch(function () { ks.forEach(function (k) { fromCache(k, cache); }); });
+    })).then(function () {
+      saveCache(cache);
+      inflight = false;
+      boxes().forEach(paint);
+      if (again) { again = false; refresh(); }
+    });
+  }
+  // 重画出来的新框：先用手上的状态填；有没问过的航班就补抓一次
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      var fresh = false;
+      boxes().forEach(function (el) {
+        if (el.getAttribute('data-fl-painted')) return;
+        paint(el);
+        var k = keyOf(el);
+        if (k && !asked[k]) fresh = true;
+      });
+      if (fresh) refresh();
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  refresh();
+  setInterval(refresh, EVERY);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
+})();
+/* ===== FLIGHT-LIVE END ===== */
+
+/* 没网也打得开：打开过一次，手册与照片就存在手机上；有网时照样先拿最新版 */
+(function offlineReady() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      if (reg.active) reg.active.postMessage({ type: 'warm', saveData: !!(navigator.connection && navigator.connection.saveData) });
+    }).catch(function () {});
+  });
+})();
+
 </script>
 </body>
 </html>

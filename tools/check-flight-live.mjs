@@ -41,6 +41,7 @@ import {
 const BASE = `http://localhost:${PORT}/sg-jkt-trip/`;
 const SG = BASE + 'singapore.html';
 const JKT = BASE + 'jakarta.html';
+const CNY = `http://localhost:${PORT}/penang-cny-trip/index.html`;
 const SEOUL = `http://localhost:${PORT}/seoul-trip/index.html`;
 const API = 'https://butler-bot.jarixhew.workers.dev/flight-status';
 const TZ = 'America/Los_Angeles';   // 故意跟新加坡／雅加达都不一样
@@ -161,6 +162,7 @@ async function info(page, no) {
   ok('★新加坡＝雅加达', sg === jk, 'diff');
   ok('★新加坡＝老板 App', sg === bs, 'diff');
   ok('★首尔＝老板 App', se === bs, 'diff');
+  ok('★槟城新年＝老板 App', grab('penang-cny-trip/index.html') === bs, 'diff');
 }
 
 /* ============ 8. 版面：没有 FlightAware、每张机票卡一个状态框 ============ */
@@ -190,6 +192,23 @@ for (const [name, url, nos] of [['新加坡', SG, ['SQ153', 'SQ133', 'SQ958']], 
   ok(`★${name}：航班号从卡片读（data-flight 对得上 .airline）`,
     layout.cards.every(c => c.airline.replace(/\s|^SQ(?=SQ)/g, '').endsWith(c.no)) && layout.cards.map(c => c.no).join() === nos.join(), layout.cards.map(c => [c.no, c.airline]));
   ok(`★${name}：没有留下空的 .links`, layout.cards.every(c => c.emptyLinks === 0), layout.cards);
+  await ctx.close();
+}
+
+/* ============ 8b. 槟城新年（2026-12-31）：翻面登机牌＋「今天」都有状态框，时刻照槟城当地 ============ */
+{
+  const ctx = await bookCtx();
+  const { page, errs } = await openBook(ctx, CNY, '2027-02-15T01:00:00Z', { flights: { 'SQ131@2027-02-15': base('SQ131', '2027-02-15', {
+    state: 'delayed', status: 'Delayed', delay_min: 25, sched_dep: '2027-02-15T10:05:00+08:00', est_dep: '2027-02-15T10:30:00+08:00',
+    sched_arr: '2027-02-15T11:35:00+08:00', est_arr: '2027-02-15T12:00:00+08:00', last_polled: '2027-02-15T00:55:00Z', window_start: '2027-02-13T10:05:00+08:00' }) } });
+  console.log('\n【8b】槟城新年：状态框');
+  const r = await page.evaluate(async () => { await new Promise(f => setTimeout(f, 600)); const t = q => { const e = document.querySelector(q); return e && !e.hidden ? e.textContent : ''; };
+    return { n: [...document.querySelectorAll('.bpass')].map(c => c.querySelectorAll('.bp-front .flive').length).join(), card: t('#bp-sq131-0215 .flive'), other: t('#bp-sq131-0209 .flive'), today: t('#tdBox .flive[data-flight="SQ131"]') }; });
+  ok('★槟城新年：6 张机票正面各一个状态框', r.n === '1,1,1,1,1,1', r.n);
+  ok('★槟城新年：2/15 延误显示 10:30（槟城当地）', /10:30/.test(r.card), r.card);
+  ok('★槟城新年：2/9 同班号的机票不会跟着写延误', !r.other, r.other);
+  ok('★槟城新年：「今天」也显示同一笔延误', /10:30/.test(r.today), r.today);
+  ok('★槟城新年：没有 JS 错误', errs.length === 0, errs);
   await ctx.close();
 }
 

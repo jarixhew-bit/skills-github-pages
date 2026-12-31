@@ -404,6 +404,12 @@ const SEOUL = {
 await checkBook(SEOUL);
 await checkQuota(SEOUL);
 await checkSeoulDiorama();
+const CNY_IDS = ['today', 'flights', 'dining', 'places'];   // 自由行没有逐日区，改认四个主要区块
+await checkBook({
+  tag: '槟城新年', folder: 'penang-cny-trip/', first: 'index.html', books: ['index.html'],
+  offline: [['index.html', '槟城新年手册（重新载入）', CNY_IDS], ['', '/penang-cny-trip/ 文件夹网址', CNY_IDS]],
+  fresh: 'index.html', hosts: [GOOGLE], leak: /open-meteo|butler-bot/,
+});
 
 console.log(`通过 ${ok.length} 项`);
 if (fails.length) {
@@ -411,4 +417,4 @@ if (fails.length) {
   fails.forEach(f => console.error('  ✗ ' + f));
   process.exit(1);
 }
-console.log('新加坡／雅加达／首尔手册离线自检全部通过');
+console.log('新加坡／雅加达／首尔／槟城新年手册离线自检全部通过');
