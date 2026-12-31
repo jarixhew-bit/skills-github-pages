@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh" class="cn">
+<head>
+<meta charset="utf-8">
+<title>一根红线走首尔</title>
+<meta name="description" content="首尔六天怎么走：一根红线沿真实道路，照顺序走过每一站，约两分半。The six-day Seoul route in two and a half minutes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="一根红线，走完首尔六天">
+<meta property="og:description" content="打开就播，约两分半 · Six days in Seoul, one red thread">
+<meta property="og:image" content="https://jarixhew-bit.github.io/skills-github-pages/seoul-trip/film/cover.jpg">
+<meta name="theme-color" content="#15233a">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap">
+<style>
+:root { color-scheme: light; --night: #15233a; --paper: #fbf6ea; --ink: #1c2436; --mute: #646b7c; --thread: #e23b2e; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--night); }
+body { color: var(--ink); font: 16px/1.55 "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--thread); outline-offset: 2px; }
+
+/* 日期：每天一格，走多少填多少 */
+#days { position: fixed; z-index: 2; top: 0; left: 0; right: 0; display: flex; gap: 5px; padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 26px max(14px, env(safe-area-inset-left)); background: linear-gradient(#15233ae0, #15233a00); }
+#days button { flex: 1; height: 44px; color: #fff; font-size: 14px; text-align: center; opacity: .72; }
+#days button.on { opacity: 1; font-weight: 700; }
+#days i { display: block; height: 4px; margin-bottom: 7px; border-radius: 2px; background: #ffffff4d; overflow: hidden; }
+#days i::after { content: ""; display: block; height: 100%; width: var(--p, 0%); background: var(--thread); }
+
+/* 开场与收尾 */
+#cover { position: fixed; z-index: 1; pointer-events: none; left: 0; right: 0; bottom: calc(var(--dock, 90px) + 5vh); padding: 0 24px; text-align: center; color: #fff; transition: opacity .7s; }
+#cover h1 { font-size: clamp(34px, 9.5vw, 56px); line-height: 1.12; font-weight: 700; text-wrap: balance; word-break: keep-all; }
+#cover p { margin-top: 12px; font-size: 17px; color: #dfe5ee; }
+#cover a { display: inline-block; margin-top: 18px; min-height: 48px; padding: 0 26px; line-height: 48px; border-radius: 24px; background: #fbf6ea; color: #1c2436; text-decoration: none; font-size: 17px; font-weight: 600; pointer-events: auto; }
+#cover a[hidden] { display: none; }
+#cover.off a { pointer-events: none; }
+#cover.off { opacity: 0; pointer-events: none; }
+
+#dock { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+#card { background: var(--paper); border-radius: 14px 14px 0 0; padding: 16px 16px 14px; display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 4px 14px; transition: opacity .35s, transform .35s; }
+#card.off { opacity: 0; transform: translateY(16px); pointer-events: none; }
+#when { font-size: 14px; color: var(--mute); }
+#name { font-size: 18px; font-weight: 600; line-height: 1.35; }
+#say { margin-top: 8px; font-size: 23px; line-height: 1.42; font-weight: 700; min-height: 4.26em; text-wrap: pretty; }
+.go #say { color: var(--mute); font-weight: 400; font-size: 18px; }
+html:lang(en) #say { font-size: 18px; line-height: 1.4; min-height: 7em; }
+#pic { grid-column: 2; grid-row: 1 / span 3; width: 128px; height: 100%; min-height: 150px; border-radius: 8px; object-fit: cover; background: #e4dccb; transition: filter .5s; }
+.go #pic { filter: saturate(.25) brightness(1.08) opacity(.55); }
+#ctl { display: flex; align-items: center; background: var(--paper); border-top: 1px solid #e3dac6; border-radius: 0 0 14px 14px; }
+#ctl.alone { border-radius: 14px; border-top: 0; }
+#ctl button { flex: 1; min-height: 50px; display: grid; place-items: center; font-size: 15px; }
+#ctl svg { width: 24px; height: 24px; fill: currentColor; }
+#ctl #play { color: var(--thread); }
+#src { position: fixed; z-index: 1; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 50px); font: 10px/1.3 system-ui, sans-serif; color: #ffffffb8; text-align: right; }
+@media (min-width: 900px) {
+  #dock { right: auto; width: 456px; padding: 0 0 28px 28px; }
+  #days { padding-left: 28px; padding-right: 28px; }
+  #cover { text-align: left; padding-left: 28px; max-width: 620px; }
+  #src { top: auto; bottom: 8px; }
+}
+@media (max-height: 620px) { #say { min-height: 2.84em; font-size: 20px; } #pic { min-height: 110px; } }
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="首尔地图，红线沿路线走过每一站"></canvas>
+<div id="days"></div>
+<div id="cover"><h1 id="ttl">一根红线，走完首尔六天</h1><p id="sub">正在铺地图… · Laying out the map…</p><a id="book" href="../index.html" hidden></a></div>
+<p id="src">© OpenStreetMap contributors<br>Contains modified Copernicus Sentinel data 2026</p>
+<div id="dock">
+  <section id="card" class="off" aria-live="polite">
+    <p id="when"></p><h2 id="name"></h2><p id="say"></p><img id="pic" alt="">
+  </section>
+  <div id="ctl" class="alone">
+    <button id="prev" aria-label="上一站"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM5 5h2.4v14H5z"/></svg></button>
+    <button id="play" aria-label="暂停"><svg viewBox="0 0 24 24"><path id="ico" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <button id="next" aria-label="下一站"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM16.6 5H19v14h-2.4z"/></svg></button>
+    <button id="fast" aria-label="播放速度"></button>
+    <button id="lang" aria-label="中文 / English"></button>
+  </div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DAYS = [['1/3 日', '3 Jan'], ['1/4 一', '4 Jan'], ['1/5 二', '5 Jan'], ['1/6 三', '6 Jan'], ['1/7 四', '7 Jan'], ['1/8 五', '8 Jan']];
+const PIC = {
+ "hotel": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20220105_260%2F1641342089903DzSX9_JPEG%2FSofitel_Ambassador_Seoul_Exterior_night_-_Copy.jpg",
+ "galaxy": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20260823_244%2F17874642802824FlRG_JPEG%2FKakaoTalk_Photo_2026-08-23-14-49-17_002.jpg",
+ "mart1": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyMjExMTlfMTE0%2FMDAxNjY4ODM4ODYxNTM4.kewsHzkjd3gH9A3i4Q1L5sLSmqUuP59oFVX3RqhQnd8g.PVZQK92UqMDkZV-0OZnIAGWIDQbg3qA_kcMwlP73zfsg.JPEG.lemonanne%2F20221119%25A3%25DF093628.jpg%23740x740",
+ "everland": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20220304_229%2F1646361473447Huaw4_JPEG%2F6.%25B4%25F5%25BA%25ED%25B6%25F4%25BD%25BA%25C7%25C9_001.jpg",
+ "suwon": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjA5MDlfMjcz%2FMDAxNzg4ODgxOTA0NjEw.g1RGURhl14HblW_1rRNaIZuoE04bWgZDYmr9RP2ShVIg.PkiFCoPPbIqcjw15ifvZrij16EScNS1mKb3BnSANwswg.JPEG%2F20260908_115020.jpg.jpg",
+ "martA": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fpup-review-phinf.pstatic.net%2FMjAyNjEwMjZfMzAw%2FMDAxNzkyOTg1OTY2NDg1.YyE_J2MBo2yBaNP0YTRO7dXlciJPDSMIFc_to4CZQ5sg.CV_CYnI1CgaDNNM2sgiCLypPiidx-e-Cu7p-SuTZvWIg.JPEG%2F1000007489.jpg.jpg",
+ "martB": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20150831_167%2F1440999997970U11Di_JPEG%2F11583140_0.jpg",
+ "lotte": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20250909_297%2F17574064393382AzHm_JPEG%2F%25C6%25F7%25C4%25CF%25B8%25F3_%25B0%25F8%25BF%25AC%2529_Smile_with_Pikachu.jpg",
+ "myeong": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyMzA4MzFfMTU5%2FMDAxNjkzNDc1NjE1MjI1.RAk4nJfkufvS0VWvMgIQgutbcHFeN0wLsiQBtJXXmpkg.FvOJa9DtG06uzFt7_6ID1fPXWE0epm8MePeEYMrvjGIg.JPEG.nayeon0310%2FIMG_9796.jpg",
+ "tower": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fnaverbooking-phinf.pstatic.net%2F20260629_114%2F1782718710801w7hAX_JPEG%2Fimage.jpg",
+ "smob": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20230626_119%2F1687764554126ysHUN_JPEG%2F%25B0%25ED%25BE%25E7%25C1%25A1_%25B4%25EB%25B9%25AE2.jpg",
+ "berry": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20170123_109%2F1485130333818jA0Rn_JPEG%2F186073494232785_0.jpeg",
+ "hyundai": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20210527_148%2F1622098670212JQT76_JPEG%2F6.jpg",
+ "seouldal": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20250414_280%2F1744596901523WaRoM_JPEG%2F7.jpg"
+};
+// 每一站：天、路段、地点、照片，再来每样都是 [中文, 英文]：名称、时间、一句话、路上写什么。改行程要跟手册首页的 #todayData 一起改
+const STOPS = [
+  { day: 0, leg: 'icn-hotel', at: 'hotel', pic: 'hotel', name: ["索菲特酒店", "Sofitel hotel"], when: ["约 02:50", "About 02:50"], say: ["凌晨才落地，先睡饱，旅程不急。", "We land in the small hours, so sleep in first. No rush."], go: ["从仁川机场进城，车程约 1 小时 25 分钟", "In from Incheon Airport, about 1 h 25 min by car"] },
+  { day: 0, leg: 'hotel-galaxy', at: 'galaxy', pic: 'galaxy', name: ["Galaxy 机器人公园", "Galaxy Robot Park"], when: ["12:30 机器人表演", "Robot show at 12:30"], say: ["第一站看机器人表演，场次已经订好。", "First stop: the robot show, already booked."], go: ["睡饱后出发，车程约 10 分钟", "Leave once you have slept in, about 10 min by car"] },
+  { day: 0, leg: 'galaxy-mart1', at: 'mart1', pic: 'mart1', name: ["Emart 明逸店", "Emart Myeongil"], when: ["傍晚", "Evening"], say: ["晚餐逛超市自己挑，想吃什么拿什么。", "Dinner is whatever you like off the shelves."], go: ["就在旁边，车程约 5 分钟", "Right nearby, about 5 min by car"] },
+  { day: 0, leg: 'mart1-hotel', at: 'hotel', pic: 'hotel', name: ["回到酒店", "Back at the hotel"], when: ["第一天走完", "Day one done"], say: ["第一天只转一小圈，轻松收工。", "A small loop to start with. Easy day."], go: ["回酒店，车程约 11 分钟", "Back to the hotel, about 11 min by car"] },
+  { day: 1, leg: 'hotel-everland', at: 'everland', pic: 'everland', name: ["爱宝乐园", "Everland"], when: ["约 11:00 入园", "In at about 11:00"], say: ["每人 5 次快速通道，先挑最想玩的。", "Five fast passes each. Pick the best rides first."], go: ["10:00 出发，车程约 45 分钟", "Leave at 10:00, about 45 min by car"] },
+  { day: 1, leg: 'everland-suwon', at: 'suwon', pic: 'suwon', name: ["水原星空图书馆", "Starfield Library, Suwon"], when: ["约 15:35", "About 15:35"], say: ["书墙从脚边一直叠到高处，抬头看。", "Walls of books from your feet up. Look up."], go: ["吃完午餐过去，车程约 35 分钟", "After lunch, about 35 min by car"] },
+  { day: 1, leg: 'suwon-mart', at: 'mart', pic: 'martA', name: ["Lotte Mart 松坡店", "Lotte Mart Songpa"], when: ["傍晚", "Evening"], say: ["回程顺路，把晚餐带回酒店。", "On the way back, pick up dinner for the hotel."], go: ["往回走，车程约 40 分钟", "Heading back, about 40 min by car"] },
+  { day: 1, leg: 'mart-hotel', at: 'hotel', pic: 'hotel', name: ["回到酒店", "Back at the hotel"], when: ["第二天走完", "Day two done"], say: ["往南绕了一大圈，早点休息。", "A big loop to the south. Early night."], go: ["回酒店，车程约 6 分钟", "Back to the hotel, about 6 min by car"] },
+  { day: 2, leg: 'hotel-lotte', at: 'lotte', pic: 'lotte', name: ["乐天世界", "Lotte World"], when: ["10:00", "10:00"], say: ["外面再冷，室内照样玩一个上午。", "However cold it is outside, the morning is indoors."], go: ["就在酒店旁边，一会儿就到", "Right next to the hotel, there in no time"] },
+  { day: 2, leg: 'lotte-myeong', at: 'myeong', pic: 'myeong', name: ["明洞街", "Myeongdong"], when: ["下午", "Afternoon"], say: ["美妆、衣服、街边小吃，一条街逛完。", "Beauty, clothes and street snacks, all on one street."], go: ["吃完午餐过去，车程约 20 分钟", "After lunch, about 20 min by car"] },
+  { day: 2, leg: 'myeong-tower', at: 'tower', pic: 'tower', name: ["Seoul Sky 展望台", "Seoul Sky"], when: ["傍晚可选", "Evening, optional"], say: ["还有力气的话，上去看首尔亮灯。", "If you still have the energy, watch Seoul light up."], go: ["回程顺路，车程约 25 分钟", "On the way back, about 25 min by car"] },
+  { day: 2, leg: 'tower-mart', at: 'mart', pic: 'martB', name: ["Lotte Mart 松坡店", "Lotte Mart Songpa"], when: ["傍晚", "Evening"], say: ["逛完超市，今天就收工。", "One supermarket run and the day is done."], go: ["下来再去超市，车程约 5 分钟", "Down again and on to the supermarket, about 5 min by car"] },
+  { day: 2, leg: 'mart-hotel', at: 'hotel', pic: 'hotel', name: ["回到酒店", "Back at the hotel"], when: ["第三天走完", "Day three done"], say: ["今天都在城里转，战利品不少吧。", "A whole day in the city. Plenty of loot, surely."], go: ["回酒店，车程约 6 分钟", "Back to the hotel, about 6 min by car"] },
+  { day: 3, leg: 'hotel-smob', at: 'smob', pic: 'smob', name: ["Sports Monster 高阳", "Sports Monster Goyang"], when: ["约 10:45", "About 10:45"], say: ["跑、跳、投球都在室内，记得穿袜子。", "Run, jump and throw, all indoors. Bring socks."], go: ["10:00 出发，车程约 45 分钟", "Leave at 10:00, about 45 min by car"] },
+  { day: 3, leg: 'smob-berry', at: 'berry', pic: 'berry', name: ["Seongyeon 草莓农场", "Seongyeon Strawberry Farm"], when: ["下午", "Afternoon"], say: ["冬天的草莓，自己动手采才甜。", "Winter strawberries taste sweeter when you pick them."], go: ["吃完午餐过去，车程约 35 分钟", "After lunch, about 35 min by car"] },
+  { day: 3, leg: 'berry-mart', at: 'mart', pic: 'martA', name: ["Lotte Mart 松坡店", "Lotte Mart Songpa"], when: ["傍晚", "Evening"], say: ["横穿首尔回来，买点热的当晚餐。", "Right across Seoul, then something warm for dinner."], go: ["穿过整个首尔，车程约 1 小时", "All the way across Seoul, about 1 h by car"] },
+  { day: 3, leg: 'mart-hotel', at: 'hotel', pic: 'hotel', name: ["回到酒店", "Back at the hotel"], when: ["第四天走完", "Day four done"], say: ["在路上最久的一天，辛苦司机了。", "The most time on the road. Thank the driver."], go: ["回酒店，车程约 6 分钟", "Back to the hotel, about 6 min by car"] },
+  { day: 4, leg: 'hotel-hyundai', at: 'hyundai', pic: 'hyundai', name: ["汝矣岛现代百货", "The Hyundai Seoul"], when: ["10:30 开门", "Opens at 10:30"], say: ["百货 5 楼，藏着一座室内花园。", "There is an indoor garden hiding on the 5th floor."], go: ["10:00 出发，车程约 25 分钟", "Leave at 10:00, about 25 min by car"] },
+  { day: 4, leg: 'hyundai-seouldal', at: 'seouldal', pic: 'seouldal', name: ["SEOULDAL 气球", "SEOULDAL balloon"], when: ["下午", "Afternoon"], say: ["升到一百多米高看汉江，风大会停飞。", "Over a hundred metres up by the Han River, if the wind allows."], go: ["吃完午餐过去，就在旁边", "After lunch, right nearby"] },
+  { day: 4, leg: 'seouldal-mart', at: 'mart', pic: 'martB', name: ["Lotte Mart 松坡店", "Lotte Mart Songpa"], when: ["傍晚", "Evening"], say: ["最后一次逛超市，零食带回家。", "Last supermarket run. Snacks to take home."], go: ["往回走，车程约 30 分钟", "Heading back, about 30 min by car"] },
+  { day: 4, leg: 'mart-hotel', at: 'hotel', pic: 'hotel', name: ["回到酒店", "Back at the hotel"], when: ["第五天走完", "Day five done"], say: ["收好行李，明早 06:30 出发。", "Pack your bags. We leave at 06:30."], go: ["回酒店，车程约 6 分钟", "Back to the hotel, about 6 min by car"] },
+  { day: 5, leg: 'hotel-icn', at: 'icn', pic: 'tower', name: ["仁川机场 T1", "Incheon Airport T1"], when: ["10:00 起飞", "Take-off at 10:00"], say: ["再看一眼首尔，带着照片回家。", "One last look at Seoul, then home with the photos."], go: ["06:30 出发，车程约 1 小时 25 分钟", "Leave at 06:30, about 1 h 25 min by car"] },
+];
+const LABEL = { hotel: ['酒店', 'Hotel'], galaxy: ['机器人公园', 'Robot Park'], mart1: ['Emart', 'Emart'], everland: ['爱宝乐园', 'Everland'], suwon: ['星空图书馆', 'Library'], mart: ['Lotte Mart', 'Lotte Mart'], lotte: ['乐天世界', 'Lotte World'], myeong: ['明洞', 'Myeongdong'], tower: ['Seoul Sky', 'Seoul Sky'], smob: ['Sports Monster', 'Sports Monster'], berry: ['草莓农场', 'Strawberry farm'], hyundai: ['现代百货', 'The Hyundai'], seouldal: ['气球', 'Balloon'] };
+let E = 0;                                     // 0 中文、1 英文，跟手册共用 siteLangUser
+const TX = { view: ['从高处看首尔', 'Seoul from above'], open: ['一根红线，走完首尔六天', 'Six days in Seoul, one red thread'], date: ['2027 年 1 月 3 日至 8 日', '3–8 January 2027'], again: ['按播放，再走一遍', 'Press play to go round again'], book: ['看完整手册', 'Open the handbook'], next: ['下一站', 'Next stop'], air: ['← 仁川机场', '← Incheon Airport'], fail: ['地图没载入，请重新打开这一页', 'The map did not load. Please open this page again'], x: [['半倍速', '1 倍速', '2 倍速'], ['0.5×', '1×', '2×']] };
+
+const cv = $('map'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const BX = 25, BZ = 24;                       // 地图范围：东西 50、南北 48 公里
+let W, H, dpr, R, img, legs = [], total = 0;
+let i = -1, t = 0, mode = 'load', playing = !calm, speed = 1, last = 0, cam = null, arrived = 0;
+const flakes = Array.from({ length: calm ? 0 : 46 }, (_, k) => ({ x: Math.random(), y: Math.random(), r: .8 + Math.random() * 1.9, v: .02 + Math.random() * .035, w: k }));
+
+function size() {
+  dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+  document.documentElement.style.setProperty('--dock', $('ctl').offsetHeight + 'px'); draw();
+}
+const wide = () => W >= 900;
+function frame() {                            // 地图可见的那块：扣掉顶部日期与底部卡片
+  const top = 70, bot = wide() ? H - 30 : H - $('dock').offsetHeight, l = wide() ? 470 : 0;
+  return { x: (l + W) / 2, y: (top + bot) / 2, w: W - l, h: Math.max(160, bot - top), bot };
+}
+function prep(s) {
+  const raw = R.legs[s.leg], p = []; for (let k = 0; k < raw.p.length; k += 2) p.push([raw.p[k], raw.p[k + 1]]);
+  const EDGE = -BX - .3, q = [];              // 机场在地图外：线走到地图左缘为止
+  p.forEach((c, k) => { const o = p[k - 1]; if (o && (o[0] < EDGE) !== (c[0] < EDGE)) q.push([EDGE, mix(o[1], c[1], (EDGE - o[0]) / (c[0] - o[0]))]); if (c[0] >= EDGE) q.push(c); });
+  const d = [0]; for (let k = 1; k < q.length; k++) d.push(d[k - 1] + Math.hypot(q[k][0] - q[k - 1][0], q[k][1] - q[k - 1][1]));
+  const xs = q.map(c => c[0]), zs = q.map(c => c[1]);
+  return { p: q, d, len: d.at(-1), km: raw.km, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] };
+}
+function on(L, f) {                           // 路线上走了 f（0–1）时的位置
+  const m = L.len * clamp(f, 0, 1); let k = 1; while (k < L.d.length - 1 && L.d[k] < m) k++;
+  const a = L.p[k - 1], b = L.p[k], u = clamp((m - L.d[k - 1]) / (L.d[k] - L.d[k - 1] || 1), 0, 1);
+  return { x: mix(a[0], b[0], u), z: mix(a[1], b[1], u), k };
+}
+const goTime = L => clamp(2 + L.len * .07, 2.2, 5), prog = u => ease((u - .13) / .74);
+const stay = s => s.at === 'hotel' && i > 0 ? 2.8 : 4;
+function look() {                             // 镜头该看哪里、放多大
+  const f = frame(), near = f.w / (wide() ? 8 : 5.6);
+  if (mode === 'load' || mode === 'open' || mode === 'end') return { x: -1, z: 0, s: Math.min(f.w / 47, f.h / 46) };
+  const L = legs[i];
+  if (mode === 'stay') { const e = on(L, 1); return { x: e.x, z: e.z, s: near }; }
+  const u = clamp(t / goTime(L), 0, 1), v = on(L, prog(u)), [a, b, c, d] = L.box, fit = Math.min((f.w - 90) / Math.max(.5, b - a), (f.h - 90) / Math.max(.5, d - c)), far = clamp(fit, f.w / 27, near);
+  const bell = ease(Math.min(1, u * 3.4, (1 - u) * 3.4)), hold = bell * clamp(fit / far, 0, 1) ** 2 * .85;
+  return { x: mix(v.x, (a + b) / 2, hold), z: mix(v.z, (c + d) / 2, hold), s: Math.exp(mix(Math.log(near), Math.log(far), bell)) };
+}
+function draw() {
+  if (!img || !cam) return;
+  const f = frame(), s = cam.s, full = mode === 'open' || mode === 'end' || mode === 'load';
+  let cx = cam.x, cz = cam.z;
+  if (!full) { cx = clamp(cx, -BX + f.x / s, BX - (W - f.x) / s); const top = -BZ + (f.y - 190) / s; cz = clamp(cz, top, Math.max(top, BZ - (f.bot - f.y) / s)); if (!isFinite(cx)) cx = 0; }
+  const X = x => f.x + (x - cx) * s, Y = z => f.y + (z - cz) * s;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#15233a'; g.fillRect(0, 0, W, H);
+  g.imageSmoothingQuality = 'high'; g.drawImage(img, X(-BX), Y(-BZ), 2 * BX * s, 2 * BZ * s);
+  // 地图四边化进夜色
+  const fade = Math.max(26, 1.6 * s); for (const [x0, y0, x1, y1] of [[X(-BX), 0, X(-BX) + fade, 0], [X(BX), 0, X(BX) - fade, 0], [0, Y(-BZ), 0, Y(-BZ) + fade], [0, Y(BZ), 0, Y(BZ) - fade]]) {
+    const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, '#15233a'); q.addColorStop(1, '#15233a00'); g.fillStyle = q;
+    if (y0 === y1) g.fillRect(Math.min(x0, x1) - 1, 0, fade + 2, H); else g.fillRect(0, Math.min(y0, y1) - 1, W, fade + 2);
+  }
+  g.lineJoin = g.lineCap = 'round';
+  const path = (L, fr) => { g.beginPath(); const e = on(L, fr), n = fr >= 1 ? L.p.length : e.k; for (let k = 0; k < n; k++) g[k ? 'lineTo' : 'moveTo'](X(L.p[k][0]), Y(L.p[k][1])); if (fr < 1) g.lineTo(X(e.x), Y(e.z)); };
+  const day = mode === 'end' ? -1 : i < 0 ? 0 : STOPS[i].day, upto = mode === 'end' ? STOPS.length : i, lw = full ? 2.6 : 4.6;
+  const strand = (L, fr, a, w) => { g.globalAlpha = a; path(L, fr); g.strokeStyle = '#0b142299'; g.lineWidth = w + 3.5; g.stroke(); path(L, fr); g.strokeStyle = '#e23b2e'; g.lineWidth = w; g.stroke(); g.strokeStyle = '#ff9d8a'; g.lineWidth = w * .26; g.stroke(); g.globalAlpha = 1; };
+  for (let k = 0; k < upto; k++) strand(legs[k], 1, STOPS[k].day === day || day < 0 ? 1 : .5, STOPS[k].day === day || day < 0 ? lw : lw * .7);
+  let van = null;
+  if (i >= 0 && mode !== 'end') { const L = legs[i], fr = mode === 'go' ? prog(t / goTime(L)) : 1; strand(L, fr, 1, lw); const a = on(L, fr), b = on(L, Math.max(0, fr - .35 / L.len)), c = on(L, Math.min(1, fr + .35 / L.len)); van = { x: X(a.x), y: Y(a.z), a: Math.atan2(Y(c.z) - Y(b.z), X(c.x) - X(b.x)) }; }
+  // 站点：红线上的绳结
+  const seen = new Map(); STOPS.forEach((q, k) => { if (q.at !== 'icn' && (k <= i || mode === 'end' || mode === 'open')) seen.set(q.at, Math.max(seen.get(q.at) ?? -1, q.day)); });
+  g.font = `600 ${full ? 13 : 15}px "Noto Serif SC", "Songti SC", serif`; g.textBaseline = 'middle';
+  // 先画完所有绳结，再放名字：当前这站优先，挤不下的名字就不写
+  const spot = [...seen].map(([k, d]) => ({ k, d, x: X(R.at[k][0]), y: Y(R.at[k][1]), now: i >= 0 && STOPS[i].at === k && mode !== 'end' })).sort((a, b) => a.now - b.now), used = spot.map(q => [q.x - 9, q.y - 9, q.x + 9, q.y + 9, q.k]); if (!wide()) used.push([W - 246, 58, W, 90, '']);   // 右上角是地图署名
+  for (const q of spot) {
+    const hit = q.now && mode === 'stay', r = full ? 4 : hit ? 9 : 6.5;
+    if (hit && !calm) { const u = (arrived % 1.8) / 1.8; g.beginPath(); g.arc(q.x, q.y, 9 + u * 26, 0, 7); g.strokeStyle = `rgba(255,255,255,${.75 * (1 - u)})`; g.lineWidth = 2.5; g.stroke(); }
+    g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.fillStyle = '#fbf6ea'; g.fill(); g.lineWidth = full ? 2 : 3.4; g.strokeStyle = '#e23b2e'; g.stroke();
+  }
+  for (const q of spot.reverse()) {
+    if (mode === 'open' || mode === 'end' && ['mart1', 'mart', 'tower', 'lotte', 'seouldal'].includes(q.k) || mode !== 'end' && q.d !== day && q.k !== 'hotel') continue;
+    const tx = LABEL[q.k][E], w = g.measureText(tx).width, tries = [[q.x + 15, q.y], [q.x - 15 - w, q.y], [q.x - w / 2, q.y + 24], [q.x - w / 2, q.y - 24], [q.x - w / 2, q.y - 36], [q.x - w / 2, q.y + 38]];
+    const ok = tries.find(([x, y]) => x > 6 && x + w < W - 6 && !used.some(u => u[4] !== q.k && x < u[2] + 3 && x + w > u[0] - 3 && y - 9 < u[3] && y + 9 > u[1])); if (!ok) continue;
+    used.push([ok[0], ok[1] - 9, ok[0] + w, ok[1] + 9]); g.lineWidth = 4; g.strokeStyle = '#0f1b2ee6'; g.strokeText(tx, ...ok); g.fillStyle = '#fff'; g.fillText(tx, ...ok);
+  }
+  if (van && mode === 'stay' && STOPS[i].at === 'icn') { g.lineWidth = 4; g.strokeStyle = '#0f1b2ee6'; g.strokeText(TX.air[E], 14, van.y - 22); g.fillStyle = '#fff'; g.fillText(TX.air[E], 14, van.y - 22); }
+  if (van && mode === 'go') {                 // 俯视的小巴
+    g.save(); g.translate(van.x, van.y); g.rotate(van.a); g.fillStyle = '#0006'; g.beginPath(); g.roundRect(-14, -6, 32, 18, 5); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-16, -9, 32, 18, 5); g.fill(); g.fillStyle = '#d9dde4'; g.fillRect(-11, -6.5, 15, 13); g.fillStyle = '#24344d'; g.beginPath(); g.roundRect(7, -7, 5, 14, 2); g.fill();
+    g.fillStyle = '#ffd98a'; g.fillRect(14, -7.5, 2.5, 4); g.fillRect(14, 3.5, 2.5, 4); g.restore();
+  }
+  g.fillStyle = '#ffffffc4'; for (const q of flakes) { g.beginPath(); g.arc(q.x * W, q.y * H, q.r, 0, 7); g.fill(); }
+}
+function paint() {                            // 卡片、日期、按钮
+  const s = STOPS[i], full = i < 0 || mode === 'end'; $('card').classList.toggle('off', full); $('ctl').classList.toggle('alone', full); $('cover').classList.toggle('off', !full); $('dock').style.pointerEvents = 'none'; $('ctl').style.pointerEvents = $('card').style.pointerEvents = 'auto'; if (full) $('card').style.pointerEvents = 'none';
+  if (!full) {
+    const go = mode === 'go'; $('card').classList.toggle('go', go); $('when').textContent = go ? TX.next[E] : s.when[E]; $('name').textContent = s.name[E]; $('say').textContent = (go ? s.go : s.say)[E];
+    const src = PIC[s.pic]; if ($('pic').getAttribute('src') !== src) { $('pic').src = src; $('pic').alt = s.at === 'icn' ? TX.view[E] : s.name[E]; }
+  }
+  const km = Math.round(total / 10) * 10; $('ttl').textContent = mode === 'end' ? [`六天，约 ${km} 公里`, `Six days, about ${km} km`][E] : TX.open[E]; $('sub').textContent = mode === 'end' ? TX.again[E] : TX.date[E];
+  $('book').hidden = mode !== 'end'; $('book').textContent = TX.book[E]; $('lang').textContent = E ? '中' : 'EN'; $('fast').textContent = TX.x[E][speed === .5 ? 0 : speed]; document.documentElement.lang = E ? 'en' : 'zh'; document.title = TX.open[E];
+  [...$('days').children].forEach((b, d) => { const of = STOPS.map((q, k) => k).filter(k => STOPS[k].day === d), done = mode === 'end' ? of.length : of.filter(k => k < i || k === i && mode === 'stay').length; b.firstChild.style.setProperty('--p', done / of.length * 100 + '%'); b.classList.toggle('on', !full && s.day === d); b.lastChild.textContent = DAYS[d][E]; });
+  $('ico').setAttribute('d', playing && mode !== 'end' ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.5v15l12-7.5z'); $('play').setAttribute('aria-label', playing && mode !== 'end' ? '暂停' : '播放');
+}
+function to(k, m = 'go') { if (k >= STOPS.length) { mode = 'end'; i = STOPS.length - 1; playing = false; } else if (k < 0) { i = -1; mode = 'open'; } else { i = k; mode = calm ? 'stay' : m; } t = 0; arrived = 0; paint(); if (calm) { cam = look(); draw(); } }
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (mode !== 'load') {
+    if (playing) t += dt * speed; arrived += dt;
+    if (mode === 'open' && t > 2.6) to(0);
+    else if (mode === 'go' && t >= goTime(legs[i])) { mode = 'stay'; t = 0; arrived = 0; paint(); }
+    else if (mode === 'stay' && t >= stay(STOPS[i])) to(i + 1);
+    const a = look(), k = 1 - Math.exp(-dt * (mode === 'go' ? 7 : 3.2)); cam.x = mix(cam.x, a.x, k); cam.z = mix(cam.z, a.z, k); cam.s = Math.exp(mix(Math.log(cam.s), Math.log(a.s), k));
+    for (const q of flakes) { q.y += q.v * dt * 1.6; q.x += Math.sin(now / 1600 + q.w) * .0003; if (q.y > 1.02) { q.y = -.02; q.x = Math.random(); } }
+    draw();
+  }
+  if (!calm) requestAnimationFrame(tick);
+}
+$('days').innerHTML = DAYS.map((d, k) => `<button id="day${k}"><i></i><span></span></button>`).join('');
+$('days').onclick = e => { const b = e.target.closest('button'); if (!b || mode === 'load') return; const d = [...$('days').children].indexOf(b); playing = !calm; to(STOPS.findIndex(s => s.day === d)); };
+// 前后跳站直接停到那一站
+const jump = n => { if (mode === 'load') return; if (mode === 'end') return n < 0 && to(STOPS.length - 1, 'stay'); const k = n > 0 && mode === 'go' ? i : n > 0 ? i + 1 : i - 1; to(Math.max(0, k), 'stay'); };
+$('prev').onclick = () => jump(-1); $('next').onclick = () => jump(1);
+const flip = () => { if (mode === 'load') return; if (mode === 'end') { playing = !calm; to(0); return; } if (calm) return jump(1); playing = !playing; paint(); };
+$('play').onclick = flip; $('fast').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? .5 : 1; paint(); };
+const tongue = v => { E = v === 'en' ? 1 : 0; if (mode !== 'load') { paint(); draw(); } };
+$('lang').onclick = () => { const v = E ? 'cn' : 'en'; try { localStorage.setItem('siteLangUser', v); } catch (e) {} tongue(v); };
+addEventListener('storage', e => { if (e.key === 'siteLangUser' && e.newValue) tongue(e.newValue); });
+{ let v = null; try { v = localStorage.getItem('siteLangUser'); } catch (e) {} tongue(v || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'cn' : 'en')); }
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') jump(1); else if (e.key === 'ArrowLeft') jump(-1); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); flip(); } });
+addEventListener('resize', size);
+(async () => {
+  try {
+    const pic = new Image(); pic.src = 'map.jpg';
+    [R] = await Promise.all([fetch('route.json').then(r => r.json()), pic.decode()]); img = pic; legs = STOPS.map(prep); total = legs.reduce((a, L) => a + L.km, 0);
+    mode = 'open'; size(); cam = look(); paint(); if (calm) to(0); last = performance.now(); requestAnimationFrame(tick);
+    for (const s of STOPS) new Image().src = PIC[s.pic];
+  } catch (e) { $('sub').textContent = TX.fail[E]; }
+})();
+}
+</script>
+</body>
+</html>

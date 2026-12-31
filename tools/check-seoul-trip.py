@@ -3295,6 +3295,51 @@ def check_today_home(page, src):
     return bad
 
 
+def check_film(page, src):
+    """动图 seoul-trip/film/（2026-12-31 用户：「两个都留 就照这样做」）。它有自己的一份站点表，改行程不会自动跟着变，这里对账：
+    ① 每天经过的地点顺序＝首页 #todayData；② 有写车程的，分钟数一致；③ 每天最后一站是超市再回酒店；
+    ④ 照片都是手册里有的；⑤ 不写步行、价钱、晚上；⑥ 地图署名在；⑦ 手册里有入口。"""
+    bad, p = [], os.path.join(REPO, "seoul-trip", "film")
+    for n in ("index.html", "map.jpg", "route.json", "cover.jpg"):
+        if not os.path.exists(os.path.join(p, n)):
+            return [f"seoul-trip/film/{n}: 动图缺这个文件"]
+    h = open(os.path.join(p, "index.html"), encoding="utf-8").read()
+    if 'href="film/index.html"' not in src:
+        bad.append(f"{page}: 3D 沙盘卡片里要有动图入口（film/index.html）")
+    st = re.findall(r"\{ day: (\d), leg: '([\w-]+)', at: '(\w+)', pic: '(\w+)', name: (\[.*?\]), when: (\[.*?\]), say: (\[.*?\]), go: (\[.*?\]) \}", h)
+    if len(st) < 20:
+        return bad + [f"seoul-trip/film/index.html: 只读到 {len(st)} 站，动图对账失效"]
+    ids = {"hotel": "hotel", "galaxy": "d1-galaxy", "mart1": "mart-myeongil", "everland": "d2-everland", "suwon": "d2-suwon", "mart": "mart-songpa", "lotte": "d3-lotte",
+           "myeong": "d3-myeongdong", "tower": "d3-seoulsky", "smob": "d4-smob", "berry": "d4-berry", "hyundai": "d5-hyundai", "seouldal": "d5-seouldal"}
+    D = json.loads(re.search(r'id="todayData">\s*(.*?)\s*</script>', src, re.S).group(1))
+    for k in range(5):
+        want = [(s["p"], s.get("min")) for s in D["days"][k + 1]["s"] if s.get("p")]
+        got = [(ids.get(x[2], x[2]), x[7]) for x in st if int(x[0]) == k]
+        if [w[0] for w in want] != [g[0] for g in got]:
+            bad.append(f"seoul-trip/film: 1/{k + 3} 的站点顺序 {[g[0] for g in got]} 跟手册首页 {[w[0] for w in want]} 不一致")
+            continue
+        if not got[-2][0].startswith("mart-") or got[-1][0] != "hotel":
+            bad.append(f"seoul-trip/film: 1/{k + 3} 最后要是超市 → 回酒店")
+        for n, ((i, mn), (_, go)) in enumerate(zip(want, got)):
+            if n and want[n - 1][0] == "d3-seoulsky":
+                continue   # 首页的超市车程从明洞算（Seoul Sky 可选），动图真的先上塔再去超市，两个数字本来就不同
+            m = re.search(r"车程约 (?:(\d+) 分钟|1 小时(?: (\d+) 分钟)?)", go)
+            v = None if not m else int(m.group(1)) if m.group(1) else 60 + int(m.group(2) or 0)
+            if mn and v and i != "hotel" and v != mn:
+                bad.append(f"seoul-trip/film: 1/{k + 3} {i} 写车程 {v} 分钟，手册是 {mn}")
+    book = html_mod.unescape(src)
+    for u in re.findall(r'"(https://search\.pstatic\.net/[^"]+)"', h):
+        if u not in book:
+            bad.append(f"seoul-trip/film: 照片不是手册里的：{u[-60:]}")
+    words = " ".join(" ".join(x[4:]) for x in st)
+    for m in re.finditer(r"步行|走路|晚上|今晚|\b[Ww]alk|[Tt]onight|₩|韩元|\bKRW\b", words):
+        bad.append(f"seoul-trip/film: 不准写「{m.group(0)}」")
+    for w in ("OpenStreetMap", "Copernicus"):
+        if w not in h:
+            bad.append(f"seoul-trip/film/index.html: 少了 {w} 的来源署名（授权要求）")
+    return bad
+
+
 def check_fun_chip_days(page, src):
     """玩乐卡小标签上的日期要跟逐日行程对得上（2026-12-23：NANTA 改到 1/5 后卡上还写「D4 晚上可选」）。
     只查逐日里有连到的卡；「休息／休馆」的日期是营业信息，不算。"""
@@ -3328,6 +3373,7 @@ def check_upgrade_1222(page, src):
        沙盘地标的链接不准是搜索链接（map.naver.com/p/search、google.com/maps/search）；登机牌背面不准出现「CXCX」这种重复代码的写法。"""
     bad = []
     bad += check_diorama(page, src)
+    bad += check_film(page, src)
     bad += check_fun_chip_days(page, src)
     bad += check_today_home(page, src)
     for need, why in (("dioramaMap", "3D 沙盘海报"), ("dioramaFull", "3D 沙盘全屏打开"), ("initGlobalSearch", "全手册搜索"),
