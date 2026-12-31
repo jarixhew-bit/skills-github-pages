@@ -3280,6 +3280,11 @@ def check_today_home(page, src):
             for fl in re.findall(r"CX\d+", (s.get("c") or [""])[0]):
                 if fl not in src[:m.start()] and fl not in src[m.end():]:
                     bad.append(f"{page}:{ln}  「今天」航班 {fl} 手册里没有")
+            # 2026-12-31 用户：「一月三日图怎么变成沙盘了」——首页大图没有照片就会退回沙盘海报；每一站都要有自己的照片来源
+            if d["date"][-2:] not in ("02", "08") and not (s.get("p") or s.get("l") or s.get("g")):
+                bad.append(f"{page}:{ln}  「今天」{who} 没有照片来源（p／l／g 都没写），大图会变成沙盘")
+            if s.get("g") and f'id="{s["g"]}"' not in src:
+                bad.append(f"{page}:{ln}  「今天」{who} 借照片的卡 {s['g']} 不存在")
             p = s.get("p")
             if p:
                 a = src.find(f'id="{p}"'); blk = src[a:a + 16000] if a > 0 else ""

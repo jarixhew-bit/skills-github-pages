@@ -898,11 +898,11 @@ body.lsh-on { overflow: hidden; }
   {"h": 15.5, "w": ["15:30", "15:30"], "f": 1, "n": ["香港转机", "Hong Kong connection"], "c": ["停 4 小时 35 分", "4 h 35 min"], "y": 480, "tr": ["CX608@2027-01-02", "2027-01-02T15:30:00+08:00", "CX426@2027-01-02", "2027-01-02T20:05:00+08:00"]},
   {"h": 20.083, "w": ["20:05", "20:05"], "f": 1, "n": ["起飞去首尔", "Fly to Seoul"], "c": ["CX426 · 香港 → 仁川 T1", "CX426 · Hong Kong → Incheon T1"], "e": 24.667, "on": [["飞行中", "In the air"], ["飞往首尔", "Flying to Seoul"], ["00:40 抵达仁川 T1，旅行社接机", "Landing at Incheon T1 at 00:40; agency pick-up"]], "y": 480, "fl": "CX426@2027-01-02"}]},
 {"date":"2027-01-03","n":["抵达首尔 · Galaxy 机器人公园", "Arrive in Seoul · Galaxy Robot Park"],"s":[
-  {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，车程约 1 小时 25 分钟", "agency pick-up, about 1 h 25 min by car"], "ar": "CX426@2027-01-02"},
+  {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "g": "hotel", "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，车程约 1 小时 25 分钟", "agency pick-up, about 1 h 25 min by car"], "ar": "CX426@2027-01-02"},
   {"h": 2.833, "w": ["约 02:50", "about 02:50"], "p": "hotel", "c": ["提早入住，直接休息", "early check-in, straight to bed"], "af": "CX426@2027-01-02"},
-  {"h": 10.5, "w": ["周日最晚一场 09:30–10:45", "Last Sunday sitting 09:30–10:45"], "n": ["酒店早餐", "Hotel breakfast"], "c": ["4 楼 Fait Maison，前两场 06:30 和 08:00", "Fait Maison, 4th floor; earlier sittings at 06:30 and 08:00"]},
+  {"h": 10.5, "w": ["周日最晚一场 09:30–10:45", "Last Sunday sitting 09:30–10:45"], "g": "hotel", "n": ["酒店早餐", "Hotel breakfast"], "c": ["4 楼 Fait Maison，前两场 06:30 和 08:00", "Fait Maison, 4th floor; earlier sittings at 06:30 and 08:00"]},
   {"h": 11.5, "w": ["睡饱后", "After a good sleep"], "e": 11.667, "p": "d1-galaxy", "min": 10, "km": 8.8, "leg": "galaxy", "t": ["12:30 看已预约的机器人表演，先逛一逛", "Robot show booked for 12:30; look around first"]},
-  {"h": 12.5, "w": ["12:30", "12:30"], "n": ["机器人表演（已预约）", "Robot show (booked)"], "c": ["在 Galaxy Robot Park", "at Galaxy Robot Park"]},
+  {"h": 12.5, "w": ["12:30", "12:30"], "g": "d1-galaxy", "n": ["机器人表演（已预约）", "Robot show (booked)"], "c": ["在 Galaxy Robot Park", "at Galaxy Robot Park"]},
   {"h": 13.25, "w": ["看完表演", "After the show"], "l": 1},
   {"h": 17, "w": ["傍晚", "Evening"], "e": 17.083, "p": "mart-myeongil", "min": 5, "km": 1.8, "leg": "shop1", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
   {"h": 17.833, "w": ["买好后", "After shopping"], "e": 18.017, "p": "hotel", "min": 11, "km": 7.8, "leg": "fin1"}]},
@@ -4526,14 +4526,14 @@ window.focusGlobalSearch = function () {
     $('tdDays').innerHTML = days.map(function (x, k) { return '<button type="button" data-k="d' + k + '" data-td-day="' + k + '" aria-pressed="' + (k === i) + '"><b>' + (+x.date.slice(5, 7)) + '/' + (+x.date.slice(8)) + '</b>' + (k === T.at ? bi('今天', 'Today') : bi('周' + WK[k][0], WK[k][1])) + '</button>'; }).join('');
     box.classList.toggle('live', T.at >= 0); pre(T);
     var L = lunch(i), nL = L.pick.length, cur = S[c], nx = S[c + 1], o;
-    var im = function (s) { return s.l ? pic(L.pick[0]) : s.p && pic(s.p) || ''; };
+    var im = function (s) { return s.l ? pic(L.pick[0]) : (s.p || s.g) && pic(s.p || s.g) || ''; };   // g：没有自己卡片的站（早餐、机器人表演）借哪张卡的照片
     var show = function (s, tag, when) { return { a: tag, n: name(s), w: when, t: s.t, p: s.p, l: s.l, i: im(s) }; };
     var nTxt = ['附近挑了 ' + nL + ' 家', nL + ' picks nearby'], two = function (a, b) { return [a[0] + '，' + b[0], a[1] + ', ' + b[1]]; };
     var plan = function (s) { return s.l ? two(s.w, nTxt) : s.f && s.p ? [s.w[0] + ' 出发，' + road(s)[0], 'Leave ' + s.w[1] + ', ' + road(s)[1]] : s.c || s.km ? two(s.w, road(s)) : s.w; };
     if (gone && sel === null && T.at < 0) o = { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] };
     else if (gone) { o = { a: ['这天走完了', 'This day is done'], n: d.n, i: im(S.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || S[0]) }; }
     else if (hold >= 0 && hold < S.length) o = show(S[hold], ['下一站', 'Next'], plan(S[hold]));
-    else if (!live) { var first = S.filter(function (s) { return s.h > 5; })[0]; o = show(first, ['这天第一站', 'First stop'], plan(first)); }
+    else if (!live) { var first = S.filter(function (s) { return s.h > 5 && (s.p || s.f); })[0]; o = show(first, ['这天第一站', 'First stop'], plan(first)); }
     else if (hold < 0 && S[at] && FV[at] && !out(FV[at])) o = S[at].fl && FV[at].up ? { a: S[at].on[0], n: S[at].on[1], w: S[at].on[2], i: '' } : show(S[at], ['下一站', 'Next'], plan(S[at]));
     else if (hold < 0 && cur && cur.on && at === c) o = { a: cur.on[0], n: cur.on[1], w: cur.on[2], i: im(cur) };
     else if (hold < 0 && cur && at === c && cur.p && cur.f && h < cur.e) { var ar = hm(Math.round(cur.e * 12) / 12); o = show(cur, ['在路上，约 ' + ar + ' 到', 'On the way, arriving about ' + ar], road(cur)); }
@@ -4556,7 +4556,7 @@ window.focusGlobalSearch = function () {
       if (ss.fl && !out(sv)) { var nb = S.slice(sk + 1).map(function (z) { return z.fl && fv(z.fl); }).filter(Boolean)[0]; if (nb && nb.st === 'missed') o.t = MISS; }
       if (tail && !out(sv)) o.t = o.t ? [o.t[0] + '。' + tail[0], o.t[1] + '. ' + tail[1]] : tail;
     }
-    if (!o.i) o.i = 'diorama-poster.jpg';
+    if (!o.i) o.i = pic('hotel') || 'diorama-poster.jpg';   // 没有自己照片的（例如 1/7 收工后预告回程日）用酒店照片，不要变成沙盘
     var B = function (x) { return bi(esc(x[0]), esc(x[1].charAt(0).toUpperCase() + x[1].slice(1))); };
     var fly = FLY[i] && !(gone && sel === null); $('tdHero').classList.toggle('fly', !!fly);
     $('tdHero').innerHTML = (fly ? '' : '<img src="' + esc(o.i) + '" alt="">') + '<div>' + (fly ? sky(i, live ? h : gone ? 99 : -1) : '') + '<span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
