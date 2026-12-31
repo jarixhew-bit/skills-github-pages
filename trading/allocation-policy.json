@@ -4,7 +4,7 @@
   "members": { "SP500": ["VOO", "CSPX", "VUAA"], "IBIT": ["IBIT", "IB1T", "BTCN"] },
   "excluded": ["SGOV"],
   "btc_accumulation": {
-    "_说明": "比特币累积期规则（2026-12-06 用户拍板）。(1) 持有比特币总数未满 goal_btc 个时：比特币一边占比低于 lower_alert 才提醒「卖 CSPX 补回目标」；超过上限不提醒、不卖（目标是累积），所以 upper_alert 为空。(2) 满 goal_btc 个之后：比特币一边不再参与再平衡提醒（不补、不卖），新钱全买标普那一边。(3) 持有比特币数 = IBIT 股数 × btc_per_ibit_share，该比例以 reference_date 为基准、每年按 annual_fee 递减（IBIT 管理费从净值里扣，每股代表的比特币逐年变少）。只按 IBIT 股数估算，IB1T／BTCN 的换算比例未登记，换仓时要先补。(4) 补仓价位：IBIT 收盘价 <= topup_ibit_price 时提醒「卖 CSPX 补满到 goal_btc 个比特币」，价位以上自动解除；该价位约等于比特币 topup_btc_usd 美元（换算：topup_btc_usd × btc_per_ibit_share，参考日比例由 2026-12-06 的 IBIT 收盘价除以当日比特币价推算）。只放规则，禁止放持仓数量或金额。",
+    "_说明": "比特币累积期规则（2026-12-06 用户拍板）。(1) 持有比特币总数未满 goal_btc 个时：比特币一边占比低于 lower_alert 才提醒「卖 CSPX 补回目标」；超过上限不提醒、不卖（目标是累积），所以 upper_alert 为空。(2) 满 goal_btc 个之后：比特币一边不再参与再平衡提醒（不补），新钱全买标普那一边；唯一的卖出例外是第 (5) 条。(3) 持有比特币数 = IBIT 股数 × btc_per_ibit_share，该比例以 reference_date 为基准、每年按 annual_fee 递减（IBIT 管理费从净值里扣，每股代表的比特币逐年变少）。只按 IBIT 股数估算，IB1T／BTCN 的换算比例未登记，换仓时要先补。(4) 补仓价位（2026-12-31 用户改）：IBIT 收盘价 <= topup_ibit_price 时提醒，先查下跌原因——若是比特币加密技术出事就不补；没有这种事才卖 CSPX 补仓，比特币一边最多补到 topup_max_share、总数不超过 goal_btc 个。第 (1) 条的补回同样先查原因。价位以上自动解除；该价位约等于比特币 topup_btc_usd 美元（换算：topup_btc_usd × btc_per_ibit_share，参考日比例由 2026-12-06 的 IBIT 收盘价除以当日比特币价推算）。(5) 高位卖出（2026-12-31 用户拍板）：IBIT 收盘价 >= sell_ibit_price（约等于比特币 sell_btc_usd 美元，同一比例换算）时提醒，比特币一边若高于 sell_to_share 就卖回该占比、钱转 CSPX，剩下的换成非美国的比特币产品避开美国遗产税；不论有没有满 goal_btc 个都照做。只放规则，禁止放持仓数量或金额。",
     "goal_btc": 1,
     "btc_per_ibit_share": 0.000569,
     "reference_date": "2026-12-06",
@@ -12,7 +12,11 @@
     "lower_alert": 0.20,
     "upper_alert": null,
     "topup_btc_usd": 30000,
-    "topup_ibit_price": 17.08
+    "topup_ibit_price": 17.08,
+    "topup_max_share": 0.30,
+    "sell_btc_usd": 150000,
+    "sell_ibit_price": 85.35,
+    "sell_to_share": 0.25
   },
   "us_situs": {
     "_说明": "美国资产遗产税提醒（用户是马来西亚居民，美国资产超过 60000 美元身故时要交美国遗产税，提醒线放 50000 留缓冲）。判定从保守：(1) 持仓里不在 non_us_symbols 的代码一律算美国资产（VOO、IBIT、SGOV 及任何未知代码都算）；(2) 账户里的美元现金也算美国资产——IB LLC 是美国券商，现金是否算美国资产未查证，保守起见算入。non_us_symbols 是爱尔兰上市的同指数 ETF（CSPX、VUAA、SXR8）与瑞士发行的 iShares Bitcoin ETP（IB1T、BTCN），均非美国资产。只放规则，禁止放持仓数量或金额。",
