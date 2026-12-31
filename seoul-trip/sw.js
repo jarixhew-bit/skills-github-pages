@@ -29,7 +29,7 @@
 // 改了 index.html 要把下面 VERSION 加一
 // （tools/check-sw-version.py 会拦忘记升的情况）。升版会重新预缓存、重新补抓新照片。
 // 自检：tools/check-trip-offline.mjs（断网后两个图床的照片都要显示得出来）。
-const VERSION = 'seoul-v107';
+const VERSION = 'seoul-v108';
 const PAGES = VERSION + '-pages';
 const IMGS = 'seoul-img';            // 照片缓存不跟版本走：升版不必把几百张图重抓一遍
 const BOOKS = ['./index.html', './agency.html'];
@@ -168,8 +168,8 @@ self.addEventListener('fetch', e => {
     // 只管本文件夹的页面、本地海报图与 3D 沙盘；同源其它东西照常走网络
     if (req.mode === 'navigate' || (u.href.startsWith(scopeURL) && /(\.html|\/)$/.test(u.pathname))) {
       e.respondWith(handlePage(e));
-    } else if (u.href.startsWith(scopeURL + 'diorama/') && /\.(js|json)$/.test(u.pathname)) {
-      e.respondWith(handlePage(e, true));   // 3D 沙盘的程序与地图数据：网络优先，打开过一次后没网也能看
+    } else if ((u.href.startsWith(scopeURL + 'diorama/') || u.href.startsWith(scopeURL + 'film/')) && /\.(js|json)$/.test(u.pathname)) {
+      e.respondWith(handlePage(e, true));   // 3D 沙盘与动图（film/）的程序与地图数据：网络优先，打开过一次后没网也能看
     } else if (u.href.startsWith(scopeURL) && /\.(jpe?g|png|webp)$/i.test(u.pathname)) {
       e.respondWith(handleAsset(req, u));
     }
