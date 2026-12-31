@@ -2,7 +2,7 @@
 // 页面网络优先（有网永远拿最新版）；Google 照片与字体缓存优先；天气、空气质量、航班状态不插手、不缓存。
 // 作用域只到 penang-cny-trip/ 文件夹，不装主屏、没有 manifest。
 // 改了 index.html 要把 VERSION 加一（tools/check-sw-version.py 会拦）。自检：tools/check-trip-offline.mjs。
-const VERSION = 'penangcny-v1';
+const VERSION = 'penangcny-v2';
 const PAGES = VERSION + '-pages';
 const IMGS = 'penangcny-img';            // 照片缓存不跟版本走：升版不必把几百张图重抓一遍
 const BOOKS = ['./index.html'];

@@ -231,11 +231,6 @@
   .transit { display: flex; gap: 10px; align-items: flex-start; border-left: 3px dotted var(--gold); margin: 0 4px 14px 22px; padding: 4px 0 6px 14px; }
   .transit .tt { font-size: 13.5px; font-weight: 700; color: var(--marigold-ink); }
   .transit .ts { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.6; }
-  .track {
-    display: inline-flex; align-items: center; gap: 6px; margin: 0 16px 15px;
-    font-size: 12.5px; font-weight: 700; color: var(--blue); background: var(--blue-soft);
-    border: 1px solid var(--blue-line); border-radius: 999px; padding: 8px 16px; text-decoration: none;
-  }
 
   /* ===== 航班时间轴（2026-10-01 照 v3 的 .dtl/.dstop 样式移植，静态 HTML；时刻由 tools/check-flight-times.py 对登机牌卡） ===== */
   .ftl { position: relative; margin: 4px 0 16px; }
@@ -560,6 +555,24 @@ body.lsh-on { overflow: hidden; }
   @media (min-width: 761px) { .lsh-box { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .shine, .clg, .search-flash, .bpass.bp-peek .bp-inner { animation: none; } .bp-inner { transition: none; } }
   @media print { .botnav, .search-btn, .bp-flip-tab, .bp-flip-cta, .td-days, .gsearch { display: none; } .bp-inner { display: block; transform: none !important; } .bp-back { transform: none; } .cl-hide { display: block; } .cl-list { display: none; } }
+  /* 座位图：新航 737-8，商务 11、14 排 A C|H K，经济 41–64 排 A B C|H J K。改座位要同时改 .seats 的文字和这里的格子（check-handbook-baseline 会对） */
+.bpass .seatmap { margin: 14px 2px 0; padding: 12px 8px 10px; background: var(--ivory); border: 1px solid var(--hair); text-align: left; }
+.seatmap .sm-k { font-family: var(--latin); font-size: 10.5px; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; text-align: center; margin-bottom: 8px; }
+.seatmap .sm-k .cn { font-family: var(--serif); letter-spacing: .2em; }
+.seatmap .sm-row + .sm-row { margin-top: 10px; }
+.seatmap .sm-lab { font-size: 11px; color: var(--muted); letter-spacing: .08em; margin-bottom: 4px; text-align: center; }
+.seatmap .sm-cab { display: flex; align-items: stretch; justify-content: center; gap: 2px; }
+.seatmap .win { font-size: 9px; color: var(--faint); align-self: center; padding: 0 2px; }
+.seatmap .aisle { width: 8px; flex: none; border-left: 1px dashed var(--hair); border-right: 1px dashed var(--hair); margin: 0 1px; }
+.seatmap .st { flex: 1 1 0; min-width: 0; max-width: 54px; min-height: 46px; border: 1px solid var(--hair); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 400; }
+.seatmap .st .no { font-family: var(--latin); font-size: 12px; color: var(--faint); letter-spacing: .04em; }
+.seatmap .st.on { background: var(--navy); border-color: var(--navy); }
+.seatmap .st.on .no { color: var(--gold2); font-size: 11px; }
+.seatmap .st.on .who { color: #fff; font-size: 9.5px; line-height: 1.15; text-align: center; padding: 0 1px 2px; }
+  .bpass .seatmap { border-radius: 10px; }
+  .seatmap .sm-k { color: var(--marigold-ink); }
+  .seatmap .st { border-radius: 6px; }
+  .seatmap .st.on .who { font-size: 10.5px; }
 </style>
 <script>
 /* 图片加载失败 → 加 .img-fail（藏 alt 与破图图标）；灯箱大图 #lbImg 除外 */
@@ -654,7 +667,7 @@ document.addEventListener('error', function(e){
 </div>
 
 <div class="bpass" id="bp-sq155">
-<div class="head"><span class="airline"><span class="code">SQ</span>SQ 155</span></div>
+<div class="head"><span class="airline"><span class="code">SQ</span>SQ 155</span><span class="craft">Boeing 737-8</span></div>
 <div class="route">
 <div class="apt"><div class="iata">KTI</div><div class="city"><span class="cn">金边 Techo</span><span class="en">Phnom Penh</span></div><div class="time">14:40</div></div>
 <div class="mid"><div class="dur">2h 25m</div><div class="line"></div></div>
@@ -665,8 +678,8 @@ document.addEventListener('error', function(e){
 <div class="pax">
 <span class="cls">BUSINESS</span>
 <div class="seats"><span class="seat">TAN/CHIN HOOI 11A</span><span class="seat">TAN/KUAN ZE 11K</span><span class="seat">TAN/YONG LIANG 14C</span><span class="seat">THUN/SAVRY 14K</span><span class="seat">CHET/POV</span></div>
+<div class="seatmap"><div class="sm-k"><span class="cn">座位图</span><span class="en">Seat map</span></div><div class="sm-row"><div class="sm-lab"><span class="cn">商务舱 · 第 11 排</span><span class="en">Business · Row 11</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st on"><span class="no">11A</span><span class="who">Chin Hooi</span></b><b class="st"><span class="no">C</span></b><i class="aisle"></i><b class="st"><span class="no">H</span></b><b class="st on"><span class="no">11K</span><span class="who">Kuan Ze</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div><div class="sm-row"><div class="sm-lab"><span class="cn">商务舱 · 第 14 排</span><span class="en">Business · Row 14</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st"><span class="no">A</span></b><b class="st on"><span class="no">14C</span><span class="who">Yong Liang</span></b><i class="aisle"></i><b class="st"><span class="no">H</span></b><b class="st on"><span class="no">14K</span><span class="who">Savry</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div></div>
 </div>
-<a class="track" href="https://www.flightaware.com/live/flight/SIA155" target="_blank"><span class="cn">追踪 SQ155</span><span class="en">Track SQ155</span></a>
 </div>
 <div class="transit">
 <div>
@@ -676,7 +689,7 @@ document.addEventListener('error', function(e){
 </div>
 
 <div class="bpass" id="bp-sq142">
-<div class="head"><span class="airline"><span class="code">SQ</span>SQ 142</span></div>
+<div class="head"><span class="airline"><span class="code">SQ</span>SQ 142</span><span class="craft">Boeing 737-8</span></div>
 <div class="route">
 <div class="apt"><div class="iata">SIN</div><div class="city"><span class="cn">新加坡 T2</span><span class="en">Singapore T2</span></div><div class="time">19:05</div></div>
 <div class="mid"><div class="dur">1h 35m</div><div class="line"></div></div>
@@ -687,8 +700,8 @@ document.addEventListener('error', function(e){
 <div class="pax">
 <span class="cls">BUSINESS</span>
 <div class="seats"><span class="seat">TAN/CHIN HOOI 14K</span><span class="seat">TAN/KUAN ZE 14A</span><span class="seat">TAN/YONG LIANG</span><span class="seat">THUN/SAVRY</span><span class="seat">CHET/POV</span></div>
+<div class="seatmap"><div class="sm-k"><span class="cn">座位图</span><span class="en">Seat map</span></div><div class="sm-row"><div class="sm-lab"><span class="cn">商务舱 · 第 14 排</span><span class="en">Business · Row 14</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st on"><span class="no">14A</span><span class="who">Kuan Ze</span></b><b class="st"><span class="no">C</span></b><i class="aisle"></i><b class="st"><span class="no">H</span></b><b class="st on"><span class="no">14K</span><span class="who">Chin Hooi</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div></div>
 </div>
-<a class="track" href="https://www.flightaware.com/live/flight/SIA142" target="_blank"><span class="cn">追踪 SQ142</span><span class="en">Track SQ142</span></a>
 </div>
 
 <div class="bp-group-label"><span class="cn">家人回程 · 2月9日（二）· 槟城 → 金边</span><span class="en">Family return · Tue 9 Feb · Penang → Phnom Penh</span></div>
@@ -718,7 +731,7 @@ document.addEventListener('error', function(e){
 </div>
 
 <div class="bpass" id="bp-sq131-0209">
-<div class="head"><span class="airline"><span class="code">SQ</span>SQ 131</span></div>
+<div class="head"><span class="airline"><span class="code">SQ</span>SQ 131</span><span class="craft">Boeing 737-8</span></div>
 <div class="route">
 <div class="apt"><div class="iata">PEN</div><div class="city"><span class="cn">槟城</span><span class="en">Penang</span></div><div class="time">10:05</div></div>
 <div class="mid"><div class="dur">1h 30m</div><div class="line"></div></div>
@@ -729,8 +742,8 @@ document.addEventListener('error', function(e){
 <div class="pax">
 <span class="cls">ECONOMY</span>
 <div class="seats"><span class="seat">TAN/KUAN ZE 64A</span><span class="seat">TAN/YONG LIANG 64B</span><span class="seat">THUN/SAVRY 64C</span><span class="seat">CHET/POV 64H</span></div>
+<div class="seatmap"><div class="sm-k"><span class="cn">座位图</span><span class="en">Seat map</span></div><div class="sm-row"><div class="sm-lab"><span class="cn">经济舱 · 第 64 排</span><span class="en">Economy · Row 64</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st on"><span class="no">64A</span><span class="who">Kuan Ze</span></b><b class="st on"><span class="no">64B</span><span class="who">Yong Liang</span></b><b class="st on"><span class="no">64C</span><span class="who">Savry</span></b><i class="aisle"></i><b class="st on"><span class="no">64H</span><span class="who">Pov</span></b><b class="st"><span class="no">J</span></b><b class="st"><span class="no">K</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div></div>
 </div>
-<a class="track" href="https://www.flightaware.com/live/flight/SIA131" target="_blank"><span class="cn">追踪 SQ131</span><span class="en">Track SQ131</span></a>
 </div>
 <div class="transit">
 <div>
@@ -740,7 +753,7 @@ document.addEventListener('error', function(e){
 </div>
 
 <div class="bpass" id="bp-sq156-0209">
-<div class="head"><span class="airline"><span class="code">SQ</span>SQ 156</span></div>
+<div class="head"><span class="airline"><span class="code">SQ</span>SQ 156</span><span class="craft">Boeing 737-8</span></div>
 <div class="route">
 <div class="apt"><div class="iata">SIN</div><div class="city"><span class="cn">新加坡 T2</span><span class="en">Singapore T2</span></div><div class="time">12:45</div></div>
 <div class="mid"><div class="dur">2h 00m</div><div class="line"></div></div>
@@ -751,8 +764,8 @@ document.addEventListener('error', function(e){
 <div class="pax">
 <span class="cls">ECONOMY</span>
 <div class="seats"><span class="seat">TAN/KUAN ZE 43A</span><span class="seat">TAN/YONG LIANG 43B</span><span class="seat">THUN/SAVRY 43C</span><span class="seat">CHET/POV 43H</span></div>
+<div class="seatmap"><div class="sm-k"><span class="cn">座位图</span><span class="en">Seat map</span></div><div class="sm-row"><div class="sm-lab"><span class="cn">经济舱 · 第 43 排</span><span class="en">Economy · Row 43</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st on"><span class="no">43A</span><span class="who">Kuan Ze</span></b><b class="st on"><span class="no">43B</span><span class="who">Yong Liang</span></b><b class="st on"><span class="no">43C</span><span class="who">Savry</span></b><i class="aisle"></i><b class="st on"><span class="no">43H</span><span class="who">Pov</span></b><b class="st"><span class="no">J</span></b><b class="st"><span class="no">K</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div></div>
 </div>
-<a class="track" href="https://www.flightaware.com/live/flight/SIA156" target="_blank"><span class="cn">追踪 SQ156</span><span class="en">Track SQ156</span></a>
 </div>
 
 <div class="bp-group-label"><span class="cn">老板回程 · 2月15日（一）· 槟城 → 金边</span><span class="en">Final return · Mon 15 Feb · Penang → Phnom Penh</span></div>
@@ -782,7 +795,7 @@ document.addEventListener('error', function(e){
 </div>
 
 <div class="bpass" id="bp-sq131-0215">
-<div class="head"><span class="airline"><span class="code">SQ</span>SQ 131</span></div>
+<div class="head"><span class="airline"><span class="code">SQ</span>SQ 131</span><span class="craft">Boeing 737-8</span></div>
 <div class="route">
 <div class="apt"><div class="iata">PEN</div><div class="city"><span class="cn">槟城</span><span class="en">Penang</span></div><div class="time">10:05</div></div>
 <div class="mid"><div class="dur">1h 30m</div><div class="line"></div></div>
@@ -795,8 +808,8 @@ document.addEventListener('error', function(e){
 <div class="seats"><span class="seat">TAN/CHIN HOOI 11A</span></div>
 <span class="cls">ECONOMY</span>
 <div class="seats"><span class="seat">HEW/CHERN YANG 51K</span></div>
+<div class="seatmap"><div class="sm-k"><span class="cn">座位图</span><span class="en">Seat map</span></div><div class="sm-row"><div class="sm-lab"><span class="cn">商务舱 · 第 11 排</span><span class="en">Business · Row 11</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st on"><span class="no">11A</span><span class="who">Chin Hooi</span></b><b class="st"><span class="no">C</span></b><i class="aisle"></i><b class="st"><span class="no">H</span></b><b class="st"><span class="no">K</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div><div class="sm-row"><div class="sm-lab"><span class="cn">经济舱 · 第 51 排</span><span class="en">Economy · Row 51</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st"><span class="no">A</span></b><b class="st"><span class="no">B</span></b><b class="st"><span class="no">C</span></b><i class="aisle"></i><b class="st"><span class="no">H</span></b><b class="st"><span class="no">J</span></b><b class="st on"><span class="no">51K</span><span class="who">Chern Yang</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div></div>
 </div>
-<a class="track" href="https://www.flightaware.com/live/flight/SIA131" target="_blank"><span class="cn">追踪 SQ131</span><span class="en">Track SQ131</span></a>
 </div>
 <div class="transit">
 <div>
@@ -806,7 +819,7 @@ document.addEventListener('error', function(e){
 </div>
 
 <div class="bpass" id="bp-sq156-0215">
-<div class="head"><span class="airline"><span class="code">SQ</span>SQ 156</span></div>
+<div class="head"><span class="airline"><span class="code">SQ</span>SQ 156</span><span class="craft">Boeing 737-8</span></div>
 <div class="route">
 <div class="apt"><div class="iata">SIN</div><div class="city"><span class="cn">新加坡 T2</span><span class="en">Singapore T2</span></div><div class="time">12:45</div></div>
 <div class="mid"><div class="dur">2h 00m</div><div class="line"></div></div>
@@ -819,8 +832,8 @@ document.addEventListener('error', function(e){
 <div class="seats"><span class="seat">TAN/CHIN HOOI 11K</span></div>
 <span class="cls">ECONOMY</span>
 <div class="seats"><span class="seat">HEW/CHERN YANG 44C</span></div>
+<div class="seatmap"><div class="sm-k"><span class="cn">座位图</span><span class="en">Seat map</span></div><div class="sm-row"><div class="sm-lab"><span class="cn">商务舱 · 第 11 排</span><span class="en">Business · Row 11</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st"><span class="no">A</span></b><b class="st"><span class="no">C</span></b><i class="aisle"></i><b class="st"><span class="no">H</span></b><b class="st on"><span class="no">11K</span><span class="who">Chin Hooi</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div><div class="sm-row"><div class="sm-lab"><span class="cn">经济舱 · 第 44 排</span><span class="en">Economy · Row 44</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st"><span class="no">A</span></b><b class="st"><span class="no">B</span></b><b class="st on"><span class="no">44C</span><span class="who">Chern Yang</span></b><i class="aisle"></i><b class="st"><span class="no">H</span></b><b class="st"><span class="no">J</span></b><b class="st"><span class="no">K</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div></div>
 </div>
-<a class="track" href="https://www.flightaware.com/live/flight/SIA156" target="_blank"><span class="cn">追踪 SQ156</span><span class="en">Track SQ156</span></a>
 </div>
 
 </section>
@@ -2014,20 +2027,20 @@ document.querySelectorAll('.rcard .acts').forEach(function (a) { a.insertAdjacen
 /* 登机牌翻面看座位 */
 (function initFlipPasses() {
   document.querySelectorAll('.bpass').forEach(function (card) {
-    var head = card.querySelector('.head'), route = card.querySelector('.route'), live = card.querySelector('.flive'), pax = card.querySelector('.pax'), track = card.querySelector('.track');
-    var code = head.querySelector('.airline').lastChild.textContent.trim();
+    var head = card.querySelector('.head'), route = card.querySelector('.route'), live = card.querySelector('.flive'), pax = card.querySelector('.pax');
+    var craft = head.querySelector('.craft'), code = head.querySelector('.airline').lastChild.textContent.trim();
     var inner = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
     inner.className = 'bp-inner'; front.className = 'bp-face bp-front'; back.className = 'bp-face bp-back';
     front.innerHTML = '<div class="bp-flip-tab">' + biH('可翻面 ↻', 'Tap to flip ↻') + '</div>';
     front.appendChild(head); front.appendChild(route); if (live) front.appendChild(live);
     front.insertAdjacentHTML('beforeend', '<div class="bp-flip-cta bp-cta-front"><strong>' + biH('↻ 点机票翻面看座位', '↻ Tap the ticket to see seats') + '</strong></div>');
     var ap = route.querySelectorAll('.iata');
-    back.innerHTML = '<div class="bp-back-head"><b>' + code + '</b><span>' + ap[0].textContent + ' → ' + ap[1].textContent + '</span></div>';
-    back.appendChild(pax); if (track) back.appendChild(track);
+    back.innerHTML = '<div class="bp-back-head"><b>' + code + '</b><span>' + (craft ? craft.textContent + ' · ' : '') + ap[0].textContent + ' → ' + ap[1].textContent + '</span></div>';
+    back.appendChild(pax);
     back.insertAdjacentHTML('beforeend', '<div class="bp-flip-cta"><strong>' + biH('↺ 翻回航线', '↺ Flip back') + '</strong></div>');
     card.innerHTML = ''; inner.appendChild(front); inner.appendChild(back); card.appendChild(inner);
     card.classList.add('bp-flippable'); card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0'); card.setAttribute('aria-pressed', 'false');
-    function set(on) { card.classList.toggle('is-flipped', on); card.setAttribute('aria-pressed', String(on)); if (track) track.tabIndex = on ? 0 : -1; }
+    function set(on) { card.classList.toggle('is-flipped', on); card.setAttribute('aria-pressed', String(on)); }
     set(false); card._flip = set;
     card.addEventListener('click', function (e) { if (!e.target.closest('a, button')) set(!card.classList.contains('is-flipped')); });
     card.addEventListener('keydown', function (e) { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); set(!card.classList.contains('is-flipped')); } });
@@ -2049,7 +2062,7 @@ window.focusGlobalSearch = function () { var inp = document.getElementById('gSea
     add(c, h.querySelector('.cn').textContent.trim(), h.querySelector('.en').textContent.trim(), tc, te, c.querySelector('.addr').textContent + ' ' + c.querySelector('.desc').textContent);
   });
   document.querySelectorAll('.bpass').forEach(function (b) {
-    var n = b.querySelector('.bp-back-head b').textContent, r = b.querySelector('.bp-back-head span').textContent, d = +b.querySelector('.flive').dataset.date.slice(8);
+    var n = b.querySelector('.bp-back-head b').textContent, r = b.querySelector('.bp-back-head span').textContent.split(' · ').pop(), d = +b.querySelector('.flive').dataset.date.slice(8);
     add(b, n + ' · ' + r, n + ' · ' + r, '航班 · 2月' + d + '日', 'Flight · ' + d + ' Feb', n.replace(' ', '') + ' ' + b.querySelector('.route').textContent + ' ' + b.querySelector('.pax').textContent);
   });
   function jump(it) {

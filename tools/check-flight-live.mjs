@@ -167,7 +167,7 @@ async function info(page, no) {
 
 /* ============ 8. 版面：没有 FlightAware、每张机票卡一个状态框 ============ */
 for (const [name, url, nos] of [['新加坡', SG, ['SQ153', 'SQ133', 'SQ958']], ['雅加达', JKT, ['SQ958', 'SQ957', 'SQ138', 'SQ158']],
-  ['首尔', SEOUL, ['CX608', 'CX426', 'CX417', 'CX605']]]) {
+  ['首尔', SEOUL, ['CX608', 'CX426', 'CX417', 'CX605']], ['槟城新年', CNY, ['SQ155', 'SQ142', 'SQ131', 'SQ156', 'SQ131', 'SQ156']]]) {
   const ctx = await bookCtx();
   const { page } = await openBook(ctx, url, '2026-11-01T00:00:00Z', { flights: {} });
   console.log(`\n【8】${name}：版面`);
@@ -188,7 +188,7 @@ for (const [name, url, nos] of [['新加坡', SG, ['SQ153', 'SQ133', 'SQ958']], 
   ok(`★${name}：没有 FlightAware 链接`, layout.fa === 0 && !layout.faText, layout.fa);
   ok(`★${name}：没有追踪按钮`, layout.track === 0, layout.track);
   ok(`★${name}：每张机票卡恰好一个状态框`, layout.cards.length === nos.length && layout.cards.every(c => c.n === 1), layout.cards);
-  ok(`★${name}：状态框夹在 .route 与 .perf 之间`, layout.cards.every(c => c.before === 'route' && (c.after === 'perf' || (name === '首尔' && c.after === 'bp-flip-cta'))), layout.cards);
+  ok(`★${name}：状态框夹在 .route 与 .perf 之间`, layout.cards.every(c => c.before === 'route' && (c.after === 'perf' || (/首尔|槟城新年/.test(name) && c.after === 'bp-flip-cta'))), layout.cards);
   ok(`★${name}：航班号从卡片读（data-flight 对得上 .airline）`,
     layout.cards.every(c => c.airline.replace(/\s|^SQ(?=SQ)/g, '').endsWith(c.no)) && layout.cards.map(c => c.no).join() === nos.join(), layout.cards.map(c => [c.no, c.airline]));
   ok(`★${name}：没有留下空的 .links`, layout.cards.every(c => c.emptyLinks === 0), layout.cards);
