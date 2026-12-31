@@ -90,6 +90,11 @@ def check_page(path, src):
     if f:
         have = set(unquote(f.group(1)))
         need = set("".join(re.findall(r'<div class="sec-head">.*?<h2><span class="cn">(.*?)</span>', src)))
+        # 「今天」标题在 todayHome 里：每天的 { cn: '…', en: '…', s: … } 与 td-h 那几行的 biH('中文', …)
+        js = src[src.find("(function todayHome"):src.find("/* 分享地点")] if "(function todayHome" in src else ""
+        need |= set("".join(re.findall(r"\{ cn: '([^']*)', en: '[^']*', s: ", js)))
+        for line in re.findall(r'class="td-h">[\s\S]*?</div>', js):
+            need |= set("".join(re.findall(r"biH\('([^']*)'", line)))
         miss = "".join(sorted(c for c in need - have if "\u4e00" <= c <= "\u9fff"))
         if miss:
             bad.append(f"{path}: 毛笔字体缺字「{miss}」——补进 Ma Shan Zheng 链接的 text=")
