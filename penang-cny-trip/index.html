@@ -422,33 +422,6 @@
 .flive.fl-ok { --fl: #3f7d5c; } .flive.fl-late { --fl: #8a5a12; } .flive.fl-cxl { --fl: #a3271f; } .flive.fl-air { --fl: #36689c; }
 .flive.fl-wait { --fl: var(--hair); }
 .flive.fl-wait .fl-note { font-size: 12px; color: var(--faint); }
-
-.note { font-size: 12.5px; color: var(--ink2); padding: 12px 0; margin-top: 0 !important; border-top: 1px solid var(--hair); }
-.note.amber, .note.red, .note.green { background: none; }
-
-.gal { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 14px 0 6px; }
-.gal::-webkit-scrollbar { display: none; }
-.gal img { scroll-snap-align: start; width: 76%; max-width: 340px; aspect-ratio: 4/3; object-fit: cover; flex: none; background: var(--hair); cursor: zoom-in; }
-.gal-hint { text-align: center; font-family: var(--latin); font-size: 11px; letter-spacing: .2em; color: var(--faint); margin-bottom: 6px; }
-.gal-hint .cn { font-family: var(--serif); letter-spacing: .12em; font-size: 10.5px; }
-
-.lb { position: fixed; inset: 0; background: rgba(14,22,40,.96); display: none; align-items: center; justify-content: center; z-index: 970; flex-direction: column; }   /* 要高过午餐弹窗 .lsh 的 950，不然照片开在弹窗后面 */
-.lb.open { display: flex; } .lb img { max-width: 94%; max-height: 80vh; object-fit: contain; }
-.lb-counter { color: var(--gold2); font-family: var(--latin); margin-top: 10px; }
-.lb-close, .lb-arrow { position: absolute; background: none; color: var(--gold2); border: 1px solid rgba(184,154,94,.5); width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
-.lb-close { top: 14px; right: 14px; } .lb-arrow { top: 50%; transform: translateY(-50%); } .lb-arrow.prev { left: 10px; } .lb-arrow.next { right: 10px; }
-
-.hotel { background: #fff; border: 1px solid var(--hair); padding: 0 18px 18px; margin-bottom: 14px; }
-.hotel .stay { display: flex; justify-content: space-between; font-family: var(--latin); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); padding: 12px 0 10px; border-bottom: 1px solid var(--hair); }
-.hotel .stay .cn { font-family: var(--serif); letter-spacing: .12em; }
-.hotel .bd { padding-top: 18px; text-align: center; }
-.hotel h3 { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: .06em; line-height: 1.45; color: var(--navy); }
-.hotel h3 span[style] { display: block; font-family: var(--latin) !important; font-size: 13px !important; letter-spacing: .2em; color: var(--gold) !important; }
-.hotel .addr, .hotel .tel { font-family: var(--latin); font-size: 15px; color: var(--ink2); line-height: 1.5; letter-spacing: .03em; }
-.hotel .addr { margin-top: 8px; }
-.hotel .note { text-align: left; }
-
-
 .botnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 280; display: flex; background: var(--navy); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
 .botnav a { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: 6px 2px 5px; color: rgba(216,196,154,.72); text-decoration: none; -webkit-tap-highlight-color: rgba(var(--gold-rgb), .3); }
 .botnav a svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -2042,12 +2015,12 @@ document.querySelectorAll('.rcard .acts').forEach(function (a) { a.insertAdjacen
 (function initFlipPasses() {
   document.querySelectorAll('.bpass').forEach(function (card) {
     var head = card.querySelector('.head'), route = card.querySelector('.route'), live = card.querySelector('.flive'), pax = card.querySelector('.pax'), track = card.querySelector('.track');
-    var n = pax.querySelectorAll('.seat').length, code = head.querySelector('.airline').lastChild.textContent.trim();
+    var code = head.querySelector('.airline').lastChild.textContent.trim();
     var inner = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
     inner.className = 'bp-inner'; front.className = 'bp-face bp-front'; back.className = 'bp-face bp-back';
     front.innerHTML = '<div class="bp-flip-tab">' + biH('可翻面 ↻', 'Tap to flip ↻') + '</div>';
     front.appendChild(head); front.appendChild(route); if (live) front.appendChild(live);
-    front.insertAdjacentHTML('beforeend', '<div class="bp-flip-cta bp-cta-front"><strong>' + biH('↻ 点机票翻面，看 ' + n + ' 人座位', '↻ Tap the ticket to see ' + n + ' seats') + '</strong></div>');
+    front.insertAdjacentHTML('beforeend', '<div class="bp-flip-cta bp-cta-front"><strong>' + biH('↻ 点机票翻面看座位', '↻ Tap the ticket to see seats') + '</strong></div>');
     var ap = route.querySelectorAll('.iata');
     back.innerHTML = '<div class="bp-back-head"><b>' + code + '</b><span>' + ap[0].textContent + ' → ' + ap[1].textContent + '</span></div>';
     back.appendChild(pax); if (track) back.appendChild(track);

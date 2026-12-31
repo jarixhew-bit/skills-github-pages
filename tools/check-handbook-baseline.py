@@ -56,9 +56,12 @@ def check_page(path, src):
     if re.search(r'http-equiv="refresh"', src):
         return bad
     if re.search(r"<!-- handbook-baseline: skip \S", src):
-        return bad
+        if 'class="bpass' not in src:
+            return bad
+        bad.append(f"{path}: 有航班的完整手册不准整本 skip，真不适用的用 na 点名（只限 {'、'.join(NA_OK)}）")
     m = re.search(r"<!-- handbook-baseline: na ([\w,]+) \S", src)
     na = [x for x in m.group(1).split(",") if x in NA_OK] if m else []
+    src = re.sub(r"<!-- handbook-baseline:.*?-->", "", src, flags=re.S)   # 注释里写了功能名不算「有」
     for ok, label in RULES:
         if not ok(src) and not any(x in label for x in na):
             bad.append(f"{path}: 缺 {label}——新手册要以首尔手册为底（skill new-city-trip 第 5 节必做清单）")
@@ -89,8 +92,10 @@ def main():
         badl = check_page(old, open(os.path.join(REPO, old), encoding="utf-8").read())
         cny = open(os.path.join(REPO, "penang-cny-trip/index.html"), encoding="utf-8").read()
         lost = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x"))
-        if check_page("penang-cny-trip/index.html", cny) or len(lost) != 1:
-            print(f"✗ 自测失败：自由行手册应 0 处、拿掉搜索应刚好 1 处（实际 {lost}）")
+        cheat = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x").replace("na daySummary", "na initGlobalSearch,daySummary"))
+        skip = check_page("penang-cny-trip/index.html", cny.replace("baseline: na daySummary,compactDays", "baseline: skip"))
+        if check_page("penang-cny-trip/index.html", cny) or len(lost) != 1 or len(cheat) != 1 or not skip:
+            print(f"✗ 自测失败：自由行手册应 0 处、拿掉搜索（含在 na 里谎报）应刚好 1 处、整本 skip 要被拦（实际 {lost}／{cheat}／{skip}）")
             return 1
         if good or len(badl) < 5:
             print(f"✗ 自测失败：首尔应 0 处（实际 {len(good)}），旧版型应 ≥5 处（实际 {len(badl)}）")

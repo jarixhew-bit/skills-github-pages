@@ -1,4 +1,4 @@
-// 槟城新年手册的离线缓存（2026-12-31 建，照 penang-cny-trip/sw.js 做，机制的来由与坑见 seoul-trip/sw.js 开头）。
+// 槟城新年手册的离线缓存（2026-12-31 建，照 genting-kl-trip/sw.js 做，机制的来由与坑见 seoul-trip/sw.js 开头）。
 // 页面网络优先（有网永远拿最新版）；Google 照片与字体缓存优先；天气、空气质量、航班状态不插手、不缓存。
 // 作用域只到 penang-cny-trip/ 文件夹，不装主屏、没有 manifest。
 // 改了 index.html 要把 VERSION 加一（tools/check-sw-version.py 会拦）。自检：tools/check-trip-offline.mjs。
