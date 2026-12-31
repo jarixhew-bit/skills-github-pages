@@ -742,7 +742,7 @@ const pgtSkeleton = await pgtPage.evaluate(() => {
     exists: !!document.getElementById('air'),
     cn: !!note?.querySelector('.cn'),
     en: !!note?.querySelector('.en'),
-    apims: !!document.querySelector('.airnote a[href*="apims.doe.gov.my"]'),
+    apims: !!document.querySelector('.airnote a[href*="apims.doe.gov.my"], .airnote a[href*="eqms.doe.gov.my/APIMS"]'),
   };
 });
 check(pgtSkeleton.exists, '[penang] 应有实时空气质量条 #air');
