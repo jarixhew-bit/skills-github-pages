@@ -1808,5 +1808,20 @@
   "status_note": "Google 状态与评分取自 2026-12-15 的核对；2026-12-23 只复查了 Naver（营业中）",
   "group_override_note": "Naver 类别「한식」太宽；招牌是猪肉水煮肉和烤肉，用户 2026-12-23 混进现有两组，放韩式烤肉组",
   "naengmyeon_note": "2026-12-23 只看了 Naver 首页列出的前 20 项菜单（共 59 项），没见冷面；完整菜单页未查"
+ },
+ "https://www.google.com/maps/place/HOBBY+KOREA/data=!3m1!4b1!4m4!3m3!1s0x357ca1ac92999c3d:0x8c177edb6f15607d!16s%2Fg%2F11hf5cl1vs!20s8Q99G22F%2BVPR": {
+  "checked": "2026-12-31",
+  "status": "open",
+  "title": "HOBBY KOREA",
+  "naver_id": "1361503438",
+  "naver_title": "하비코리아",
+  "naver_status": "open",
+  "naver_category": "수집",
+  "naver_lat": "37.5021008",
+  "naver_lng": "127.0244659",
+  "google_rating": "4.8",
+  "google_reviews": 63,
+  "naver_rating": null,
+  "naver_reviews": 63
  }
 }
