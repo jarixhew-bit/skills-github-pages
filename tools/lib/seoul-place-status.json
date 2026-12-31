@@ -1823,5 +1823,37 @@
   "google_reviews": 63,
   "naver_rating": null,
   "naver_reviews": 63
+ },
+ "https://www.google.com/maps/place/%ED%8F%AC%EC%B9%B4%EB%93%9C+%EC%8A%A4%ED%8F%AC%EC%B8%A0%EC%B9%B4%EB%93%9C+(Four+Card+Sports+Store)/data=!3m1!4b1!4m4!3m3!1s0x357ca3a35fcc9b17:0xb824ae950ebe349b!16s%2Fg%2F11vcv52_zk!20s8Q99G2FC%2B4P6": {
+  "checked": "2026-12-31",
+  "status": "open",
+  "title": "포카드 스포츠카드 (Four Card Sports Store)",
+  "naver_id": "1229355383",
+  "naver_title": "포카드 스포츠카드",
+  "naver_status": "open",
+  "naver_category": "종합도소매",
+  "naver_lat": "37.5227858",
+  "naver_lng": "127.0217654",
+  "google_rating": "4.1",
+  "google_reviews": 12,
+  "naver_rating": null,
+  "naver_reviews": 11,
+  "rating_override_note": "用户 2026-12-31 原话「另外三家球星卡店也放进手册」：Google 4.1（12 则）低于 4.2，明确同意放行"
+ },
+ "https://www.google.com/maps/place/BS+SPORTS+CARDS/data=!3m1!4b1!4m4!3m3!1s0x357ca5001b49835b:0x9eb1d1ab9d6e1af9!16s%2Fg%2F11w391rz25!20s8Q99F4HF%2B32X": {
+  "checked": "2026-12-31",
+  "status": "open",
+  "title": "BS SPORTS CARDS",
+  "naver_id": "1127311218",
+  "naver_title": "BS SPORTS CARDS",
+  "naver_status": "open",
+  "naver_category": "수집",
+  "naver_lat": "37.4778374",
+  "naver_lng": "127.1223181",
+  "google_rating": null,
+  "google_reviews": 0,
+  "naver_rating": 5.0,
+  "naver_reviews": 1,
+  "rating_override_note": "用户 2026-12-31 原话「另外三家球星卡店也放进手册」：Google 没有评分，Naver 5.0（1 则），明确同意放行"
  }
 }
