@@ -42,7 +42,11 @@ def seat_diff(s):
     for c in re.split(r'(?=<div class="bpass)', s)[1:]:
         text = sorted(re.findall(r'class="seat[^"]*">[^<]*?\b(\d+[A-K])<', c))
         on = sorted(re.findall(r'class="st on"><span class="no">(\d+[A-K])<', c))
-        if 'class="seatmap"' not in c or text != on:
+        # 名字也要对：格子里的名字（如 Chin Hooi）要出现在同一个座位号的乘客名里
+        full = {n: w.upper() for w, n in re.findall(r'class="seat[^"]*">([^<]*?)\s*(\d+[A-K])<', c)}
+        who = re.findall(r'class="st on"><span class="no">(\d+[A-K])</span><span class="who">([^<]+)<', c)
+        swapped = any(w.upper() not in full.get(n, "") for n, w in who)
+        if 'class="seatmap"' not in c or text != on or swapped:
             bad.append((text, on))
     return bad
 
@@ -109,6 +113,10 @@ def main():
         lost = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x"))
         cheat = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x").replace("na daySummary", "na initGlobalSearch,daySummary"))
         skip = check_page("penang-cny-trip/index.html", cny.replace("baseline: na daySummary,compactDays", "baseline: skip"))
+        swap = cny.replace('64A</span><span class="who">Kuan Ze', '64A</span><span class="who">Yong Liang')
+        if swap == cny or not check_page("penang-cny-trip/index.html", swap):
+            print("✗ 自测失败：座位图名字写错人应该要红")
+            return 1
         if check_page("penang-cny-trip/index.html", cny) or len(lost) != 1 or len(cheat) != 1 or not skip:
             print(f"✗ 自测失败：自由行手册应 0 处、拿掉搜索（含在 na 里谎报）应刚好 1 处、整本 skip 要被拦（实际 {lost}／{cheat}／{skip}）")
             return 1
