@@ -132,7 +132,7 @@ if not out["net_liq"]:
 # 汇总持仓需与 NAV 粗对：偏差>5% 视为报表残缺，不落档
 pv = sum(to_float(p.get("positionValue")) or 0 for p in root.iter("OpenPosition"))
 if pv and abs((pv + (out["cash"] or 0)) / out["net_liq"] - 1) > 0.05:
-    print(f"ERROR: 持仓合计 {pv:.0f}+现金 与 NAV {out['net_liq']:.0f} 偏差过大，疑似残缺报表")
+    print("ERROR: 持仓合计＋现金与 NAV 偏差超过 5%，疑似残缺报表（金额不印：Actions 日志是公开的）")
     sys.exit(1)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -147,4 +147,5 @@ with open(OUT, "w", encoding="utf-8") as f:
 with open(MARK, "w", encoding="utf-8") as f:
     f.write(time.strftime("%Y-%m-%d", time.gmtime()) + "\n")
 
-print(f"OK: {len(out['positions'])} 持仓, {len(out['trades'])} 笔成交, NAV={out['net_liq']}, 现金={out['cash']}, 日期={out['date']}")
+# 公开仓库的 Actions 日志谁都看得到：只印笔数与日期，绝不印净值/现金（check-log-privacy 守着）
+print(f"OK: {len(out['positions'])} 持仓, {len(out['trades'])} 笔成交, 日期={out['date']}")
