@@ -6,7 +6,8 @@
 <title>槟城新年 · 5–15 Feb 2027 | Penang Chinese New Year</title>
 <!-- handbook-baseline: na daySummary,compactDays 自由行不排每天行程，没有逐日区可摘要、可收起 -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;text=%E6%A7%9F%E5%9F%8E%E8%BF%87%E6%96%B0%E5%B9%B4%E4%B8%89%E7%BE%8A%E5%BC%80%E6%B3%B0%E5%9B%A2%E5%9C%86&amp;display=swap" media="print" onload="this.media='all'"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;text=%E4%B8%80%E4%B8%89%E4%BA%BA%E4%BC%9A%E5%87%BA%E5%8A%A8%E5%8E%85%E5%8E%BB%E5%8F%91%E5%90%8C%E5%9B%9E%E5%9B%A2%E5%9C%86%E5%9F%8E%E5%A4%84%E5%A4%A9%E5%AE%B6%E5%B7%B2%E5%B9%B4%E5%BA%99%E5%BC%80%E6%8E%A8%E6%96%B0%E6%9D%9F%E6%9D%BF%E6%A7%9F%E6%B0%94%E6%B3%B0%E6%B4%BB%E7%8F%AD%E7%94%B1%E7%A8%8B%E7%BB%93%E7%BE%8A%E8%80%81%E8%87%AA%E8%88%AA%E8%8D%90%E8%A1%8C%E8%B0%A2%E8%B7%AF%E8%BE%B9%E8%BF%87%E9%87%91%E9%A4%90%EF%BC%8C&amp;display=swap" media="print" onload="this.media='all'"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&amp;display=swap" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&amp;display=swap" media="print" onload="this.media='all'"/>
 <style>
   /* ============================================================
@@ -578,7 +579,8 @@ body.lsh-on { overflow: hidden; }
   .seatmap .st.on .who { font-size: 10.5px; }
 
   /* ===== 主题 C「羊年剪纸」（2026-12-31 用户从三个方向里挑的）：红纸剪羊、梅花、春联、槟城天际线，全部 SVG／CSS 画 =====
-     春联是装饰画的一部分，中英两版都保留中文。字体：Ma Shan Zheng（只取封面用到的字）＋Noto Serif SC，抓不到就退回系统宋体。 */
+     春联是装饰画的一部分，中英两版都保留中文。字体：中文大标题 Ma Shan Zheng（跟封面同一支毛笔，只取用到的字——改区块标题或「今天」标题要把新字补进 text=，baseline 自检会对）、
+     英文大标题 Playfair Display、店名与数字 Noto Serif SC、正文系统黑体；抓不到就退回系统字体。 */
   :root { --indigo: #c2261f; --indigo-d: #a81c1a; --indigo-dd: #8e1414; --indigo-soft: #fdeae2; --marigold: #e3a336; --paper: #fff8ec; --paper-2: #f8ead0; --line: #f0dcb8; --line-2: #e0c48e; --terracotta: #a35206;
     --serif: "Noto Serif SC", "Songti SC", "Palatino Linotype", Georgia, serif; --brush: "Ma Shan Zheng", "STKaiti", "Kaiti SC", "KaiTi", serif; }
   .cover { background: #cf2a21; color: #ffe9bd; text-align: center; }
@@ -599,6 +601,11 @@ body.lsh-on { overflow: hidden; }
   .rcard, .td-box, .bpass, .bp-face, .gsearch, .tip, .wx, .wxd, .airbox, .note, .cl-list, .tbl, .gsearch input, .bpass .flive, .bpass .seatmap { border-radius: 4px !important; box-shadow: none !important; }
   .rcard, .td-box { border: 1px solid #e9c98d; border-top: 3px double #c2261f; }
   .td-next, .td-days button, .td-b, .btn-map, .btn-web, .btn-act, .chip, .rcard h3 .star, .lf-chip, .pchip, .navstrip a, .topbar button.lang, .bp-flip-cta strong, .bpass .pax .seat, .bpass .pax .cls, .cl-row i, .gal-hint { border-radius: 3px !important; }
+  .sec-head h2, .td-h { color: #a81c1a; font-weight: 400; font-family: var(--brush); letter-spacing: .02em; }
+  .sec-head h2 { font-size: 33px; line-height: 1.1; } .td-h { font-size: 28px; line-height: 1.25; margin-top: 4px; }
+  body.lang-en .sec-head h2, body.lang-en .td-h, body.lang-en .cover h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 800; letter-spacing: 0; }
+  body.lang-en .sec-head h2 { font-size: 26px; } body.lang-en .td-h { font-size: 21px; }
+  @media (max-width: 359px) { .bpass .seatmap .st.on .who { font-size: 8.5px; } }
   .sec-head .no { border-radius: 50%; box-shadow: none; }
   .sec-head .rule { height: 12px; color: transparent; background: radial-gradient(circle at 50% 0, transparent 5px, #e3a336 5.5px 6.5px, transparent 7px) 0 0/16px 12px repeat-x; }
   .rcard .addr::before { content: none; }

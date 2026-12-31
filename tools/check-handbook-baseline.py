@@ -29,6 +29,7 @@ import datetime
 import os
 import re
 import sys
+from urllib.parse import unquote
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools", "lib"))
@@ -84,6 +85,14 @@ def check_page(path, src):
     for ok, label in RULES:
         if not ok(src) and not any(x in label for x in na):
             bad.append(f"{path}: 缺 {label}——新手册要以首尔手册为底（skill new-city-trip 第 5 节必做清单）")
+    # 大标题用只取部分字的网络字体（Google Fonts text=）时，标题里的字要都在里面，不然同一行会混两种字体
+    f = re.search(r"family=Ma\+Shan\+Zheng&amp;text=([^\"&]+)", src)
+    if f:
+        have = set(unquote(f.group(1)))
+        need = set("".join(re.findall(r'<div class="sec-head">.*?<h2><span class="cn">(.*?)</span>', src)))
+        miss = "".join(sorted(c for c in need - have if "\u4e00" <= c <= "\u9fff"))
+        if miss:
+            bad.append(f"{path}: 毛笔字体缺字「{miss}」——补进 Ma Shan Zheng 链接的 text=")
     vis = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", src, flags=re.S))
     m = PRICE.search(vis)
     if m:
