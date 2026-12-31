@@ -17,6 +17,8 @@
   ④ 行程只展开当天 `compactDays`；有玩乐区（`id="fun"`）就要清单 `compactFun`
   ⑤ 能点的会发亮：`tapGlow`＋`shineOnce`＋展开按钮呼吸 `clGlow`
   ⑥ 有登机牌（`class="bpass`）就要能翻面 `initFlipPasses`
+     登机牌还要有座位图（`class="seatmap"`，格子与 .seats 文字一一对应）、不准留旧的 FlightAware／Flightradar24
+     外部追踪链接（改用 `.flive` 实时状态框）——2026-12-31 用户：「为什么追踪航班还是旧版？飞机座位图也没有吗？」
   ⑦ 全手册搜索 `initGlobalSearch`
   ⑧ 离线：同资料夹有 sw.js 且页面有注册它
 不准什么：⑨ 写价钱（票价、每局价钱、汇率）。2026-12-29 用户：「有关价钱都别放在里面」「多了价钱还占位置」。
@@ -34,6 +36,21 @@ from trips import TRIPS  # noqa: E402
 
 BASE = "seoul-trip/index.html"
 BASE_END = datetime.date(2027, 1, 8)
+def seat_diff(s):
+    """座位文字与座位图对不上的登机牌（没座位图也算）。没选座位的人只有名字，不比。"""
+    bad = []
+    for c in re.split(r'(?=<div class="bpass)', s)[1:]:
+        text = sorted(re.findall(r'class="seat[^"]*">[^<]*?\b(\d+[A-K])<', c))
+        on = sorted(re.findall(r'class="st on"><span class="no">(\d+[A-K])<', c))
+        # 名字也要对：格子里的名字（如 Chin Hooi）要出现在同一个座位号的乘客名里
+        full = {n: w.upper() for w, n in re.findall(r'class="seat[^"]*">([^<]*?)\s*(\d+[A-K])<', c)}
+        who = re.findall(r'class="st on"><span class="no">(\d+[A-K])</span><span class="who">([^<]+)<', c)
+        swapped = any(w.upper() not in full.get(n, "") for n, w in who)
+        if 'class="seatmap"' not in c or text != on or swapped:
+            bad.append((text, on))
+    return bad
+
+
 RULES = [
     (lambda s: 'id="today"' in s, "「今天」首页（id=\"today\"）"),
     (lambda s: 'id="lsh"' in s and "lunchSheet" in s, "名字点了弹出卡（#lsh＋lunchSheet）"),
@@ -42,6 +59,8 @@ RULES = [
     (lambda s: 'id="fun"' not in s or "compactFun" in s, "玩乐区改成清单（compactFun）"),
     (lambda s: "tapGlow" in s and "shineOnce" in s and "clGlow" in s, "能点的会发亮（tapGlow＋shineOnce＋clGlow）"),
     (lambda s: 'class="bpass' not in s or "initFlipPasses" in s, "登机牌能翻面（initFlipPasses）"),
+    (lambda s: 'class="bpass' not in s or not seat_diff(s), "登机牌座位图（每张 .bpass 一个 .seatmap，座位号与 .seats 文字一致）"),
+    (lambda s: 'class="bpass' not in s or ("FLIGHT-LIVE BEGIN" in s and not re.search(r"flightaware|flightradar24", s, re.I)), "航班实时状态框（不准留旧的外部追踪链接）"),
     (lambda s: "initGlobalSearch" in s, "全手册搜索（initGlobalSearch）"),
 ]
 
@@ -94,6 +113,10 @@ def main():
         lost = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x"))
         cheat = check_page("penang-cny-trip/index.html", cny.replace("initGlobalSearch", "x").replace("na daySummary", "na initGlobalSearch,daySummary"))
         skip = check_page("penang-cny-trip/index.html", cny.replace("baseline: na daySummary,compactDays", "baseline: skip"))
+        swap = cny.replace('49A</span><span class="who">Kuan Ze', '49A</span><span class="who">Yong Liang')
+        if swap == cny or not check_page("penang-cny-trip/index.html", swap):
+            print("✗ 自测失败：座位图名字写错人应该要红")
+            return 1
         if check_page("penang-cny-trip/index.html", cny) or len(lost) != 1 or len(cheat) != 1 or not skip:
             print(f"✗ 自测失败：自由行手册应 0 处、拿掉搜索（含在 na 里谎报）应刚好 1 处、整本 skip 要被拦（实际 {lost}／{cheat}／{skip}）")
             return 1
