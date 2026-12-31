@@ -648,6 +648,13 @@
    "straight_km": 4.78,
    "title": "Kindle Shop"
   },
+  "https://www.google.com/maps/place/HOBBY+KOREA/data=!3m1!4b1!4m4!3m3!1s0x357ca1ac92999c3d:0x8c177edb6f15607d!16s%2Fg%2F11hf5cl1vs!20s8Q99G22F%2BVPR": {
+   "id": "fun-hobbykorea",
+   "seconds": 554,
+   "minutes": 10,
+   "straight_km": 7.34,
+   "title": "HOBBY KOREA"
+  },
   "https://www.google.com/maps/place/Thecardroom+TCG+Hongdae/data=!3m1!4b1!4m4!3m3!1s0x357c99de91be8d81:0x22ab0d1df9c45b8c!16s%2Fg%2F11nqv2_t1q!20s8Q98HW6C%2B66V": {
    "id": "fun-pkroom",
    "seconds": 1367,
