@@ -720,6 +720,7 @@ body.lang-en .td.live .td-top h1 { font-size: 19px; }
 .td-b { appearance: none; display: grid; place-items: center; min-height: 52px; padding: 6px 12px; border: 0; background: var(--navy); color: #fff; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
 .td-gold { background: var(--gold2); color: var(--navy); }
 .td-ghost { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+.td-b[hidden] { display: none; }
 .td-b:active { filter: brightness(1.15); }
 .td button:focus-visible, .td a:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
 .td-step { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 16px; background: var(--paper); }
@@ -899,13 +900,14 @@ body.lsh-on { overflow: hidden; }
 {"date":"2027-01-03","n":["抵达首尔 · Galaxy 机器人公园", "Arrive in Seoul · Galaxy Robot Park"],"s":[
   {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，车程约 1 小时 25 分钟", "agency pick-up, about 1 h 25 min by car"], "ar": "CX426@2027-01-02"},
   {"h": 2.833, "w": ["约 02:50", "about 02:50"], "p": "hotel", "c": ["提早入住，直接休息", "early check-in, straight to bed"], "af": "CX426@2027-01-02"},
+  {"h": 9.5, "w": ["周日最晚一场 09:30–10:45", "Last Sunday sitting 09:30–10:45"], "n": ["酒店早餐", "Hotel breakfast"], "c": ["4 楼 Fait Maison，前两场 06:30 和 08:00", "Fait Maison, 4th floor; earlier sittings at 06:30 and 08:00"]},
   {"h": 11.5, "w": ["睡饱后", "After a good sleep"], "e": 11.667, "p": "d1-galaxy", "min": 10, "km": 8.8, "leg": "galaxy", "t": ["12:30 看已预约的机器人表演，先逛一逛", "Robot show booked for 12:30; look around first"]},
   {"h": 12.5, "w": ["12:30", "12:30"], "n": ["机器人表演（已预约）", "Robot show (booked)"], "c": ["在 Galaxy Robot Park", "at Galaxy Robot Park"]},
   {"h": 13.25, "w": ["看完表演", "After the show"], "l": 1},
   {"h": 17, "w": ["傍晚", "Evening"], "e": 17.083, "p": "mart-myeongil", "min": 5, "km": 1.8, "leg": "shop1", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
   {"h": 17.833, "w": ["买好后", "After shopping"], "e": 18.017, "p": "hotel", "min": 11, "km": 7.8, "leg": "fin1"}]},
 {"date":"2027-01-04","n":["爱宝乐园 → 水原", "Everland → Suwon"],"s":[
-  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.75, "p": "d2-everland", "min": 45, "km": 35, "leg": "everland", "t": ["约 11:00 入园，玩约 2–3 小时", "In around 11:00, stay about 2–3 hours"]},
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.75, "p": "d2-everland", "min": 45, "km": 35, "leg": "everland", "t": ["约 11:00 入园，玩约 2–3 小时；快速通道在手机上用，先充好电", "In around 11:00, stay about 2–3 hours; the fast pass is on your phone, so charge it first"]},
   {"h": 13.5, "w": ["13:00–14:00", "13:00–14:00"], "l": 1},
   {"h": 15, "w": ["约 15:00", "about 15:00"], "e": 15.583, "p": "d2-suwon", "min": 35, "km": 29, "leg": "suwon", "t": ["约 15:35 到，开到 22:00", "Arrive about 15:35; open until 22:00"]},
   {"h": 17.5, "w": ["傍晚", "Evening"], "e": 18.167, "p": "mart-songpa", "min": 40, "km": 36, "leg": "shop2", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
@@ -918,7 +920,7 @@ body.lsh-on { overflow: hidden; }
   {"h": 17.5, "w": ["傍晚", "Evening"], "e": 17.917, "p": "mart-songpa", "min": 25, "km": 16, "leg": "shop3", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
   {"h": 18.667, "w": ["买好后", "After shopping"], "e": 18.767, "p": "hotel", "min": 6, "km": 3.3, "leg": "fin3"}]},
 {"date":"2027-01-06","n":["高阳运动乐园 · 采草莓", "Goyang Sports Monster · Strawberry picking"],"s":[
-  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.75, "p": "d4-smob", "min": 45, "km": 27, "leg": "smob"},
+  {"h": 10, "w": ["10:00", "10:00"], "f": 1, "e": 10.75, "p": "d4-smob", "min": 45, "km": 27, "leg": "smob", "t": ["要穿袜子才能玩", "Socks are required"]},
   {"h": 12.5, "w": ["12:30", "12:30"], "f": 1, "l": 1},
   {"h": 14, "w": ["下午", "Afternoon"], "e": 14.583, "p": "d4-berry", "min": 35, "km": 23, "leg": "berry", "t": ["农场会配合我们的时间", "The farm will fit around your schedule"]},
   {"h": 16.25, "w": ["傍晚", "Evening"], "e": 17.25, "p": "mart-songpa", "min": 60, "km": 47, "leg": "shop4", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
@@ -928,7 +930,7 @@ body.lsh-on { overflow: hidden; }
   {"h": 12.5, "w": ["12:30", "12:30"], "f": 1, "l": 1},
   {"h": 14.5, "w": ["下午", "Afternoon"], "e": 14.6, "p": "d5-seouldal", "km": 0.5, "leg": "seouldal", "line": 1, "t": ["整趟约 30 分钟；强风雨雪停飞", "About 30 minutes in all; no flights in strong wind, rain or snow"]},
   {"h": 16.5, "w": ["傍晚", "Evening"], "e": 17, "p": "mart-songpa", "min": 30, "km": 23, "leg": "shop5", "t": ["买晚餐，开到 23:00", "Buy dinner; open until 23:00"]},
-  {"h": 17.75, "w": ["买好后", "After shopping"], "e": 17.85, "p": "hotel", "min": 6, "km": 3.3, "leg": "fin5", "t": ["收好行李，明早 06:30 出发", "Pack your bags; leave at 06:30 tomorrow"]}]},
+  {"h": 17.75, "w": ["买好后", "After shopping"], "e": 17.85, "p": "hotel", "min": 6, "km": 3.3, "leg": "fin5", "t": ["收好行李和护照；明早吃三明治", "Pack your bags and passports; breakfast is a sandwich"]}]},
 {"date":"2027-01-08","n":["退房 · 回家", "Check out · fly home"],"s":[
   {"h": 6.5, "w": ["06:30", "06:30"], "f": 1, "n": ["退房，出发去仁川", "Check out, leave for Incheon"], "c": ["约 07:55 到仁川 T1", "arriving at Incheon T1 about 07:55"], "e": 7.917, "on": [["在路上", "On the way"], ["去仁川机场", "To Incheon Airport"], ["约 07:55 到，09:00 前办好登机手续", "Arriving about 07:55; check in before 09:00"]], "y": 540},
   {"h": 7.917, "w": ["约 07:55", "about 07:55"], "n": ["抵达仁川 T1", "Reach Incheon T1"], "c": ["09:00 前办好登机手续", "Check in before 09:00"], "y": 540},
@@ -3468,7 +3470,7 @@ body.lsh-on { overflow: hidden; }
 <button type="button" class="kc" data-kc="pay"><span class="kc-no">06</span><span class="kc-ko" lang="ko"><span class="s">계산해 주세요.</span><span class="s">카드 되나요?</span></span><span class="kc-mean"><span class="cn">请结账。可以刷卡吗？</span><span class="en">The bill, please. Can I pay by card?</span></span><span class="kc-zoom"><span class="cn">点一下全屏放大</span><span class="en">Tap to enlarge</span></span></button>
 <button type="button" class="kc" data-kc="hotel"><span class="kc-no">07</span><span class="kc-ko" lang="ko"><span class="s">소피텔 앰배서더 서울 호텔로 가 주세요.</span><span class="s2">서울 송파구 잠실로 209</span><span class="s2">02-2092-6000</span></span><span class="kc-mean"><span class="cn">请带我们去这家酒店。</span><span class="en">Please take us to this hotel.</span></span><span class="kc-zoom"><span class="cn">点一下全屏放大</span><span class="en">Tap to enlarge</span></span></button>
 <button type="button" class="kc" data-kc="addr"><span class="kc-no">08</span><span class="kc-ko" lang="ko"><span class="s">이 주소로 가 주세요.</span></span><span class="kc-mean"><span class="cn">请带我们去这个地址（把手机里的地址或地图给司机看）。</span><span class="en">Please take us to this address (show the address or map on your phone).</span></span><span class="kc-zoom"><span class="cn">点一下全屏放大</span><span class="en">Tap to enlarge</span></span></button>
-<div class="kc kc-emg" role="group" aria-label="紧急电话 / Emergency numbers"><span class="kc-no">09</span><div class="row"><span class="k"><span class="cn">入境</span><span class="en">Entry</span></span><span class="v"><span class="cn">需要 K-ETA 的成人都办好了。10 岁和 13 岁的两位小朋友免办：韩国自 2023-07-03 起，17 岁以下、65 岁以上免 K-ETA，年龄按入境当天算。有 K-ETA 的成人不用再填 e-Arrival 电子入境卡；两位小朋友没有 K-ETA，由家长代填。柬埔寨护照要另外办签证，不适用 K-ETA，拿签证入境的要填 e-Arrival。</span><span class="en">The adults who need a K-ETA have theirs. The two children, aged 10 and 13, do not need one: since 3 July 2023 Korea has exempted anyone aged 17 or under, and 65 or over, from K-ETA, with age counted on the day of entry. Adults with a K-ETA do not need to fill in the e-Arrival card; the two children have no K-ETA, so a parent fills it in for them. Cambodian passports need a separate visa, and K-ETA does not apply; anyone entering on a visa must fill in the e-Arrival card.</span></span></div>
+<div class="kc kc-emg" role="group" aria-label="紧急电话 / Emergency numbers"><span class="kc-no">09</span><div class="row"><span class="k"><span class="cn">入境</span><span class="en">Entry</span></span><span class="v"><span class="cn">需要 K-ETA 的成人都办好了。10 岁和 13 岁的两位小朋友免办：韩国自 2023-07-03 起，17 岁以下、65 岁以上免 K-ETA，年龄按入境当天算。有 K-ETA 的成人不用再填 e-Arrival 电子入境卡；两位小朋友没有 K-ETA，由家长代填：韩国时间 1/1 起可以在 <a href="https://www.e-arrivalcard.go.kr/" target="_blank" rel="noopener">e-Arrival 官网</a>填（有中文），一次能填好几个人。柬埔寨护照要另外办签证，不适用 K-ETA，拿签证入境的要填 e-Arrival。</span><span class="en">The adults who need a K-ETA have theirs. The two children, aged 10 and 13, do not need one: since 3 July 2023 Korea has exempted anyone aged 17 or under, and 65 or over, from K-ETA, with age counted on the day of entry. Adults with a K-ETA do not need to fill in the e-Arrival card; the two children have no K-ETA, so a parent fills it in for them, from 1 January (Korea time) on the <a href="https://www.e-arrivalcard.go.kr/" target="_blank" rel="noopener">official e-Arrival site</a>; one form can cover several people. Cambodian passports need a separate visa, and K-ETA does not apply; anyone entering on a visa must fill in the e-Arrival card.</span></span></div>
 <div class="row"><b>112</b><span><span class="cn">报警（有中文、英文口译）</span><span class="en">Police (Chinese and English interpreters)</span></span></div><div class="row"><b>119</b><span><span class="cn">火警、急救（救护车）</span><span class="en">Fire and ambulance</span></span></div><div class="row"><b>1330</b><span><span class="cn">旅游咨询与口译（中文、英文），非紧急用</span><span class="en">Tourist help and interpreting (Chinese, English), non-emergency</span></span></div></div>
 </div>
 </div>
@@ -4559,7 +4561,7 @@ window.focusGlobalSearch = function () {
     var fly = FLY[i] && !(gone && sel === null); $('tdHero').classList.toggle('fly', !!fly);
     $('tdHero').innerHTML = (fly ? '' : '<img src="' + esc(o.i) + '" alt="">') + '<div>' + (fly ? sky(i, live ? h : gone ? 99 : -1) : '') + '<span class="td-now">' + B(o.a) + '</span><h3>' + B(o.n) + '</h3>' + (o.w ? '<p class="td-when">' + B(o.w) + '</p>' : '') + (o.t ? '<p class="td-note">' + B(o.t) + '</p>' : '') +
       (o.l && nL ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-go="tdLunch">' + bi('看这 ' + nL + ' 家', 'See ' + nL + ' picks') + '</button></div>' : o.p ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="' + esc(nav(o.p)) + '" target="_blank" rel="noopener">' + bi('Naver 导航 ›', 'Naver Map ›') + '</a><a class="td-b td-ghost" data-k="gg" href="' + esc(goo(o.p)) + '" target="_blank" rel="noopener">' + bi('Google 地图 ›', 'Google Maps ›') + '</a></div>' : fly && !o.d ? '<div class="td-act"><a class="td-b td-gold" data-k="go" href="#flights">' + bi('看航班和座位', 'Flights and seats') + '</a></div>' : o.d ? '<div class="td-act"><button type="button" class="td-b td-gold" data-k="go" data-td-day="' + o.d + '">' + bi('看明天', 'See tomorrow') + '</button></div>' : '') + '</div>';
-    var pos = hold >= 0 ? hold : at, st2 = function (k, a) { var s = S[k], n = s ? name(s) : k >= S.length ? ['今天走完了', 'Done for today'] : null; return '<button type="button" data-k="s' + a + '" ' + (n ? 'data-td-step="' + k + '"' : 'disabled') + '><small>' + (a < 0 ? bi('‹ 上一站', '‹ Previous') : (hold < 0 && (FV[pos] ? FV[pos].up : pos === c && (cs.on || cs.l || cs.f)) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›'))) + '</small>' + (n ? B(n) : bi('没有了', 'None')) + '</button>'; };
+    var pos = hold >= 0 ? hold : at, st2 = function (k, a) { var s = S[k], L = S[S.length - 1], n = s ? name(s) : k >= S.length ? (L.fl && L.on ? L.on[2] : ['今天走完了', 'Done for today']) : null; return '<button type="button" data-k="s' + a + '" ' + (n ? 'data-td-step="' + k + '"' : 'disabled') + '><small>' + (a < 0 ? bi('‹ 上一站', '‹ Previous') : (hold < 0 && (FV[pos] ? FV[pos].up : pos === c && (cs.on || cs.l || cs.f)) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›'))) + '</small>' + (n ? B(n) : bi('没有了', 'None')) + '</button>'; };
     $('tdStep').hidden = !live;
     if (live) $('tdStep').innerHTML = st2(pos - 1, -1) + (pos >= S.length ? '<button type="button" disabled><small>' + (hold < 0 && (FV[pos] ? FV[pos].up : pos === c && (cs.on || cs.l || cs.f)) ? bi('下一站 ›', 'Next ›') : bi('再下一站 ›', 'After that ›')) + '</small>' + bi('没有了', 'None') + '</button>' : st2(pos + 1, 1)) + (hold >= 0 ? '<button type="button" class="auto" data-k="auto" data-td-step="auto">' + bi('已停在你选的这一站，点这里照时间显示', 'Held at the stop you chose. Tap to follow the clock') + '</button>' : '');
     $('tdName').innerHTML = B(d.n);
@@ -4713,7 +4715,7 @@ window.focusGlobalSearch = function () {
       b.innerHTML = '<b><span class="cn"></span><span class="en"></span></b><small><span class="cn"></span><span class="en"></span></small><i></i>';
       var bs = b.querySelectorAll('.cn, .en');
       bs[0].textContent = t(h, 'cn'); bs[1].textContent = t(h, 'en'); bs[2].textContent = t(et, 'cn'); bs[3].textContent = t(et, 'en');
-      b.querySelector('i').textContent = (ed ? '★ ' + ed.textContent.trim() + ' · ' : '') + (document.body.classList.contains('lang-en') ? 'View ›' : '看 ›');
+      b.querySelector('i').textContent = (!ed ? '' : /\d/.test(ed.textContent) ? '★ ' + ed.textContent.trim() + ' · ' : document.body.classList.contains('lang-en') ? 'No rating · ' : '暂无评分 · ') + (document.body.classList.contains('lang-en') ? 'View ›' : '看 ›');
       b.addEventListener('click', function () { if (window.__lshOpen) window.__lshOpen(ids, k, t(g, document.body.classList.contains('lang-en') ? 'en' : 'cn'), 0, 'list'); });
       box.appendChild(b);
     });
