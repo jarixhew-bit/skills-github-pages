@@ -5294,7 +5294,7 @@ function renderAdmin(){
     <!-- 版本号（2026-08-28 加）：今天为了「你改了怎么还是老样子」反复困惑了好几轮，
          每次都要靠猜他手上是哪一版。摆出来，一眼就能对。数字跟 boss-sw.js 的 CACHE
          同源，改版时那边升、这里跟着升。 -->
-    <div class="admin-ver" id="adminVer">boss-app-v84</div>
+    <div class="admin-ver" id="adminVer">boss-app-v85</div>
 
     ${adminTripsSectionHtml()}
 
@@ -5698,12 +5698,33 @@ function adminCopyBossLink(){
 }
 /** 「账单来了」那条：链接直接落在账单那一屏。
  *  他点开就看到账单本身，不用先经过「今天没有安排的行程」那一屏。 */
+/** 最近传上去的那份账单，和它是几月的（旅行那种自订期间的没有「几月」，回 0，文案就只写「账单」）。 */
+function latestBill(){
+  return ((feedData && feedData.bills) || []).slice().sort((a, c) =>
+    String(c.uploadedAt || '').localeCompare(String(a.uploadedAt || '')))[0] || null;
+}
+function latestBillMonth(){
+  const b = latestBill();
+  const m = b && b.kind === 'month' && String(b.period || '').match(/^\d{4}-(\d{2})$/);
+  return m ? Number(m[1]) : 0;
+}
+/** 文案是 YANG 定的（2027-01-01），不写访问码那行：链接里已经带了。
+ *  butler 自动发账单的 buildBossMessage() 写同一句，要改两边一起改。 */
 function adminCopyBillMessage(){
   if(!adminAccessCode) return;
   const url = bossShareUrl() + '&t=bills';
+  const mon = latestBillMonth();
+  // 花费＋结余那句（2027-01-01 用户要的）。写「1月花费」不写「本月」：发的时候已经是下个月了。
+  // 没有数字就整句不写，绝不退成 0.00（跟 billAmountHtml 同一条规矩）
+  const sm = (latestBill() || {}).summary || {};
+  const amt = n => sm.currency && fmtBillMoney(n, '') ? `${fmtBillMoney(n, '')} ${sm.currency}` : '';
+  const spent = amt(sm.expense), left = amt(sm.closing);
+  const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const msg = pick(
-    `账单好了，点这里看：\n${url}\n\n万一它问访问码，输入：${adminAccessCode}`,
-    `Your bill is ready — tap here:\n${url}\n\nIf it asks for a code, enter: ${adminAccessCode}`);
+    `boss，${mon ? mon + '月的' : ''}账单已经整理好了，有空点这里看：\n${url}`
+      + (spent ? `\n\n${mon ? mon + '月' : ''}花费 ${spent}${left ? `，结余 ${left}` : ''}` : ''),
+    `Boss, the ${mon ? MONTHS_LONG[mon - 1] + ' ' : ''}bill is ready. Have a look when you're free:\n${url}`
+      + (spent ? `\n\nSpent ${spent}${left ? `, balance ${left}` : ''}` : ''));
   adminCopyText(msg, pick('账单消息已复制','Bill message copied'));
 }
 /** 整条可以直接转出去的消息：一句话说明 ＋ 链接 ＋ 访问码（万一他清了缓存要手输）。 */

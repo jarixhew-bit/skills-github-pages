@@ -2038,6 +2038,37 @@ console.log('\n【三十二c】行程名称与日期可以不填，保存时自�
   await ctx.close();
 }
 
+// ---------- 场景三十四d：复制「账单来了」的消息，文案是 YANG 定的那句 ----------
+console.log('\n【三十四d】复制「账单来了」的消息');
+for (const [label, bill, want, money] of [
+  ['整月账单带月份', { kind: 'month', period: '2027-01', summary: { expense: 10795.619999, closing: -14934.6, currency: 'USD', count: 17 } },
+    'boss，1月的账单已经整理好了，有空点这里看：', '1月花费 10,795.62 USD，结余 -14,934.60 USD'],
+  ['旅行账单没有月份就不写', { kind: 'trip', period: '2026-12-14_2026-12-21', summary: { expense: 5, currency: 'MYR' } },
+    'boss，账单已经整理好了，有空点这里看：', '花费 5.00 MYR'],
+  ['没有金额的老账单：整句不写', { kind: 'month', period: '2027-01' }, 'boss，1月的账单已经整理好了，有空点这里看：', ''],
+]) {
+  const ctx = await browser.newContext();
+  await forceZh(ctx);
+  mountRoutes(ctx, { role: 'admin' });
+  const page = await ctx.newPage();
+  await page.addInitScript(t => localStorage.setItem('bossApp_token', t), GOOD_TOKEN);
+  await page.goto(URL);
+  await until(() => page.evaluate(() => !document.getElementById('app').classList.contains('app-hidden')), { what: 'App 加载完成' });
+  const msg = await page.evaluate(b => {
+    // 旧的一份摆在后面：要认最近上传的，不是清单最后一份
+    feedData.bills = [{ id: 'n', uploadedAt: '2027-02-01T02:00:00Z', ...b }, { id: 'o', kind: 'month', period: '2026-11', uploadedAt: '2026-12-01T02:00:00Z' }];
+    adminAccessCode = 'CODE9'; let got = '';
+    window.adminCopyText = t => { got = t; };
+    adminCopyBillMessage();
+    return got;
+  }, bill);
+  const [line, url, ...rest] = msg.split('\n');
+  ok(`★${label}`, line === want, msg);
+  ok('★第二行就是直达账单的链接，全文没有访问码那行', /\/boss\/#k=CODE9&t=bills$/.test(url) && !msg.includes('访问码'), msg);
+  ok('★花费和结余那句', rest.join('\n').trim() === money, msg);
+  await ctx.close();
+}
+
 // ---------- 场景三十四b：对照组 —— 不指定就还是「今天」；名字不认得就忽略 ----------
 // 少了这一组，「不管给什么都跳账单」也会让上面那几条全绿，而那会把每天开 App 看
 // 行程的人天天丢进账单页。

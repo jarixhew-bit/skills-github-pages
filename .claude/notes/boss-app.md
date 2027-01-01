@@ -94,7 +94,7 @@ butler `GET /flight-status`（不用钥匙），行程重画时 MutationObserver
 ### 交接：一条带码的链接
 发给老板的是 `boss/#k=<访问码>`（可加 `&t=bills` 等指定落地分页，只认 today/trips/bills/inventory/restaurants，`t=admin` 进不去）。
 `readCodeFromHash()`：**验证通过才落地**、进去后 `history.replaceState` 抹掉网址里的码、链接里的码优先于已存的。管理页「发给老板的链接」四颗复制
-（整条消息／账单来了／只链接／只访问码），并写明「不装到主屏就收不到通知」。没装到主屏是正常状态，**只陈述、不报红**（场景二十五别再要求 `.err`）。
+（整条消息／账单来了／只链接／只访问码）（「账单来了」那句文案 2027-01-01 用户定：月份＋链接＋花费结余，**不写访问码那行**；butler `buildBossMessage()` 是同一句，要改两边一起改），并写明「不装到主屏就收不到通知」。没装到主屏是正常状态，**只陈述、不报红**（场景二十五别再要求 `.err`）。
 iPhone 加主屏：`homeScreenCarriesCode()` 只对老板的码＋iPhone/iPad＋还在浏览器里，网址栏留 `#k=码`、manifest 换成带码的 blob；**管理员的码绝不进网址**。
 真机是否带上码要 iPhone 实测才算数。`install.html` 保留。
 
