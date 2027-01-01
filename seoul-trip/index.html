@@ -890,7 +890,7 @@ body.lsh-on { overflow: hidden; }
 <button type="button" class="td-b" id="tdMap"><span class="cn">打开 3D 沙盘，看这天怎么走 ›</span><span class="en">See this day on the 3D map ›</span></button>
 </div>
 <script type="application/json" id="todayData">
-{"names":{"d1-galaxy": ["Galaxy 机器人公园", "Galaxy Robot Park"], "d2-everland": ["爱宝乐园", "Everland"], "d2-suwon": ["水原星空图书馆", "Starfield Library, Suwon"], "d3-lotte": ["乐天世界", "Lotte World"], "d3-myeongdong": ["明洞街", "Myeongdong"], "d3-seoulsky": ["Seoul Sky 展望台", "Seoul Sky"], "d4-bounce": ["Super Park 室内乐园", "Super Park"], "d4-berry": ["两水里草莓农场", "Yangsuri Strawberry Farm"], "d5-hyundai": ["汝矣岛现代百货", "The Hyundai Seoul"], "d5-seouldal": ["SEOULDAL 气球", "SEOULDAL balloon"], "mart-songpa": ["Lotte Mart 松坡店", "Lotte Mart Songpa"], "mart-myeongil": ["Emart 明逸店", "Emart Myeongil"], "hotel": ["索菲特酒店", "Sofitel hotel"]},
+{"names":{"d1-galaxy": ["Galaxy 机器人公园", "Galaxy Robot Park"], "d2-everland": ["爱宝乐园", "Everland"], "d2-suwon": ["水原星空图书馆", "Starfield Library, Suwon"], "d3-lotte": ["乐天世界", "Lotte World"], "d3-myeongdong": ["明洞街", "Myeongdong"], "d3-seoulsky": ["Seoul Sky 展望台", "Seoul Sky"], "d4-bounce": ["Super Park 室内乐园", "Super Park"], "d4-berry": ["两水里草莓农场", "Yangsuri Strawberry Farm"], "d5-hyundai": ["汝矣岛现代百货", "The Hyundai Seoul"], "d5-seouldal": ["SEOULDAL 气球", "SEOULDAL balloon"], "mart-songpa": ["Lotte Mart 松坡店", "Lotte Mart Songpa"], "mart-hanaro": ["Hanaro Mart 良才店", "Hanaro Mart Yangjae"], "mart-myeongil": ["Emart 明逸店", "Emart Myeongil"], "hotel": ["索菲特酒店", "Sofitel hotel"]},
 "days":[
 {"date":"2027-01-02","n":["出发 · 金边 → 香港 → 首尔", "Depart · Phnom Penh → Hong Kong → Seoul"],"s":[
   {"h": 9, "w": ["09:00", "09:00"], "f": 1, "n": ["金边家里出发", "Leave home, Phnom Penh"], "y": 420},
@@ -898,8 +898,9 @@ body.lsh-on { overflow: hidden; }
   {"h": 15.5, "w": ["15:30", "15:30"], "f": 1, "n": ["香港转机", "Hong Kong connection"], "c": ["停 4 小时 35 分", "4 h 35 min"], "y": 480, "tr": ["CX608@2027-01-02", "2027-01-02T15:30:00+08:00", "CX426@2027-01-02", "2027-01-02T20:05:00+08:00"]},
   {"h": 20.083, "w": ["20:05", "20:05"], "f": 1, "n": ["起飞去首尔", "Fly to Seoul"], "c": ["CX426 · 香港 → 仁川 T1", "CX426 · Hong Kong → Incheon T1"], "e": 24.667, "on": [["飞行中", "In the air"], ["飞往首尔", "Flying to Seoul"], ["00:40 抵达仁川 T1，旅行社接机", "Landing at Incheon T1 at 00:40; agency pick-up"]], "y": 480, "fl": "CX426@2027-01-02"}]},
 {"date":"2027-01-03","n":["抵达首尔 · Galaxy 机器人公园", "Arrive in Seoul · Galaxy Robot Park"],"s":[
-  {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "g": "hotel", "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，车程约 1 小时 25 分钟", "agency pick-up, about 1 h 25 min by car"], "ar": "CX426@2027-01-02"},
-  {"h": 2.833, "w": ["约 02:50", "about 02:50"], "p": "hotel", "c": ["提早入住，直接休息", "early check-in, straight to bed"], "af": "CX426@2027-01-02"},
+  {"h": 0.667, "w": ["00:40", "00:40"], "f": 1, "g": "hotel", "n": ["抵达仁川 T1", "Land at Incheon T1"], "c": ["旅行社接机，先去 mart，车程约 1 小时 20 分钟", "agency pick-up, then a mart stop, about 1 h 20 min by car"], "ar": "CX426@2027-01-02"},
+  {"h": 2.75, "w": ["约 02:45", "about 02:45"], "p": "mart-hanaro", "min": 80, "c": ["24 小时营业，买水、零食和水果", "open 24 hours; water, snacks and fruit"], "af": "CX426@2027-01-02", "am": 125},
+  {"h": 3.75, "w": ["约 03:45", "about 03:45"], "p": "hotel", "c": ["提早入住，直接休息", "early check-in, straight to bed"], "af": "CX426@2027-01-02", "am": 185},
   {"h": 10.5, "w": ["周日最晚一场 09:30–10:45", "Last Sunday sitting 09:30–10:45"], "g": "hotel", "n": ["酒店早餐", "Hotel breakfast"], "c": ["4 楼 Fait Maison，前两场 06:30 和 08:00", "Fait Maison, 4th floor; earlier sittings at 06:30 and 08:00"]},
   {"h": 11.5, "w": ["睡饱后", "After a good sleep"], "e": 11.667, "p": "d1-galaxy", "min": 10, "km": 8.8, "leg": "galaxy", "t": ["12:30 看已预约的机器人表演，先逛一逛", "Robot show booked for 12:30; look around first"]},
   {"h": 12.5, "w": ["12:30", "12:30"], "g": "d1-galaxy", "n": ["机器人表演（已预约）", "Robot show (booked)"], "c": ["在 Galaxy Robot Park", "at Galaxy Robot Park"]},
@@ -1031,7 +1032,7 @@ body.lsh-on { overflow: hidden; }
 <div class="seatmap"><div class="sm-k"><span class="cn">座位图</span><span class="en">Seat map</span></div><div class="sm-row"><div class="sm-lab"><span class="cn">商务舱 · 第 11 排</span><span class="en">Business · Row 11</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st on"><span class="no">11A</span><span class="who">Chin Hooi</span></b><b class="st on"><span class="no">11C</span><span class="who">Kuan Ze</span></b><i class="aisle"></i><b class="st on"><span class="no">11H</span><span class="who">Yong Liang</span></b><b class="st on"><span class="no">11K</span><span class="who">Savry</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div><div class="sm-row"><div class="sm-lab"><span class="cn">经济舱 · 第 39 排</span><span class="en">Economy · Row 39</span></div><div class="sm-cab"><span class="win"><span class="cn">窗</span><span class="en">W</span></span><b class="st"><span class="no">A</span></b><b class="st"><span class="no">B</span></b><b class="st on"><span class="no">39C</span><span class="who">Pov</span></b><i class="aisle"></i><b class="st on"><span class="no">39H</span><span class="who">Chern Yang</span></b><b class="st"><span class="no">J</span></b><b class="st"><span class="no">K</span></b><span class="win"><span class="cn">窗</span><span class="en">W</span></span></div></div></div>
 </div>
 </div>
-<div class="note green" style="margin-top:-4px"><span class="cn">香港比首尔慢 1 小时（香港 UTC+8，首尔 UTC+9），所以 20:05 起飞、00:40 落地的飞行时间是 3 小时 35 分钟。落地后先入境、取行李，旅行社接机，车程约 1 小时 25 分钟，<strong>约 02:50 到酒店</strong>。</span><span class="en">Hong Kong is 1 hour behind Seoul (UTC+8 vs UTC+9), so 20:05 to 00:40 is a 3 h 35 min flight. After immigration and baggage claim the agency meets you, and the drive takes about 1 h 25 min, so you reach the hotel <strong>at about 02:50</strong>.</span>
+<div class="note green" style="margin-top:-4px"><span class="cn">香港比首尔慢 1 小时（香港 UTC+8，首尔 UTC+9），所以 20:05 起飞、00:40 落地的飞行时间是 3 小时 35 分钟。落地后先入境、取行李，旅行社接机，顺路逛一下 mart，<strong>约 03:45 到酒店</strong>。</span><span class="en">Hong Kong is 1 hour behind Seoul (UTC+8 vs UTC+9), so 20:05 to 00:40 is a 3 h 35 min flight. After immigration and baggage claim the agency meets you; you stop at a mart on the way, and you reach the hotel <strong>at about 03:45</strong>.</span>
 </div>
 <div class="bp-group-label"><span class="cn">回程 · 1月8日（五） · 首尔 → 香港</span><span class="en">Return · Fri 8 Jan · Seoul → Hong Kong</span></div>
 <div class="bpass">
@@ -1147,9 +1148,11 @@ body.lsh-on { overflow: hidden; }
 <div class="rainplan"><span class="cn">雪天备用方案：雪天路滑，车程多留时间，慢慢走就好。</span><span class="en">Snow plan: roads are slippery in snow, so allow extra time for the drive and take it slowly.</span></div>
 </div>
 
-<div class="tl"><div class="ev hot"><div class="t">00:40</div><h4><span class="cn">抵达仁川 T1</span><span class="en">Arrive at Incheon T1</span></h4><div class="s"><span class="cn">CX426 落地后旅行社接机，车程约 1 小时 25 分钟。</span><span class="en">The agency meets you after CX426 lands; the drive takes about 1 h 25 min.</span></div></div>
+<div class="tl"><div class="ev hot"><div class="t">00:40</div><h4><span class="cn">抵达仁川 T1</span><span class="en">Arrive at Incheon T1</span></h4><div class="s"><span class="cn">CX426 落地后旅行社接机，先去 mart 买东西再回酒店，车程约 1 小时 20 分钟。</span><span class="en">The agency meets you after CX426 lands. You stop at a mart on the way to the hotel; the drive takes about 1 h 20 min.</span></div></div>
 
-<div class="ev"><div class="t"><span class="cn">约 02:50</span><span class="en">About 02:50</span></div><h4><span class="cn">到酒店 · 提早入住</span><span class="en">Reach the hotel · early check-in</span></h4><div class="s"><span class="cn">旅行社已安排 1/3 凌晨提早入住，到了直接进房休息。</span><span class="en">The agency has arranged early check-in for the early hours of 3 Jan, so you go straight to your rooms to rest.</span></div></div>
+<div class="ev"><div class="t"><span class="cn">约 02:45</span><span class="en">About 02:45</span></div><h4><span class="cn">逛 mart · Hanaro Mart 良才店</span><span class="en">Mart stop · Hanaro Mart Yangjae</span></h4><div class="s"><span class="cn">顺路去 24 小时营业的 <a href="#mart-hanaro">Hanaro Mart 良才店</a>，买水、零食和水果，约留 45 分钟；再开约 15 分钟到酒店。半夜部分柜台可能没开。太累的话可以直接回酒店，约 02:50 到。</span><span class="en">On the way, stop at <a href="#mart-hanaro">Hanaro Mart Yangjae</a>, which is open 24 hours, for water, snacks and fruit; allow about 45 minutes. The hotel is about 15 min further by car. Some counters may be closed in the small hours. If everyone is too tired, go straight to the hotel and arrive at about 02:50.</span></div></div>
+
+<div class="ev"><div class="t"><span class="cn">约 03:45</span><span class="en">About 03:45</span></div><h4><span class="cn">到酒店 · 提早入住</span><span class="en">Reach the hotel · early check-in</span></h4><div class="s"><span class="cn">旅行社已安排 1/3 凌晨提早入住，到了直接进房休息。</span><span class="en">The agency has arranged early check-in for the early hours of 3 Jan, so you go straight to your rooms to rest.</span></div></div>
 
 <div class="ev"><div class="t"><span class="cn">上午</span><span class="en">Morning</span></div><h4><span class="cn">休息 · 早餐</span><span class="en">Rest · breakfast</span></h4><div class="s"><span class="cn">睡饱了再起来，在酒店吃早餐，吃完再出发。周日早餐在 4 楼 Fait Maison 分三场，最晚一场 09:30–10:45。</span><span class="en">Sleep in, then have breakfast at the hotel and set off when you are ready. Sunday breakfast at Fait Maison (4th floor) runs in three sittings; the last one is 09:30–10:45.</span></div></div>
 
@@ -3313,7 +3316,7 @@ body.lsh-on { overflow: hidden; }
 <!-- ===== MART ===== -->
 <section id="mart">
 <div class="sec-head"><span class="no">06</span><h2><span class="cn">超市</span><span class="en">Supermarkets</span></h2><span class="rule"></span></div>
-<div class="note amber"><span class="cn">回酒店的路上让司机停一下就好；以下都是独立一栋的大型超市，买完开回酒店都在 30 分钟内。1/4–1/7 回程直接去酒店附近的 Lotte Mart 松坡店最方便。</span><span class="en">On the way back to the hotel, just ask the driver to stop. All of these are large supermarkets in their own standalone buildings, and each is within 30 minutes of the hotel by car. On 4–7 Jan, the easiest choice on the way back is Lotte Mart Songpa, near the hotel.</span></div>
+<div class="note amber"><span class="cn">回酒店的路上让司机停一下就好；以下都是独立一栋的大型超市，买完开回酒店都在 30 分钟内。1/3 凌晨落地后先去 24 小时的 Hanaro Mart 良才店，就在机场进城的路上。1/4–1/7 回程直接去酒店附近的 Lotte Mart 松坡店最方便。</span><span class="en">On the way back to the hotel, just ask the driver to stop. All of these are large supermarkets in their own standalone buildings, and each is within 30 minutes of the hotel by car. In the early hours of 3 Jan, after landing, stop first at the 24-hour Hanaro Mart Yangjae, on the way in from the airport. On 4–7 Jan, the easiest choice on the way back is Lotte Mart Songpa, near the hotel.</span></div>
 
 <div class="evt" id="mart-songpa">
 <div class="eh"><span class="et"><span class="cn">主推 · 酒店附近</span><span class="en">Top pick · near the hotel</span></span><span class="ed">4.0</span></div>
@@ -3336,7 +3339,7 @@ body.lsh-on { overflow: hidden; }
 </div>
 
 <div class="evt" id="mart-hanaro">
-<div class="eh"><span class="et"><span class="cn">酒店附近 · 24 小时营业</span><span class="en">Near the hotel · open 24 hours</span></span><span class="ed">4.4</span></div>
+<div class="eh"><span class="et"><span class="cn">1/3 凌晨 · 24 小时营业</span><span class="en">Early 3 Jan · open 24 hours</span></span><span class="ed">4.4</span></div>
 <div class="eb">
 <h3><span class="cn">农协 Hanaro Mart 良才店</span><span class="en">Nonghyup Hanaro Mart Yangjae</span></h3>
 <div class="orig">하나로마트 양재점</div>
@@ -4403,7 +4406,7 @@ window.focusGlobalSearch = function () {
     return v;
   }
   function out(v) { return !!v && (v.st === 'cancelled' || v.st === 'missed'); }
-  // 转机站与「到酒店」跟着实际起降走：转机时刻、停多久按前后两班算；到酒店＝落地后约 2 小时 10 分（同手册 00:40→02:50）
+  // 转机站与「到酒店」跟着实际起降走：转机时刻、停多久按前后两班算；mart 与酒店按站上的 am（落地后几分钟）算：00:40→02:45 mart→03:45 酒店
   var ASK = ['改搭哪一班以旅行社通知为准', 'The travel agency will tell you your new flight'], MISS = ['赶不上下一班，改搭哪一班以旅行社通知为准', 'You will miss the connection; the travel agency will tell you your new flight'];
   function dyn(s) {
     var o = {}, k; for (k in s) o[k] = s[k];
@@ -4413,7 +4416,7 @@ window.focusGlobalSearch = function () {
       else if (a || b) { var m = Math.round(((b ? b.Dt : Date.parse(s.tr[3])) - (a ? a.At : Date.parse(s.tr[1]))) / 6e4), t = a ? a.arr : s.w[0]; o.w = [t, t]; if (m > 0) { var g = left(m / 60); o.c = ['停 ' + g[0], g[1]]; } else o.c = MISS; }
     }
     if ((s.ar || s.af) && out(fv(s.ar || s.af))) { o.w = ['待定', 'To be confirmed']; o.c = ASK; }
-    else if (s.af) { var v = fv(s.af); if (v) { var q = new Date(v.At + 9 * 36e5 + 130 * 6e4), hh = q.getUTCHours() + q.getUTCMinutes() / 60; if (q.getUTCDate() === 3) { o.h = hh; o.w = ['约 ' + hm(hh), 'about ' + hm(hh)]; } } }
+    else if (s.af) { var v = fv(s.af); if (v) { var q = new Date(v.At + 9 * 36e5 + (s.am || 130) * 6e4), hh = q.getUTCHours() + q.getUTCMinutes() / 60; if (q.getUTCDate() === 3) { o.h = hh; o.w = ['约 ' + hm(hh), 'about ' + hm(hh)]; } } }
     return o;
   }
   function sky(i, h) {
