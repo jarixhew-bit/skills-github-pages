@@ -466,8 +466,8 @@ NAMED_LAST_ORDER_MIN = 15.5
 # 午休起点 ≥15:00（或不午休）、最后点餐 ≥15:00 就放行——读者看到标注就知道要在 15:00 前点；午休早于 15:00 的店仍然红，标了也没用。
 EARLY_ORDER_UNTIL = 15.0
 # 2027-01-01 起也认「14:30 前点餐」（Mike 平日午餐 14:30 就停止点餐，Naver 重抓时发现）
-EARLY_CN = r"（(?:15:00|14:30) 前点餐）"
-EARLY_EN = r" \(order before (?:15:00|14:30)\)"
+EARLY_CN = r"(?: \d+ 分钟)?（(?:15:00|14:30) 前点餐）"
+EARLY_EN = r"(?: \d+ min)? \(order before (?:15:00|14:30)\)"
 
 
 def early_order_ids(src):
@@ -697,8 +697,8 @@ REF_LABEL = {5: PILL5_NAME,
 
 
 # 午餐筛选区的说明小字（2026-12-05 用户读不懂旧句「距离按酒店 Sofitel Ambassador Seoul 计算（直线距离）」，改成这两句；两边都是静态 HTML，脚本不改写它）
-LF_NOTE_CN = "「离酒店 1 公里内」按酒店算；「离当天行程近」按当天要去的地方算（1/4 按爱宝或 Starfield 水原、1/6 按 Super Park 或草莓园，哪边近算哪边）。两种都是地图上的直线距离，不是开车时间。1/4、1/5 玩到 13:00–14:00 才离园吃午餐，14:00 前后就午休的店不列入。"
-LF_NOTE_EN = "“Within 1 km of the hotel” is measured from the hotel; “Near that day’s plan” is measured from the places you go that day (on 4 Jan, from Everland or Starfield Suwon; on 6 Jan, from Super Park or the strawberry farm; whichever is closer). Both are straight-line distances on the map, not driving time. On 4 and 5 Jan you leave the park at 13:00–14:00 and eat after that, so places that close for a break at around 14:00 are left out."
+LF_NOTE_CN = "「离当天行程近」按当天要去的地方挑（1/4 按爱宝或 Starfield 水原、1/6 按 Super Park 或草莓园，哪边近算哪边）。每家写的车程，是从当天上午的景点开过去的时间，没算塞车。1/4、1/5 玩到 13:00–14:00 才离园吃午餐，14:00 前后就午休的店不列入。"
+LF_NOTE_EN = "“Near that day’s plan” is picked by the places you go that day (on 4 Jan, from Everland or Starfield Suwon; on 6 Jan, from Super Park or the strawberry farm; whichever is closer). The drive shown for each place is from that morning’s sight, without traffic. On 4 and 5 Jan you leave the park at 13:00–14:00 and eat after that, so places that close for a break at around 14:00 are left out."
 
 
 def min_km(refs, info, by_title):
@@ -1222,8 +1222,8 @@ def check_overview_nav_filter(page, src):
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选要有 1/3–1/7 五个日期钮")
         if not re.search(r'data-lf-chip="open" aria-pressed="true"><span class="cn">当天中午有开</span>', f):
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「当天中午有开」开关（默认开）")
-        if not re.search(r'data-lf-chip="near" aria-pressed="false"><span class="cn">离酒店 1 公里内</span>', f):
-            bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「离酒店 1 公里内」开关")
+        if 'data-lf-chip="near"' in f:
+            bad.append(f"{page}:{line_of(src, fa + fm.start())}  「离酒店 1 公里内」开关已拿掉（2027-01-01 用户：午餐从景点出发，不要离酒店多远）")
         # 新增四个控件（2026-12-04）：种类三选一、离当天行程近、高评分、评论多的排前面；日期钮带基准点与上限，要等于 MEAL_REF
         if re.findall(r'data-lf-cat="(\w+)"', f) != ["all", "bbq", "jp"]:
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选缺「种类」三个钮（全部／韩式烤肉／日本料理，data-lf-cat=all|bbq|jp）")
@@ -1253,7 +1253,7 @@ def check_overview_nav_filter(page, src):
             bad.append(f"{page}:{line_of(src, fa + fm.start())}  午餐筛选的说明小字要是大白话版（中英都要）：「{LF_NOTE_CN}」（或还留着 Westin）")
     if "trip: true" not in src.split("(function lunchFilter", 1)[-1] or "noTrip" in src:
         bad.append(f"{page}: 午餐筛选脚本里「离当天行程近」要默认 trip: true，且不再有 1/4 无基准的 noTrip 分支")
-    for need in ("data-trip-km", "data-nrev", "data-cat", "data-g", "行程直线约"):
+    for need in ("data-trip-km", "data-nrev", "data-cat", "data-g", "driveMin"):
         if need not in src.split("(function lunchFilter", 1)[-1]:
             bad.append(f"{page}: 午餐筛选脚本没用到 {need}（新增筛选项没接线）")
     if "function lunchFilter" not in src or "lf-off" not in src or "data-lunch-days" not in src.split("</style>", 1)[1].split("(function lunchFilter", 1)[-1]:
@@ -1599,6 +1599,8 @@ def check_drive_times(page, src):
     for m in re.finditer(r'<div class="(?:evt|stop)" id="([^"]+)"', body):
         nxt = re.search(r'<div class="(?:evt|stop)" id="', body[m.end():])
         blk = body[m.start(): m.end() + (nxt.start() if nxt else len(body))]
+        if m.group(1).startswith("food-"):
+            continue   # 餐厅卡写「离景点」，见 check_food_from_spot
         cn = re.search(r"<strong>离酒店：</strong>([^<]*)</span>", blk)
         if not cn:
             continue
@@ -1637,7 +1639,7 @@ def check_drive_times(page, src):
             bad.append(f"{page}:{ln}  {cid} 离酒店写「{cn.group(1)}」，JSON 里是车程 {want} 分钟（直线 {v['straight_km']} 公里，该写车程不是直线）")
         if got_en != want:
             bad.append(f"{page}:{ln}  {cid} 英文 From the hotel 写「{en.group(1) if en else None}」，应是 about {want} min by car")
-    if n_car < 40 or n_walk < 5:
+    if n_car < 20 or n_walk < 3:
         bad.append(f"{page}: 第 18 项只读到 {n_car} 张车程卡、{n_walk} 张步行卡，检查本身可能失效")
     # ③ 逐日各段
     def legfmt(key):
@@ -2720,6 +2722,62 @@ STOP_LEG_EXEMPT = {
 }
 
 
+def check_food_from_spot(page, src):
+    """餐厅写「离当天景点多远」（2027-01-01 用户：「每天的推荐餐厅 我不要离酒店多远 要离每天的景点多远 因为是从景点出发」）：
+    ① 餐厅卡不准再写离酒店，要有「离景点」中英各一行；② 分钟数、data-drive 都等于 seoul-drive-times.json 的 food_from_spot 秒数 × factor 取整到 5 分钟；
+    ③ 逐日午餐点名的店，店名后面直接写从当天景点过去几分钟；④ 每天点名的店，卡上要有那一天那一行。"""
+    bad = []
+    dj = json.load(open(DRIVE_JSON, encoding="utf-8"))
+    fs, factor = dj["food_from_spot"]["seconds"], dj["_meta"]["factor"]
+    r5 = lambda sec: max(5, int(sec * factor / 60 / 5 + 0.5) * 5)
+    CN = {"3": "Galaxy", "4": "爱宝", "5": "乐天世界", "6": "Super Park", "7": "现代百货"}
+    EN = {"3": "Galaxy", "4": "Everland", "5": "Lotte World", "6": "Super Park", "7": "The Hyundai Seoul"}
+    named = {}
+    for d in range(1, 6):
+        m = re.search(rf'<div class="day" data-date="[^"]*" id="day0{d}">(.*?)(?=\n<div class="day" )', src, re.S)
+        ls = lunch_events(m.group(1)) if m else []
+        if len(ls) != 1:
+            bad.append(f"{page}: D{d} 找不到唯一的午餐站点，离景点检查失效")
+            continue
+        k, sp = str(d + 2), re.search(r'<span class="cn">(.*?)</span><span class="en">(.*?)</span>', ls[0].group(3), re.S)
+        for text, unit in ((sp.group(1), "分钟"), (sp.group(2), "min")):
+            for cid, tail in re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>([^<]{0,12})', text):
+                named.setdefault(cid, set()).add(k)
+                if cid not in fs or not tail.startswith(f" {r5(fs[cid][k])} {unit}"):
+                    bad.append(f"{page}:{line_of(src, m.start())}  D{d} 午餐的 #{cid} 后面要写从{CN[k]}过去「{r5(fs[cid][k]) if cid in fs else '?'} {unit}」")
+    cards = list(re.finditer(r'<div class="evt" id="(food-[a-z]+)"([^>]*)>(.*?)<div class="gal">', src, re.S))
+    if len(cards) < 50:
+        bad.append(f"{page}: 只读到 {len(cards)} 张餐厅卡，离景点检查失效")
+    for m in cards:
+        cid, at, blk = m.groups()
+        ln = line_of(src, m.start())
+        if "离酒店" in blk or "From the hotel" in blk:
+            bad.append(f"{page}:{ln}  {cid} 不准写离酒店，要写离当天景点")
+        if cid not in fs:
+            bad.append(f"{page}:{ln}  {cid} 在 seoul-drive-times.json 的 food_from_spot 里没有车程")
+            continue
+        want = ",".join(f"{k}:{r5(fs[cid][k])}" for k in CN)
+        if f'data-drive="{want}"' not in at:
+            bad.append(f"{page}:{ln}  {cid} data-drive 应为 {want}")
+        c, e = re.search(r"<strong>离景点：</strong>([^<]*)", blk), re.search(r"<strong>From the sights:</strong>\s*([^<]*)", blk)
+        gc = re.findall(r"([^；]+?)（1/(\d)）车程约 (\d+) 分钟", c.group(1)) if c else []
+        ge = re.findall(r"about (\d+) min(?: by car)? from ([^(]+?) \((\d) Jan\)", e.group(1)) if e else []
+        if not gc or [(k, int(n)) for _, k, n in gc] != [(k, int(n)) for n, _, k in ge]:
+            bad.append(f"{page}:{ln}  {cid} 缺「离景点」一行或中英不一致")
+        for nm, k, n in gc:
+            if CN.get(k) != nm or int(n) != r5(fs[cid][k]):
+                bad.append(f"{page}:{ln}  {cid} 离景点写「{nm}（1/{k}）{n} 分钟」，应是 {CN.get(k)} {r5(fs[cid][k])} 分钟")
+        for n, nm, k in ge:
+            if EN.get(k) != nm:
+                bad.append(f"{page}:{ln}  {cid} 英文景点名「{nm}」应是 {EN.get(k)}")
+        miss = named.get(cid, set()) - {k for _, k, _ in gc}
+        if miss:
+            bad.append(f"{page}:{ln}  {cid} 是 1/{'、1/'.join(sorted(miss))} 点名的店，卡上要写那天离景点多远")
+    if "离行程直线" in src or "km from the route" in src:
+        bad.append(f"{page}: 首页午餐卡要写从当天景点过去几分钟，不写离行程直线公里")
+    return bad
+
+
 def check_card_completeness(page, src):
     """第 31 项（见文件头）：逐张查 Naver 导航＋介绍／菜单按钮、离酒店一行、两边评分。"""
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
@@ -2773,8 +2831,8 @@ def check_card_completeness(page, src):
                 bad.append(f"{page}:{ln}  「{title}」({cid}) 缺 Naver 中文介绍／菜单按钮（m.place），实际 {len(infos)} 颗")
         if cid == "hotel":
             continue
-        has_cn = re.search(r"<strong>(?:离酒店|开回酒店)：</strong>[^<]+(?:<br>|</span>)", blk)
-        has_en = re.search(r"<strong>(?:From the hotel|Back to the hotel):</strong>\s*[^<]+(?:<br>|</span>)", blk)
+        has_cn = re.search(r"<strong>(?:离酒店|离景点|开回酒店)：</strong>[^<]+(?:<br>|</span>)", blk)
+        has_en = re.search(r"<strong>(?:From the hotel|From the sights|Back to the hotel):</strong>\s*[^<]+(?:<br>|</span>)", blk)
         if cid in STOP_LEG_EXEMPT:
             key = STOP_LEG_EXEMPT[cid]
             if key not in legs:
@@ -3592,7 +3650,7 @@ def main(argv):
     page = argv[0] if argv else PAGE
     path = page if os.path.isabs(page) else os.path.join(REPO, page)
     src = open(path, encoding="utf-8").read()
-    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d4_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_lunch_window_d2d3(page, src) + check_fast_pass(page, src) + check_lotte_fun_picks(page, src) + check_hotel_club(page, src) + check_agency(page, src) + check_pokemon_cards(page, src) + check_agency_1218(page, src) + check_d4_lunch(page, src) + check_upgrade_1222(page, src)
+    bad = check_photo_count(page, src) + check_changsal(page, src) + check_status(page, src) + check_naver(page, src) + check_groups(page, src) + check_events(page, src) + check_lunch_only(page, src) + check_day00(page, src) + check_depart_time(page, src) + check_meals(page, src) + check_lunch_slot(page, src) + check_seat_maps(page, src) + check_ratings(page, src) + check_reader_voice(page, src) + check_overview_nav_filter(page, src) + check_precheck_moved(page, src) + check_rv1(page, src) + check_no_cheap_noodles(page, src) + check_drive_times(page, src) + check_everland_guide(page, src) + check_fun_ratings(page, src) + check_fun_not_itinerary(page, src) + check_food_desc_length(page, src) + check_0104_more(page, src) + check_food_no_price(page, src) + check_food_naengmyeon(page, src) + check_d4_berry(page, src) + check_dinner_mart(page, src) + check_brand_signage(page, src) + check_no_mealbar_midday(page, src) + check_card_completeness(page, src) + check_swap_d1_d3(page, src) + check_lunch_window_d2d3(page, src) + check_fast_pass(page, src) + check_lotte_fun_picks(page, src) + check_hotel_club(page, src) + check_agency(page, src) + check_pokemon_cards(page, src) + check_agency_1218(page, src) + check_d4_lunch(page, src) + check_upgrade_1222(page, src) + check_food_from_spot(page, src)
     if bad:
         print(f"✗ 首尔手册 {len(bad)} 处不符：")
         for b in bad:
