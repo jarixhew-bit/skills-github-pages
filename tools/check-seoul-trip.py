@@ -3291,6 +3291,8 @@ def check_today_home(page, src):
     d1p = [s.get("p") for s in D["days"][1]["s"] if s.get("p")]
     if d1p[:2] != ["mart-hanaro", "hotel"] or "逛 mart" not in src:
         bad.append(f"{page}: 1/3 凌晨落地后第一站要是 24 小时的 mart（#mart-hanaro），再回酒店；逐日与「今天」都要有")
+    if "return s.h > 5 && s.p && s.p.indexOf('mart-') === 0" not in src:
+        bad.append(f"{page}: 「晚餐去超市买」那张卡要跳过凌晨那站 mart（2027-01-01 验收抓到 1/3 被 Hanaro 顶掉）")
     # 首尾两天的航线图：航班号、起降时刻要跟飞机卡一致
     for k, no, dep, arr in ((0, "CX608", "11:45", "15:30"), (1, "CX426", "20:05", "00:40"), (2, "CX417", "10:00", "13:15"), (3, "CX605", "16:00", "17:45")):
         c = re.search(rf'<span class="code">CX</span>CX {no[2:]}</span>.*?<div class="time">([\d:]+)</div>.*?<div class="time">([\d:]+)</div>', src, re.S)

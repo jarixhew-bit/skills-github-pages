@@ -4473,7 +4473,7 @@ window.focusGlobalSearch = function () {
     var nTxt = ['附近挑了 ' + nL + ' 家', nL + ' picks nearby'], two = function (a, b) { return [a[0] + '，' + b[0], a[1] + ', ' + b[1]]; };
     var plan = function (s) { return s.l ? two(s.w, nTxt) : s.f && s.p ? [s.w[0] + ' 出发，' + road(s)[0], 'Leave ' + s.w[1] + ', ' + road(s)[1]] : s.c || s.km ? two(s.w, road(s)) : s.w; };
     if (gone && sel === null && T.at < 0) o = { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] };
-    else if (gone) { o = { a: ['这天走完了', 'This day is done'], n: d.n, i: im(S.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || S[0]) }; }
+    else if (gone) { o = { a: ['这天走完了', 'This day is done'], n: d.n, i: im(S.filter(function (s) { return s.h > 5 && s.p && s.p !== 'hotel'; })[0] || S[0]) }; }
     else if (hold >= 0 && hold < S.length) o = show(S[hold], ['下一站', 'Next'], plan(S[hold]));
     else if (!live) { var first = S.filter(function (s) { return s.h > 5 && (s.p || s.f); })[0]; o = show(first, ['这天第一站', 'First stop'], plan(first)); }
     else if (hold < 0 && S[at] && FV[at] && !out(FV[at])) o = S[at].fl && FV[at].up ? { a: S[at].on[0], n: S[at].on[1], w: S[at].on[2], i: '' } : show(S[at], ['下一站', 'Next'], plan(S[at]));
@@ -4483,7 +4483,7 @@ window.focusGlobalSearch = function () {
     else if (hold < 0 && cur && cur.p && !cur.f && h < (cur.u || (cur.e || cur.h) + .5)) o = show(cur, ['下一站', 'Next'], plan(cur));
     else if (hold < 0 && cur && cur.l && h < cur.h + 1) o = show(cur, ['现在吃午餐', 'Lunch now'], nTxt);
     else if (hold < 0 && S[at]) { nx = S[at]; var gap = land(nx.h, nx.y) - h, lf = left(gap), near = nx.f && gap <= 3; o = show(nx, near ? ['下一站，还有 ' + lf[0], 'Next, in ' + lf[1]] : ['下一站', 'Next'], plan(nx)); }
-    else { var m = days[i + 1], ms = m && (m.s.filter(function (s) { return s.h > 5 && (s.p || s.f); })[0]); o = m ? { a: ['今天走完了', 'Done for today'], n: ['明天：' + m.n[0], 'Tomorrow: ' + m.n[1]], w: ms.f ? [ms.w[0] + ' 出发', 'Leave ' + ms.w[1]] : ms.w, t: i === 5 ? S[S.length - 1].t : null, d: i + 1, i: im(m.s.filter(function (s) { return s.p && s.p !== 'hotel'; })[0] || {}) } : { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] }; }
+    else { var m = days[i + 1], ms = m && (m.s.filter(function (s) { return s.h > 5 && (s.p || s.f); })[0]); o = m ? { a: ['今天走完了', 'Done for today'], n: ['明天：' + m.n[0], 'Tomorrow: ' + m.n[1]], w: ms.f ? [ms.w[0] + ' 出发', 'Leave ' + ms.w[1]] : ms.w, t: i === 5 ? S[S.length - 1].t : null, d: i + 1, i: im(m.s.filter(function (s) { return s.h > 5 && s.p && s.p !== 'hotel'; })[0] || {}) } : { a: ['旅程结束', 'Journey over'], n: ['到家好好休息', 'Welcome home'] }; }
     // 航班那几站：换上实时的起飞／到达时刻、延误、登机口
     var sk = gone || o.d ? -1 : hold >= 0 ? hold : live ? at : sel === null || i === 6 ? S.indexOf(S.filter(function (s) { return s.fl; })[0]) : -1, sv = live && FV[sk], ss = S[sk];
     if (sv) {
@@ -4525,7 +4525,7 @@ window.focusGlobalSearch = function () {
         });
         return '<a class="td-card" href="#' + f + '"><img src="' + esc(pic(f)) + '" alt="' + esc(txt(e.querySelector('h3'), 'cn')) + '" loading="lazy"><span class="x"><strong>' + B([txt(e.querySelector('h3'), 'cn'), txt(e.querySelector('h3'), 'en')]) + '</strong>' + '<span>' + B(ty) + '</span><span>' + B(['Google ' + e.getAttribute('data-g') + ' · 离行程直线 ' + v + ' 公里', 'Google ' + e.getAttribute('data-g') + ' · ' + v + ' km from the route']) + '</span></span><span class="go">' + bi('看详细和导航 ›', 'Details and map ›') + '</span></a>';
       }).join('') + (L.more.length ? '<a class="td-card all" data-lsh-more="" href="#' + L.more[0] + '">' + bi('附近还有 ' + L.more.length + ' 家（共 ' + (nL + L.more.length) + ' 家）', L.more.length + ' more nearby (' + (nL + L.more.length) + ' in all)') + '</a>' : '') + '</div>' : '';
-      var ms = S.filter(function (s) { return s.p && s.p.indexOf('mart-') === 0; })[0], q = ms && card(ms.p), others = document.querySelectorAll('#mart .evt[id^="mart-"]');
+      var ms = S.filter(function (s) { return s.h > 5 && s.p && s.p.indexOf('mart-') === 0; })[0], q = ms && card(ms.p), others = document.querySelectorAll('#mart .evt[id^="mart-"]');
       var other = ms && Array.prototype.filter.call(others, function (x) { return x.id !== ms.p; })[0];
       $('tdShop').innerHTML = ms ? '<span class="td-h">' + bi('晚餐去超市买', 'Dinner from the supermarket') + '</span><a class="td-card td-shop" href="#' + ms.p + '"><img src="' + esc(pic(ms.p)) + '" alt="" loading="lazy"><span class="x"><strong>' + B(N[ms.p]) + '</strong>' + bi('10:00–23:00', '10:00–23:00') + '<span><span class="tap">' + bi('看导航 ›', 'Directions ›') + '</span></span></span></a>' + (other ? '<a class="td-link" data-lsh-more="" href="#' + other.id + '">' + bi('看其他 ' + (others.length - 1) + ' 家超市 ›', (others.length - 1) + ' other supermarkets ›') + '</a>' : '') : '';
       $('tdMap').hidden = i < 1 || i > 5; $('tdMap').setAttribute('data-dm-day', i);
