@@ -775,7 +775,7 @@
   "about 1 h 5 min"
  ],
  "food_from_spot": {
-  "_note": "2027-01-01 用户：「每天的推荐餐厅 我不要离酒店多远 要离每天的景点多远 因为是从景点出发」。键是餐厅卡 id，值是日期→OSRM 秒数（从当天上午的景点到餐厅）；页面 data-drive 与「离景点」= 秒 × factor 取整到 5 分钟",
+  "_note": "2027-01-01 用户：「每天的推荐餐厅 我不要离酒店多远 要离每天的景点多远 因为是从景点出发」。键是餐厅卡 id，值是日期→OSRM 秒数（从当天上午的景点到餐厅）；页面 data-drive 与「离景点」= 秒 × factor 取整到 5 分钟。2027-01-01 取自 router.project-osrm.org /table/v1/driving，坐标用快照的 naver_lat／naver_lng",
   "origins": {
    "3": "d1-galaxy",
    "4": "d2-everland",

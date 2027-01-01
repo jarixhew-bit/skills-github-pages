@@ -683,7 +683,7 @@ import math
 # 距离取两者较近的那个（양산도 分当离爱宝 11.3、미케 离 Starfield 水原 5.2 才都排得进 1/4）。基准点因此是「一组快照 title」，不是单个。
 # Starfield 水原的坐标取自 #d2-suwon 站点的快照（title 是 Google 的韩文名）。
 HOTEL_TITLE = "Sofitel Ambassador Seoul"
-PILL5_NAME = ("酒店一带（乐天世界就在旁边）", "the hotel area (Lotte World is next door)")
+PILL5_NAME = ("乐天世界一带", "around Lotte World")
 SUWON_TITLE = "별마당 도서관 수원 스타필드"
 # 2026-12-22 用户：「1,2做」——1/6 午餐往草莓园方向找，基准是 SMOB 与草莓农场两个、取较近的（做法照 1/4）
 BERRY_TITLE = "Yansuri"   # 2027-01-01 用户换农场：양수리딸기체험농장（杨平两水里）；Google 上的店名就写 Yansuri
@@ -2773,6 +2773,8 @@ def check_food_from_spot(page, src):
         miss = named.get(cid, set()) - {k for _, k, _ in gc}
         if miss:
             bad.append(f"{page}:{ln}  {cid} 是 1/{'、1/'.join(sorted(miss))} 点名的店，卡上要写那天离景点多远")
+    if "想吃日料，最晚 13:30 离园" not in src:
+        bad.append(f"{page}: 1/4 两家日料离爱宝 30 分钟、14:30／15:00 就停止点餐，要写明最晚几点离园")
     if "离行程直线" in src or "km from the route" in src:
         bad.append(f"{page}: 首页午餐卡要写从当天景点过去几分钟，不写离行程直线公里")
     return bad
