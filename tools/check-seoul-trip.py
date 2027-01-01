@@ -465,8 +465,9 @@ NAMED_LAST_ORDER_MIN = 15.5
 # 例外（2026-12-09，用户：把 Yangsando、Mike 两家日料放回 1/4 午餐）：名字后面紧跟「（15:00 前点餐）」／" (order before 15:00)" 标注的店，
 # 午休起点 ≥15:00（或不午休）、最后点餐 ≥15:00 就放行——读者看到标注就知道要在 15:00 前点；午休早于 15:00 的店仍然红，标了也没用。
 EARLY_ORDER_UNTIL = 15.0
-EARLY_CN = "（15:00 前点餐）"
-EARLY_EN = " (order before 15:00)"
+# 2027-01-01 起也认「14:30 前点餐」（Mike 平日午餐 14:30 就停止点餐，Naver 重抓时发现）
+EARLY_CN = r"（(?:15:00|14:30) 前点餐）"
+EARLY_EN = r" \(order before (?:15:00|14:30)\)"
 
 
 def early_order_ids(src):
@@ -482,8 +483,8 @@ def early_order_ids(src):
         sp = re.search(r'<span class="cn">(.*?)</span><span class="en">(.*?)</span>', lunches[0].group(3), re.S)
         if not sp:
             continue
-        cn = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_CN), sp.group(1)))
-        en = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_EN), sp.group(2)))
+        cn = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + EARLY_CN, sp.group(1)))
+        en = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + EARLY_EN, sp.group(2)))
         res[dd] = cn & en
     return res
 
@@ -2822,8 +2823,8 @@ def check_lunch_window_d2d3(page, src):
         cn = re.search(r'<span class="cn">(.*?)</span>', lunches[0].group(3), re.S).group(1)
         early_ids = early.get(dd, set())
         sp_all = re.search(r'<span class="cn">(.*?)</span><span class="en">(.*?)</span>', lunches[0].group(3), re.S)
-        cn_tagged = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_CN), sp_all.group(1)))
-        en_tagged = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + re.escape(EARLY_EN), sp_all.group(2)))
+        cn_tagged = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + EARLY_CN, sp_all.group(1)))
+        en_tagged = set(re.findall(r'<a href="#(food-[a-z]+)">[^<]*</a>' + EARLY_EN, sp_all.group(2)))
         if cn_tagged != en_tagged:
             bad.append(f"{page}:{ln}  D{n} 「15:00 前点餐」标注中英两边要标同一批店，实际 中文 {sorted(cn_tagged)}／英文 {sorted(en_tagged)}")
         for mm in re.finditer(r'<a href="#(food-[a-z]+)">([^<]*)</a>', cn):
