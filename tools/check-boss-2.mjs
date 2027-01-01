@@ -2041,10 +2041,14 @@ console.log('\n【三十二c】行程名称与日期可以不填，保存时自�
 // ---------- 场景三十四d：复制「账单来了」的消息，文案是 YANG 定的那句 ----------
 console.log('\n【三十四d】复制「账单来了」的消息');
 for (const [label, bill, want, money] of [
-  ['整月账单带月份', { kind: 'month', period: '2027-01', summary: { expense: 10795.619999, closing: -14934.6, currency: 'USD', count: 17 } },
+  ['整月账单带月份', { kind: 'month', period: '2027-01', account: 'Boss', summary: { expense: 10795.619999, closing: -14934.6, currency: 'USD', count: 17 } },
     'boss，1月的账单已经整理好了，有空点这里看：', '1月花费 10,795.62 USD，结余 -14,934.60 USD'],
   ['旅行账单没有月份就不写', { kind: 'trip', period: '2026-12-14_2026-12-21', summary: { expense: 5, currency: 'MYR' } },
     'boss，账单已经整理好了，有空点这里看：', '花费 5.00 MYR'],
+  ['★旅行账户写明是哪一本', { kind: 'trip', period: '2026-12-14_2026-12-21', account: 'Malaysia December', summary: { expense: 3429.4, closing: 1570.6, currency: 'MYR' } },
+    'boss，Malaysia December 的账单已经整理好了，有空点这里看：', '花费 3,429.40 MYR，结余 1,570.60 MYR'],
+  ['★别的账户的整月账单：月份和账户都写', { kind: 'month', period: '2027-01', account: 'Yang', summary: { expense: 5, closing: 1, currency: 'HKD' } },
+    'boss，1月的 Yang 账单已经整理好了，有空点这里看：', '1月花费 5.00 HKD，结余 1.00 HKD'],
   ['没有金额的老账单：整句不写', { kind: 'month', period: '2027-01' }, 'boss，1月的账单已经整理好了，有空点这里看：', ''],
 ]) {
   const ctx = await browser.newContext();

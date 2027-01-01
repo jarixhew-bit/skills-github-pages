@@ -5294,7 +5294,7 @@ function renderAdmin(){
     <!-- 版本号（2026-08-28 加）：今天为了「你改了怎么还是老样子」反复困惑了好几轮，
          每次都要靠猜他手上是哪一版。摆出来，一眼就能对。数字跟 boss-sw.js 的 CACHE
          同源，改版时那边升、这里跟着升。 -->
-    <div class="admin-ver" id="adminVer">boss-app-v85</div>
+    <div class="admin-ver" id="adminVer">boss-app-v86</div>
 
     ${adminTripsSectionHtml()}
 
@@ -5714,6 +5714,10 @@ function adminCopyBillMessage(){
   if(!adminAccessCode) return;
   const url = bossShareUrl() + '&t=bills';
   const mon = latestBillMonth();
+  // 不是 Boss 那本的要写明是哪一本（2027-01-01 用户：「其他的账目也能按照这个？」），不然老板分不出来
+  const accName = String((latestBill() || {}).account || '').trim();
+  const other = accName && accName.toLowerCase() !== 'boss' ? accName : '';
+  const whatZh = mon ? `${mon}月的${other ? ' ' + other + ' ' : ''}账单` : (other ? `${other} 的账单` : '账单');
   // 花费＋结余那句（2027-01-01 用户要的）。写「1月花费」不写「本月」：发的时候已经是下个月了。
   // 没有数字就整句不写，绝不退成 0.00（跟 billAmountHtml 同一条规矩）
   const sm = (latestBill() || {}).summary || {};
@@ -5721,9 +5725,9 @@ function adminCopyBillMessage(){
   const spent = amt(sm.expense), left = amt(sm.closing);
   const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const msg = pick(
-    `boss，${mon ? mon + '月的' : ''}账单已经整理好了，有空点这里看：\n${url}`
+    `boss，${whatZh}已经整理好了，有空点这里看：\n${url}`
       + (spent ? `\n\n${mon ? mon + '月' : ''}花费 ${spent}${left ? `，结余 ${left}` : ''}` : ''),
-    `Boss, the ${mon ? MONTHS_LONG[mon - 1] + ' ' : ''}bill is ready. Have a look when you're free:\n${url}`
+    `Boss, the ${other ? other + ' ' : ''}${mon ? MONTHS_LONG[mon - 1] + ' ' : ''}bill is ready. Have a look when you're free:\n${url}`
       + (spent ? `\n\nSpent ${spent}${left ? `, balance ${left}` : ''}` : ''));
   adminCopyText(msg, pick('账单消息已复制','Bill message copied'));
 }
