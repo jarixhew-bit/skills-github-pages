@@ -640,7 +640,7 @@ D1_DEPART_T = '<span class="cn">睡饱后</span><span class="en">After a good sl
 
 def check_depart_time(page, src):
     """D2–D5 从酒店出发的站点一律 10:00（私人团，用户 2026-11-21）；D1–D5 各至少一个出发站点；私人团提示恰一处。
-    D1（1/3）例外（2026-12-09 老板同意 1/3、1/5 对调，用户：「3 号睡够了再去，当天轻松一点」）：凌晨 02:50 才到酒店，
+    D1（1/3）例外（2026-12-09 老板同意 1/3、1/5 对调，用户：「3 号睡够了再去，当天轻松一点」）：凌晨 03:45 才到酒店（2027-01-01 起先逛 mart），
     出发站点的时间栏写「睡饱后／After a good sleep」，不写死 10:00。"""
     bad = []
     seen = set()
@@ -1643,7 +1643,8 @@ def check_drive_times(page, src):
     def legfmt(key):
         return legs[key]["minutes"] if key in legs else None
     LEGS = [
-        ("icn_t1_hotel", 3, r"(?:接机，|<h4><span class=\"cn\">抵达仁川 T1</span><span class=\"en\">Arrive at Incheon T1</span></h4><div class=\"s\"><span class=\"cn\">)车程约 ([^，。<]+)",
+        ("icn_hanaro", 1, r"先去 mart 买东西再回酒店，车程约 ([^，。<]+)", r"the drive takes about ([^.;,<]+)"),
+        ("icn_t1_hotel", 1, r"(?:<h4><span class=\"cn\">抵达仁川 T1</span><span class=\"en\">Arrive at Incheon T1</span></h4><div class=\"s\"><span class=\"cn\">)车程约 ([^，。<]+)",
          r"(?:the drive takes about |<div class=\"s\"><span class=\"cn\">[^<]*</span><span class=\"en\">The drive takes about )([^.,<]+?)(?:\.|,| so )"),
         ("hotel_everland", 1, r"出发 → 龙仁 Everland</span><span class=\"en\">[^<]*</span></h4><div class=\"s\"><span class=\"cn\">车程约 ([^，。<]+)", r"The drive takes about ([^;,<.]+?)[;,.]"),
         ("hotel_bounce", 1, r"出发 → Super Park</span><span class=\"en\">[^<]*</span></h4><div class=\"s\"><span class=\"cn\">车程约 ([^，。<]+)", r"The drive takes about ([^;,<.]+?)[;,.]"),
@@ -1692,6 +1693,7 @@ def check_drive_times(page, src):
             return None
         return hm_add(a["from"], legs[a["leg"]]["minutes"] + a.get("extra_min", 0))
     ARR = [
+        ("d1_mart", r"<div class=\"t\"><span class=\"cn\">约 (\d\d:\d\d)</span><span class=\"en\">About \d\d:\d\d</span></div><h4><span class=\"cn\">逛 mart", r"<span class=\"en\">About (\d\d:\d\d)</span></div><h4><span class=\"cn\">逛 mart", 1),
         ("d1_hotel", r"<strong>约 (\d\d:\d\d) 到酒店</strong>", r"you reach the hotel <strong>at about (\d\d:\d\d)</strong>", 1),
         ("d1_hotel", r"<div class=\"t\"><span class=\"cn\">约 (\d\d:\d\d)</span><span class=\"en\">About \d\d:\d\d</span></div><h4><span class=\"cn\">到酒店", r"<span class=\"en\">About (\d\d:\d\d)</span></div><h4><span class=\"cn\">到酒店", 1),
         ("d2_everland_leave", r"车程约 [^，。<]+，约 (\d\d:\d\d) 到（Starfield", r"so you arrive at about (\d\d:\d\d) \(Starfield", 1),
@@ -3285,6 +3287,12 @@ def check_today_home(page, src):
                     bad.append(f"{page}:{ln}  「今天」要用到的 {p} 缺 Google 地图链接")
                 if p not in D["names"]:
                     bad.append(f"{page}:{ln}  「今天」的 names 缺 {p}")
+    # 2027-01-01 用户：「第一晚下飞机后可以推荐他们去超市 但是一般他们都会找mart 这也是固定行程」
+    d1p = [s.get("p") for s in D["days"][1]["s"] if s.get("p")]
+    if d1p[:2] != ["mart-hanaro", "hotel"] or "逛 mart" not in src:
+        bad.append(f"{page}: 1/3 凌晨落地后第一站要是 24 小时的 mart（#mart-hanaro），再回酒店；逐日与「今天」都要有")
+    if "return s.h > 5 && s.p && s.p.indexOf('mart-') === 0" not in src:
+        bad.append(f"{page}: 「晚餐去超市买」那张卡要跳过凌晨那站 mart（2027-01-01 验收抓到 1/3 被 Hanaro 顶掉）")
     # 首尾两天的航线图：航班号、起降时刻要跟飞机卡一致
     for k, no, dep, arr in ((0, "CX608", "11:45", "15:30"), (1, "CX426", "20:05", "00:40"), (2, "CX417", "10:00", "13:15"), (3, "CX605", "16:00", "17:45")):
         c = re.search(rf'<span class="code">CX</span>CX {no[2:]}</span>.*?<div class="time">([\d:]+)</div>.*?<div class="time">([\d:]+)</div>', src, re.S)
@@ -3313,7 +3321,7 @@ def check_film(page, src):
     st = re.findall(r"\{ day: (\d), leg: '([\w-]+)', at: '(\w+)', pic: '(\w+)', name: (\[.*?\]), when: (\[.*?\]), say: (\[.*?\]), go: (\[.*?\]) \}", h)
     if len(st) < 20:
         return bad + [f"seoul-trip/film/index.html: 只读到 {len(st)} 站，动图对账失效"]
-    ids = {"hotel": "hotel", "galaxy": "d1-galaxy", "mart1": "mart-myeongil", "everland": "d2-everland", "suwon": "d2-suwon", "mart": "mart-songpa", "lotte": "d3-lotte",
+    ids = {"hotel": "hotel", "galaxy": "d1-galaxy", "hanaro": "mart-hanaro", "mart1": "mart-myeongil", "everland": "d2-everland", "suwon": "d2-suwon", "mart": "mart-songpa", "lotte": "d3-lotte",
            "myeong": "d3-myeongdong", "tower": "d3-seoulsky", "bounce": "d4-bounce", "berry": "d4-berry", "hyundai": "d5-hyundai", "seouldal": "d5-seouldal"}
     D = json.loads(re.search(r'id="todayData">\s*(.*?)\s*</script>', src, re.S).group(1))
     for k in range(5):

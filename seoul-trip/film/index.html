@@ -86,6 +86,7 @@ html:lang(en) #say { font-size: 18px; line-height: 1.4; min-height: 7em; }
 const $ = id => document.getElementById(id);
 const DAYS = [['1/3 日', '3 Jan'], ['1/4 一', '4 Jan'], ['1/5 二', '5 Jan'], ['1/6 三', '6 Jan'], ['1/7 四', '7 Jan'], ['1/8 五', '8 Jan']];
 const PIC = {
+ "hanaro": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fnaverbooking-phinf.pstatic.net%2F20260515_261%2F1778835579264O8Fmk_JPEG%2Fimage.jpg",
  "hotel": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20220105_260%2F1641342089903DzSX9_JPEG%2FSofitel_Ambassador_Seoul_Exterior_night_-_Copy.jpg",
  "galaxy": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20260823_244%2F17874642802824FlRG_JPEG%2FKakaoTalk_Photo_2026-08-23-14-49-17_002.jpg",
  "mart1": "https://search.pstatic.net/common/?autoRotate=true&type=w560_sharpen&src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyMjExMTlfMTE0%2FMDAxNjY4ODM4ODYxNTM4.kewsHzkjd3gH9A3i4Q1L5sLSmqUuP59oFVX3RqhQnd8g.PVZQK92UqMDkZV-0OZnIAGWIDQbg3qA_kcMwlP73zfsg.JPEG.lemonanne%2F20221119%25A3%25DF093628.jpg%23740x740",
@@ -103,7 +104,8 @@ const PIC = {
 };
 // 每一站：天、路段、地点、照片，再来每样都是 [中文, 英文]：名称、时间、一句话、路上写什么。改行程要跟手册首页的 #todayData 一起改
 const STOPS = [
-  { day: 0, leg: 'icn-hotel', at: 'hotel', pic: 'hotel', name: ["索菲特酒店", "Sofitel hotel"], when: ["约 02:50", "About 02:50"], say: ["凌晨才落地，先睡饱，旅程不急。", "We land in the small hours, so sleep in first. No rush."], go: ["从仁川机场进城，车程约 1 小时 25 分钟", "In from Incheon Airport, about 1 h 25 min by car"] },
+  { day: 0, leg: 'icn-hanaro', at: 'hanaro', pic: 'hanaro', name: ["Hanaro Mart 良才店", "Hanaro Mart Yangjae"], when: ["约 02:45", "About 02:45"], say: ["落地先逛 mart，这家 24 小时都开。", "First stop after landing: a mart that never closes."], go: ["从仁川机场进城，车程约 1 小时 20 分钟", "In from Incheon Airport, about 1 h 20 min by car"] },
+  { day: 0, leg: 'hanaro-hotel', at: 'hotel', pic: 'hotel', name: ["索菲特酒店", "Sofitel hotel"], when: ["约 03:45", "About 03:45"], say: ["凌晨才到，先睡饱，旅程不急。", "We arrive in the small hours, so sleep in first. No rush."], go: ["买好东西回酒店，车程约 15 分钟", "On to the hotel, about 15 min by car"] },
   { day: 0, leg: 'hotel-galaxy', at: 'galaxy', pic: 'galaxy', name: ["Galaxy 机器人公园", "Galaxy Robot Park"], when: ["12:30 机器人表演", "Robot show at 12:30"], say: ["第一站看机器人表演，场次已经订好。", "First stop: the robot show, already booked."], go: ["睡饱后出发，车程约 10 分钟", "Leave once you have slept in, about 10 min by car"] },
   { day: 0, leg: 'galaxy-mart1', at: 'mart1', pic: 'mart1', name: ["Emart 明逸店", "Emart Myeongil"], when: ["傍晚", "Evening"], say: ["晚餐逛超市自己挑，想吃什么拿什么。", "Dinner is whatever you like off the shelves."], go: ["就在旁边，车程约 5 分钟", "Right nearby, about 5 min by car"] },
   { day: 0, leg: 'mart1-hotel', at: 'hotel', pic: 'hotel', name: ["回到酒店", "Back at the hotel"], when: ["第一天走完", "Day one done"], say: ["第一天只转一小圈，轻松收工。", "A small loop to start with. Easy day."], go: ["回酒店，车程约 11 分钟", "Back to the hotel, about 11 min by car"] },
@@ -126,7 +128,7 @@ const STOPS = [
   { day: 4, leg: 'mart-hotel', at: 'hotel', pic: 'hotel', name: ["回到酒店", "Back at the hotel"], when: ["第五天走完", "Day five done"], say: ["收好行李，明早 06:30 出发。", "Pack your bags. We leave at 06:30."], go: ["回酒店，车程约 6 分钟", "Back to the hotel, about 6 min by car"] },
   { day: 5, leg: 'hotel-icn', at: 'icn', pic: 'tower', name: ["仁川机场 T1", "Incheon Airport T1"], when: ["10:00 起飞", "Take-off at 10:00"], say: ["再看一眼首尔，带着照片回家。", "One last look at Seoul, then home with the photos."], go: ["06:30 出发，车程约 1 小时 25 分钟", "Leave at 06:30, about 1 h 25 min by car"] },
 ];
-const LABEL = { hotel: ['酒店', 'Hotel'], galaxy: ['机器人公园', 'Robot Park'], mart1: ['Emart', 'Emart'], everland: ['爱宝乐园', 'Everland'], suwon: ['星空图书馆', 'Library'], mart: ['Lotte Mart', 'Lotte Mart'], lotte: ['乐天世界', 'Lotte World'], myeong: ['明洞', 'Myeongdong'], tower: ['Seoul Sky', 'Seoul Sky'], bounce: ['Super Park', 'Super Park'], berry: ['草莓园（再往东约 6 公里）', 'Farm (6 km further east)'], hyundai: ['现代百货', 'The Hyundai'], seouldal: ['气球', 'Balloon'] };
+const LABEL = { hanaro: ['Hanaro Mart', 'Hanaro Mart'], hotel: ['酒店', 'Hotel'], galaxy: ['机器人公园', 'Robot Park'], mart1: ['Emart', 'Emart'], everland: ['爱宝乐园', 'Everland'], suwon: ['星空图书馆', 'Library'], mart: ['Lotte Mart', 'Lotte Mart'], lotte: ['乐天世界', 'Lotte World'], myeong: ['明洞', 'Myeongdong'], tower: ['Seoul Sky', 'Seoul Sky'], bounce: ['Super Park', 'Super Park'], berry: ['草莓园（再往东约 6 公里）', 'Farm (6 km further east)'], hyundai: ['现代百货', 'The Hyundai'], seouldal: ['气球', 'Balloon'] };
 let E = 0;                                     // 0 中文、1 英文，跟手册共用 siteLangUser
 const TX = { view: ['从高处看首尔', 'Seoul from above'], open: ['一根红线，走完首尔六天', 'Six days in Seoul, one red thread'], date: ['2027 年 1 月 3 日至 8 日', '3–8 January 2027'], again: ['按播放，再走一遍', 'Press play to go round again'], book: ['看完整手册', 'Open the handbook'], back: ['‹ 回手册', '‹ Handbook'], next: ['下一站', 'Next stop'], air: ['← 仁川机场', '← Incheon Airport'], fail: ['地图没载入，请重新打开这一页', 'The map did not load. Please open this page again'], x: [['半倍速', '1 倍速', '2 倍速'], ['0.5×', '1×', '2×']] };
 
