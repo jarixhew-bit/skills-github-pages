@@ -1,4 +1,4 @@
-// 经纬度：Google plus code 解码（酒店、Galaxy、爱宝、塔、SMOB、草莓园、SEOULDAL）；其余为公开坐标
+// 经纬度：Google plus code 解码（酒店、Galaxy、爱宝、塔、Super Park、草莓园、SEOULDAL）；其余为公开坐标
 export const LAT0 = 37.47, LON0 = 126.975;
 export const geo = (lat, lon) => [(lon - LON0) * 88.3, -(lat - LAT0) * 111];
 export const RIVER = [[37.560,127.262],[37.566,127.215],[37.580,127.175],[37.566,127.133],[37.5425,127.113],[37.533,127.103],[37.523,127.091],[37.526,127.064],[37.532,127.053],[37.538,127.035],[37.5365,127.021],[37.527,127.013],[37.515,126.996],[37.509,126.981],[37.516,126.959],[37.525,126.947],[37.533,126.937],[37.539,126.925],[37.545,126.901],[37.553,126.890],[37.572,126.862],[37.588,126.826],[37.599,126.810],[37.617,126.785],[37.640,126.735],[37.668,126.690]];
@@ -24,10 +24,10 @@ export const SPOTS = {
     n:'https://m.place.naver.com/place/11574457/home?locale=zh_CN',g:'https://www.google.com/maps/place/Everland/data=!3m1!4b1!4m4!3m3!1s0x357b5403ce34d773:0x1fa18ab619238098!16s%2Fm%2F012dzv65!20s8Q9976V3%2BH28'},
   suwon:{cn:'Starfield 水原 · 星空图书馆',real:[37.2873,126.9916],at:[1.5,20.0],top:3.5,meta:'Google 4.6 · 离爱宝车程约 35 分钟',
     n:'https://m.place.naver.com/place/1363762877/home?locale=zh_CN',g:'https://maps.google.com/?cid=6158970381120181760'},
-  smob:{cn:'Sports Monster 高阳',real:[37.64606,126.89294],at:[-7.2,-19.4],top:3.4,meta:'Google 4.2 · 离酒店车程约 45 分钟',
-    n:'https://m.place.naver.com/place/1859523278/home?locale=zh_CN',g:'https://www.google.com/maps/place/Sports+Monster+Goyang/data=!3m1!4b1!4m4!3m3!1s0x357c9714feb85147:0xa25a9bc5a09d7fa8!16s%2Fg%2F11f11p9dk_!20s8Q98JVWV%2BC55'},
-  berry:{cn:'Seongyeon 草莓农场',real:[37.6819,126.7068],at:[-23.7,-23.5],top:2.9,meta:'Google 4.3 · 离 SMOB 车程约 35 分钟',
-    n:'https://m.place.naver.com/place/834069558/home?locale=zh_CN',g:'https://www.google.com/maps/place/Seongyeon+strawberry+farm+experience/data=!3m1!4b1!4m4!3m3!1s0x357c85ef8d6bb9eb:0xdfa7d7fb969b4558!16s%2Fg%2F11g6rh4pxt!20s8Q98MPJ4%2BPRH'},
+  bounce:{cn:'Super Park 室内乐园',real:[37.57673,127.19355],at:[19.3,-11.8],top:3.4,meta:'Google 4.2 · Naver 4.77 · 离酒店车程约 20 分钟',
+    n:'https://m.place.naver.com/place/1172562954/home?locale=zh_CN',g:'https://www.google.com/maps/place/Vaunce+Super+Park+Hanam/data=!3m1!4b1!4m4!3m3!1s0x357cb12aca731e49:0x969a5d1367fe4e05!16s%2Fg%2F11rvhnrby6!20s8Q99H5GV%2BX26'},
+  berry:{cn:'两水里草莓农场',real:[37.54283,127.31733],at:[24.2,-8.2],top:2.9,meta:'实际位置在沙盘外，再往东约 6 公里 · 离 Super Park 车程约 25 分钟',
+    n:'https://m.place.naver.com/place/13377101/home?locale=zh_CN',g:'https://www.google.com/maps/place/Yansuri/data=!3m1!4b1!4m4!3m3!1s0x35634ca3cae127e3:0x1fcd9f96f715741!16s%2Fg%2F119wkb1gz!20s8Q99G8V8%2B4W2'},
   hyundai:{cn:'汝矣岛现代百货',real:[37.5259,126.9284],at:[-3.9,-4.6],top:3.2,meta:'Google 4.6 · 离酒店车程约 25 分钟',
     n:'https://m.place.naver.com/place/1386302181/home?locale=zh_CN',g:'https://maps.google.com/?cid=16935389788396067446'},
   seouldal:{cn:'SEOULDAL 气球',real:[37.52606,126.92244],at:[-7.0,-5.4],top:5.9,meta:'Google 4.5 · 空中约 15 分钟 · 离现代百货直线约 0.5 公里',
@@ -42,9 +42,9 @@ export const LEGS = {
   lotte:['hotel',[37.4935,127.128],[37.4875,127.108],'lotte'],
   myeong:['lotte',[37.505,127.055],[37.513,127.028],[37.527,127.013],[37.543,127.006],'myeong'],
   home3:['myeong',[37.548,127.010],[37.527,127.013],[37.507,127.040],[37.492,127.085],[37.487,127.118],'hotel'],
-  smob:['hotel',[37.524,127.120],[37.5425,127.113],[37.548,127.070],[37.550,127.035],[37.538,126.998],[37.528,126.965],[37.545,126.935],[37.565,126.892],[37.600,126.872],[37.628,126.878],'smob'],
-  berry:['smob',[37.640,126.840],[37.655,126.790],[37.668,126.740],'berry'],
-  home4:['berry',[37.650,126.740],[37.600,126.800],[37.565,126.860],[37.535,126.885],[37.508,126.915],[37.502,126.960],[37.500,126.995],[37.508,127.040],[37.492,127.085],[37.487,127.118],'hotel'],
+  bounce:['hotel',[37.535,127.118],[37.560,127.160],'bounce'],
+  berry:['bounce',[37.560,127.220],'berry'],
+  home4:['berry',[37.560,127.200],[37.535,127.130],'hotel'],
   hyundai:['hotel',[37.487,127.118],[37.492,127.085],[37.508,127.040],[37.500,126.995],[37.503,126.960],[37.506,126.940],'hyundai'],
   seouldal:['hyundai',[37.505,126.918],'seouldal'],
   home5:['seouldal',[37.507,126.910],[37.500,126.930],[37.500,126.965],[37.500,126.995],[37.508,127.040],[37.492,127.085],[37.487,127.118],'hotel']
@@ -65,11 +65,11 @@ export const DAYS = [
   ['stay','lotte',10.1,14,'乐天世界玩到 13:00–14:00'],['stay','lotte',14,15,'蚕室附近吃午餐',1],
   ['go','myeong',15,15.333,'去明洞，车程约 20 分钟',1],['stay','myeong',15.333,17.5,'逛明洞街',1],
   ['go','shop3',17.5,17.917,'可选先上 Seoul Sky，再去 Lotte Mart 松坡店',1],['stay','mart',17.917,18.667,'买晚餐，约留 45 分钟（开到 23:00）',1],['go','fin3',18.667,18.767,'回酒店，车程约 6 分钟',1],['stay','hotel',18.767,22,'约 18:45 回到酒店，吃晚餐休息',1]]},
- {d:'1/6 周三',t:'高阳运动乐园 · 采草莓',s:[
-  ['stay','hotel',9,10,'酒店早餐'],['go','smob',10,10.75,'10:00 出发去高阳，车程约 45 分钟'],
-  ['stay','smob',10.75,12.5,'约 10:45 到，玩 Sports Monster'],['stay','smob',12.5,14,'12:30 午餐'],
-  ['go','berry',14,14.583,'去草莓园，车程约 35 分钟',1],['stay','berry',14.583,16.25,'采草莓，农场会配合我们的时间',1],
-  ['go','shop4',16.25,17.25,'去 Lotte Mart 松坡店',1],['stay','mart',17.25,18.0,'买晚餐，约留 45 分钟（开到 23:00）',1],['go','fin4',18.0,18.1,'回酒店，车程约 6 分钟',1],['stay','hotel',18.1,22,'约 18:05 回到酒店，吃晚餐休息',1]]},
+ {d:'1/6 周三',t:'Super Park 室内乐园 · 采草莓',s:[
+  ['stay','hotel',9,10,'酒店早餐'],['go','bounce',10,10.333,'10:00 出发去 Super Park，车程约 20 分钟'],
+  ['stay','bounce',10.333,12.5,'约 10:20 到，玩 Super Park'],['stay','bounce',12.5,14,'12:30 午餐'],
+  ['go','berry',14,14.417,'去草莓园，车程约 25 分钟',1],['stay','berry',14.417,16,'采草莓，农场 16:00 关门',1],
+  ['go','shop4',16,16.667,'去 Lotte Mart 松坡店',1],['stay','mart',16.667,17.417,'买晚餐，约留 45 分钟（开到 23:00）',1],['go','fin4',17.417,17.517,'回酒店，车程约 6 分钟',1],['stay','hotel',17.517,22,'约 17:30 回到酒店，吃晚餐休息',1]]},
  {d:'1/7 周四',t:'汝矣岛',s:[
   ['stay','hotel',9,10,'酒店早餐'],['go','hyundai',10,10.417,'10:00 出发去汝矣岛，车程约 25 分钟'],
   ['stay','hyundai',10.417,12.5,'百货 10:30 开门'],['stay','hyundai',12.5,14.5,'12:30 午餐，继续逛'],

@@ -31,11 +31,6 @@
     "extra_min": 60,
     "note": "用户 2026-12-09：爱宝 13:00–14:00 离园、最晚 15:00；按 14:00 离园、午餐约 1 小时（60 分钟）、再开车算到水原"
    },
-   "d4_goyang": {
-    "leg": "hotel_starfield_goyang",
-    "from": "10:00",
-    "extra_min": 0
-   },
    "d5_hyundai": {
     "leg": "hotel_the_hyundai_seoul",
     "from": "10:00",
@@ -45,6 +40,11 @@
     "leg": "icn_t1_hotel",
     "from": "06:30",
     "extra_min": 0
+   },
+   "d4_bounce": {
+    "leg": "hotel_bounce",
+    "from": "10:00",
+    "extra_min": 0
    }
   },
   "added_0105": "2026-12-05 追加 8 家电玩城（fun-zzangsuwon 等），同一次 OSRM table 请求（酒店 sources=0，坐标取快照 naver_lat／naver_lng），minutes＝seconds×factor 取整到 5 分钟",
@@ -53,7 +53,8 @@
   "added_agency_1218": "2026-12-22 按旅行社 12-18 确认版：明洞搬到 1/5、草莓搬到 1/6。jamsil_myeongdong＝酒店（蚕室）→明洞街，沿用明洞街卡的 OSRM 秒数 926。旧 galaxy_berry（Galaxy → 农场）已删。",
   "added_0106_lunch": "2026-12-22 用户当时指定的仁川草莓农场（2026-12-30 已换掉），并在 1/6 午餐加 4 家往草莓园方向的日料（Una、幸州万里、一品、食事）。同一次 OSRM table（fetch-url.yml run 50985887525，sources＝酒店与 Sports Monster 高阳，坐标取 Naver）：酒店→各点与 smob_berry（SMOB→农场 1440 秒），×factor 取整到 5 分钟。",
   "added_berry2": "2026-12-30 用户换草莓农场（성연딸기2농장，高阳一山）：OSRM table（沙盒直连 router.project-osrm.org，坐标取 Naver）酒店→农场 2678 秒、smob_berry 1548 秒、农场→Lotte Mart 松坡店 2794 秒（只用在 1/6 傍晚与 3D 沙盘），×factor 取整到 5 分钟；同一次查询里旧农场两段仍是 2281／1440 秒，跟旧记录一致。",
-  "added_mart_cheonho": "2026-12-22 用户选入 Emart 千户店（mart-cheonho）：千户店 → 酒店 OSRM table 驾车 275.9 秒（GitHub Actions fetch-url.yml run 51063559479，坐标取 Naver 37.53871,127.1256529），×1.3 取整到整分钟＝6。"
+  "added_mart_cheonho": "2026-12-22 用户选入 Emart 千户店（mart-cheonho）：千户店 → 酒店 OSRM table 驾车 275.9 秒（GitHub Actions fetch-url.yml run 51063559479，坐标取 Naver 37.53871,127.1256529），×1.3 取整到整分钟＝6。",
+  "added_0106_superpark": "2027-01-01 用户换掉 SMOB（1/6 18:00 才开门）与草莓园：OSRM（沙盒直连，坐标取 Naver）酒店→Super Park 854 秒、Super Park→两水里草莓农场 1066 秒、酒店→农场 1714 秒、农场→Lotte Mart 松坡店 1862 秒，×1.3 取整到 5 分钟。"
  },
  "places": {
   "https://www.google.com/maps/place/Seoul+Sky/data=!3m1!4b1!4m4!3m3!1s0x357b458e7369b7bb:0x99685e4ee512b384!16s%2Fg%2F11r8bs_pvr!20s8Q99G472%2B2W7": {
@@ -91,12 +92,12 @@
    "straight_km": 12.05,
    "title": "Myeondong Shopping Street"
   },
-  "https://www.google.com/maps/place/Sports+Monster+Goyang/data=!3m1!4b1!4m4!3m3!1s0x357c9714feb85147:0xa25a9bc5a09d7fa8!16s%2Fg%2F11f11p9dk_!20s8Q98JVWV%2BC55": {
-   "id": "d4-smob",
-   "seconds": 1964,
-   "minutes": 45,
-   "straight_km": 23.9,
-   "title": "Sports Monster Goyang"
+  "https://www.google.com/maps/place/Vaunce+Super+Park+Hanam/data=!3m1!4b1!4m4!3m3!1s0x357cb12aca731e49:0x969a5d1367fe4e05!16s%2Fg%2F11rvhnrby6!20s8Q99H5GV%2BX26": {
+   "id": "d4-bounce",
+   "seconds": 854,
+   "minutes": 20,
+   "straight_km": 10.4,
+   "title": "Vaunce Super Park Hanam"
   },
   "https://maps.google.com/?cid=16935389788396067446": {
    "id": "d5-hyundai",
@@ -718,12 +719,12 @@
    "straight_km": 35.42,
    "title": "쇼쿠지 검단신도시점"
   },
-  "https://www.google.com/maps/place/Seongyeon+strawberry+farm+experience/data=!3m1!4b1!4m4!3m3!1s0x357c85ef8d6bb9eb:0xdfa7d7fb969b4558!16s%2Fg%2F11g6rh4pxt!20s8Q98MPJ4%2BPRH": {
+  "https://www.google.com/maps/place/Yansuri/data=!3m1!4b1!4m4!3m3!1s0x35634ca3cae127e3:0x1fcd9f96f715741!16s%2Fg%2F119wkb1gz!20s8Q99G8V8%2B4W2": {
    "id": "d4-berry",
-   "seconds": 2678,
-   "minutes": 60,
-   "straight_km": 39.84,
-   "title": "Seongyeon strawberry farm experience"
+   "seconds": 1714,
+   "minutes": 35,
+   "straight_km": 18.88,
+   "title": "Yansuri"
   }
  },
  "legs": {
@@ -735,9 +736,9 @@
    "seconds": 2060,
    "minutes": 45
   },
-  "hotel_starfield_goyang": {
-   "seconds": 1964,
-   "minutes": 45
+  "hotel_bounce": {
+   "seconds": 854,
+   "minutes": 20
   },
   "hotel_the_hyundai_seoul": {
    "seconds": 1046,
@@ -751,9 +752,9 @@
    "seconds": 926,
    "minutes": 20
   },
-  "smob_berry": {
-   "seconds": 1548,
-   "minutes": 35
+  "bounce_berry": {
+   "seconds": 1066,
+   "minutes": 25
   }
  },
  "stale_westin_phrases": [

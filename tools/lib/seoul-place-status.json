@@ -29,20 +29,21 @@
   "naver_rating": 4.56,
   "naver_reviews": 68343
  },
- "https://www.google.com/maps/place/Sports+Monster+Goyang/data=!3m1!4b1!4m4!3m3!1s0x357c9714feb85147:0xa25a9bc5a09d7fa8!16s%2Fg%2F11f11p9dk_!20s8Q98JVWV%2BC55": {
-  "checked": "2026-11-20",
+ "https://www.google.com/maps/place/Vaunce+Super+Park+Hanam/data=!3m1!4b1!4m4!3m3!1s0x357cb12aca731e49:0x969a5d1367fe4e05!16s%2Fg%2F11rvhnrby6!20s8Q99H5GV%2BX26": {
+  "checked": "2027-01-01",
   "status": "open",
-  "title": "Sports Monster Goyang",
-  "naver_id": "1859523278",
-  "naver_title": "스몹 고양",
+  "title": "Vaunce Super Park Hanam",
+  "naver_id": "1172562954",
+  "naver_title": "바운스 슈퍼파크 하남센터",
   "naver_status": "open",
-  "naver_category": "스포츠시설",
-  "naver_lat": "37.6460425",
-  "naver_lng": "126.8927294",
+  "naver_category": "스포츠,오락",
+  "naver_lat": "37.5767268",
+  "naver_lng": "127.1935515",
   "google_rating": "4.2",
-  "google_reviews": 1560,
-  "naver_rating": null,
-  "naver_reviews": 3337
+  "google_reviews": 129,
+  "naver_rating": 4.77,
+  "naver_reviews": 3422,
+  "note": "用户 2027-01-01：「smob换这家 那天6点才开门」；SMOB 1/6 Naver 写 18:00–21:00。营业 10:00–20:00 为 Naver＋官网 vaunce.co.kr，Google 写到 19:00"
  },
  "https://www.google.com/maps/place/SEOULDAL/data=!3m1!4b1!4m4!3m3!1s0x357c9f002a0d0a8b:0x143ba12ca45c22d4!16s%2Fg%2F11lmb_sq05!20s8Q98GWGC%2BCXQ": {
   "checked": "2026-11-20",
@@ -1646,21 +1647,22 @@
   "naver_reviews": 8240,
   "naengmyeon_checked": "2026-12-22"
  },
- "https://www.google.com/maps/place/Seongyeon+strawberry+farm+experience/data=!3m1!4b1!4m4!3m3!1s0x357c85ef8d6bb9eb:0xdfa7d7fb969b4558!16s%2Fg%2F11g6rh4pxt!20s8Q98MPJ4%2BPRH": {
-  "checked": "2026-12-30",
+ "https://www.google.com/maps/place/Yansuri/data=!3m1!4b1!4m4!3m3!1s0x35634ca3cae127e3:0x1fcd9f96f715741!16s%2Fg%2F119wkb1gz!20s8Q99G8V8%2B4W2": {
+  "checked": "2027-01-01",
   "status": "open",
-  "title": "Seongyeon strawberry farm experience",
-  "naver_id": "834069558",
-  "naver_title": "성연딸기2농장",
+  "title": "Yansuri",
+  "naver_id": "13377101",
+  "naver_title": "양수리딸기체험농장",
   "naver_status": "open",
-  "naver_category": "과실재배",
-  "naver_lat": "37.6819165",
-  "naver_lng": "126.7067686",
-  "google_rating": "4.3",
-  "google_reviews": 125,
-  "naver_rating": null,
-  "naver_reviews": 169,
-  "note": "用户 2026-12-30 给的是 1 农场（Naver 33595730，송산로 420-13）；店家 2026-11 公告这一季（到 2027-05）开的是 2 农场（곳산길 164-64），1、2 农场轮流开，所以手册用 2 农场"
+  "naver_category": "관광농원,팜스테이",
+  "naver_lat": "37.5428271",
+  "naver_lng": "127.3173263",
+  "google_rating": "3.7",
+  "google_reviews": 152,
+  "naver_rating": 4.27,
+  "naver_reviews": 1237,
+  "rating_override_note": "用户 2027-01-01 自己挑的：「然后草莓换这家」；Google 3.7 低于 4.2",
+  "note": "营业时间 Naver 周三 10:00–16:00，Google 写 9:00–17:00"
  },
  "https://www.google.com/maps/place/%EC%82%BC%EA%B0%95%EC%9E%A5%EC%96%B4+%2F+Samgang+Eel+(Grilled+Eel+Specialty+Restaurant)%2F+%E4%B8%89%E6%B1%9F%E9%B3%97%E9%B1%BC%EF%BC%88%E7%83%A4%E9%B3%97%E9%B1%BC%E4%B8%93%E9%97%A8%E5%BA%97%EF%BC%89%2F+%E4%B8%89%E6%B1%9F%E3%82%A6%E3%83%8A%E3%82%AE%EF%BC%88%E3%81%86%E3%81%AA%E3%81%8E%E5%B0%82%E9%96%80%E5%BA%97%EF%BC%89/data=!3m1!4b1!4m4!3m3!1s0x357ca5103ccc11ad:0xfcbbe81c7a4d0c43!16s%2Fg%2F11yk61sytk!20s8Q99G364%2B34J": {
   "checked": "2026-12-15",
