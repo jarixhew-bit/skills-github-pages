@@ -1857,5 +1857,46 @@
   "naver_rating": 5.0,
   "naver_reviews": 1,
   "rating_override_note": "用户 2026-12-31 原话「另外三家球星卡店也放进手册」：Google 没有评分，Naver 5.0（1 则），明确同意放行"
+ },
+ "https://www.google.com/maps/place/%EB%AA%A8%EB%9D%BD%EC%8B%9D%EB%8B%B9/data=!3m1!4b1!4m4!3m3!1s0x357cb5c66a6cfa83:0x73ea711469b8467c!16s%2Fg%2F11fl3y7s3b!20s8Q99H6GH%2BMP3": {
+  "checked": "2027-01-01",
+  "status": "open",
+  "title": "모락식당",
+  "naver_id": "238505992",
+  "naver_title": "모락식당",
+  "naver_status": "open",
+  "naver_category": "한식",
+  "naver_lat": "37.5766701",
+  "naver_lng": "127.2292835",
+  "food_group": "bbq",
+  "google_rating": "4.5",
+  "google_reviews": 212,
+  "naver_rating": 4.84,
+  "naver_reviews": 3519,
+  "naengmyeon_checked": "2027-01-01",
+  "note": "用户 2027-01-01 从候选名单挑：「餐厅2,3加」",
+  "naengmyeon": [
+   "후식물냉면",
+   "후식비빔냉면"
+  ],
+  "group_override_note": "Naver 类别「한식」太宽；招牌是烤猪排骨，放韩式烤肉组"
+ },
+ "https://www.google.com/maps/place/%EB%A1%9C%EC%9D%B4%EC%8B%9D%EB%8B%B9/data=!3m1!4b1!4m4!3m3!1s0x357cb111150fffff:0xb28cdb4dce05784c!16s%2Fg%2F11fy_d918x!20s8Q99H59M%2BC8G": {
+  "checked": "2027-01-01",
+  "status": "open",
+  "title": "로이식당",
+  "naver_id": "1161643887",
+  "naver_title": "로이식당 하남미사 본점",
+  "naver_status": "open",
+  "naver_category": "일식당",
+  "naver_lat": "37.5685286",
+  "naver_lng": "127.1834377",
+  "food_group": "jp",
+  "google_rating": "4.7",
+  "google_reviews": 568,
+  "naver_rating": 4.76,
+  "naver_reviews": 3557,
+  "naengmyeon_checked": "2027-01-01",
+  "note": "用户 2027-01-01 从候选名单挑：「餐厅2,3加」"
  }
 }

@@ -725,6 +725,20 @@
    "minutes": 35,
    "straight_km": 18.88,
    "title": "Yansuri"
+  },
+  "https://www.google.com/maps/place/%EB%AA%A8%EB%9D%BD%EC%8B%9D%EB%8B%B9/data=!3m1!4b1!4m4!3m3!1s0x357cb5c66a6cfa83:0x73ea711469b8467c!16s%2Fg%2F11fl3y7s3b!20s8Q99H6GH%2BMP3": {
+   "id": "food-morak",
+   "seconds": 1290,
+   "minutes": 30,
+   "straight_km": 12.9,
+   "title": "모락식당"
+  },
+  "https://www.google.com/maps/place/%EB%A1%9C%EC%9D%B4%EC%8B%9D%EB%8B%B9/data=!3m1!4b1!4m4!3m3!1s0x357cb111150fffff:0xb28cdb4dce05784c!16s%2Fg%2F11fy_d918x!20s8Q99H59M%2BC8G": {
+   "id": "food-roi",
+   "seconds": 859,
+   "minutes": 20,
+   "straight_km": 9.12,
+   "title": "로이식당"
   }
  },
  "legs": {
