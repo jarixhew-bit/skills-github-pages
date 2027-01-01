@@ -618,6 +618,8 @@ body.lsh-on { overflow: hidden; }
   .botnav a .bn-l { letter-spacing: .06em; }
   body.lang-en .botnav a .bn-l { letter-spacing: 0; font-size: 10.5px; }
   .seatmap .st.on .who { overflow-wrap: anywhere; }
+  .chip.ok { color: #3d5226; background: #f1f5e9; border-color: #b9cc9c; }      /* 照开、日期确定＝绿 */
+  .chip.warn { color: #9a1a1c; background: #fdeae2; border-color: #e6a99b; }    /* 要留意（换地点）＝红 */
   .note.green { background: #f1f5e9; border-color: #c5d3ae; border-left-color: #6d8a45; color: #3d5226; }
   footer .band { display: none; }
 </style>
@@ -971,11 +973,12 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Miraku 味樂</span><span class="en">Miraku Japanese Cuisine</span> <span class="star">★ 4.1</span></h3>
 <div class="addr">1F, G Hotel Central Gurney, 168A Persiaran Gurney, George Town</div>
-<div class="desc"><span class="cn">G Hotel Gurney 1 楼的日本料理，有寿司、刺身、天妇罗和定食，环境安静。<br><strong>平日营业：</strong>每日 12:00–14:30、18:00–22:00。</span><span class="en">Japanese restaurant on Level 1 of G Hotel Gurney — sushi, sashimi, tempura and set meals in a quiet setting.<br><strong>Regular hours:</strong> daily 12:00–2:30 PM, 6:00–10:00 PM.</span></div>
+<div class="desc"><span class="cn">日本料理，2/8 以前在 G Hotel Gurney 1 楼，<strong>2/14 起在 G Hotel Kelawai（2 Lorong Maktab）</strong>。有寿司、刺身、天妇罗和定食，环境安静。<br><strong>平日营业：</strong>每日 12:00–14:30、18:00–22:00。</span><span class="en">Japanese restaurant on Level 1 of G Hotel Gurney until 8 Feb, <strong>then at G Hotel Kelawai (2 Lorong Maktab) from 14 Feb</strong>. Sushi, sashimi, tempura and set meals in a quiet setting.<br><strong>Regular hours:</strong> daily 12:00–2:30 PM, 6:00–10:00 PM.</span></div>
 <div class="chips">
-<span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
+<span class="chip ok"><span class="cn">春节：2/5–2/8（除夕至初三）照开，2/9–2/13 休息</span><span class="en">New Year: open 5–8 Feb (Eve to Day 3), closed 9–13 Feb</span></span>
+<span class="chip warn"><span class="cn">2/14 起换地点：G Hotel Kelawai</span><span class="en">From 14 Feb at a new location: G Hotel Kelawai</span></span>
 </div>
-<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=7948710932161211900" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
+<div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=7948710932161211900" target="_blank"><span class="cn">地图 · 2/8 以前</span><span class="en">Map · until 8 Feb</span></a><a class="btn-map" href="https://maps.google.com/?cid=15866235255841851193" target="_blank"><span class="cn">地图 · 2/14 起</span><span class="en">Map · from 14 Feb</span></a></div>
 </div>
 </div>
 
@@ -1038,7 +1041,8 @@ document.addEventListener('error', function(e){
 <div class="addr">71, Jalan Icon City, Bukit Tengah, Bukit Mertajam</div>
 <div class="desc"><span class="cn">菜单大而全的日式居酒屋，<strong>刺身、日式炸鸡、寿司、盖饭</strong>一应俱全，适合一家人单点分着吃。<br><strong>平日营业：</strong>周一至四 11:30–14:30、17:30–22:00；周五 11:30–14:30、17:30–22:30；周六 11:30–15:30、17:30–22:30；周日 11:30–15:30、17:30–22:00。</span><span class="en">Large izakaya-style menu with <strong>sashimi, fried chicken, sushi and rice bowls</strong> — good for sharing à la carte.<br><strong>Regular hours:</strong> Mon–Thu 11:30 AM–2:30 PM, 5:30–10:00 PM; Fri 11:30 AM–2:30 PM, 5:30–10:30 PM; Sat 11:30 AM–3:30 PM, 5:30–10:30 PM; Sun 11:30 AM–3:30 PM, 5:30–10:00 PM.</span></div>
 <div class="chips">
-<span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
+<span class="chip ok"><span class="cn">春节：2/5–2/6（除夕、初一）休息</span><span class="en">New Year: closed 5–6 Feb (Eve and Day 1)</span></span>
+<span class="chip verify"><span class="cn">2/7 起营业时间：店家未定</span><span class="en">From 7 Feb: hours not decided yet</span></span>
 </div>
 <div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=17783906310819733530" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
@@ -1144,9 +1148,10 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Tono Matsuri 日式自助餐</span><span class="en">Tono Matsuri PG</span> <span class="star">★ 4.7</span></h3>
 <div class="addr">86, Lebuh Bishop, George Town</div>
-<div class="desc"><span class="cn">乔治市人气日式自助餐，有刺身、寿司、烧烤串和热食小碗。前身是 Tono Izakaya 居酒屋，现在开在 Lebuh Bishop。<br><strong>平日营业：</strong>周三 11:30–15:00、17:00–22:30；周五 11:30–24:00；其他日子 11:30–14:30、17:00–22:30。</span><span class="en">Popular Japanese buffet in George Town with sashimi, sushi, grilled skewers and small hot dishes. Formerly Tono Izakaya, now on Lebuh Bishop.<br><strong>Regular hours:</strong> Wed 11:30 AM–3:00 PM, 5:00–10:30 PM; Fri 11:30 AM–midnight; other days 11:30 AM–2:30 PM, 5:00–10:30 PM.</span></div>
+<div class="desc"><span class="cn">乔治市人气日式自助餐，有刺身、寿司、烧烤串和热食小碗。前身是 Tono Izakaya 居酒屋，现在开在 Lebuh Bishop。<br><strong>平日营业：</strong>每日 11:30–15:00、17:00–22:30。</span><span class="en">Popular Japanese buffet in George Town with sashimi, sushi, grilled skewers and small hot dishes. Formerly Tono Izakaya, now on Lebuh Bishop.<br><strong>Regular hours:</strong> daily 11:30 AM–3:00 PM, 5:00–10:30 PM.</span></div>
 <div class="chips">
-<span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
+<span class="chip ok"><span class="cn">春节：每天照开 11:30–15:00、17:00–22:30</span><span class="en">New Year: open every day, 11:30 AM–3:00 PM, 5:00–10:30 PM</span></span>
+<span class="chip verify"><span class="cn">春节菜单（含单点）：店家未定</span><span class="en">New Year menu, incl. à la carte: not decided yet</span></span>
 </div>
 <div class="acts"><a class="btn-map" href="https://maps.google.com/?cid=11019786699336800443" target="_blank"><span class="cn">地图</span><span class="en">Map</span></a></div>
 </div>
@@ -1436,7 +1441,7 @@ document.addEventListener('error', function(e){
 <div class="rb">
 <h3><span class="cn">Gurney Plaza</span><span class="en">Gurney Plaza</span> <span class="star">★ 4.4</span></h3>
 <div class="addr">170, Persiaran Gurney, Pulau Tikus</div>
-<div class="desc"><span class="cn">乔治市老牌大型商场，紧邻 Gurney Drive 海边，内有电影院与美食广场。<strong>隔壁就是 <a class="nm" href="#food-miraku">Miraku</a> 所在的 G Hotel</strong>，逛街用餐可安排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Established large mall right by Gurney Drive, with a cinema and food court. <strong>Next door to G Hotel, where <a class="nm" href="#food-miraku">Miraku</a> is</strong> — easy to pair shopping and dining.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
+<div class="desc"><span class="cn">乔治市老牌大型商场，紧邻 Gurney Drive 海边，内有电影院与美食广场。<strong>隔壁就是 <a class="nm" href="#food-miraku">Miraku</a> 所在的 G Hotel</strong>（2/8 以前），逛街用餐可安排在一起。<br><strong>平日营业：</strong>每日 10:00–22:00。</span><span class="en">Established large mall right by Gurney Drive, with a cinema and food court. <strong>Next door to G Hotel, where <a class="nm" href="#food-miraku">Miraku</a> is until 8 Feb</strong> — easy to pair shopping and dining.<br><strong>Regular hours:</strong> daily 10:00 AM–10:00 PM.</span></div>
 <div class="chips">
 <span class="chip verify"><span class="cn">春节期间营业时间：未查证</span><span class="en">Chinese New Year hours: unconfirmed</span></span>
 </div>
@@ -1989,7 +1994,8 @@ function showToast() { var t = document.getElementById('toast'); t.hidden = fals
 function shareCard(btn) {
   var c = btn.closest('.rcard'), en = isEn(), h = c.querySelector('h3 .' + (en ? 'en' : 'cn')).textContent.trim();
   var ad = c.querySelector('.addr').cloneNode(true); Array.prototype.forEach.call(ad.querySelectorAll(en ? '.cn' : '.en'), function (x) { x.remove(); });
-  var text = [h, ad.textContent.trim(), c.querySelector('.btn-map').href].join('\n');
+  var ms = Array.prototype.slice.call(c.querySelectorAll('.btn-map')), maps = ms.map(function (m) { return (ms.length > 1 ? m.querySelector('.' + (en ? 'en' : 'cn')).textContent + ' ' : '') + m.href; }).join('\n');
+  var text = [h, ad.textContent.trim(), maps].join('\n');
   function copy() {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(showToast, function () { window.prompt(en ? 'Copy this' : '复制这段', text); });
     else window.prompt(en ? 'Copy this' : '复制这段', text);
