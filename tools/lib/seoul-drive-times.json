@@ -717,6 +717,13 @@
    "minutes": 5,
    "straight_km": 0.23,
    "title": "7-Eleven"
+  },
+  "https://www.google.com/maps/place/Starfield+Hanam/data=!3m1!4b1!4m4!3m3!1s0x357cb3d2021e0c6f:0xbf6f19bd4ac702bc!16s%2Fg%2F11c1q2qf3k!20s8Q99G6WF%2B5G9": {
+   "id": "d4-starfield",
+   "seconds": 975,
+   "minutes": 20,
+   "straight_km": 10.98,
+   "title": "Starfield Hanam"
   }
  },
  "legs": {

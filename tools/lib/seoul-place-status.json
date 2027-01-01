@@ -1839,5 +1839,21 @@
   "naver_rating": null,
   "naver_reviews": 802,
   "note": "24 小时是 Google 写的，Naver 没写营业时间；用户 2027-01-01 选「便利店」"
+ },
+ "https://www.google.com/maps/place/Starfield+Hanam/data=!3m1!4b1!4m4!3m3!1s0x357cb3d2021e0c6f:0xbf6f19bd4ac702bc!16s%2Fg%2F11c1q2qf3k!20s8Q99G6WF%2B5G9": {
+  "checked": "2027-01-01",
+  "status": "open",
+  "title": "Starfield Hanam",
+  "naver_id": "31825964",
+  "naver_title": "스타필드 하남",
+  "naver_status": "open",
+  "naver_category": "쇼핑복합시설",
+  "naver_lat": "37.5453459",
+  "naver_lng": "127.2243628",
+  "google_rating": "4.3",
+  "google_reviews": 18786,
+  "naver_rating": 4.54,
+  "naver_reviews": 19067,
+  "note": "用户 2027-01-01：「把 Starfield 河南加进手册」，1/6 不玩的大人可选"
  }
 }
