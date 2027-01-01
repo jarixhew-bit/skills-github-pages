@@ -235,14 +235,14 @@ def check_status(page, src):
     return bad
 
 
-D4_LUNCH_NEW = ("food-soenamu", "food-jejudon", "food-jirisan")   # 2027-01-01 换成 Super Park（河南市）＋两水里草莓园，用手册里离 Super Park 最近、周三中午有开的三家烤肉
+D4_LUNCH_NEW = ("food-soenamu", "food-jejudon", "food-jirisan", "food-morak", "food-roi")   # 2027-01-01 换成 Super Park（河南市）＋两水里草莓园，用手册里离 Super Park 最近、周三中午有开的三家烤肉
 D4_LUNCH_AWAY = ("food-shokuji", "food-haengju", "food-una", "food-ilpum", "food-neopttak", "food-oga", "food-anae")   # 都在首尔西边，方向相反，不点名；卡保留
 D4_LUNCH_CITY = ("food-teien", "food-tamai", "food-hikarimono", "food-tawa", "food-hamru", "food-hibari")
 
 
 def check_d4_lunch(page, src):
     """第 40 项（2027-01-01 用户：「smob换这家」「草莓换这家」后）：1/6 在首尔东边（河南市 → 两水里），午餐不准点名西边与市区的店，
-    要点名离 Super Park 最近的 3 家烤肉；没点名的卡保留。
+    要点名离 Super Park 最近的 3 家烤肉＋用户挑的 Morak、Roi（「餐厅2,3加」）；没点名的卡保留。
     食事这家 Naver 与 Google 的周三时间不一样，卡上两种说法要并列。"""
     bad = []
     d = re.search(r'<div class="day" data-date="2027-01-06".*?(?=<div class="day" data-date="2027-01-07")', src, re.S)
@@ -1428,7 +1428,7 @@ def check_rv1(page, src):
     # ⑦ 午餐点名
     fa, fb = src.find('<section id="food">'), src.find('<section id="fun">')
     cards = set(re.findall(r'<div class="evt" id="(food-[a-z]+)"', src[fa:fb]))
-    want_n = {1: 4, 2: 6, 3: 3, 4: 3, 5: 9}   # 2027-01-01：1/6 换到首尔东边，6→3（两家跟 1/3 重复），合计 26 → 21；2026-12-30：农场换到高阳一山，1/6 拿掉食事（7→6），合计 27 → 26；2026-12-22：1/6 午餐拿掉市区 6 家日料、换成往草莓园方向的 4 家（9→7），其中 Hikarimono、Hamru 别天不点名，合计 25 → 27；以下是之前的沿革：2026-12-09 夜：用户把 Yangsando、Mike 放回 D2（标「15:00 前点餐」，午休正好 15:00），D2 4→6，合计 23 → 25；以下是之前的沿革：2026-12-09 晚：用户说爱宝、乐天世界 13–14 点离园、最晚 15 点，午餐落在 13:00–16:00，D2 剔掉午休 15:00 的 Yangsando／Mike（6→4）、D3 剔掉午休 15:00／14:00 的 Migang／Pyohyeon（5→3），合计 27 → 23；以下是之前的沿革：2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
+    want_n = {1: 4, 2: 6, 3: 3, 4: 5, 5: 9}   # 2027-01-01：1/6 换到首尔东边，6→3（两家跟 1/3 重复），合计 26 → 21；2026-12-30：农场换到高阳一山，1/6 拿掉食事（7→6），合计 27 → 26；2026-12-22：1/6 午餐拿掉市区 6 家日料、换成往草莓园方向的 4 家（9→7），其中 Hikarimono、Hamru 别天不点名，合计 25 → 27；以下是之前的沿革：2026-12-09 夜：用户把 Yangsando、Mike 放回 D2（标「15:00 前点餐」，午休正好 15:00），D2 4→6，合计 23 → 25；以下是之前的沿革：2026-12-09 晚：用户说爱宝、乐天世界 13–14 点离园、最晚 15 点，午餐落在 13:00–16:00，D2 剔掉午休 15:00 的 Yangsando／Mike（6→4）、D3 剔掉午休 15:00／14:00 的 Migang／Pyohyeon（5→3），合计 27 → 23；以下是之前的沿革：2026-12-09 对调：D1 Galaxy 4 家（Soenamu、Saikabo 周日不开不点名）、D3 蚕室 5 家，合计 29 → 27；以下是对调前的沿革：   # 2026-12-06 用户拿掉 Aino Shoten（「选择太少了」）：1/4 点名 7 → 6，合计 30 → 29；以下是更早的沿革：2026-12-06 1/4 再加 4 家烤肉（Jjipbul Taebaek 水枝店、Buyeon Goeul、Jinjja Dwaeji、Yukpanjang 之外）与 Aino Shoten 共 +4 家，1/4 点名 3 → 7（东滩店 12.4 公里超出 12 公里，不点名，只在文字里提一句），合计 26 → 30；以下是更早的沿革：2026-12-05 1/4 加 Yangsando 与 Mike（用户从爱宝周边日料候选里挑的）：1 → 3，合计 24 → 26； 2026-12-05 午餐范围放大到直线 12 公里（用户：「有包车不怕」）：吃饭栏与站点在烤肉之后补当天有开的日料，1/5 3 家（Haemok／Bogil／Saikabo）、1/6 与 1/7 各列最近的 6 家，合计 15 → 24；2026-12-05 第二轮验收：删 Jyo Jyo（招牌大阪烧，用户说过不要）→ 1/7 剩 3 家、合计 15；2026-12-05 删掉拉面／拌面／荞麦面／炸猪排 11 家＋大阪烧 1 家后：28 → 16；同日 1/3 加 Haemok 与 Bogil 两家日料 → 18；同日用户「自助烤肉不要」删 Biwichi／Lagrils → 16
     named = set()
     for n, k in want_n.items():
         body_n, ln_n = day(n)
@@ -1446,8 +1446,8 @@ def check_rv1(page, src):
             if c not in cards:
                 bad.append(f"{page}:{ln_n}  D{n} 点名的 #{c} 不在餐厅区")
         named |= a1
-    if len(named) != 21:
-        bad.append(f"{page}: 五天午餐点名的店合计应是 21 家，实际 {len(named)} 家")
+    if len(named) != 23:
+        bad.append(f"{page}: 五天午餐点名的店合计应是 23 家，实际 {len(named)} 家")
     d2, l2 = day(2)
     if "离园后在附近吃" not in d2 or "after you leave" not in d2 or "outside the park" not in d2 or "inside the park" not in d2:
         bad.append(f"{page}:{l2}  D2 午餐要写「离园后在附近吃（也可以在园内先吃）」，并点名园外的店（用户 2026-12-09：正常 1–2 点就走、最晚 3 点）")
@@ -2235,7 +2235,7 @@ def check_d4_berry(page, src):
         return [f"{page}: 找不到 D4（1/6），第 26 项检查失效"]
     d4 = d.group(0)
     l4 = line_of(src, d.start())
-    old = r"SMOB|Sports Monster|1859523278|Seongyeon|834069558|南杨州|Namyangju|Kkotboda|37842586|flowerberry|아라딸기|2060225922|33595730\b(?=[/&\"])|仁川桂阳|d4-smob|d3-berry|d1-berry"
+    old = r"SMOB|Sports Monster|1859523278|Seongyeon|834069558|Kkotboda|37842586|flowerberry|아라딸기|2060225922|33595730\b(?=[/&\"])|仁川桂阳|d4-smob|d3-berry|d1-berry"
     for name in (page, "seoul-trip/film/index.html", "seoul-trip/diorama/data.js", "seoul-trip/diorama/data2.js", "seoul-trip/diorama/lang.js", "seoul-trip/diorama/app.js"):
         text = src if name == page else open(os.path.join(REPO, name), encoding="utf-8").read()
         for m in re.finditer(old, text):
