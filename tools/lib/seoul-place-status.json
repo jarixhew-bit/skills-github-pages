@@ -1823,5 +1823,21 @@
   "naver_rating": null,
   "naver_reviews": 4,
   "note": "官网 pacific-hongdae.com 的 Naver 链接就指这家；营业时间 Naver 12:00–22:00、官网与 Google 11:00–23:00、招牌 12:00–23:00"
+ },
+ "https://www.google.com/maps/place/7-Eleven/data=!3m1!4b1!4m4!3m3!1s0x357ca57396b00b93:0x458772b31f512f32!16s%2Fg%2F11fd6pgffh!20s8Q99G485%2B46F": {
+  "checked": "2027-01-01",
+  "status": "open",
+  "title": "7-Eleven",
+  "naver_id": "99857769",
+  "naver_title": "세븐일레븐 방이최고점",
+  "naver_status": "open",
+  "naver_category": "편의점",
+  "naver_lat": "37.5153883",
+  "naver_lng": "127.1080078",
+  "google_rating": "5.0",
+  "google_reviews": 1,
+  "naver_rating": null,
+  "naver_reviews": 802,
+  "note": "24 小时是 Google 写的，Naver 没写营业时间；用户 2027-01-01 选「便利店」"
  }
 }
