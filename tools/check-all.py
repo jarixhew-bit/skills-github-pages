@@ -94,6 +94,7 @@ CHECKS = [
     ("penangv3", ["node", "tools/check-penang-v3.mjs"], True),
     ("fitness", ["node", "tools/check-fitness.mjs"], True),
     ("company", ["node", "tools/check-expense-company.mjs"], True),
+    ("autobill", ["node", "tools/check-auto-bill.mjs"], True),
     ("inventory", ["node", "tools/check-inventory.mjs"], True),
     # 老板 App 真的拆成两份不同的场景（前半/后半），并行跑；
     # 两份加起来的断言数必须还是 566 项。

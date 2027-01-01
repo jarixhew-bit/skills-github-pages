@@ -214,6 +214,7 @@ jobs:
         with:
           health-url: http://localhost:8899/expense-tracker.html
       - run: node tools/check-expense-company.mjs
+      - run: node tools/check-auto-bill.mjs
 
   inventory:
     name: 库存分页（真浏览器）

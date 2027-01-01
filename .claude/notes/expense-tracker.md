@@ -352,3 +352,11 @@ vendored 的 OpenCV.js 引擎，10MB，见下方"已知坑"，改动前先读那
 - 记账更快（2026-10-29，用户：「做记账更快」）
 - 搜索＋近 6 个月趋势（2026-10-29，用户：「做搜索加趋势图」）
 - 大数字的币不显示小数（2026-11-11，用户选的）
+
+## 每月自动发账单（2027-01-01，用户要的）
+- 设置页「老板与员工 → 每月自动发账单」（`openAutoBill`/`autoBillDo`/`renderAutoBill`）：按「开通」才把 `currentUser.refreshToken`
+  送给 butler（`/boss` 的 `autoBillEnable`），那边加密存、关闭就删。干活的全在 butler-bot（`src/handlers/auto_bill.js` 开头有来龙去脉）。
+- 机器人每月 1 号 09:00 用无头浏览器打开**线上这一页**、灌进云端账本、叫 `buildBossBillFor(ym, accountId, loadPhoto)`。
+  App 自己不叫它，**改名／改参数／改 `buildStatementPDF`、`fetchInbox`、`inboxState` 都会影响它**，要连 butler 的 `scripts/auto-bill/run.mjs` 一起看。
+- 送老板 App 的字段只有一份 `bossBillFields()`，手动和自动共用。「📤 发给老板」照旧不点不发。
+- 自检 `tools/check-auto-bill.mjs`（CI 挂在 company 那个 job）。

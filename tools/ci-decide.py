@@ -60,7 +60,7 @@ RULES = {
                   "tools/check-rules.py", "tools/check-rule-homes.py"],
     "workflows": [".github/workflows/**", ".github/actions/**", "tools/check-workflows.py",
                   "tools/ci-decide.py"],
-    "company":   ["expense-tracker.html", "tools/check-expense-company.mjs"],
+    "company":   ["expense-tracker.html", "tools/check-expense-company.mjs", "tools/check-auto-bill.mjs"],
     "inventory": ["expense-tracker.html", "staff/index.html", "inventory/**",
                   "tools/check-inventory.mjs", "tools/build-staff-page.py"],
     "boss": ["boss/**", "tools/check-boss.mjs", "tools/check-boss-2.mjs", "tools/lib/**"],

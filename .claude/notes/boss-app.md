@@ -132,7 +132,7 @@ boss.js 另写一份**）。备注里的长网址摘成 `mapUrl`；读挂给空�
 跟 Telegram 提醒共用 `data/reminders.json`，可选字段 `audience`（默认 `me`）与 `notify:{telegram,me,boss}`（默认只推 Telegram）。
 **默认值不许改成老板可见**；`memoCardHtml()` 前端再筛一次是刻意的冗余。没填时间＝纯备忘，cron 跳过。`memoSave/memoDelete/memoDone` 全在 `ADMIN_ACTIONS`。
 推送分边靠 `s.who` 对比导出常量 `BOSS_REPORTER`（`pushToOwnerDevices()`／`pushToBossDevices()`），不比名字。卡片用 `.memo-card`。
-每月重复 `advanceMonth()`（butler `src/cron/reminders.js`）保留「几号」，靠 `anchorDay` 记住原日子（1/31 → 2/28 → 3/31）。现有一条每月 1 号的 `billmonthly` 提醒 YANG 发账单。
+每月重复 `advanceMonth()`（butler `src/cron/reminders.js`）保留「几号」，靠 `anchorDay` 记住原日子（1/31 → 2/28 → 3/31）。现有一条每月 1 号的 `billmonthly` 提醒 YANG 发账单。自动发账单（2027-01-01，见 expense-tracker.md 末节）开着时它不响，关掉自动恢复。
 
 ### 写行程
 - 管理页真表单（见「高频操作」第 1 条）。**名称与日期可不填**：`autoTripFill()` 保存前从条目补起讫日与名称（`autoTripTitle()`），一个日期都没有才拦。
