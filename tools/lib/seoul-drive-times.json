@@ -20,10 +20,10 @@
   "factor_note": "2026-12-05 用户：「车程统一加 30%」——OSRM 秒数是不塞车的时间，页面写的车程 = seconds × factor 再取整到 5 分钟；seconds 一栏永远存 OSRM 原值，要改系数只改这里的 factor 与每条 minutes，检查脚本从这里读系数，不在别处写死",
   "arrivals": {
    "d1_hotel": {
-    "leg": "hanaro_hotel",
-    "from": "02:45",
-    "extra_min": 45,
-    "note": "2027-01-01 用户：第一晚先去 mart 是固定行程；在 Hanaro Mart 约留 45 分钟再回酒店"
+    "leg": "cvs_hotel",
+    "from": "02:50",
+    "extra_min": 15,
+    "note": "2027-01-01 用户选便利店：在 7-11 约留 15 分钟再去酒店 check in"
    },
    "d2_everland_leave": {
     "leg": "everland_starfield_suwon",
@@ -46,8 +46,8 @@
     "from": "10:00",
     "extra_min": 0
    },
-   "d1_mart": {
-    "leg": "icn_hanaro",
+   "d1_cvs": {
+    "leg": "icn_cvs",
     "from": "00:40",
     "extra_min": 45,
     "note": "落地后入境与取行李约 45 分钟，再加车程"
@@ -710,6 +710,13 @@
    "minutes": 5,
    "straight_km": 0.39,
    "title": "TCG24 잠실점"
+  },
+  "https://www.google.com/maps/place/7-Eleven/data=!3m1!4b1!4m4!3m3!1s0x357ca57396b00b93:0x458772b31f512f32!16s%2Fg%2F11fd6pgffh!20s8Q99G485%2B46F": {
+   "id": "d1-cvs",
+   "seconds": 55,
+   "minutes": 5,
+   "straight_km": 0.23,
+   "title": "7-Eleven"
   }
  },
  "legs": {
@@ -741,13 +748,13 @@
    "seconds": 1066,
    "minutes": 25
   },
-  "icn_hanaro": {
-   "seconds": 3658,
-   "minutes": 80
+  "icn_cvs": {
+   "seconds": 3989,
+   "minutes": 85
   },
-  "hanaro_hotel": {
-   "seconds": 653,
-   "minutes": 15
+  "cvs_hotel": {
+   "seconds": 55,
+   "minutes": 5
   }
  },
  "stale_westin_phrases": [
