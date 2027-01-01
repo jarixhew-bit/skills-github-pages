@@ -614,41 +614,6 @@
    "straight_km": 3.26,
    "title": "이마트 천호점"
   },
-  "https://maps.google.com/?cid=8077086029116950288": {
-   "id": "fun-pkyongsan",
-   "seconds": 1152,
-   "minutes": 25,
-   "straight_km": 12.62,
-   "title": "포켓몬카드숍 아이파크몰점"
-  },
-  "https://maps.google.com/?cid=10351717780785695732": {
-   "id": "fun-pkgem",
-   "seconds": 910,
-   "minutes": 20,
-   "straight_km": 12.03,
-   "title": "CardGem"
-  },
-  "https://www.google.com/maps/place/Toys+%22R%22+Us+ZETTAPLEX+Jamsil/data=!3m1!4b1!4m4!3m3!1s0x357ca5a72092e9d5:0x1bf5ca5b81d09ec2!16s%2Fg%2F1td6_yqy!20s8Q99G36X%2BQ45": {
-   "id": "fun-pktoys",
-   "seconds": 144,
-   "minutes": 5,
-   "straight_km": 0.91,
-   "title": "Toys \"R\" Us ZETTAPLEX Jamsil"
-  },
-  "https://www.google.com/maps/place/Card+Nyang/data=!3m1!4b1!4m4!3m3!1s0x357ca15cdae20af1:0xd8a0bf965bc1918b!16s%2Fg%2F11t8d8hfp2!20s8Q99F2WQ%2BP38": {
-   "id": "fun-pknyang",
-   "seconds": 448,
-   "minutes": 10,
-   "straight_km": 6.34,
-   "title": "Card Nyang"
-  },
-  "https://www.google.com/maps/place/Kindle+Shop/data=!3m1!4b1!4m4!3m3!1s0x357ca4961bcb18b1:0xd19821faef1f5102!16s%2Fg%2F11bytspdjw!20s8Q99G3R8%2BQ67": {
-   "id": "fun-pkkindle",
-   "seconds": 437,
-   "minutes": 10,
-   "straight_km": 4.78,
-   "title": "Kindle Shop"
-  },
   "https://www.google.com/maps/place/HOBBY+KOREA/data=!3m1!4b1!4m4!3m3!1s0x357ca1ac92999c3d:0x8c177edb6f15607d!16s%2Fg%2F11hf5cl1vs!20s8Q99G22F%2BVPR": {
    "id": "fun-hobbykorea",
    "seconds": 554,
@@ -671,25 +636,11 @@
    "title": "BS SPORTS CARDS"
   },
   "https://www.google.com/maps/place/Thecardroom+TCG+Hongdae/data=!3m1!4b1!4m4!3m3!1s0x357c99de91be8d81:0x22ab0d1df9c45b8c!16s%2Fg%2F11nqv2_t1q!20s8Q98HW6C%2B66V": {
-   "id": "fun-pkroom",
+   "id": "fun-cardroom",
    "seconds": 1367,
    "minutes": 30,
    "straight_km": 17.2,
    "title": "Thecardroom TCG Hongdae"
-  },
-  "https://www.google.com/maps/place/%ED%94%8C%EB%A0%88%EC%9D%B4%EC%9D%B8%EB%8D%94%EB%B0%95%EC%8A%A4+%EB%8D%94%ED%98%84%EB%8C%80%EC%84%9C%EC%9A%B8%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357c9f8b9393d9cd:0x3a0f9a41bea516fe!16s%2Fg%2F11p42syjv2!20s8Q98GWGH%2B6HC": {
-   "id": "fun-pkpitb",
-   "seconds": 1047,
-   "minutes": 25,
-   "straight_km": 15.73,
-   "title": "플레이인더박스 더현대서울점"
-  },
-  "https://www.google.com/maps/place/%EC%B9%B4%EB%93%9C%ED%83%80%EC%9A%B4/data=!3m1!4b1!4m4!3m3!1s0x357caf75da2d8527:0x3617f22324cd801f!16s%2Fg%2F11ltwxpbjw!20s8Q99G4RF%2B99X": {
-   "id": "fun-pktown",
-   "seconds": 344,
-   "minutes": 5,
-   "straight_km": 3.39,
-   "title": "카드타운"
   },
   "https://www.google.com/maps/place/%EC%9A%B0%EB%82%98+%EB%A7%88%EA%B3%A1/data=!3m1!4b1!4m4!3m3!1s0x357c9da231fe548d:0x5018a07ca44a3b3d!16s%2Fg%2F11z105q7b2!20s8Q98HR7G%2B3GC": {
    "id": "food-una",
@@ -739,6 +690,20 @@
    "minutes": 20,
    "straight_km": 9.12,
    "title": "로이식당"
+  },
+  "https://www.google.com/maps/place/Pacific+TCG+Shop/data=!3m1!4b1!4m4!3m3!1s0x357c98c4a92d71e5:0x23030ea75c016ae9!16s%2Fg%2F11tmy42jb7!20s8Q98HW3C%2BJWP": {
+   "id": "fun-pacific",
+   "seconds": 1342,
+   "minutes": 30,
+   "straight_km": 16.84,
+   "title": "Pacific TCG Shop"
+  },
+  "https://www.google.com/maps/place/TCG24+%EC%9E%A0%EC%8B%A4%EC%A0%90/data=!3m1!4b1!4m4!3m3!1s0x357ca5354ee672f9:0xfb32b62b5c915003!16s%2Fg%2F11p234hr03!20s8Q99G486%2B34Q": {
+   "id": "fun-tcg24",
+   "seconds": 126,
+   "minutes": 5,
+   "straight_km": 0.39,
+   "title": "TCG24 잠실점"
   }
  },
  "legs": {

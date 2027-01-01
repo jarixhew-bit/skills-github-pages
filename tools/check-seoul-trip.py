@@ -1952,9 +1952,8 @@ RATING_EXCEPTIONS = {
     # 都是 Starfield 商场里的大型电玩城。快照里要有 rating_override_note 写明这件事。
     "fun-funcitysuwon": "Fun City Starfield 水原：Google 3.0（4 则）",
     "fun-funcitygoyang": "Fun City Starfield 高阳：Google 无评分",
-    # 用户 2026-12-21 原话：「都放进去」——宝可梦卡 8 家里 Google 不到 4.2 的两家也放：龙山官方直营店 3.6（16 则）、Card Town 1.0（2 则，评论太少没有参考性）。
-    "fun-pkyongsan": "宝可梦卡牌店 龙山官方店：Google 3.6（16 则）",
-    "fun-pktown": "Card Town 天湖：Google 1.0（2 则）",
+    # 用户 2027-01-01：「找球星和one peace卡 pokemon他们不要了」——TCG24 离酒店最近，两边都没有评分
+    "fun-tcg24": "TCG24 蚕室：Google 无评分",
     # 用户 2026-12-31 原话：「另外三家球星卡店也放进手册」（MAPI 不在 Naver、没有店家照片，写进同一园区的 BS 那张卡）
     "fun-fourcards": "4CARDS 狎鸥亭：Google 4.1（12 则）",
     "fun-bscards": "BS Sports Cards：Google 无评分",
@@ -1977,7 +1976,7 @@ def check_fun_ratings(page, src):
     sec = src[fa:fb]
     grp = [(m.start(), m.group(1), m.group(0)) for m in re.finditer(r'<div class="grp"><span class="cn">([^<]*)</span><span class="en">([^<]*)</span></div>', sec)]
     cards = list(re.finditer(r'<div class="evt" id="(fun-[a-z0-9]+)">(.*?)\n</div>\n</div>', sec, re.S))
-    if len(grp) != 4 or len(cards) < 31:
+    if len(grp) != 4 or len(cards) < 29:
         return [f"{page}: 玩乐区只读到 {len(grp)} 个分组、{len(cards)} 张卡，第 20 项检查本身可能失效"]
     arcade_n = 0
     for m in cards:
@@ -2301,7 +2300,7 @@ FUN_ARCADES = {"fun-ppyong", "fun-zzangguri", "fun-funcitygoyang", "fun-zzanggu"
 FUN_PICK_DAYS = {
     1: [("d1-galaxy", "Galaxy", "Galaxy", None)],
     # 2026-12-22 旅行社新版：明洞改到 1/5 下午，钟路电玩城、CardGem 跟着搬到 D3（用户选 1）；NANTA 2026-12-29 用户拿掉
-    3: [("d3-myeongdong", "明洞街", "Myeongdong Street", {"fun-zzangjongno", "fun-pkgem"})],
+    3: [("d3-myeongdong", "明洞街", "Myeongdong Street", {"fun-zzangjongno"})],
     4: [("d4-bounce", "Super Park", "Super Park", {"fun-zzangguri", "fun-lumieres"})],
     5: [("d5-hyundai", "The Hyundai Seoul", "The Hyundai Seoul", None)],
 }
@@ -2436,7 +2435,7 @@ def check_lotte_fun_picks(page, src):
             bad.append(f"{page}:{bln}  D{d} 推荐框中英链接要一致且同序：{c_ids} vs {e_ids}")
         if re.findall(r'href="(?!#fun-)[^"]*"', bx.group(0)):
             bad.append(f"{page}:{bln}  D{d} 推荐框只准连现有 #fun-* 卡（不新增地点、不放别的链接）")
-        if not 2 <= len(c_ids) <= 6 or len(set(c_ids)) != len(c_ids):   # 2026-12-21 1/7 到 6 家；2026-12-22 1/6 不去明洞后剩 2 家
+        if not (1 if d == 3 else 2) <= len(c_ids) <= 6 or len(set(c_ids)) != len(c_ids):   # 2026-12-21 1/7 到 6 家；2026-12-22 1/6 不去明洞后剩 2 家
             bad.append(f"{page}:{bln}  D{d} 推荐框要 2–6 家且不重复，实际 {c_ids}")
         seen_non = False
         for cid in c_ids:
@@ -3150,13 +3149,11 @@ def _haversine_km(a, b):
     return 2 * 6371.0088 * math.asin(math.sqrt(h))
 
 
-# ---- 37. 玩乐区「宝可梦卡」一组 8 家（2026-12-21，用户：「都放进去」，含 Google 评分不到 4.2 的龙山官方店 3.6 与 Card Town 1.0）----
-# 8 张卡都在、顺序固定；每张 4 张照片（店面＋商品，逐张看过）、Google＋Naver 两种评分、Google＋Naver 导航＋Naver 中文介绍三颗按钮、分享按钮；
-# 不写价钱；中文说明不超过 302 字（跟餐厅卡同一条线）；公休与营业时间对得上 Naver；龙山官方店写清排队规则（约 200 个号码、中午前发完、每系列限买一盒）；
-# 组前有一句「很热门、不保证买得到」；1/7 的「推荐玩乐」框连 Play in the Box（1/3 的 Card Town 2026-12-30 用户拿掉），1/5 乐天世界那天提一句 Toys"R"Us 蚕室。
-POKE_IDS = ["fun-pkyongsan", "fun-pkgem", "fun-pktoys", "fun-pknyang", "fun-pkkindle", "fun-pkroom", "fun-pkpitb", "fun-pktown"]
+# ---- 37. 玩乐区「海贼王卡」一组 3 家（2027-01-01 用户：「找球星和one peace卡 pokemon他们不要了」，原宝可梦卡 8 家整组拿掉；以下是旧说明：2026-12-21，用户：「都放进去」，含 Google 评分不到 4.2 的龙山官方店 3.6 与 Card Town 1.0）----
+# 3 张卡都在、顺序固定；每张 4 张照片、两种评分、三颗按钮、分享按钮；不写价钱；组前有一句「不保证买得到」；卡店不进逐日行程。
+POKE_IDS = ["fun-tcg24", "fun-pacific", "fun-cardroom"]
 POKE_PRICE_RE = re.compile(r"₩|韩元|\bKRW\b|\bwon\b|价钱|价格|票价|多少钱|\bprices?\b|\bcosts?\b|\d,\d{3} ?(?:元|won)|\d+ ?元")
-POKE_PICKS = {5: "fun-pkpitb"}   # 1/5 的 CardGem 写在明洞那条里（第 39 项守）；逐日 D 号（1/3＝D1）→ 推荐框里要连的卡
+POKE_PICKS = {}   # 卡店只放玩乐区，不放逐日行程
 
 
 
@@ -3429,11 +3426,11 @@ def check_pokemon_cards(page, src):
     bad = []
     fa, fb = src.find('<section id="fun">'), src.find('<section id="mart">')
     if fa < 0 or fb < 0:
-        return [f"{page}: 找不到 #fun／#mart，宝可梦卡检查失效"]
+        return [f"{page}: 找不到 #fun／#mart，海贼王卡检查失效"]
     fun = src[fa:fb]
-    gm = re.search(r'<div class="grp"><span class="cn">宝可梦卡（8 家）</span><span class="en">Pok\u00e9mon cards \(8\)</span></div>', fun)
+    gm = re.search(r'<div class="grp"><span class="cn">海贼王卡（3 家）</span><span class="en">One Piece cards \(3\)</span></div>', fun)
     if not gm:
-        bad.append(f"{page}:{line_of(src, fa)}  玩乐区缺「宝可梦卡（8 家）／Pokémon cards (8)」分组标题")
+        bad.append(f"{page}:{line_of(src, fa)}  玩乐区缺「海贼王卡（3 家）／One Piece cards (3)」分组标题")
         gm_start = None
     else:
         gm_start = gm.start()
@@ -3441,11 +3438,11 @@ def check_pokemon_cards(page, src):
         grp_end = gm.end() + nxt.start() if nxt else len(fun)
         sec = fun[gm.end():grp_end]
         note = re.search(r'<div class="note amber"><span class="cn">(.*?)</span><span class="en">(.*?)</span></div>', sec, re.S)
-        if not note or "不保证" not in note.group(1) or "not guaranteed" not in note.group(2) or "2026" not in note.group(1):
-            bad.append(f"{page}:{line_of(src, fa + gm.start())}  宝可梦卡组前要有一句 .note.amber：2026 年很热门、热门新系列常卖光、不保证买得到（中英都要）")
+        if not note or "不保证" not in note.group(1) or "not guaranteed" not in note.group(2):
+            bad.append(f"{page}:{line_of(src, fa + gm.start())}  海贼王卡组前要有一句 .note.amber：现货天天变、不保证买得到（中英都要）")
         ids = re.findall(r'<div class="evt" id="(fun-[a-z0-9]+)">', sec)
         if ids != POKE_IDS:
-            bad.append(f"{page}:{line_of(src, fa + gm.start())}  宝可梦卡组要依序是这 8 张 {POKE_IDS}，实际 {ids}")
+            bad.append(f"{page}:{line_of(src, fa + gm.start())}  海贼王卡组要依序是这 3 张 {POKE_IDS}，实际 {ids}")
     snap = json.load(open(SNAP, encoding="utf-8")) if os.path.exists(SNAP) else {}
     for cid in POKE_IDS:
         cm = re.search(r'<div class="evt" id="%s">(.*?)\n</div>\n</div>' % cid, fun, re.S)
@@ -3488,23 +3485,6 @@ def check_pokemon_cards(page, src):
         info = snap.get((re.search(r'class="btn-map" href="([^"]+)"', blk) or [None, ""])[1]) if re.search(r'class="btn-map" href="([^"]+)"', blk) else None
         if not info:
             continue
-        # 营业时间对着 Naver：龙山 10:30–20:30、Card Town 周一休、Card Nyang 平日 14:00 与 Google 的 15:00 并列
-        if cid == "fun-pkyongsan":
-            for need, lab in (("10:30–20:30", "营业时间"), ("200 个排队号码", "每天约 200 个排队号码"), ("中午前就发完", "中午前发完"), ("每个系列每人限买一盒", "每个系列每人限买一盒")):
-                if need not in d.group(1):
-                    bad.append(f"{page}:{ln}  龙山官方店要写「{lab}」（{need}）")
-            if "queue numbers" not in d.group(2) or "one box per series" not in d.group(2):
-                bad.append(f"{page}:{ln}  龙山官方店英文要写 queue numbers 与 one box per series")
-        if cid == "fun-pktown":
-            if "1/4（一）休息" not in d.group(1) or "closed Mon" not in blk.lower() and "Mon 4 Jan: closed" not in d.group(2):
-                bad.append(f"{page}:{ln}  Card Town 每周一休，1/4 是周一，卡上要写「1/4（一）休息」／Mon 4 Jan: closed")
-        if cid == "fun-pknyang":
-            if "14:00–22:30" not in d.group(1) or "15:00" not in d.group(1) or "14:00–22:30" not in d.group(2) or "15:00" not in d.group(2):
-                bad.append(f"{page}:{ln}  Card Nyang 平日 Naver 14:00 开门、Google 15:00 开门，两个都要写出来（中英）")
-    # 评分破例：龙山 3.6、Card Town 1.0 低于 4.2，用户 2026-12-21「都放进去」，快照要有 rating_override_note
-    for cid in ("fun-pkyongsan", "fun-pktown"):
-        if cid not in RATING_EXCEPTIONS:
-            bad.append(f"{page}: {cid} 评分低于 4.2，要在 RATING_EXCEPTIONS 里登记（用户 2026-12-21 明说「都放进去」）")
     # 逐日推荐框
     for d_, cid in POKE_PICKS.items():
         dm_ = re.search(rf'<div class="day" data-date="2027-01-0{d_ + 2}" id="day0{d_}">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S)
@@ -3512,8 +3492,11 @@ def check_pokemon_cards(page, src):
         if not bx or f'href="#{cid}"' not in bx.group(0):
             bad.append(f"{page}: D{d_}（1/{d_ + 2}）的「推荐玩乐」框要连 #{cid}")
     d3 = re.search(r'<div class="day" data-date="2027-01-05" id="day03">(.*?)(?=\n<div class="day" |\n</section>)', src, re.S)
-    if not d3 or 'href="#fun-pktoys"' not in d3.group(1) or 'Lotte Mart' not in d3.group(1) or "Toys\"R\"Us" not in d3.group(1):
-        bad.append(f"{page}: 1/5 乐天世界那天要有一句：Toys\"R\"Us 蚕室（Lotte Mart 4 楼）也有卖宝可梦卡（连 #fun-pktoys）")
+    itin = src[src.find('<section id="itinerary"'):fa]
+    for m in re.finditer(r'href="#(fun-(?:tcg24|pacific|cardroom|hobbykorea|fourcards|bscards))"', itin[:itin.find('<section id="food"')]):
+        bad.append(f"{page}: 逐日行程不准提卡店 #{m.group(1)}（用户 2026-12-31：「别放主行程 放进小孩子玩乐推荐那边就好」）")
+    for m in re.finditer(r"宝可梦卡（|Pok\u00e9mon cards \(|fun-pk|CardGem|Card Town", src):
+        bad.append(f"{page}:{line_of(src, m.start())}  宝可梦卡店用户不要了（2027-01-01「pokemon他们不要了」），不准再出现「{m.group(0)}」")
     return bad
 
 
@@ -3542,7 +3525,7 @@ def check_agency_1218(page, src):
     if len(mye) != 1:
         bad.append(f"{page}:{l3}  1/5 要有一条「下午 · 明洞商圈」（旅行社行程）")
     else:
-        for need in ("旅行社行程", "agency itinerary", 'href="#fun-pkgem"'):
+        for need in ("旅行社行程", "agency itinerary"):
             if need not in mye[0][2]:
                 bad.append(f"{page}:{l3}  1/5 明洞那条缺「{need}」")
     sky = [e for e in ev[3] if "Seoul Sky" in e[1]]
