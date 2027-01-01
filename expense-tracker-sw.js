@@ -1,4 +1,4 @@
-const CACHE = 'expense-tracker-v84';
+const CACHE = 'expense-tracker-v85';
 const ASSETS = [
   'expense-tracker.html',
   'expense-tracker-icon.svg',

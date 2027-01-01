@@ -819,6 +819,21 @@ details.inv-used-up .inv-item-name,details.inv-used-up .inv-qty-val{color:var(--
       <div class="setting-item-chevron">›</div>
     </div>
     <div id="boss-code-status" style="font-size:12px;color:var(--sub);margin:2px 4px 8px"></div>
+    <!-- 每月 1 号 09:00 自动把上个月的 Boss 账单传进老板 App（2027-01-01）。点了才去问服务端状态 -->
+    <div class="setting-item setting-item-link" role="button" tabindex="0" id="autobill-row"
+         onclick="openAutoBill()"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAutoBill()}"
+         aria-label="每月自动发账单">
+      <div class="setting-item-left">
+        <div class="setting-icon setting-icon-sq" style="background:var(--p2);color:var(--p);font-size:18px">🗓️</div>
+        <div>
+          <div class="setting-name">每月自动发账单</div>
+          <div class="setting-sub">每月 1 号 09:00 把上个月的账单传给老板</div>
+        </div>
+      </div>
+      <div class="setting-item-chevron">›</div>
+    </div>
+    <div id="autobill-box" style="font-size:13px;line-height:1.7;margin:2px 4px 12px" hidden></div>
     <div style="font-size:12px;color:var(--sub);margin:0 4px">
       安装说明网址：<a
         href="https://jarixhew-bit.github.io/skills-github-pages/boss/install.html"
@@ -4521,10 +4536,11 @@ async function buildStatementPDF(){
     // （2026-08-27 试过 pdf.internal.getNumberOfPages()，这个版本上会让整段抛错、
     // 连 PDF 都生不出来，被 check-expense-company 的 27a 当场抓住）。
     let pageIdx = pageNum + 1;
+    const missingPhotos = [];   // 读不到的收据：PDF 里会少这几页，自动发账单时要讲出来
     for(const t of withAttachments){
       let blob = await getAttachmentBlob(t.attachmentId);
       if(!blob) blob = await tryFetchRemoteAttachment(t.attachmentId);
-      if(!blob) continue;
+      if(!blob){ missingPhotos.push(t.id); continue; }
       const dataUrl = await blobToBase64(blob);
       const dims = await new Promise(resolve=>{
         const im = new Image();
@@ -4532,7 +4548,7 @@ async function buildStatementPDF(){
         im.onerror = ()=>resolve(null);
         im.src = dataUrl;
       });
-      if(!dims) continue;
+      if(!dims){ missingPhotos.push(t.id); continue; }
 
       pdf.addPage();
 
@@ -4619,7 +4635,7 @@ async function buildStatementPDF(){
     // **币别一定要带**：Boss 是 USD、Yang 是 HKD，光一个数字是错的。
     const summary = { expense: expenseTotal, income: incomeTotal, closing: closingBalance,
                       count: expenseTxs.length, currency: acc.currency || '' };
-    return {pdf, filename, acc, range, year, month, summary};
+    return {pdf, filename, acc, range, year, month, summary, missingPhotos};
   }catch(e){
     console.error(e);
     toast('账户明细生成失败，请重试');
@@ -4644,9 +4660,68 @@ const BOSS_BILL_MAX_BYTES = BOSS_BILL_MAX_MB * 1024 * 1024;
 const MONTH_NAMES_EN = ['January','February','March','April','May','June',
   'July','August','September','October','November','December'];
 
+/** 一份账单送去老板 App 的那些字段。手动「发给老板」和每月自动发共用这一份，
+ *  两边的标题、期间、账户写法才会一样——服务端靠它们认出「同一份」来替换。 */
+function bossBillFields(built, base64){
+  // 自订期间导出的（跨月的旅游行程）在老板那边算 trip，不算某个月的账单——
+  // 服务端按 kind+period+**账户** 去重，重传同一个账户的同一段会替换掉旧的那份。
+  // 账户那一项是 2026-09-01 补的：在那之前同一个月里不同账户的账单会互相顶掉，
+  // 他发了三张老板那边只看到两张，Boss 八月那份无声无息没了。account 必须带。
+  // kind 只收 'month' 或 'trip'（butler handlers/boss.js doBillUpload）。
+  const monthNum = String(built.month+1).padStart(2,'0');
+  const r = built.range;
+  return {
+    filename: built.filename,
+    title: r.isMonth
+      ? { zh: `${built.year}年${monthNum}月 ${built.acc.name} 账单`,
+          en: `${MONTH_NAMES_EN[built.month]} ${built.year} · ${built.acc.name}` }
+      : { zh: `${r.label} ${built.acc.name} 账单`,
+          en: `${r.label} · ${built.acc.name}` },
+    kind: r.isMonth ? 'month' : 'trip',
+    period: r.isMonth ? `${built.year}-${monthNum}` : `${r.from}_${r.to}`,
+    account: built.acc.name,
+    summary: built.summary || null,
+    tripId: null,
+    contentBase64: base64
+  };
+}
+
+/**
+ * 【给机器人用】每月 1 号自动发账单时，butler-bot 的 scripts/auto-bill/run.mjs 在无头浏览器里
+ * 打开这一页、灌进云端那份账，然后叫这个函数。App 自己从来不叫它。
+ * 改名／改参数要两边一起改（check-auto-bill 守着它还在、出得来）。
+ * loadPhoto(id)：云端收据怎么拿（回 data URL 或 null）——机器人没有登录 Firebase，由它自己读。
+ */
+async function buildBossBillFor(ym, accountId, loadPhoto){
+  const [y, m] = String(ym).split('-').map(Number);
+  if(!getAcc(accountId)) throw new Error('找不到账户 ' + accountId);
+  data.currentAccountId = accountId;
+  state.anYear = y; state.anMonth = m - 1;
+  const rangeOn = document.getElementById('stmt-range-on');
+  if(rangeOn) rangeOn.checked = false;      // 一定是整个月，不受自订期间影响
+  // 先把缺的收据补进本机，buildStatementPDF 就照平常那样读得到
+  const b = monthBounds(y, m - 1);
+  for(const t of rangeTxs(accountId, b.from, b.to)){
+    if(t.type !== 'expense' || !t.attachmentId || await getAttachmentBlob(t.attachmentId)) continue;
+    let blob = null;
+    try{
+      const d = loadPhoto ? await loadPhoto(t.attachmentId) : null;
+      if(d) blob = base64ToBlob(d);
+      // 同事记的那笔，原图在 butler 账本里还有一份
+      if(!blob && t.bossRec && t.bossRec.photoPath) blob = await fetchBossReceipt(t.bossRec.photoPath);
+    }catch(e){ console.warn('收据读不到', t.id, e); }
+    if(blob) await putAttachmentBlob(t.attachmentId, blob);
+  }
+  const built = await buildStatementPDF();
+  if(!built) return null;
+  const uri = built.pdf.output('datauristring');
+  return { payload: bossBillFields(built, uri.slice(uri.indexOf(',') + 1)), missing: built.missingPhotos };
+}
+
 // 把账户明细 PDF 直接送进老板 App（butler-bot 的 /boss，action:billUpload），
 // 省掉「导出→存手机→开老板App→找文件→上传」这几步（2026-08-27 加）。
-// 必须用户手动点了才发——导出常常是自己看的草稿，自动发会把没定稿的东西推给老板。
+// 这颗按钮必须用户手动点了才发——导出常常是自己看的草稿。整月那份另有每月 1 号的自动发
+// （2027-01-01 用户要的，设置页开通，见 openAutoBill），走的不是这里。
 async function sendStatementToBoss(){
   const statusEl = document.getElementById('send-boss-status');
   const setStatus = (msg) => { if(statusEl) statusEl.textContent = msg || ''; };
@@ -4673,29 +4748,7 @@ async function sendStatementToBoss(){
 
   toast('正在发给老板…');
   setStatus('正在发给老板…');
-  // 自订期间导出的（跨月的旅游行程）在老板那边算 trip，不算某个月的账单——
-  // 服务端按 kind+period+**账户** 去重，重传同一个账户的同一段会替换掉旧的那份。
-  // 账户那一项是 2026-09-01 补的：在那之前同一个月里不同账户的账单会互相顶掉，
-  // 他发了三张老板那边只看到两张，Boss 八月那份无声无息没了。account 必须带。
-  // kind 只收 'month' 或 'trip'（butler handlers/boss.js doBillUpload）。
-  const monthNum = String(built.month+1).padStart(2,'0');
-  const r = built.range;
-  const payload = {
-    token,
-    action: 'billUpload',
-    filename: built.filename,
-    title: r.isMonth
-      ? { zh: `${built.year}年${monthNum}月 ${built.acc.name} 账单`,
-          en: `${MONTH_NAMES_EN[built.month]} ${built.year} · ${built.acc.name}` }
-      : { zh: `${r.label} ${built.acc.name} 账单`,
-          en: `${r.label} · ${built.acc.name}` },
-    kind: r.isMonth ? 'month' : 'trip',
-    period: r.isMonth ? `${built.year}-${monthNum}` : `${r.from}_${r.to}`,
-    account: built.acc.name,
-    summary: built.summary || null,
-    tripId: null,
-    contentBase64: base64
-  };
+  const payload = { token, action: 'billUpload', ...bossBillFields(built, base64) };
 
   try{
     const res = await fetch('https://butler-bot.jarixhew.workers.dev/boss', {
@@ -6495,7 +6548,7 @@ function init(){
 // 这个 App 装在手机主屏时很容易停在旧版，而旧版记的账缺 company.recordId，
 // 删除时同步不了公司账本，看起来就像功能坏了（2026-08-03 排查过一次）。
 // 改动本页面的功能时顺手把日期改成当天。
-const APP_BUILD = '2026-11-27';
+const APP_BUILD = '2027-01-01';
 
 const COMPANY_EXPENSE_URL = 'https://butler-bot.jarixhew.workers.dev/company-expense';
 const COMPANY_TOKEN_STORAGE = 'expenseTracker_companyToken';
@@ -6829,6 +6882,112 @@ async function fetchBossAccessCode(){
     statusEl.textContent = '连不上服务器，稍后再试';
   }
 }
+// ---------- 每月自动发账单（2027-01-01）----------
+// 真正干活的是 butler-bot（src/handlers/auto_bill.js）。账住在这台手机和 Firebase 云端，
+// 机器人要读得到，就得有一份云端登录凭证——按「开通」才送，服务端加密后存，关掉就删。
+let autoBill = { st: null, busy: '', msg: '' };
+async function autoBillCall(action, extra){
+  let res;
+  try{
+    res = await fetch('https://butler-bot.jarixhew.workers.dev/boss', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ token: getCompanyToken(), action, ...(extra || {}) })
+    });
+  }catch(e){ throw new Error('连不上服务器，稍后再试'); }
+  const body = await res.json().catch(()=>({}));
+  if(res.status === 401 || res.status === 403) throw new Error('公司报账密钥不对，去「更多设置 → 公司报账」检查一下');
+  if(!res.ok || body.status !== 'ok') throw new Error(body.message || '服务器出错，稍后再试');
+  return body;
+}
+/** 预设发哪个账户：名字就叫 Boss 的那个（不挑公司账户），下拉可以改 */
+function autoBillGuessAcc(){
+  const pool = data.accounts.filter(a => !a.isCompany);
+  return pool.find(a => String(a.name).trim().toLowerCase() === 'boss') || pool.find(a => a.id === 'acc_boss') || pool[0] || null;
+}
+function renderAutoBill(){
+  const el = document.getElementById('autobill-box');
+  if(!el) return;
+  const st = autoBill.st, dis = autoBill.busy ? 'disabled' : '';
+  const note = `<div id="autobill-msg" style="color:var(--sub);margin-top:8px">${ledEsc(autoBill.busy || autoBill.msg)}</div>`;
+  if(!st){ el.innerHTML = note; return; }
+  const wa = `<label style="display:block;margin-top:10px">老板的 WhatsApp 号码（可不填）
+      <input class="form-input" id="autobill-wa" inputmode="tel" placeholder="带国家码，例如 85512345678" value="${ledEsc(st.bossWa || '')}"></label>
+    <div style="font-size:12px;color:var(--sub)">填了，通知里的按钮会直接打开跟老板的对话；不填就由你自己选联系人。</div>`;
+  if(st.enabled){
+    const n = st.next || {};
+    const last = st.lastRun ? `<br>上次：${ledEsc(st.lastRun.month)} 那份，${ledEsc(new Date(st.lastRun.at).toLocaleDateString('zh-CN'))} 完成` : '';
+    el.innerHTML = `<div>✅ 已开通「${ledEsc(st.accountName)}」<br>下次：${ledEsc(n.date || '')} 09:00 发 ${ledEsc(n.month || '')} 的账单${last}</div>
+      ${wa}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-primary btn-sm" ${dis} onclick="autoBillDo('autoBillSetWa')">保存号码</button>
+        <button class="btn btn-outline btn-sm" ${dis} onclick="autoBillDo('autoBillTest')">试跑一次（不发给老板）</button>
+        <button class="btn btn-outline btn-sm" ${dis} onclick="autoBillDo('autoBillDisable')">关闭</button>
+      </div>${note}`;
+    return;
+  }
+  const g = autoBillGuessAcc();
+  const opts = data.accounts.filter(a => !a.isCompany).map(a =>
+    `<option value="${ledEsc(a.id)}" ${g && g.id === a.id ? 'selected' : ''}>${ledEsc(a.name)}（${ledEsc(a.currency)}）</option>`).join('');
+  el.innerHTML = `<div>开通后，每月 1 号 09:00 会自动把上个月的账单传进老板 App，再用 Telegram 通知你，附一个写好消息的 WhatsApp 按钮。</div>
+    <label style="display:block;margin-top:10px">发哪个账户
+      <select class="form-input" id="autobill-acc">${opts}</select></label>
+    ${wa}
+    <div style="font-size:12px;color:var(--sub);margin-top:8px">按开通，会把这台手机的云同步登录凭证加密存到你的管家 bot，只用来读账本和收据。按关闭就会删掉。</div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" ${dis} onclick="autoBillDo('autoBillEnable')">开通</button>${note}`;
+}
+async function openAutoBill(){
+  const el = document.getElementById('autobill-box');
+  if(!el) return;
+  if(!el.hidden && !autoBill.busy){ el.hidden = true; return; }
+  el.hidden = false;
+  if(!getCompanyToken()){
+    autoBill = { st: null, busy: '', msg: '还没填公司报账密钥，先到下面「更多设置 → 公司报账」填好' };
+    renderAutoBill(); return;
+  }
+  autoBill = { st: null, busy: '查询中…', msg: '' };
+  renderAutoBill();
+  try{ autoBill.st = await autoBillCall('autoBillGet'); }
+  catch(e){ autoBill.msg = '❌ ' + e.message; }
+  autoBill.busy = '';
+  renderAutoBill();
+}
+async function autoBillDo(action){
+  if(autoBill.busy) return;
+  const extra = {};
+  const waEl = document.getElementById('autobill-wa');
+  const waVal = waEl ? waEl.value.trim() : '';
+  if(action === 'autoBillEnable'){
+    if(!currentUser || !currentUser.refreshToken){
+      autoBill.msg = '❌ 先在设置页最上面登录云同步，机器人才读得到账';
+      autoBill.st = { ...autoBill.st, bossWa: waVal };
+      renderAutoBill(); return;
+    }
+    const acc = getAcc(document.getElementById('autobill-acc').value);
+    if(!acc) return;
+    extra.accountId = acc.id; extra.accountName = acc.name; extra.refreshToken = currentUser.refreshToken;
+  }
+  if(action === 'autoBillEnable' || action === 'autoBillSetWa') extra.bossWa = waVal;
+  if(action === 'autoBillDisable' && !confirm('关闭每月自动发账单？\n之后要自己按「发给老板」。')) return;
+  autoBill.busy = '处理中…';
+  autoBill.st = { ...autoBill.st, bossWa: waVal };
+  renderAutoBill();
+  try{
+    // 先把手机上还没传的推上云，机器人读的是云端那份
+    if(action === 'autoBillEnable' || action === 'autoBillTest') await saveToCloud();
+    const r = await autoBillCall(action, extra);
+    if(action !== 'autoBillTest') autoBill.st = r;
+    autoBill.msg = {
+      autoBillEnable: r.testStarted ? '✅ 已开通。正在用上个月的账试跑，几分钟后 Telegram 会收到结果（不会传给老板）'
+        : '⚠️ 已开通，但试跑没启动：' + (r.testMessage || '') ,
+      autoBillTest: '✅ 开始试跑，几分钟后 Telegram 会收到结果（不会传给老板）',
+      autoBillSetWa: '✅ 号码已保存',
+      autoBillDisable: '已关闭，登录凭证也删掉了',
+    }[action];
+  }catch(e){ autoBill.msg = '❌ ' + e.message; }
+  autoBill.busy = '';
+  renderAutoBill();
+}
+
 async function copyBossAccessCode(btn){
   const v = btn.getAttribute('data-v') || '';
   try{ await navigator.clipboard.writeText(v); toast('已复制'); }
