@@ -4617,6 +4617,24 @@ console.log('\n【34】内建类别自动补齐，但删过的不复活');
   await ctx.close();
 }
 
+// ---------- 【44a】以前在「进阶」选过别家又填了钥匙的手机，开 App 自动换回 bot 的 AI（2027-01-02 用户要的） ----------
+{
+  console.log('\n【44a】自动换成 bot 的 AI，只换一次');
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await ctx.route('**/*', r => r.request().url().startsWith(`http://localhost:${PORT}`) ? r.continue() : r.abort('failed'));
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('s44a')) { sessionStorage.setItem('s44a', '1');
+    localStorage.setItem('expenseTracker_aiProvider', 'qwen'); localStorage.setItem('expenseTracker_aiKey_qwen', 'k1'); } });
+  const ready = () => until(() => page.evaluate(() => typeof data !== 'undefined' && data.accounts.length > 0 && !!localStorage.getItem('expenseTracker_aiToBot')), { what: 'App 启动完成' });
+  await page.goto(URL, { waitUntil:'domcontentloaded' }); await ready();
+  ok('★选过 Qwen 的手机换回 bot 的 AI', await page.evaluate(() => getAiProvider()) === '');
+  ok('填过的钥匙没删', await page.evaluate(() => getAiKey('qwen')) === 'k1');
+  await page.evaluate(() => localStorage.setItem('expenseTracker_aiProvider', 'qwen'));
+  await page.reload({ waitUntil:'domcontentloaded' }); await ready();
+  ok('★之后自己再选回去，不会又被改掉', await page.evaluate(() => getAiProvider()) === 'qwen');
+  await ctx.close();
+}
+
 // ---------- 【44】拍收据默认走 bot 的 AI，不写死 Mistral（2026-11-27 用户拍板「方案 A」） ----------
 // 背景：页面以前把共用模式写死 provider 'mistral'，设置里也还能选 Mistral；Mistral 免费方案
 // 2026-11 起回 402。现在：没填自己的钥匙 → provider 'bot'＋公司密钥、不送任何 AI key；
@@ -4710,6 +4728,20 @@ console.log('\n【34】内建类别自动补齐，但删过的不复活');
   await shoot(); await page.waitForTimeout(400);
   ok('账户不是美元：不乱换算', await amt() === '18400', await amt());
   ok('★指示跟着换成 SGD', /记进 SGD 的账/.test(calls.at(-1)?.userText || ''));
+  // 谁认的、图上另外那个数，要一直写在画面上
+  const src = () => page.evaluate(() => { const e = document.getElementById('tx-amount-src'); return e.style.display === 'none' ? '' : e.textContent; });
+  await page.evaluate(() => { curAcc().currency = 'USD'; });
+  proxy.body = { ...keep, text: '{"amount":68.74,"currency":"USD","others":[{"amount":525.8,"currency":"HKD"}],"date":null,"merchant":"X"}' };
+  await shoot(); await page.waitForTimeout(400);
+  ok('★画面写着谁认的、另有 525.8 HKD、这本是 USD 账', /Agnes/.test(await src()) && /525\.8 HKD/.test(await src()) && /USD 账/.test(await src()), await src());
+  await page.click('#tx-amount-ok');
+  ok('按「对的」之后那行收起来', await src() === '', await src());
+  const slip = '68.74 USD\n2410208_X\nTrx. id: ZZ1\nOriginal amount: 525.80 HKD\nRrn#: 001705864955';
+  const local = (t, c) => page.evaluate(([t, c]) => { const m = ocrPickByCurrency(t, c); return m ? m.amount : ocrExtractAmount(t); }, [t, c]);
+  ok('★本机识别：美元账取 68.74（原本取到 Original amount 那行）', await local(slip, 'USD') === 68.74, await local(slip, 'USD'));
+  ok('★本机识别：港币账取 525.8', await local(slip, 'HKD') === 525.8, await local(slip, 'HKD'));
+  ok('本机识别：只有一种币就照旧（取合计那行）', await local('Coffee 2.00 USD\nTotal 5.50 USD', 'USD') === 5.5, await local('Coffee 2.00 USD\nTotal 5.50 USD', 'USD'));
+  ok('本机识别：千分位的瑞尔不干扰', await local('Total: 4.49 USD\n18,400 KHR', 'USD') === 4.49);
   toasts.length = 0; await page.evaluate(() => { curAcc().currency = 'USD'; });
   proxy.body = { ...keep, text: '{"amount":525.8,"currency":"HKD","date":null,"merchant":"X"}' };
   await shoot(); await page.waitForTimeout(400);
