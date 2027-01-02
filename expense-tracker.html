@@ -6214,7 +6214,7 @@ async function runReceiptSmartOCR(sourceCanvas){
     const dataUrl = outCanvas.toDataURL('image/jpeg', 0.85);
     const base64 = dataUrl.split(',')[1];
 
-    const prompt = `这是一张收据/发票照片。今天的实际日期是 ${today()}。请提取：合计金额（数字，不含货币符号）、消费日期（YYYY-MM-DD，若收据上看不清或没有年份，就用 ${today().slice(0,4)} 年，不要凭训练知识猜别的年份）、商户或店铺名称（简短，看不出就留空）。只输出 JSON，格式：{"amount": 数字或null, "date": "YYYY-MM-DD"或null, "merchant": "字符串"或null}，不要输出任何其他文字。`;
+    const prompt = `这是一张收据/发票照片。今天的实际日期是 ${today()}。请提取：合计金额（数字，不含货币符号）、消费日期（YYYY-MM-DD，若收据上看不清或没有年份，就用 ${today().slice(0,4)} 年，不要凭训练知识猜别的年份）、商户或店铺名称（简短，看不出就留空）。金额的币种：同一张收据同时印了美元（$／USD）和瑞尔（៛／KHR／Riel）时，amount 一律填美元那个合计；只有瑞尔时填瑞尔的完整数字（18,400 是一万八千四百，写 18400，不是 18.4），不要自己换算。有折扣或税就取最后实付的合计，不是小计。只输出 JSON，格式：{"amount": 数字或null, "currency": "amount 的币种代号，如 USD、KHR，看不出就 null", "date": "YYYY-MM-DD"或null, "merchant": "字符串"或null}，不要输出任何其他文字。`;
     const timeoutMs = 20000;
     let text;
 
@@ -6278,8 +6278,16 @@ async function runReceiptSmartOCR(sourceCanvas){
     const descEl = document.getElementById('tx-desc');
     let prefilled = false;
 
-    if(amountEl && amountEl.value.trim()==='' && typeof parsed.amount === 'number' && parsed.amount > 0){
-      amountEl.value = String(parsed.amount);
+    // 只印瑞尔的收据、而这本账是美元：换算好再填。原本照抄数字，៛18,400 会变成 $18,400
+    //（2027-01-02 用户：「美元和瑞尔那个也改」）。汇率跟手动按「៛」同一个 RIEL_RATE。
+    let amount = parsed.amount, fromRiel = '';
+    if(typeof amount === 'number' && amount > 0 && String(parsed.currency || '').toUpperCase() === 'KHR'
+       && !state.rielMode && ((curAcc()||{}).currency || 'USD') === 'USD'){
+      fromRiel = `收据是瑞尔 ${amount.toLocaleString('en-US')}\n已按 ${RIEL_RATE} 换成美元，请核对`;
+      amount = Math.round(amount / RIEL_RATE * 100) / 100;
+    }
+    if(amountEl && amountEl.value.trim()==='' && typeof amount === 'number' && amount > 0){
+      amountEl.value = String(amount);
       markAmountUnconfirmed();   // 同上：AI 认的也要人核对过才准存
       prefilled = true;
     }
@@ -6293,7 +6301,7 @@ async function runReceiptSmartOCR(sourceCanvas){
       prefilled = true;
     }
 
-    if(prefilled){ syncDateHint(); toast('✨ AI 已自动识别，请核对'); }
+    if(prefilled){ syncDateHint(); toast(fromRiel || '✨ AI 已自动识别，请核对'); }
     else await runReceiptOCRPrefill(sourceCanvas); // AI 没识别出东西，退回本地识别兜底
   }catch(e){
     console.error('AI receipt OCR failed, falling back to local OCR (ignored):', e);
@@ -6548,7 +6556,7 @@ function init(){
 // 这个 App 装在手机主屏时很容易停在旧版，而旧版记的账缺 company.recordId，
 // 删除时同步不了公司账本，看起来就像功能坏了（2026-08-03 排查过一次）。
 // 改动本页面的功能时顺手把日期改成当天。
-const APP_BUILD = '2027-01-01';
+const APP_BUILD = '2027-01-02';
 
 const COMPANY_EXPENSE_URL = 'https://butler-bot.jarixhew.workers.dev/company-expense';
 const COMPANY_TOKEN_STORAGE = 'expenseTracker_companyToken';
