@@ -53,6 +53,7 @@ CHECKS = [
     # 跟 CI（checks.yml 的 html job）一样扫全部 html；原本只扫记账两页，改别的手册本地绿、CI 红
     ("html", ["python3", "tools/check-html.py", "--all"], False),
     ("secrets", ["python3", "tools/check-secrets.py"], False),
+    ("flexalert", ["python3", "tools/flex-alert-state.py", "--selftest"], False),
     ("logprivacy", ["python3", "tools/check-log-privacy.py"], False),
     ("pwa", ["python3", "tools/check-pwa-scopes.py"], False),
     ("swver", ["python3", "tools/check-sw-version.py"], False),

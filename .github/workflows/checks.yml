@@ -95,6 +95,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tools/check-secrets.py
       - run: python3 tools/check-log-privacy.py
+      - run: python3 tools/flex-alert-state.py --selftest
 
   pwa:
     name: PWA scope 不重叠
