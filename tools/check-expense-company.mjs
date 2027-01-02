@@ -4690,6 +4690,27 @@ console.log('\n【34】内建类别自动补齐，但删过的不复活');
   ok('识别出来只是预填：本机账本没多出任何一笔',
      await page.evaluate(() => (data.transactions || []).filter(t => t.amount === 12.34).length === 0));
 
+  // 美元＋瑞尔（2027-01-02）：两种都印读美元；只有瑞尔的换成美元再填，不许把 18,400 当美元
+  ok('★指示里写明两种钱都印就读美元', /美元/.test(calls[0]?.userText || '') && /瑞尔/.test(calls[0]?.userText || '') && /currency/.test(calls[0]?.userText || ''));
+  const keep = proxy.body, amt = () => page.evaluate(() => document.getElementById('tx-amount').value);
+  proxy.body = { ...keep, text: '{"amount":18400,"currency":"KHR","date":null,"merchant":"X"}' };
+  await page.evaluate(() => { const c = curAcc(); window.__cur = c.currency; c.currency = 'USD'; });
+  toasts.length = 0; await shoot(); await page.waitForTimeout(400);
+  ok('★只有瑞尔：18400 填成 4.6，不是 18400', await amt() === '4.6', await amt());
+  ok('★讲清楚是换算过的，而且仍要人核对', toasts.some(m => /18,400/.test(m) && /4000/.test(m)) && await page.evaluate(() => state.amountFromOcr === true), toasts);
+  proxy.body = { ...keep, text: '{"amount":18.4,"currency":"USD","date":null,"merchant":"X"}' };
+  await shoot(); await page.waitForTimeout(400);
+  ok('对照组：美元照填，不换算', await amt() === '18.4', await amt());
+  proxy.body = { ...keep, text: '{"amount":-3.7,"currency":"USD","date":null,"merchant":"X"}' };
+  await shoot(); await page.waitForTimeout(400);
+  ok('★付款截图的 -3.70 填成 3.7', await amt() === '3.7', await amt());
+  await page.evaluate(() => { curAcc().currency = 'SGD'; });
+  proxy.body = { ...keep, text: '{"amount":18400,"currency":"KHR","date":null,"merchant":"X"}' };
+  await shoot(); await page.waitForTimeout(400);
+  ok('账户不是美元：不乱换算', await amt() === '18400', await amt());
+  await page.evaluate(() => { curAcc().currency = window.__cur; });
+  proxy.body = keep;
+
   // 选了某家但没填钥匙 → 仍走 bot
   calls.length = 0;
   await page.evaluate(() => localStorage.setItem('expenseTracker_aiProvider', 'qwen'));
