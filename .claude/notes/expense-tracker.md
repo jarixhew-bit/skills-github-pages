@@ -360,3 +360,9 @@ vendored 的 OpenCV.js 引擎，10MB，见下方"已知坑"，改动前先读那
   App 自己不叫它，**改名／改参数／改 `buildStatementPDF`、`fetchInbox`、`inboxState` 都会影响它**，要连 butler 的 `scripts/auto-bill/run.mjs` 一起看。
 - 送老板 App 的字段只有一份 `bossBillFields()`，手动和自动共用。「📤 发给老板」照旧不点不发。
 - 自检 `tools/check-auto-bill.mjs`（CI 挂在 company 那个 job）。
+
+## 拍收据取哪种币（2027-01-02，用户拿银行扣款截图试出来的）
+- 取**正在记的那本账**的币种：AI 那条靠指示里的 `${accCur}`，手机本机识别那条靠 `ocrPickByCurrency()`——两条都要改，漏过一次。
+- `#tx-amount-src` 一直写着谁认的、图上另外那个数；用户说「认错了」先看那行，再看他选的是哪本账。
+- 提示词改动先考再上线：butler-bot 的 `receipt-bench.yml`（`page_ref` 填分支名），它直接从本页抄提示词。
+- `migrateRetiredAiProvider()` 会把选过别家 AI 的手机切回 bot 一次（`expenseTracker_aiToBot`）。
