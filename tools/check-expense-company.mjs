@@ -4691,7 +4691,8 @@ console.log('\n【34】内建类别自动补齐，但删过的不复活');
      await page.evaluate(() => (data.transactions || []).filter(t => t.amount === 12.34).length === 0));
 
   // 美元＋瑞尔（2027-01-02）：两种都印读美元；只有瑞尔的换成美元再填，不许把 18,400 当美元
-  ok('★指示里写明两种钱都印就读美元', /美元/.test(calls[0]?.userText || '') && /瑞尔/.test(calls[0]?.userText || '') && /currency/.test(calls[0]?.userText || ''));
+  const curOfAcc = await page.evaluate(() => curAcc().currency);
+  ok('★指示里写明这本账是什么币（换账户就跟着换）', (calls[0]?.userText || '').includes(`记进 ${curOfAcc} 的账`) && !/\$\{/.test(calls[0]?.userText || ''), calls[0]?.userText);
   const keep = proxy.body, amt = () => page.evaluate(() => document.getElementById('tx-amount').value);
   proxy.body = { ...keep, text: '{"amount":18400,"currency":"KHR","date":null,"merchant":"X"}' };
   await page.evaluate(() => { const c = curAcc(); window.__cur = c.currency; c.currency = 'USD'; });
@@ -4708,6 +4709,11 @@ console.log('\n【34】内建类别自动补齐，但删过的不复活');
   proxy.body = { ...keep, text: '{"amount":18400,"currency":"KHR","date":null,"merchant":"X"}' };
   await shoot(); await page.waitForTimeout(400);
   ok('账户不是美元：不乱换算', await amt() === '18400', await amt());
+  ok('★指示跟着换成 SGD', /记进 SGD 的账/.test(calls.at(-1)?.userText || ''));
+  toasts.length = 0; await page.evaluate(() => { curAcc().currency = 'USD'; });
+  proxy.body = { ...keep, text: '{"amount":525.8,"currency":"HKD","date":null,"merchant":"X"}' };
+  await shoot(); await page.waitForTimeout(400);
+  ok('★美元账、图上只有港币：明讲币种不对', toasts.some(m => /HKD 525\.8/.test(m) && /USD/.test(m)), toasts);
   await page.evaluate(() => { curAcc().currency = window.__cur; });
   proxy.body = keep;
 
