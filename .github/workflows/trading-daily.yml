@@ -324,7 +324,12 @@ jobs:
             echo "完整排查记录见 \`.claude/notes/trading.md\`。"
             echo "修好之后这个 issue 会在下一次同步成功时自动关闭。"
           } > flex-issue.md
-          if [ "${{ steps.flex.outputs.ok }}" = "true" ]; then STATE=ok; else STATE=bad; fi
+          # 临时错误（1001／1018）且近几天抓到过就不吵人，规则与自检在 tools/flex-alert-state.py；脚本坏了照旧当失败叫人
+          STATE=$(python3 tools/flex-alert-state.py --ok "${{ steps.flex.outputs.ok }}" --log flex.log) || STATE=bad
+          if [ "$STATE" = "skip" ]; then
+            echo "这次没抓到，但属临时错误、近几天抓到过，不发通知，下一轮再试。"
+            exit 0
+          fi
           python3 tools/ci-notify.py \
             --title "IBKR Flex 同步失败——持仓底数停止更新" \
             --state "$STATE" --body-file flex-issue.md \
