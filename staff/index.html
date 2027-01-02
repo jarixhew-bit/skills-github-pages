@@ -5704,7 +5704,7 @@ async function runReceiptSmartOCR(sourceCanvas){
     const dataUrl = outCanvas.toDataURL('image/jpeg', 0.85);
     const base64 = dataUrl.split(',')[1];
 
-    const prompt = `这是一张收据/发票照片。今天的实际日期是 ${today()}。请提取：合计金额（数字，不含货币符号）、消费日期（YYYY-MM-DD，若收据上看不清或没有年份，就用 ${today().slice(0,4)} 年，不要凭训练知识猜别的年份）、商户或店铺名称（简短，看不出就留空）。金额的币种：同一张收据同时印了美元（$／USD）和瑞尔（៛／KHR／Riel）时，amount 一律填美元那个合计；只有瑞尔时填瑞尔的完整数字（18,400 是一万八千四百，写 18400，不是 18.4），不要自己换算。有折扣或税就取最后实付的合计，不是小计。只输出 JSON，格式：{"amount": 数字或null, "currency": "amount 的币种代号，如 USD、KHR，看不出就 null", "date": "YYYY-MM-DD"或null, "merchant": "字符串"或null}，不要输出任何其他文字。`;
+    const prompt = `这是一张收据/发票照片。今天的实际日期是 ${today()}。请提取：合计金额（数字，不含货币符号）、消费日期（YYYY-MM-DD，若收据上看不清或没有年份，就用 ${today().slice(0,4)} 年，不要凭训练知识猜别的年份）、商户或店铺名称（简短，看不出就留空）。金额的币种：同一张收据同时印了美元（$／USD）和瑞尔（៛／KHR／Riel）时，amount 一律填美元那个合计；只有瑞尔时填瑞尔的完整数字（18,400 是一万八千四百，写 18400，不是 18.4），不要自己换算。有折扣或税就取最后实付的合计，不是小计；外卖或付款截图上印成 -3.70 的填 3.70，不带负号。只输出 JSON，格式：{"amount": 数字或null, "currency": "amount 的币种代号，如 USD、KHR，看不出就 null", "date": "YYYY-MM-DD"或null, "merchant": "字符串"或null}，不要输出任何其他文字。`;
     const timeoutMs = 20000;
     let text;
 
@@ -5770,7 +5770,8 @@ async function runReceiptSmartOCR(sourceCanvas){
 
     // 只印瑞尔的收据、而这本账是美元：换算好再填。原本照抄数字，៛18,400 会变成 $18,400
     //（2027-01-02 用户：「美元和瑞尔那个也改」）。汇率跟手动按「៛」同一个 RIEL_RATE。
-    let amount = parsed.amount, fromRiel = '';
+    // 付款截图常印成「-3.70」，填正数（2027-01-02 拿真收据考出来的）
+    let amount = typeof parsed.amount === 'number' ? Math.abs(parsed.amount) : parsed.amount, fromRiel = '';
     if(typeof amount === 'number' && amount > 0 && String(parsed.currency || '').toUpperCase() === 'KHR'
        && !state.rielMode && ((curAcc()||{}).currency || 'USD') === 'USD'){
       fromRiel = `收据是瑞尔 ${amount.toLocaleString('en-US')}\n已按 ${RIEL_RATE} 换成美元，请核对`;
